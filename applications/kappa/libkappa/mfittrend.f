@@ -403,6 +403,7 @@
 *     PWD: Peter W. Draper (JAC, Durham University)
 *     MJC: Malcolm J. Currie (STARLINK)
 *     DSB: David S. Berry (JAC, UCLan)
+*     JWW: Jia-Wei Wang (EAO)
 *     {enter_new_authors_here}
 
 *  History:
@@ -478,6 +479,20 @@
 *     2026 October 29 (MJC):
 *        Allow dynamic selection of the polynomial order with a
 *        user-supplied range.  Added ORDMAP parameter.
+*     2026 November 9 (JWW):
+*        Make various bug fixes.
+*        - For quick processing, KPS1_LFTQ picks one order for the whole
+*        block, not one per trend.
+*        - Invoke KPS1_LFTQ only when a single order is requested.
+*        - Pass only a scalar order to KPS1_LFTSx.
+*        - Set the bounds of the best-fitting orders NDF and create its
+*        WCS with one fewer dimension but retain the correct axes when
+*        the trend axis is not the last axis.  The orders went to the
+*        wrong non-trend locations when the pixel bounds did not start
+*        at 1.  Each block of FITORDERS now has the same non-trend-axis
+*        bounds as the input block.
+*        - Make each input block's elements match the order in which
+*        KPS1_LFTA stores the best-fitting order of each trend.
 *     {enter_further_changes_here}
 
 *-
@@ -531,6 +546,8 @@
       CHARACTER*9 ATTR           ! Name of an AST attribute
       LOGICAL AUTO               ! Determine regions automatically?
       INTEGER*8 BLDIMS( NDF__MXDIM ) ! NDF dimensions in current block
+      INTEGER*8 BLLBND( NDF__MXDIM ) ! NDF lower bounds of current block
+      INTEGER*8 BLUBND( NDF__MXDIM ) ! NDF upper bounds of current block
       INTEGER BPV                ! Number of bytes per data value
       INTEGER CFRM               ! Current frame
       REAL CLIP( MXCLIP )        ! Clipping sigmas during binning
@@ -539,11 +556,15 @@
       CHARACTER*15 COMP          ! List of array components to process
       DOUBLE PRECISION CPOS( 2, NDF__MXDIM ) ! Two current Frame
                                  ! positions
+      DOUBLE PRECISION CURPOS( NDF__MXDIM ) ! Valid current Frame
+                                 ! position
       INTEGER*8 D                ! A dimension size
       INTEGER*8 DIMS( NDF__MXDIM ) ! Dimensions of NDF
+      DOUBLE PRECISION DLBND( NDF__MXDIM ) ! Lower pixel co-ord bounds
       DOUBLE PRECISION DRANGE( MAXRNG ) ! Fit ranges world co-ordinates
       DOUBLE PRECISION DKNOTS( UPKNOT ) ! Knots' world co-ordinates
       INTEGER*8 DSIZE            ! Number of elements in data array
+      DOUBLE PRECISION DUBND( NDF__MXDIM ) ! Upper pixel co-ord bounds
       INTEGER*8 EL               ! Number of mapped elements
       INTEGER*8 ELO              ! Number of mapped elements for fit
                                  ! order map
@@ -553,6 +574,7 @@
       CHARACTER*14 FMT           ! Format string
       LOGICAL FOREST             ! Data may contain line forests?
       LOGICAL GLOBAL             ! Use the automatic global method?
+      DOUBLE PRECISION GRDPOS( NDF__MXDIM ) ! Valid GRID Frame position
       LOGICAL HASBAD             ! Input NDF may have BAD pixels?
       LOGICAL HAVVAR             ! Have a variance component?
       INTEGER I                  ! Loop variable
@@ -589,6 +611,7 @@
       INTEGER IPWT               ! Pointer to weights
       CHARACTER*( NDF__SZTYP ) ITYPE ! Numeric type for processing
       INTEGER IWCS               ! AST FrameSet identifier
+      INTEGER IWCSO              ! WCS FrameSet for the order map
       INTEGER JAXIS              ! Index of axis within pixel Frame
       INTEGER*8 JHI              ! High pixel index for axis
       INTEGER*8 JLO              ! Low pixel index for axis
@@ -625,8 +648,6 @@
       INTEGER*8 NUMBIN           ! Number of bins in automatic mode
       INTEGER*8 NWS              ! Size of spline-fitting routine's
                                  ! workspace
-      INTEGER*8 OBDIMS( NDF__MXDIM - 1) ! Maximum NDF dimensions in a
-                                 ! block of the fit-orders map
       INTEGER OBL                ! Identifier for output-NDF block
       INTEGER ORDER( 2 )         ! Min. and max. orders of polynomial
                                  ! fits
@@ -636,6 +657,7 @@
       INTEGER*8 ORUBND( NDF__MXDIM - 1 ) ! Upper bounds of order map
       INTEGER OTOMAP             ! One-to-one mapping
       INTEGER OUTNDF             ! NDF identifier of output NDF
+      DOUBLE PRECISION PIXPOS( NDF__MXDIM ) ! Valid PIXEL Frame position
       INTEGER PLACE              ! Placeholder for temporary NDF
       DOUBLE PRECISION PKNOTS( UPKNOT ) ! Knots' pixel co-ordinates
       DOUBLE PRECISION PPOS( 2, NDF__MXDIM ) ! Two pixel Frame positions
@@ -782,28 +804,14 @@
 *  Create the optional best-fitting order NDF.
 *  ===========================================
 
-*   Set the bounds of the potential output NDF containing the
-*   best-fitting orders.  This excludes the profile axis, as it's
-*   effectively collapsed and represented by the data values.  Retain
-*   the spatial footprint bounds across all other axes of the input NDF.
-      K = 1
-      DO I = 1, NDIM
-         IF ( I .NE. JAXIS ) THEN
-            ORLBND( K ) = LBND( I )
-            ORUBND( K ) = UBND( I )
-            K = K + 1
-         END IF
-      END DO
-
 *  Check whether the user supplied an optional output file name to
 *  record the winning orders.  Note NDF_PROP is used rsather than
 *  LPG_CREAT as this avoids a mimatch of dimensionalites in the
-*  blocking.  The NDF is shrunk by the trend-line dimension at the
-*  end.
+*  blocking.
       ORDNDF = NDF__NOID
       SAVORD = .FALSE.
       CALL ERR_MARK
-      CALL LPG_PROP( INNDF, 'Label,Axis,WCS', 'FITORDERS', ORDNDF,
+      CALL LPG_PROP( INNDF, 'Label,WCS', 'FITORDERS', ORDNDF,
      :               STATUS )
 
 *  Set the title of the FITORDERS NDF.
@@ -930,6 +938,53 @@
       CALL KPG1_ASAPA( INNDF, CFRM, MAP, IAXIS, DRANGE( 1 ),
      :                 DRANGE( 2 ), JAXIS, PXLOW, PXHIGH, OTOMAP,
      :                 STATUS )
+
+*  Set the bounds of the potential output NDF containing the
+*  best-fitting orders.  This excludes the profile axis, as it's
+*  effectively collapsed and represented by the data values.  Retain
+*  the spatial footprint bounds across all other axes of the input NDF.
+*  Setting these bounds needs JAXIS, so it is done here rather than
+*  where the NDF is created.  A one-dimensional input gives a
+*  single-pixel NDF.
+      IF ( SAVORD .AND. STATUS .EQ. SAI__OK ) THEN
+         ORLBND( 1 ) = 1
+         ORUBND( 1 ) = 1
+         K = 1
+         DO I = 1, NDIM
+            IF ( I .NE. JAXIS ) THEN
+               ORLBND( K ) = LBND( I )
+               ORUBND( K ) = UBND( I )
+               K = K + 1
+            END IF
+         END DO
+         CALL NDF_SBND8( MAX( NDIM - 1, 1 ), ORLBND, ORUBND, ORDNDF,
+     :                   STATUS )
+
+*  NDF_SBND8 keeps the WCS and AXIS structures of the first NDIM - 1
+*  pixel axes.  These are the wrong axes when JAXIS is not the last
+*  axis.  So AXIS is not propagated, and when NDIM > 1, as in COLLAPSE,
+*  a copy of the input WCS is stored with the JAXIS pixel axis and the
+*  WCS axes that depend on it removed.  The two DIMS( JAXIS ) arguments
+*  after .TRUE. are dummies, as KPS1_CLPA0 ignores GLO and GHI when
+*  TRIM is .TRUE..
+         IF ( NDIM .GT. 1 ) THEN
+            DO I = 1, NDIM
+               DLBND( I ) = DBLE( LBND( I ) - 1 )
+               DUBND( I ) = DBLE( UBND( I ) )
+            END DO
+            CALL KPG1_ASGDP( MAP, NDIM, NAXC, DLBND, DUBND, PIXPOS,
+     :                       CURPOS, STATUS )
+            DO I = 1, NDIM
+               GRDPOS( I ) = PIXPOS( I ) - LBND( I ) + 1.5
+            END DO
+            IWCSO = AST_COPY( IWCS, STATUS )
+            CALL KPS1_CLPA0( IWCSO, JAXIS, DIMS( JAXIS ), GRDPOS,
+     :                       .TRUE., DIMS( JAXIS ), DIMS( JAXIS ),
+     :                       STATUS )
+            CALL NDF_PTWCS( IWCSO, ORDNDF, STATUS )
+            CALL KPS1_CLPA2( ORDNDF, STATUS )
+         END IF
+      END IF
 
 *  Automatic mode to define ranges.
 *  --------------------------------
@@ -1242,8 +1297,8 @@
          END IF
       ELSE
 
-*  Will write evals to a new NDF. Don't propagate quality as this is
-*  model data now. Note we will also not propagate the variance.
+*  Will write evals to a new NDF.  Don't propagate quality as these are
+*  model data now.  Note that the variance is not propagated.
          CALL LPG_PROP( INNDF, 'Units,Label,Axis,WCS', 'OUT', OUTNDF,
      :                  STATUS )
       END IF
@@ -1445,7 +1500,10 @@
 *  We need space for the cumulative coefficient sums and the
 *  coefficients themselves (Ax=B).  Use the maximum order to calculate
 *  storage required.
-            IF ( USEVAR .OR. HASBAD .OR. SINGLE ) THEN
+*  This test must be the inverse of QUICK, set below, since only
+*  KPS1_LFTQ shares one A matrix between all trends.
+            IF ( USEVAR .OR. HASBAD .OR. SINGLE .OR.
+     :           ORDER( 1 ) .NE. ORDER( 2 ) ) THEN
                CALL PSX_CALLOC8( AREA * ( ORDER( 2 ) + 1 ) *
      :                           ( ORDER( 2 ) + 1 ),
      :                           '_DOUBLE', IPAS, STATUS )
@@ -1555,10 +1613,27 @@
 *  The fit axis is excluded.  Otherwise use a dummy placeholder map
 *  to prevent unbound pointer errors.
          IF ( SAVORD ) THEN
-            CALL NDF_BLOCK8( ORDNDF, NDIM, MBDIMS, IBLOCK, NDFORD,
+
+*  The section duplicates the input block's bounds on the non-trend axes,
+*  so the section's elements match the order in which KPS1_LFTA stores
+*  the best-fitting order of each trend.  A one-dimensional input keeps
+*  the single pixel.
+            CALL NDF_BOUND8( IBL, NDF__MXDIM, BLLBND, BLUBND, NDIM,
      :                       STATUS )
+            ORLBND( 1 ) = 1
+            ORUBND( 1 ) = 1
+            K = 1
+            DO I = 1, NDIM
+               IF ( I .NE. JAXIS ) THEN
+                  ORLBND( K ) = BLLBND( I )
+                  ORUBND( K ) = BLUBND( I )
+                  K = K + 1
+               END IF
+            END DO
+            CALL NDF_SECT8( ORDNDF, MAX( NDIM - 1, 1 ), ORLBND, ORUBND,
+     :                      NDFORD, STATUS )
             CALL NDF_MAP8( NDFORD, 'Data', '_INTEGER', 'WRITE',
-     :                     IPWINO, EL, STATUS )
+     :                     IPWINO, ELO, STATUS )
          ELSE
             IPWINO = IPDAT( 1 )
          END IF
@@ -1569,6 +1644,10 @@
 *  ===================
          QUICK = .NOT. ( USEVAR .OR. HASBAD .OR. SINGLE )
          IF ( FITYPE( 1:3 ) .EQ. 'POL' ) THEN
+
+*  KPS1_LFTQ selects one order for all the trends in the block, so use
+*  it only when a single order is requested.
+            IF ( ORDER( 1 ) .NE. ORDER( 2 ) ) QUICK = .FALSE.
 
 *  N.B. could reduce memory use by NDF blocking though planes for
 *  higher dimensional data, or just mapping the intersection of ranges,
@@ -1643,45 +1722,48 @@
      :                     EL, STATUS )
          END IF
 
+*  Evaluate every polynomial trend at order ORDER( 2 ).  This requires
+*  IPBS to hold ORDER( 2 ) + 1 coefficients per trend, with zeros above
+*  each trend's best-fitting order.
          IF ( FITYPE( 1:3 ) .EQ. 'POL' ) THEN
             IF ( ITYPE .EQ. '_BYTE' ) THEN
-               CALL KPS1_LFTSB( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSB( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_UBYTE' ) THEN
-               CALL KPS1_LFTSUB( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSUB( ORDER( 2 ), JAXIS, SUBTRA,
      :                           BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                           %VAL( CNF_PVAL( IPDAT( 1 ) ) ),
      :                           STATUS )
 
             ELSE IF ( ITYPE .EQ. '_DOUBLE' ) THEN
-               CALL KPS1_LFTSD( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSD( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_INTEGER' ) THEN
-               CALL KPS1_LFTSI( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSI( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_INT64' ) THEN
-               CALL KPS1_LFTSK( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSK( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_REAL' ) THEN
-               CALL KPS1_LFTSR( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSR( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_WORD' ) THEN
-               CALL KPS1_LFTSW( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSW( ORDER( 2 ), JAXIS, SUBTRA,
      :                          BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                          %VAL( CNF_PVAL( IPDAT( 1 ) ) ), STATUS )
 
             ELSE IF ( ITYPE .EQ. '_UWORD' ) THEN
-               CALL KPS1_LFTSUW( ORDER, JAXIS, SUBTRA,
+               CALL KPS1_LFTSUW( ORDER( 2 ), JAXIS, SUBTRA,
      :                           BLDIMS, %VAL( CNF_PVAL( IPBS ) ),
      :                           %VAL( CNF_PVAL( IPDAT( 1 ) ) ),
      :                           STATUS )
@@ -1971,23 +2053,8 @@
          CALL NDF_CINP( 'TITLE', OUTNDF, 'TITLE', STATUS )
       END IF
 
-*  If an order map was successfully generated, flatten it to a true
-*  unitless (ndim-1)-dimensional spatial image before closing the
-*  file context.
+*  Close the order-map NDF.
       IF ( SAVORD .AND. STATUS .EQ. SAI__OK ) THEN
-
-*  Construct the true spatial upper bounds array by filtering out JAXIS.
-         K = 1
-         DO I = 1, NDIM
-            IF ( I .NE. JAXIS ) THEN
-               OBDIMS( K ) = DIMS( I )
-               K = K + 1
-            END IF
-         END DO
-
-*  Force the final NDF identifier to permanently reshape to a ndim-1
-*  canvas.
-         CALL NDF_SBND8( NDIM - 1, LBND, OBDIMS, ORDNDF, STATUS )
          CALL NDF_ANNUL( ORDNDF, STATUS )
       END IF
 

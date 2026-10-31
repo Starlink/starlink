@@ -92,6 +92,11 @@
 *     depend only on the ordinates and they have the same values for
 *     every line).
 *
+*     - When the two values of ORDER differ, the BIC selects one order
+*     for all the lines, not an order for each line, and the A matrix
+*     is not laid out as KPS1_LFTSV expects for orders below ORDER( 2 ).
+*     MFITTREND therefore calls this routine only with a single order.
+*
 *     - There is a routine for each numeric data type: replace "x" in
 *     the routine name by D, R, I, W, UW, B or UB as appropriate.  The
 *     base and arrays supplied to the routine must have the data type
