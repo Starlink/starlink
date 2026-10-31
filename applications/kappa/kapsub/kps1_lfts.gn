@@ -67,6 +67,7 @@
 
 *  Authors:
 *     PWD: Peter W. Draper (JAC, Durham University)
+*     MJC: Malcolm J. Currie (STARLINK)
 *     {enter_new_authors_here}
 
 *  History:
@@ -77,6 +78,9 @@
 *     2011 January 4 (MJC):
 *        Divide the processing by the SUBTRA flag's value to avoid
 *        accessing undefined values.
+*     2026 November 23 (MJC):
+*        Normalise the trend-axis co-ordinates to [-1, 1] to avoid
+*        ill-conditioning at higher polynomial orders on long axes.
 *     {enter_further_changes_here}
 
 *-
@@ -122,9 +126,12 @@
       INTEGER*8 IP1, IP2, IP3, IP4, IP5, IP6, IP7 ! Loop variables
       INTEGER*8 J                   ! Loop counter
       INTEGER*8 K                   ! Loop counter
+      DOUBLE PRECISION OFFSET       ! Offset to normalise co-ordinate
+      DOUBLE PRECISION SCALE        ! Scaling factor to normalise co-ord
       INTEGER*8 STRID( NDF__MXDIM ) ! Dimension strides
       INTEGER*8 STRIDA( NDF__MXDIM )! Dimension strides excluding axis
       INTEGER*8 STRIDB( NDF__MXDIM )! Dimension strides excluding axis
+      DOUBLE PRECISION X            ! The current scaled co-ordinate
 
 *  Equivalences so we can index loop variables by AXIS.
       EQUIVALENCE( I1, I( 1 ) )
@@ -144,6 +151,15 @@
 
 *  Check the inherited global status.
       IF ( STATUS .NE. SAI__OK ) RETURN
+
+*  Find the normalisation factor to scale co-ordinates.
+      IF ( DIMS( AXIS ) .GT. 1 ) THEN
+         SCALE = 2.0D0 / DBLE( DIMS( AXIS ) - 1 )
+         OFFSET = -1.0D0
+      ELSE
+         SCALE = 0.0D0
+         OFFSET = 0.0D0
+      END IF
 
 *  Calculate the strides for each dimension.
       STRID( 1 ) = 1
@@ -206,11 +222,16 @@
                            DO I1 = 1, DIMS( 1 )
                               IP1 = IP2 + I1
 
-*  Check for badness and evaluate the polynomial.
+*  Check for badness and evaluate the polynomial.  Scale the
+*  co-ordinate used.
+
                               TVAL = DATS( IP1 )
                               IF ( TVAL .NE. VAL__BAD<T> ) THEN
+                                 X = DBLE( I( AXIS ) - 1 ) * SCALE +
+     :                               OFFSET
+
                                  DVAL = KPS1_POLYV( ORDER, BS( 1, B ),
-     :                                              DBLE( I( AXIS ) ) )
+     :                                              X )
 
 *  Subtract from the good data value.
                                  DATS( IP1 ) =  NUM_SUB<T>( TVAL,
@@ -264,9 +285,12 @@
                            DO I1 = 1, DIMS( 1 )
                               IP1 = IP2 + I1
 
-*  Evaluate the polynomial.
-                              DVAL = KPS1_POLYV( ORDER, BS( 1, B ),
-     :                                           DBLE( I( AXIS ) ) )
+*  Check for badness and evaluate the polynomial.  Scale the
+*  co-ordinate used.
+                              X = DBLE( I( AXIS ) - 1 ) * SCALE +
+     :                            OFFSET
+
+                              DVAL = KPS1_POLYV( ORDER, BS( 1, B ), X )
 
 *  Subtract from the good data value.
                               DATS( IP1 ) = NUM_DTO<T>( DVAL )
