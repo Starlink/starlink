@@ -167,6 +167,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 *     PWD: Peter W. Draper (JAC, Durham University)
 *     MJC: Malcolm J. Currie (Starlink)
 *     DSB: David S. Berry (EAO)
+*     JWW: Jia-Wei Wang (EAO)
 
 *  History:
 *     09-MAR-2020 (DSB):
@@ -174,7 +175,18 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 *        al.
 *     2026 October 29 (MJC):
 *        Added BESTBS argument and BIC test.
-
+*     2026 November 9 (MJC):
+*        Bug fixes:
+*        - Prevent pa going beyond the end of AS because pa was incremented
+*        by one too many from incrementing the wrong order.
+*        - Wrong orders chosen:  BS hwld curr_order + 1 coefficients per
+*        profile, but the BIC code read BS with a spacing of max_order + 1.
+*        The corrected spacing is now curr_order + 1.
+*        - Test masked pixels against VAL__BADB, not 0, to prevent the BIC
+*        from including masked pixels.
+*        - Only min_order + 1 coefficients per profile were copied back
+*        to BS.  All max_order + 1 coefficients are now copied, and BESTBS
+*        is initialised to zero.
 *-
 */
 /* Local Variables: */
@@ -206,17 +218,13 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
    int min_order;
    int tmp_order;
    size_t absolute_max_bsize;
-   size_t absolute_max_asize;
    size_t asize;
    size_t axis_length;
    size_t bsize;
    size_t bs_offset;
-   size_t final_asize;
-   size_t final_bsize;
    size_t i;
    size_t nfit;
    size_t profile_stride;
-   double *best_as = NULL;         /* Pointer to the optimal persistent A matrix */
    double current_bic;
    double fit_val;
    double min_bic;
@@ -272,10 +280,6 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
       max_order = tmp;
    }
 
-   printf("[KPS1_LFT] ENTRY: min_order=%d, max_order=%d, nfit=%ld, nel=%ld, BS=%p, BESTBS=%p\n",
-          min_order, max_order, (long)nfit, (long)nel, (void*)BS, (void*)BESTBS);
-   fflush(stdout);
-
 /* Initialise the winning-order array safely now that nfit and min_order are
    both assigned. */
    if ( F77_ISTRUE(*SAVORD) ) {
@@ -284,10 +288,10 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
       }
    }
 
-/* Allocate persistent structures to capture the final best coefficient values. */
+/* Clear BESTBS, which holds max_order + 1 coefficients per profile, so
+   that the coefficients above each winning order are zero. */
    absolute_max_bsize = ( max_order + 1 ) * nfit;
-   absolute_max_asize = absolute_max_bsize * ( max_order + 1 );
-   best_as = astCalloc( absolute_max_asize, sizeof(double) );
+   memset( BESTBS, 0, absolute_max_bsize * sizeof(*BESTBS) );
 
 /* Allocate persistent profile-by-profile tracking arrays before
    sweeping orders */
@@ -316,8 +320,6 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
       memset( BS, 0, bsize * sizeof(*BS) );
       asize = bsize * ( curr_order + 1 );
       memset( AS, 0, asize * sizeof(*AS) );
-      printf("[KPS1_LFT] SWEEP LOOP: Active curr_order=%d\n", curr_order);
-      fflush(stdout);
 
 /* Calculate pixel block subdivisions for thread allocation operations */
       if ( nel > nw ) {
@@ -371,10 +373,6 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 /* Put the current thread to sleep until all the above jobs have
    completed. */
       thrWait( wf, STATUS );
-
-      thrWait( wf, STATUS );
-      printf("DEBUG: Thread worker operations completed for order %d\n", curr_order);
-      fflush(stdout);
 
 /* Loop round all threads, accumulating the AS and BS values from all
    threads in the supplied AS and BS arrays. These arrays currently hold
@@ -487,10 +485,10 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
                }
 
 /* If the pixel is within the valid ranges, and is not masked out by a feature mask... */
-               if ( in_range && ( !F77_ISTRUE(*USEMSK) || MASK[ active_pixel_idx ] != 0 ) ) {
+               if ( in_range && ( !F77_ISTRUE(*USEMSK) || MASK[ active_pixel_idx ] != VAL__BADB ) ) {
 
 /* Ensure the pixel value is valid and does not contain a bad value. */
-                  if ( DATS[ active_pixel_idx ] != VAL__BADR && DATS[ active_pixel_idx ] != VAL__BADD ) {
+                  if ( DATS[ active_pixel_idx ] != VAL__BAD<T> ) {
 
 /* Reset the polynomial evaluation tracker for this specific co-ordinate. */
                      fit_val = 0.0;
@@ -501,9 +499,10 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
    Multiply the calculated coefficient by the current co-ordinate power. */
                      for ( coeff_idx = 0; coeff_idx <= curr_order; coeff_idx++ ) {
 
-/* Access the coefficient from the flat BS vector workspace.  The rows are safely padded
-   using max_order + 1 to protect memory limits. */
-                        bs_offset = fit_idx * ( max_order + 1 ) + coeff_idx;
+/* Access the coefficient from the flat BS vector workspace. */
+/* BS holds curr_order + 1 coefficients per profile for the current
+   order. */
+                        bs_offset = fit_idx * ( curr_order + 1 ) + coeff_idx;
                         fit_val += BS[ bs_offset ] * x_pow;
 
 /* Shift to the next power component: x^0 -> x^1 -> x^2 etc. */
@@ -577,8 +576,6 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
             }
          }
       }
-      printf("DEBUG: BIC evaluation completed for order %d\n", curr_order);
-      fflush(stdout);
 
 /* Cleanup temporary infrastructure arrays from this round. */
       job_data = astFree( job_data );
@@ -586,32 +583,24 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Populate the outer arrays with the chosen optimal calculations.
    =============================================================== */
-   if ( !first_bic_pass ) {
-      final_bsize = ( min_order + 1 ) * nfit;
-      final_asize = final_bsize * ( min_order + 1 );
 
-/* Only clear and copy back if we are updating a separate champion array.
-   If BS == BESTBS (legacy adapter mode), the coefficients are already
-   sitting safely in BS, so clearing it with memset would erase them! */
-      if ( BS != BESTBS ) {
-         memset( BS, 0, absolute_max_bsize * sizeof(*BS) );
-         memset( AS, 0, absolute_max_asize * sizeof(*AS) );
-
-         memcpy( AS, best_as, final_asize * sizeof(double) );
-         memcpy( BS, BESTBS, final_bsize * sizeof(double) );
-      } else {
-         memcpy( AS, best_as, final_asize * sizeof(double) );
-      }
+/* BS and BESTBS are the same array when KPS1_LFTL calls this routine,
+   and then no copy is needed. */
+/* On return, BS holds max_order + 1 coefficients per profile, with zeros
+   above each winning order, so MFITTREND can evaluate every profile at
+   order max_order with KPS1_LFTS.  If no profile had good pixels, no
+   winning coefficients were stored and BS holds the coefficients of the
+   max_order fits. */
+   if ( !first_bic_pass && BS != BESTBS ) {
+      memcpy( BS, BESTBS, absolute_max_bsize * sizeof(*BS) );
    }
 
 /* Release local evaluation arrays. */
-   best_as = astFree( best_as );
    profile_bics = astFree( profile_bics );
    profile_sum_sq = astFree( profile_sum_sq );
    profile_valid_points = astFree( profile_valid_points );
    profile_first_pass = astFree( profile_first_pass );
-   printf("[KPS1_LFT] EXIT: Completed function execution cleanly for min_order=%d\n", min_order);
-   fflush(stdout);}
+}
 
 
 
@@ -662,7 +651,6 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
    int ndim;
    int nrange;
    int order;
-   int stride_order;  /* The memory row stride equivalent to order plus one. */
    int64_t grid[ NDF__MXDIM ];
    int64_t i;
    int64_t irem;
@@ -695,9 +683,6 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
    p2 = pdata->p2;
    ranges = pdata->ranges;
    order = pdata->order;
-
-/* Define the multi-dimensional row dimension stride factor for the matrix. */
-   stride_order = order + 1;
 
 /* The numbers of values in the "as" and "bs" arrays needed to store the
    running sums for a single fit. */
@@ -840,8 +825,7 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
    of the powers is constant along each such diagonal, and equal to k.
    The j variable is used to step along the diagonal from top left to bottom
    right. The pa pointer points to the top left diagonal element, which
-   progresses from left to right along the top of the matrix. Fixed the index
-   multiplier mapping step to prevent memory leaks across columns. */
+   progresses from left to right along the top of the matrix. */
                v = w;
                for( k = 0; k <= order; k++ ) {
                   for( j = 0; j <= k; j++ ) pa[ j*order ] += v;
@@ -851,11 +835,11 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
 
 /* Now do the bottom right half of the matrix in the same way. The pa
    pointer this time progresses from top to bottom down the right edge
-   of the matrix. Fixed the row leap assignments to scale cleanly. */
+   of the matrix. */
                pa += order;
                for( ; k <= 2*order; k++ ) {
                   for( j = 0; j <= 2*order - k; j++ ) pa[ j*order ] += v;
-                  pa += stride_order + 1;
+                  pa += order + 1;
                   v *= x;
                }
             }
