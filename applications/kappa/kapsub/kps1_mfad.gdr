@@ -74,6 +74,9 @@
 *        Used revised (2008 May 15) API for KPS1_LFTx.
 *     2026 October 30 (MJC):
 *        Call the legacy version of KPS1_LFTx.
+*     2026 November 23 (MJC):
+*        Update KPS1_LFTx calls for the two-element ORDER array and
+*        SAVORD/BESTBS/WINORD arguments.
 *     {enter_further_changes_here}
 
 *-
@@ -139,6 +142,7 @@
       INTEGER*8 NERR             ! Number of errors
       INTEGER*8 NREPHI           ! Number of high residuals rejected
       INTEGER*8 NREPLO           ! Number of low residuals rejected
+      INTEGER ORDERS( 2 )        ! Order range required by KPS1_LFTx
       INTEGER*8 RANGES( MAXRNG ) ! Exclusion ranges
       DOUBLE PRECISION STDEV     ! Standard devn. of pixels in array
       DOUBLE PRECISION STDEVC    ! Std. devn. of pixels after clipping
@@ -185,15 +189,18 @@
       RANGES( 1 ) = 1
       RANGES( 2 ) = DIMS( DTAXIS )
 
+      ORDERS( 1 ) = ORDER
+      ORDERS( 2 ) = ORDER
+
       DO J = 1, NCLIP
 
 *  Fit a linear slope to all the data.
-         CALL KPS1_LFTL<T>( ORDER, DTAXIS, MAXRNG, RANGES, .FALSE.,
-     :                      ARRAY, .FALSE., ARRAY, DIMS, ARRAY,
-     :                      %VAL( CNF_PVAL( IPAS ) ),
-     :                      %VAL( CNF_PVAL( IPBS ) ),
-     :                      %VAL( CNF_PVAL( IPWRK1 ) ),
-     :                      %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
+         CALL KPS1_LFT<T>( ORDERs, DTAXIS, MAXRNG, RANGES, .FALSE.,
+     :                     ARRAY, .FALSE., ARRAY, DIMS, .FALSE., ARRAY,
+     :                     %VAL( CNF_PVAL( IPAS ) ),
+     :                     %VAL( CNF_PVAL( IPBS ) ),
+     :                     %VAL( CNF_PVAL( IPWRK1 ) ),
+     :                     %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
 
 *  Copy the flagged (or the initial unflagged array on the first pass)
 *  array to what will become the subtracted-fit array.

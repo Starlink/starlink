@@ -88,6 +88,9 @@
 *        KPG_STOSx.
 *     2026 October 30 (MJC):
 *        Call the legacy version of KPS1_LFTx.
+*     2026 November 23 (MJC):
+*        Update KPS1_LFTx calls for the two-element ORDER array and
+*        SAVORD/BESTBS/WINORD arguments.
 *     {enter_further_changes_here}
 
 *-
@@ -182,6 +185,7 @@
       INTEGER*8 NREPLO           ! Number of low residuals rejected
       INTEGER*8 ODIMS( NDF__MXDIM ) ! Base-array dimensions
       INTEGER*8 OFFSET( NDF__MXDIM ) ! Paste origin offsets
+      INTEGER ORDERS( 2 )        ! Order range required by KPS1_LFTx
       REAL PERCNT( 4 )           ! Quartile and +/-2-sigma percentiles
       INTEGER PERMBA( NDF__MXDIM ) ! Backward-permutation indices
       INTEGER PERMFO( NDF__MXDIM ) ! Forward-permutation indices
@@ -278,15 +282,18 @@
       IF ( STATUS .NE. SAI__OK ) GO TO 999
       TBAD = BAD
 
+      ORDERS( 1 ) = ORDER
+      ORDERS( 2 ) = ORDER
+
       DO J = 1, NCLIP
 
 *  Fit a linear slope to all the data.
-         CALL KPS1_LFTL<T>( ORDER, DTAXIS, MAXRNG, RANGES, .FALSE.,
-     :                      ARRAY, .FALSE., ARRAY, DIMS, ARRAY,
-     :                      %VAL( CNF_PVAL( IPAS ) ),
-     :                      %VAL( CNF_PVAL( IPBS ) ),
-     :                      %VAL( CNF_PVAL( IPWRK1 ) ),
-     :                      %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
+         CALL KPS1_LFT<T>( ORDERS, DTAXIS, MAXRNG, RANGES, .FALSE.,
+     :                     ARRAY, .FALSE., ARRAY, DIMS, .FALSE., ARRAY,
+     :                     %VAL( CNF_PVAL( IPAS ) ),
+     :                     %VAL( CNF_PVAL( IPBS ) ),
+     :                     %VAL( CNF_PVAL( IPWRK1 ) ),
+     :                     %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
 
 *  Copy the flagged (or the initial unflagged array on the first pass)
 *  array to what will become the subtracted-fit array.
