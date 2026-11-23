@@ -188,6 +188,8 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 *        to BS.  All max_order + 1 coefficients are now copied, and BESTBS
 *        is initialised to zero.
 *     2026 November 23 (MJC):
+*        Normalise the trend-axis co-ordinates to [-1, 1] to avoid
+*        ill-conditioning at higher polynomial orders on long axes.
 *        Initialise ndim, cap worker threads at nfit when solving fits,
 *        allow NRANGE=0 in BIC evaluation, and zero stale higher-order
 *        coefficients above the winning order in BESTBS.
@@ -499,7 +501,9 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Reset the polynomial evaluation tracker for this specific co-ordinate. */
                      fit_val = 0.0;
-                     x_val = (double)axis_coord;
+                     x_val = ( axis_length > 1 )
+                             ? 2.0 * (double)( axis_coord - 1 ) / (double)( axis_length - 1 ) - 1.0
+                             : 0.0;
                      x_pow = 1.0;
 
 /* Sum the polynomial contributions: fit_val = Sum( c_m * x^m ).
@@ -809,7 +813,9 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
                w = ( pv && *pv > 0.0 && *pv != VAL__BAD<T> ) ? 1.0/(double)*pv : 1.0;
 
 /* Save the X and Y values to use i the fit. */
-               x = grid[ axis ];
+               x = ( dims[ axis ] > 1 )
+                    ? 2.0 * (double)( grid[ axis ] - 1 ) / (double)( dims[ axis ] - 1 ) - 1.0
+                    : 0.0;
                y = *pd;
 
 /* Get the vector index of the fit to which this pixel contributes. */

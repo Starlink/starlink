@@ -147,7 +147,9 @@
 *        Pass ORDER as an arrayand if its two values are different
 *        compute the best-fitting polynomial using BIC.  Add three
 *        arguments: BESTBS derived from the BIC, SAVORD, and WINORD.
-
+*     2026 November 23 (MJC):
+*        Normalise the trend-axis co-ordinates to [-1, 1] to avoid
+*        ill-conditioning at higher polynomial orders on long axes.
 *     {enter_further_changes_here}
 
 *-
@@ -200,9 +202,11 @@
       INTEGER*8 MAXORD              ! Maximum order boundary to check
       DOUBLE PRECISION MINBIC       ! Lowest calculated BIC value
       INTEGER*8 MINORD              ! Minimum order boundary to check
+      DOUBLE PRECISION OFFSET       ! Offset to normalise co-ordinate
       INTEGER*8 OPTORD              ! Chosen optimal polynomial order
       DOUBLE PRECISION RESIDU       ! Difference between data and model
-      DOUBLE PRECISION RESVAR       ! Variance computed from the residuals
+      DOUBLE PRECISION RESVAR       ! Variance computed from residuals
+      DOUBLE PRECISION SCALE        ! Scaling factor to normalise co-ord
       INTEGER*8 STRID( NDF__MXDIM ) ! Dimension strides
       INTEGER*8 STRIDA( NDF__MXDIM )! Dimension strides excluding axis
       INTEGER*8 STRIDB( NDF__MXDIM )! Dimension strides excluding axis
@@ -242,6 +246,16 @@
          J = MINORD
          MINORD = MAXORD
          MAXORD = J
+      END IF
+
+*  Find the normalisation factor to scale co-ordinates.
+*  Set the normalisation scaling and offset.
+      IF ( DIMS( AXIS ) .GT. 1 ) THEN
+         SCALE = 2.0D0 / DBLE( DIMS( AXIS ) - 1 )
+         OFFSET = -1.0D0
+      ELSE
+         SCALE = 0.0D0
+         OFFSET = 0.0D0
       END IF
 
 *  Calculate the strides for each dimension.
@@ -333,7 +347,8 @@
 *  be done just once per order.
          DO LB = 1, NRANGE, 2
             DO L = RANGES( LB ), RANGES( LB + 1 )
-               X = DBLE( L )
+               X = DBLE( I( AXIS ) - 1 ) * SCALE + OFFSET
+
                DO K = 1, CORDER + 1
                   DO J = K, CORDER + 1
                      IF ( ( K + J - 2 ) .NE. 0 ) THEN
@@ -379,9 +394,13 @@
 *  Increment sums for this pixel.
                                  TVAL = DATS( IP1 )
                                  DVAL = NUM_<T>TOD( TVAL )
-                                 CALL KPS1_LFTPS( DBLE( I( AXIS ) ),
-     :                                            DVAL, 1.0D0, CORDER,
-     :                                            .TRUE., AS,
+
+*  Normalise the co=ordinates to avoid using large values i=that could
+*  lead to ill-conditioned Vandermonde matrices.
+                                 X = DBLE( I( AXIS ) - 1 ) * SCALE + OFFSET
+
+                                 CALL KPS1_LFTPS( X, DVAL, 1.0D0,
+     :                                            CORDER, .TRUE., AS,
      :                                            BS( 1, B ) )
 
 *  Move to the next workspace pixel.
@@ -446,7 +465,9 @@
                                     DVAL = NUM_<T>TOD( TVAL )
 
                                     FITVAL = 0.0D0
-                                    X = DBLE( I( AXIS ) )
+
+                                    X = DBLE( I( AXIS ) - 1 ) * SCALE + OFFSET
+
                                     X_POW = 1.0D0
 
                                     DO K = 1, CORDER + 1
