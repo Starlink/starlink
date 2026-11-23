@@ -187,6 +187,10 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 *        - Only min_order + 1 coefficients per profile were copied back
 *        to BS.  All max_order + 1 coefficients are now copied, and BESTBS
 *        is initialised to zero.
+*     2026 November 23 (MJC):
+*        Initialise ndim, cap worker threads at nfit when solving fits,
+*        allow NRANGE=0 in BIC evaluation, and zero stale higher-order
+*        coefficients above the winning order in BESTBS.
 *-
 */
 /* Local Variables: */
@@ -207,6 +211,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
    int curr_order;
    int d;
    int first_bic_pass;
+   int fit_nw;
    int in_range;
    int j;
    int k_parameters;
@@ -260,6 +265,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Calculate the total number of pixels in the supplied array, and find
    the number of used dimensions. */
+   ndim = 1;
    nel = 1;
    for( j = 0; j < NDF__MXDIM; j++ ){
       nel *= DIMS[ j ];
@@ -394,21 +400,21 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Now we have the running sums for each fit, we can do the fits. Calculate
    the number of matrix solutions/fits to be done by each thread. */
-      if ( nfit > nw ) {
-         step = nfit/nw;
+      fit_nw = ( nfit < (size_t)nw ) ? (int)nfit : nw;
+      if ( nfit > (size_t)fit_nw ) {
+         step = nfit / fit_nw;
       } else {
          step = 1;
-         nw = nfit;
       }
 
 /* Store the index of the first and last fit to be done by the worker
    thread in each structure. The last worker picks up any remaining fits
    left over by the integer division used to calculate "step". Also store
    some other required constant values in each structure. */
-      for ( iw = 0; iw < nw; iw++ ) {
+      for ( iw = 0; iw < fit_nw; iw++ ) {
          pdata = job_data + iw;
-         pdata->p1 = iw*step;
-         if ( iw < nw - 1 ) {
+         pdata->p1 = iw * step;
+         if ( iw < fit_nw - 1 ) {
             pdata->p2 = pdata->p1 + step - 1;
          } else {
             pdata->p2 = nfit - 1;
@@ -422,6 +428,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 /* Copy other required properties for the matrix logic. */
          pdata->axis = *AXIS - 1;
          pdata->dims = DIMS;
+         pdata->ndim = ndim;
          pdata->nrange = *NRANGE;
          pdata->ranges = RANGES;
 
@@ -476,7 +483,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Verify if the current pixel co-ordinate falls inside any of the user-defined
    or automatically determined range windows along the trend axis. */
-               in_range = 0;
+               in_range = ( *NRANGE <= 0 ) ? 1 : 0;
                for ( j = 0; j < *NRANGE; j += 2 ) {
                   if ( axis_coord >= RANGES[ j ] && axis_coord <= RANGES[ j + 1 ] ) {
                      in_range = 1;
@@ -495,7 +502,7 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
                      x_val = (double)axis_coord;
                      x_pow = 1.0;
 
-/* Sum the polynomial contributions: fit_val = Sum( c_m * x^m )
+/* Sum the polynomial contributions: fit_val = Sum( c_m * x^m ).
    Multiply the calculated coefficient by the current co-ordinate power. */
                      for ( coeff_idx = 0; coeff_idx <= curr_order; coeff_idx++ ) {
 
@@ -564,6 +571,13 @@ F77_SUBROUTINE(kps1_lft<TLC>)( INTEGER_ARRAY(ORDER), INTEGER(AXIS), INTEGER(NRAN
 
 /* Commit the winning coefficient securely to the backup track. */
                      BESTBS[ target_offset ] = BS[ source_offset ];
+                  }
+
+/* Zero any remaining higher-order coefficients up to max_order so stale
+   values from a previous higher-order champion do not corrupt the fit. */
+                  for ( coeff_idx = curr_order + 1; coeff_idx <= max_order; coeff_idx++ ) {
+                     size_t target_offset = fit_idx * ( max_order + 1 ) + coeff_idx;
+                     BESTBS[ target_offset ] = 0.0;
                   }
 
 /* If the user requested an order-map output file, record the winning complexity.
