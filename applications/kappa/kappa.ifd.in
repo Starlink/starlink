@@ -14367,6 +14367,7 @@ iraf! {
          parameter fitorders {
             type 'NDF'
             access WRITE
+            vpath DEFAULT
             default !
             prompt {Output NDF to store the chosen polynomial orders}
             help {Supply a filename to save a collapsed NDF map of winning orders.}
