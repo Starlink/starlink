@@ -48,7 +48,7 @@
 *     specified.
 
 *  Copyright:
-*     Copyright (C) 2007, 2008, 2016, 2018 Science & Technology
+*     Copyright (C) 2007, 2008, 2016, 2018, 2026 Science & Technology
 *     Facilities Council.
 *     All Rights Reserved.
 
@@ -86,6 +86,11 @@
 *     2018 November 14 (MJC):
 *        Replace a call to KPG1_HSTAx with the accurate and robust
 *        KPG_STOSx.
+*     2026 October 30 (MJC):
+*        Call the legacy version of KPS1_LFTx.
+*     2026 November 23 (MJC):
+*        Update KPS1_LFTx calls for the two-element ORDER array and
+*        SAVORD/BESTBS/WINORD arguments.
 *     {enter_further_changes_here}
 
 *-
@@ -180,6 +185,7 @@
       INTEGER*8 NREPLO           ! Number of low residuals rejected
       INTEGER*8 ODIMS( NDF__MXDIM ) ! Base-array dimensions
       INTEGER*8 OFFSET( NDF__MXDIM ) ! Paste origin offsets
+      INTEGER ORDERS( 2 )        ! Order range required by KPS1_LFTx
       REAL PERCNT( 4 )           ! Quartile and +/-2-sigma percentiles
       INTEGER PERMBA( NDF__MXDIM ) ! Backward-permutation indices
       INTEGER PERMFO( NDF__MXDIM ) ! Forward-permutation indices
@@ -276,11 +282,14 @@
       IF ( STATUS .NE. SAI__OK ) GO TO 999
       TBAD = BAD
 
+      ORDERS( 1 ) = ORDER
+      ORDERS( 2 ) = ORDER
+
       DO J = 1, NCLIP
 
 *  Fit a linear slope to all the data.
-         CALL KPS1_LFT<T>( ORDER, DTAXIS, MAXRNG, RANGES, .FALSE.,
-     :                     ARRAY, .FALSE., ARRAY, DIMS, ARRAY,
+         CALL KPS1_LFT<T>( ORDERS, DTAXIS, MAXRNG, RANGES, .FALSE.,
+     :                     ARRAY, .FALSE., ARRAY, DIMS, .FALSE., ARRAY,
      :                     %VAL( CNF_PVAL( IPAS ) ),
      :                     %VAL( CNF_PVAL( IPBS ) ),
      :                     %VAL( CNF_PVAL( IPWRK1 ) ),

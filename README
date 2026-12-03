@@ -609,6 +609,22 @@ Rocky Linux 8:
    expat-devel
    libjpeg-turbo-devel
 
+Rocky Linux 9: (as Rocky 8 plus)
+   config-manager --set-enabled crb
+   cmake
+   fontconfig-devel
+   freetype-devel
+   libicu50
+   libnsl
+   libnsl2-devel
+   libpng15
+   libXft
+   libXft-devel
+   libXt-devel
+   mesa-libGL-devel
+   mesa-libGLU-devel
+   texlive-siuntix
+
 macOS:
     XCode
     XCode commandline tools
