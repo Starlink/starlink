@@ -347,7 +347,7 @@
 *  be done just once per order.
          DO LB = 1, NRANGE, 2
             DO L = RANGES( LB ), RANGES( LB + 1 )
-               X = DBLE( I( AXIS ) - 1 ) * SCALE + OFFSET
+               X = DBLE( L - 1 ) * SCALE + OFFSET
 
                DO K = 1, CORDER + 1
                   DO J = K, CORDER + 1
@@ -395,7 +395,7 @@
                                  TVAL = DATS( IP1 )
                                  DVAL = NUM_<T>TOD( TVAL )
 
-*  Normalise the co=ordinates to avoid using large values i=that could
+*  Normalise the co-ordinates to avoid using large values that could
 *  lead to ill-conditioned Vandermonde matrices.
                                  X = DBLE( I( AXIS ) - 1 ) * SCALE + OFFSET
 
