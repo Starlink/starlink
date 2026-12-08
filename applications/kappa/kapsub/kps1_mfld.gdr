@@ -156,6 +156,7 @@
       INTEGER IMAX( 1 )          ! Vector index of max. pixel
       INTEGER IMIN( 1 )          ! Vector index of min. pixel
       INTEGER IPAS               ! Pointer to workspace for A matrix
+      INTEGER IPBEST             ! Pointer to best coefficients
       INTEGER IPBS               ! Pointer to coefficients
       INTEGER IPLINE             ! Pointer to a single detrend line
       INTEGER IPMASK             ! Pointer to a single masked line
@@ -163,6 +164,7 @@
       INTEGER IPPRES             ! Pointer to permuted residuals array
       INTEGER IPRES              ! Pointer to residuals
       INTEGER IPRLIN             ! Pointer to a single line of residuals
+      INTEGER IPWINO             ! Pointer to winning orders
       INTEGER IPWORK             ! Pointer to work array
       INTEGER IPWRK1             ! Pointer to workspace
       INTEGER IPWRK2             ! Pointer to workspace
@@ -202,6 +204,7 @@
       INTEGER*8 UBNDL( 1 )       ! Upper bound of a line section
       REAL UPECNT( 4 )           ! Used percentiles
       LOGICAL USEMOD             ! Use the mode for clipping?
+      INTEGER*8 WORKEL           ! Number of elements in some workspaces
 
 *  Internal References:
       INCLUDE 'NUM_DEC_CVT'      ! NUM declarations for conversions
@@ -261,13 +264,14 @@
       RANGES( 2 ) = DIMS( DTAXIS )
 
 *  Obtain the workspace for the fits.
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ) * ( ORDER + 1 ),
-     :                 '_DOUBLE', IPAS, STATUS )
-
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_DOUBLE', IPBS, STATUS )
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_DOUBLE', IPWRK1, STATUS )
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_INTEGER', IPWRK2,
-     :                 STATUS )
+      WORKEL = AREA * ( ORDER + 1 )
+      CALL PSX_CALLOC8( WORKEL * ( ORDER + 1 ), '_DOUBLE', IPAS,
+     :                  STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPBS, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPBEST, STATUS )
+      CALL PSX_CALLOC8( AREA, '_INTEGER', IPWINO, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPWRK1, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_INTEGER', IPWRK2, STATUS )
 
 *  Get some workspace for the subtracted array and a permuted version of
 *  it and the output array, a copy of the original data with rejected
@@ -292,6 +296,8 @@
      :                     ARRAY, .FALSE., ARRAY, DIMS, .FALSE., ARRAY,
      :                     %VAL( CNF_PVAL( IPAS ) ),
      :                     %VAL( CNF_PVAL( IPBS ) ),
+     :                     %VAL( CNF_PVAL( IPBEST ) ),
+     :                     %VAL( CNF_PVAL( IPWINO ) ),
      :                     %VAL( CNF_PVAL( IPWRK1 ) ),
      :                     %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
 
@@ -539,6 +545,8 @@
       CALL PSX_FREE( IPRES, STATUS )
       CALL PSX_FREE( IPWRK2, STATUS )
       CALL PSX_FREE( IPWRK1, STATUS )
+      CALL PSX_FREE( IPWINO, STATUS )
+      CALL PSX_FREE( IPBEST, STATUS )
       CALL PSX_FREE( IPBS, STATUS )
       CALL PSX_FREE( IPAS, STATUS )
 

@@ -119,6 +119,7 @@
 
 *  Local Variables:
       DOUBLE PRECISION AS( OP1 * OP1  ) ! Workspace
+      DOUBLE PRECISION BESTBS( OP1 ) ! Best coefficients
       DOUBLE PRECISION COEFF( OP1 ) ! Polynomial coefficients
       INTEGER*8 DIMS( NDF__MXDIM ) ! Dimensions of input array
       DOUBLE PRECISION DMAX      ! Max. value of pixels in array
@@ -150,6 +151,7 @@
       DOUBLE PRECISION STDEVC    ! Std. devn. of pixels after clipping
       DOUBLE PRECISION SUM       ! Sum of pixels in array
       DOUBLE PRECISION SUMC      ! Sum of pixels after clipping
+      INTEGER WINORD( 1 )        ! Winning order (1 by definition)
       DOUBLE PRECISION WORK1( OP1 ) ! Workspace
       INTEGER WORK2( OP1 )       ! Workspace
 
@@ -185,7 +187,8 @@
 *  Fit a linear slope to all the data.
          CALL KPS1_LFT<T>( ORDERS, AXIS, MAXRNG, RANGES, .FALSE., ARRAY,
      :                     .FALSE., ARRAY, DIMS, .FALSE., ARRAY, AS,
-     :                     COEFF, WORK1, WORK2, STATUS )
+     :                     COEFF, BESTBS, WINORD, WORK1, WORK2,
+     :                     STATUS )
 
 *  Copy the flagged (or the initial unflagged array on the first pass)
 *  array to what will become the subtracted-fit array.
