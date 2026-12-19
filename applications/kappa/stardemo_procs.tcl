@@ -955,16 +955,8 @@ proc HelpArea {} {
    if { $HAREA } {
       if { $F4 == "" } {
 
-# Find the pixel size of the font. Use 10 if the font string cannot be
-# parsed.
-         if { ![regexp {^-[^-]*-[^-]*-[^-]*-[^-]*-[^-]*-[^-]*-([^-]+)} $HLP_FONT \
-                match pixsize] } { set pixsize 10 }
-
-# Find the pixels in 2 characters.
-         if { [scan $pixsize %d pxsiz] == 0 } {
-            set pxsiz 14
-         }
-         set height [expr 2 * $pxsiz]
+# Make the help area two lines of help text high.
+         set height [expr 2 * [font metrics $HLP_FONT -linespace]]
 
 # Create the frame to enclose the help text.
          set F4 [frame $TOP.help -relief groove -bd 2]
@@ -1763,30 +1755,22 @@ proc SelectFont {font} {
 #     SelectFont
 
 #  Purpose:
-#     Pick a nice font matching the supplied font pattern.
+#     Create a Tk font matching the supplied X font pattern.
 
 #  Language:
 #     TCL
 
 #  Arguments:
 #     font
-#        A font pattern suitable for use with xlsfont.
+#        An X logical font description pattern, of which the family,
+#        weight, slant, and pixel size fields are used.
 
 #  Returned Value:
-#     A specific font matching the the supplied pattern. The first
-#     matching font returned by xlsfonts is used, with the proviso that
-#     font families are searched in the following order:
-#        helvetica
-#        lucida
-#        fixed
-#        clean
-#        courier
-#        times
-#        charter
-#        new century schoolbook
-#
-#     A null string is returned if no matching font can be found belonging
-#     to any of these families.
+#     The name of a Tk font with the family, weight, slant and pixel
+#     size given in the pattern.  If the pattern does not give a
+#     family, helvetica is used.  Tk substitutes the closest available
+#     font for a family that is not installed.  The same pattern
+#     always returns the same font.
 
 #  Copyright:
 #     Copyright (C) 2006 Particle Physics & Astronomy Research Council.
@@ -1819,39 +1803,42 @@ proc SelectFont {font} {
 
 #-
 
-# Initialise the returned font.
-   set rfont ""
+   global STARDEMO_FONTS
 
-# Run xlsfonts to get a list of all matching fonts.
-   if { ![catch "exec  xlsfonts -fn \"$font\"" fonts] } {
-
-# Check each acceptable font family...
-      foreach n [list helvetica lucida fixed clean courier times charter "new century schoolbook"] {
-
-# Find the index of the first matching font in the current family. If
-# found, get the full font name and leave the loop.
-         set i 0
-         while { $i > -1 } {
-            set i [lsearch -regexp $fonts "^-\[^-\]+-$n" ]
-            set rfont [lindex $fonts $i]
-            if { ![catch "button .test -font $rfont"] } {
-               destroy .test
-               break
-            } {
-               set rfont ""
-               set fonts [lreplace $fonts $i $i]
-            }
-         }
-         if { $rfont != "" } { break }
-      }
-
-# If the xlsfonts command failed display the message.
-   } {
-      Message "An error occurred using xlsfonts to list fonts...\n $fonts"
+   if { [info exists STARDEMO_FONTS($font)] } {
+      return $STARDEMO_FONTS($font)
    }
 
-# Return the font.
-   return $rfont
+# The fields of the pattern are foundry, family, weight, slant,
+# setwidth, style and pixel size, each preceded by "-".
+   set fields [split $font "-"]
+   set family [lindex $fields 2]
+   set weight [lindex $fields 3]
+   set slant [lindex $fields 4]
+   set pixels [lindex $fields 7]
+
+   if { $family == "" || $family == "*" } {
+      set family helvetica
+   }
+   set opts [list -family $family]
+   if { $weight == "bold" } {
+      lappend opts -weight bold
+   } {
+      lappend opts -weight normal
+   }
+   if { $slant == "i" || $slant == "o" } {
+      lappend opts -slant italic
+   } {
+      lappend opts -slant roman
+   }
+
+# A negative size is in pixels.
+   if { [string is integer -strict $pixels] } {
+      lappend opts -size [expr {-$pixels}]
+   }
+
+   set STARDEMO_FONTS($font) [font create {*}$opts]
+   return $STARDEMO_FONTS($font)
 }
 
 proc Seq {com delay id count} {
