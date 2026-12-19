@@ -314,10 +314,7 @@ if (status != 0)
 /*	Report on elapsed and processor time.	*/
 
 void
-report (file,count)
-FILE *file;
-int count;
-
+report( FILE *file, int count )
 {
 
 int cpu;

@@ -141,7 +141,7 @@ int siglen(char string[]);
 #define ODD(i) ((i)&1 == 1)
 
 int
-main (argc,argv)
+main( int argc, char *argv[] )
 
 /*
  *  The single argument is the name of the noticeboard item, which has the form
@@ -150,9 +150,6 @@ main (argc,argv)
  *  items are given then the structure is traced down to the specified point
  *  before being listed. If the parameter is not given then it is prompted for.
  */
-
-int		argc;
-char		*argv[];
 {
    char		item[81];
    char		file[81];
@@ -250,7 +247,7 @@ char		*argv[];
 }
 
 void
-parse (item,file,name,path,np)
+parse( char item[], char file[], char name[], char *path[], int *np )
 
 /*+ PARSE
  *
@@ -258,12 +255,6 @@ parse (item,file,name,path,np)
  *  path to starting point. Return number of levels in path that do NOT
  *  contain any wild cards.
  */
-
-char		item[];
-char		file[];
-char		name[];
-char		*path[];
-int		*np;
 {
    int		i;
    int		dlen;
@@ -312,16 +303,12 @@ int		*np;
 }
 
 void
-list (level,patt,id)
+list( int level, char *patt[], int id )
 
 /*+ LIST
  *
  *  Output details of noticeboard subtree starting at item pointed to by ID
  */
-
-int		level;
-char		*patt[];
-int		id;
 {
    int		done;
    int		item;
@@ -353,7 +340,7 @@ int		id;
 }
 
 void
-output (level,patt,id,done)
+output( int level, char *patt, int id, int *done )
 
 /*+ OUTPUT
  *
@@ -362,11 +349,6 @@ output (level,patt,id,done)
  *  match it
 
  */
-
-int		level;
-char		*patt;
-int		id;
-int		*done;
 {
    int		i;
    int		status;
@@ -391,16 +373,13 @@ int		*done;
 }
 
 int
-match (word,patt)
+match( char *word, char *patt )
 
 /*+ MATCH
  *
  *  Determine whether a word matches a pattern containing VMS-style wild-card
  *  characters
  */
-
-char		*word;
-char		*patt;
 {
    int		match;
    int		perc;
@@ -438,15 +417,12 @@ char		*patt;
 }
 
 void
-output_type (id,type)
+output_type( int id, char type[] )
 
 /*+ OUTPUT_TYPE
  *
  *  Output type of item pointed to by ID, followed by a tab
  */
-
-int		id;
-char		type[];
 {
    int		status;
 
@@ -458,20 +434,18 @@ char		type[];
 }
 
 void
-output_name (name)
+output_name( char name[] )
 
 /*+ OUTPUT_NAME
  *
  *  Output name of item
  */
-
-char		name[];
 {
    printf ("%s",name);
 }
 
 void
-output_shape (id)
+output_shape( int id )
 
 /*+ OUTPUT_SHAPE
  *
@@ -481,10 +455,8 @@ output_shape (id)
  *  form "(children)". Then in all cases output a tab
  */
 
-int		id;
 
 #define MAXDIMS 10
-
 {
    int		actdims;
    int	     	i;
@@ -522,7 +494,7 @@ int		id;
 }
 
 void
-output_value (type,id)
+output_value( char type[], int id )
 
 /*+ OUTPUT_VALUE
  *
@@ -534,11 +506,8 @@ output_value (type,id)
  *  in appropriate format.
  */
 
-char		type[];
-int		id;
 
 #define MAXBYTES 132
-
 {
    int		actbytes;
    int		modified;
@@ -640,7 +609,7 @@ int		id;
 }
 
 void
-modify_type (type,actbytes,tmod)
+modify_type( char type [], int actbytes, char tmod[] )
 
 /*+ MODIFY_TYPE
  *
@@ -650,10 +619,6 @@ modify_type (type,actbytes,tmod)
  *  number of bytes in the apparent type (eg, if type is _INTEGER but number of
  *  bytes is 1, change _INTEGER to _BYTE).
  */
-
-char	type [];
-int	actbytes;
-char	tmod[];
 {
    if (strncmp(type, "LONG", 4) == 0 ||
        strncmp(type, "INT",3) == 0)
@@ -689,14 +654,12 @@ char	tmod[];
       strcpy (tmod,type);
 }
 
-int siglen (string)
+int siglen( char string[] )
 
 /*+ SIGLEN
  *
  *  Calculate and return the significant length of a string
  */
-
-char	string[];
 {
    int	i;
 

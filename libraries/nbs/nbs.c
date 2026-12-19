@@ -4267,7 +4267,8 @@ int NBS_INC_MODIFIED ( R_INTEGER(id), W_INTEGER(status) )
 
 *-
 */
-int NBS_PUT_TRIGGER ( R_INTEGER(id), int (*trigger)(), W_INTEGER(status) )
+int NBS_PUT_TRIGGER ( R_INTEGER(id), int (*trigger)( int_id, int * ),
+                      W_INTEGER(status) )
 {
   GENPTR_INTEGER(id)
   GENPTR_INTEGER(status)
