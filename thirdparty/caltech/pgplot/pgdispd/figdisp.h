@@ -306,4 +306,32 @@ struct resource {
 	int initwrap;	/* The initial LUT wrap factor */
 };
 
+/* Functions shared between the pgdisp source files */
+void cleanup( void );
+void exposelgwin( XExposeEvent event );
+int pggcurs( short *buf );
+int bmgcurs( short *buf );
+int pgcursor( XEvent event );
+int bmcursor( XEvent event );
+void pgscurs( int x, int y );
+void bmscurs( int x, int y );
+void clearcurs( void );
+int getcolors( int vistype, Visual **visual, Colormap *cmap, unsigned long *pix, int maxcolors, int mincolors, int *depth, int maxdepth, int mindepth );
+int getdata( XSelectionEvent event, short *rbuf, int *rbuflen, Window srcwin, int *selset );
+int getvisuals( void );
+int handlexevent( XEvent event, int *go_on );
+void initlgluts( void );
+int initlgwin( void );
+int initlock( void );
+void initwmattr( struct wininfo wininf, char *wname, char *iname, struct geometry *geom );
+int mainloop( void );
+int proccom( unsigned short *buf, int len, unsigned short *retbuf, int *retbuflen );
+void parsedisp( int *argc, char **argv );
+void mergeops( void );
+void extractops( void );
+void resizelgwin( XConfigureEvent event );
+void returnbuf( short *msg, int len, Window destwin );
+void updatelgtitle( int x, int y );
+int waitevent( void );
+
 #endif /* INC_FIGDISP_H */

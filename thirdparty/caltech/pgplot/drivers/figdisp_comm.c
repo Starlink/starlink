@@ -14,6 +14,7 @@
 
 /* The program include files */
 #include "commands.h"
+#include "figdisp_comm.h"
 
 /* The system include files */
 #include <stdio.h>
@@ -65,9 +66,7 @@ unsigned short netshort;
 /* The xerrorhandler routine handles an X error.  All it does is set the */
 /* xerror flag to true, reset fd_dispopen. , and print an error message. */
 
-static int xerrorhandler (disp, err)
-Display *disp;
-XErrorEvent *err;
+static int xerrorhandler( Display *disp, XErrorEvent *err )
 {
 	xerror = 1;
 	fd_dispopen = 0;
@@ -85,16 +84,17 @@ XErrorEvent *err;
 /* 13-Sep-1991	SNS/CIT	Now uses "global" display, window, and incratom */
 /* 23-Sep-1992	SNS/CIT	Now converts the buffer to network order as needed. */
 
-void figdisp_sendcommand(buffer,len)
-short *buffer;		/* the command buffer */
-int len;		/* number of shorts in the command buffer */
+void figdisp_sendcommand(
+   short *buffer,                        /* the command buffer */
+   int len                               /* number of shorts in the command buffer */
+)
 {
 	XEvent event;	/* the received event */
 	XEvent sendevent;	/* the outgoing event */
 
 	int itmp;	/* a temporary integer */
 
-	void figdisp_convbufout();
+	void figdisp_convbufout( unsigned short *buf, int len );
 
 	if (!fd_dispopen) return;
 	/* convert the buffer to network byte order */
@@ -134,8 +134,9 @@ int len;		/* number of shorts in the command buffer */
 /* 13-Sep-1991	SNS/CIT Now uses "global" display, window, and selatom */
 /* 24-Sep-1992	SNS/CIT	Now converts the buffer back from network byte order. */
 
-short *figdisp_getresponse(len)
-int *len;		/* the number of shorts in the response */
+short *figdisp_getresponse(
+   int *len                              /* the number of shorts in the response */
+)
 {
 	XEvent event;	/* for the X events */
 	short *retval;	/* the return value */
@@ -144,7 +145,7 @@ int *len;		/* the number of shorts in the response */
 	unsigned long bytesleft;	/* the number of bytes left */
 	unsigned long nitems;	/* number of items in value */
 
-	void figdisp_convbufin();
+	void figdisp_convbufin( unsigned short *buf, int len );
 
 	while(fd_dispopen && !xerror)
 	{
@@ -236,9 +237,10 @@ void figdisp_closecomm()
 /* Modification History: */
 /* 14-Feb-1992	SNS/CIT	Now includes support for multiple devices */
 
-int figdisp_opencomm(maxbuf,dev)
-int maxbuf;
-int dev;	/* The figdisp display to open */
+int figdisp_opencomm(
+   int maxbuf,
+   int dev                               /* The figdisp display to open */
+)
 {
 	XEvent event;		/* the received event */
 	XEvent sendevent;	/* the outgoing event */
@@ -393,9 +395,10 @@ int figdisp_maxbuflen()
 /* Sam Southard, Jr. */
 /* Created: 23-Sep-1992 */
 
-void figdisp_convbufout(buf, len)
-unsigned short *buf;	/* The command buffer to convert */
-int len;		/* The number of shorts in the command buffer. */
+void figdisp_convbufout(
+   unsigned short *buf,                  /* The command buffer to convert */
+   int len                               /* The number of shorts in the command buffer. */
+)
 {
 	unsigned short testshort=0x1234;
 	unsigned short realcom;
@@ -780,9 +783,10 @@ int len;		/* The number of shorts in the command buffer. */
 /* Sam Southard, Jr. */
 /* Created: 23-Sep-1992 */
 
-void figdisp_convbufin(buf, len)
-unsigned short *buf;	/* The command buffer to convert */
-int len;		/* The number of shorts in the command buffer. */
+void figdisp_convbufin(
+   unsigned short *buf,                  /* The command buffer to convert */
+   int len                               /* The number of shorts in the command buffer. */
+)
 {
 	unsigned short testshort=0x1234;
 	unsigned short realcom;
