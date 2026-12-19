@@ -1027,7 +1027,7 @@ F77_SUBROUTINE(ccg1_cend)(
          double zoom;
          Ndf1 *ndf1;
          AstMapping *map;
-         const F77_LOGICAL_TYPE true = F77_TRUE;
+         const F77_LOGICAL_TYPE trueval = F77_TRUE;
 
 /* Check syntax. */
          if ( objc != 6 ) {
@@ -1098,7 +1098,7 @@ F77_SUBROUTINE(ccg1_cend)(
                                DOUBLE_ARG(&gxc), DOUBLE_ARG(&gyc), \
                                Xcnftype##_ARG(ndf1->data), \
                                INTEGER_ARG(&xdim), INTEGER_ARG(&ydim), \
-                               INTEGER_ARG(&ssize), LOGICAL_ARG(&true), \
+                               INTEGER_ARG(&ssize), LOGICAL_ARG(&trueval), \
                                DOUBLE_ARG(&maxshift), \
                                INTEGER_ARG(&maxit), DOUBLE_ARG(&toler), \
                                DOUBLE_ARG(&gxacc), DOUBLE_ARG(&gyacc), \
