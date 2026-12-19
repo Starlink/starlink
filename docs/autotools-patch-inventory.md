@@ -259,5 +259,9 @@ Questions raised while committing the macOS build work (`macos-build-wip`), to s
   The startup scripts add the usual places to `DYLD_FALLBACK_LIBRARY_PATH`; shipping the X11 client libraries in the distribution with `@rpath` names would remove the dependence on the user's installation.
   Mesa's libGL has no run path to X11 and a bare install name (`libGL.1.dylib`), which is a Mesa build fix.
   The longer-term aim on macOS is a build that does not need X11 at all.
+- Link order: when a conda environment's `LDFLAGS` put its `lib` ahead of the Starlink prefix, conda's copies of libraries Starlink also builds (Tcl, Tk, xerces-c) are linked instead of Starlink's.
+  skycat's `librtd` was linked against conda's Tk, which lacks Starlink's `getTkImageType`, and gaiavo picked up an older conda libxerces-c.
+  The Starlink prefix's `lib` must come first in the link line; the macOS build currently uses Homebrew compilers without conda.
+  The uncommitted `__APPLE__` switch-off of RTD PostScript output in skycat's `tkCanvasPsImage.c` covered for this and is not needed with Starlink's Tk.
 
 ## Stage-4 results
