@@ -102,6 +102,8 @@ static size_t *offset_list = NULL;
 
 static int Register( void * );
 static size_t Unregister( void * );
+static unsigned int FindSlot( void *, size_t * );
+static size_t UnregisterSlot( unsigned int );
 static void *Malloc( size_t, int );
 void *F77_EXTERNAL_NAME(cnf_pval)( POINTER(FPTR) );
 TRAIL_TYPE F77_EXTERNAL_NAME(cnf_cval)( INTEGER(FINT) );
@@ -503,24 +505,40 @@ void *cnfRealloc( void * pntr, size_t size ) {
 *-
 */
 
-  int    reg;  /* Error status from pointer registration */
-  void * p;    /* Temp pointer */
-  void * temp; /* Local copy of pointer from realloc */
+  int    reg;          /* Error status from pointer registration */
+  void * p;            /* Temp pointer */
+  void * temp;         /* Returned (possibly offset) pointer */
+  void * temp_base;    /* Base pointer returned by realloc */
+  void * old_base;     /* Base pointer corresponding to pntr */
+  size_t offset;       /* Registration offset for pntr */
+  unsigned int slot;   /* Registry slot index (+1), or zero if absent */
 
-  /* Try to resize */
-  temp = starRealloc( pntr, size );
+  /* Determine any registration offset. Registered pointers may be offset
+     from the true allocation base to satisfy Fortran pointer uniqueness. */
+  slot = FindSlot( pntr, &offset );
+  old_base = ( pntr && offset ) ? (void *)( (char *) pntr - offset ) : pntr;
+
+  /* Reallocate the real base pointer, preserving the offset reservation. */
+  temp_base = starRealloc( old_base, size + offset );
+  if ( temp_base == NULL ) return NULL;
+  temp = (void *)( (char *) temp_base + offset );
 
 /* If a pointer to new memory was returned, then un-register the old        */
 /* pointer (if not NULL).                                                   */
 
-   if ( ( temp != pntr ) && ( pntr != NULL ) ) cnfUregp( pntr );
+   if ( ( temp != pntr ) && ( pntr != NULL ) && slot ) {
+      (void) UnregisterSlot( slot - 1 );
+   }
 
 /* If a pointer to new memory was returned, attempt to register the new     */
 /* pointer (if not NULL).                                                   */
 
    if ( ( temp != pntr ) && ( temp != NULL ) )
    {
-      reg = cnfRegp( temp );
+      reg = Register( temp );
+      if ( reg > 0 && slot ) {
+         offset_list[ reg - 1 ] = offset;
+      }
 
 /* If it could not be registered, then attempt to allocate some new memory  */
 /* with a registered pointer associated with it.                            */
@@ -535,7 +553,7 @@ void *cnfRealloc( void * pntr, size_t size ) {
          if ( p )
          {
             memcpy( p, temp, size );
-            starFree( temp );
+            starFree( temp_base );
             temp = p;
          }
          else
@@ -543,7 +561,7 @@ void *cnfRealloc( void * pntr, size_t size ) {
 /* If no registered memory was available, free the unregistered memory and  */
 /* set the returned pointer to NULL.                                        */
          {
-            starFree( temp );
+            starFree( temp_base );
             temp = NULL;
          }
       }
@@ -553,12 +571,36 @@ void *cnfRealloc( void * pntr, size_t size ) {
 
       else if ( reg < 0 )
       {
-         starFree( temp );
+         starFree( temp_base );
          temp = NULL;
       }
    }
 
    return temp;
+}
+
+static unsigned int FindSlot( void *ptr, size_t *offset ) {
+/*
+*  Name:
+*     FindSlot
+*
+*  Purpose:
+*     Find a pointer in the CNF registry and return its slot and offset.
+*
+*  Description:
+*     Searches the CNF pointer registry for the supplied pointer.
+*     Returns one plus the slot index if found, or zero if absent.
+*     If "offset" is non-NULL, the currently registered offset is returned.
+*/
+   unsigned int i;
+   if ( offset ) *offset = (size_t) 0;
+   for ( i = 0; i < pointer_count; i++ ) {
+      if ( pointer_list[ i ] && ( pointer_list[ i ] == ptr ) ) {
+         if ( offset ) *offset = offset_list[ i ];
+         return i + 1;
+      }
+   }
+   return 0;
 }
 
 void *F77_EXTERNAL_NAME(cnf_pval)( POINTER(FPTR) ) {
@@ -1001,34 +1043,29 @@ static size_t Unregister( void *ptr ) {
 *     not previously been registered for use from both C and Fortran.
 */
 
-/* Local Variables: */
-   unsigned int i;               /* Loop counter for searching pointer list */
-   size_t result = (size_t) 0;   /* Result value to return */
+   unsigned int slot = FindSlot( ptr, NULL );
+   return slot ? UnregisterSlot( slot - 1 ) : (size_t) 0;
+}
 
-/* Search the pointer list for an entry whose C pointer matches the
-   one supplied. */
-   for ( i = 0; i < pointer_count; i++ ) {
-      if ( pointer_list[ i ] && ( ptr == pointer_list[ i ] ) ) {
+static size_t UnregisterSlot( unsigned int i ) {
+/*
+*  Name:
+*     UnregisterSlot
+*
+*  Purpose:
+*     Remove a pointer registry entry by slot index.
+*/
+   size_t result = offset_list[ i ];
+   pointer_list[ i ] = NULL;
+   offset_list[ i ] = (size_t) 0;
 
-/* If found, extract the pointer offset and clear the list entry. */
-         result = offset_list[ i ];
-         pointer_list[ i ] = NULL;
-         offset_list[ i ] = (size_t) 0;
-
-/* Decrement the count of registered pointers. If this reaches zero,
-   then reset the pointer list counts and free the associated
-   memory. */
-         if ( !--registered_pointers ) {
-            pointer_max = 0;
-            pointer_count = 0;
-            starFree( pointer_list ); pointer_list = NULL;
-            starFree( offset_list ); offset_list = NULL;
-         }
-         break;
-      }
+   if ( !--registered_pointers ) {
+      pointer_max = 0;
+      pointer_count = 0;
+      starFree( pointer_list ); pointer_list = NULL;
+      starFree( offset_list ); offset_list = NULL;
    }
 
-/* Return the result. */
    return result;
 }
 
