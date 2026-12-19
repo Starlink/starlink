@@ -196,7 +196,7 @@ if test $? -ne 0; then
 fi
 
 # We invoke autoconf below, so must make sure it's on the path,
-# and this directory must be on the path before bootstrapping the 
+# and this directory must be on the path before bootstrapping the
 # buildsupport directories below
 PATH=$BUILDSUPPORT_PREFIX/bin:$PATH
 
@@ -205,7 +205,7 @@ PATH=$BUILDSUPPORT_PREFIX/bin:$PATH
 # Make sure that componentinfo.dtd exists.
 # Link to the uninstalled version of the file.
 # (we just have to hope that `ln -s' works on this platform...).
-test -f componentinfo.dtd || 
+test -f componentinfo.dtd ||
     echorun ln -s buildsupport/starconf/componentinfo.dtd componentinfo.dtd
 
 # Create the $STARCONF_DEFAULT_PREFIX/bin directory if we can, but
