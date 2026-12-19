@@ -7,7 +7,7 @@ lib_LTLIBRARIES = libsgs.la
 libsgs_la_SOURCES = $(F_ROUTINES) $(include_MESSAGES) \
 	$(PRIVATE_INCLUDES)
 
-libsgs_la_LIBADD = `gns_link`
+libsgs_la_LIBADD = `gns_link` `ems_link` `chr_link` `gks_link`
 
 include_MESSAGES = SGS_ERR
 
