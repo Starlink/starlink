@@ -410,7 +410,6 @@ int IILRLT_C ( int display, int lutn, int lutstart, int lutlen,
 int      i;
 int      iilerr;
 
-float    icol1();
 
 LUT_DATA   *lut;
 

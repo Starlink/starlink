@@ -2797,7 +2797,7 @@ return;
 
 /******************************************************************************/
 
-Colormap ColormapOfWindow (display)
+Colormap ColormapOfWindow( int display )
 
 /*
 *+
@@ -2825,7 +2825,6 @@ Colormap ColormapOfWindow (display)
 */
 
 /* Arguments Given */
-int  display;
 {
 
 /* Local Variables */
@@ -2844,7 +2843,7 @@ return winatt.colormap;
 
 /******************************************************************************/
 
-Visual *VisualOfWindow (display)
+Visual *VisualOfWindow( int display )
 
 /*
 *+
@@ -2872,7 +2871,6 @@ Visual *VisualOfWindow (display)
 */
 
 /* Arguments Given */
-int  display;
 {
 
 /* Local Variables */
