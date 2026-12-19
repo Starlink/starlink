@@ -5,13 +5,17 @@ The design is in `docs/superpowers/specs/2026-12-18-autotools-rebase-design.md`.
 
 The old forks are `github.com/Starlink/<tool>`, checked out at `thirdparty/fsf/autotools/<tool>/<tool>`.
 Their `vendor` branches are imports of release tarballs.
-The rebuilt repositories are `thirdparty/fsf/autotools/<tool>/<tool>-gnu`, cloned from `https://git.savannah.gnu.org/git/<tool>.git`, with the old fork available as remote `starlink-old` (`starlink-old/vendor` and `starlink-old/fork-tip`).
+The same repositories now also hold the rebuilt patch series.
+In autoconf and automake, `gnu/master` tracks `master` of `https://git.savannah.gnu.org/git/<tool>.git` (remote `savannah`, fetched without tags), and the GNU release tags used are kept as `gnu/v<version>` so that they do not clash with the vendor tags.
+`starlink/fsf-<old>` and `starlink/local-<old>` replay the old fork on the old GNU release (stage 2); `starlink/fsf` and `starlink/local` sit on the target release (stage 3).
+`master` is the build branch: it merges the vendor import of the target release, applies the `starlink/local` commits, and commits the regenerated files, as described in each `README.Starlink`.
+The old fork tip is the first parent of that vendor merge, and the old vendor import is the vendor tag of the old release.
 
 Net diffs are produced with:
 
 ```sh
 buildsupport/misc/fork-netdiff --exclude-from thirdparty/fsf/autotools/fork-netdiff.exclude \
-    thirdparty/fsf/autotools/<tool>/<tool>-gnu starlink-old/vendor starlink-old/fork-tip
+    thirdparty/fsf/autotools/<tool>/<tool> <old vendor tag> <old fork tip>
 ```
 
 | Tool | Old base | Old fork tip | Target release |
@@ -88,12 +92,12 @@ Authors: Martin Wilck (original FPP patch, 2000, posted to autoconf-patches), No
 
 ### autoconf stage 2 (replay on v2.69)
 
-`starlink/fsf-base` (21 commits) and `starlink/local-base` (1 commit) in `autoconf-gnu` reproduce the fork exactly: `fork-netdiff starlink/local-base starlink-old/fork-tip` over the changed paths is empty.
+`starlink/fsf-2.69` (21 commits) and `starlink/local-2.69` (1 commit) reproduce the fork exactly: `fork-netdiff starlink/local-2.69 bacc079` over the changed paths is empty.
 
 Testsuite, all tests from `tests/fortran.at` and `tests/acfortran.at` (gfortran 16.2, macOS arm64):
 
 - v2.69: 37 of 37 pass.
-- `starlink/local-base`: all upstream tests pass; 5 of the tests that `mktests.sh` now generates for the fork's macros fail.
+- `starlink/local-2.69`: all upstream tests pass; 5 of the tests that `mktests.sh` now generates for the fork's macros fail.
   The old fork never ran these, because it hand-edited the generated `acfortran.at`.
   - `AC_CHECK_FC_FPP`: leaks unprefixed shell variables (`FPP_SRCEXT`, `FPPFLAGS_*`, ...) into the environment.
   - `AC_CHECK_FC_FREEFORM_FPP`, `AC_FPP_SRCEXT`: fail without arguments.
@@ -103,8 +107,8 @@ Testsuite, all tests from `tests/fortran.at` and `tests/acfortran.at` (gfortran 
 
 ### autoconf stage 3 (rebase onto v2.73)
 
-`starlink/fsf` (generic topics) and `starlink/local` (plus `ac-starlink-name`) in `autoconf-gnu` sit on `v2.73`.
-`starlink/fsf` carries fix-up commits (`fixup!` subjects) for five topics; `git rebase --autosquash v2.73` folds them in.
+`starlink/fsf` (generic topics) and `starlink/local` (plus `ac-starlink-name`) sit on `gnu/v2.73`.
+`starlink/fsf` carries fix-up commits (`fixup!` subjects) for five topics; `git rebase --autosquash gnu/v2.73` folds them in.
 
 Dropped, with the reason:
 
@@ -162,7 +166,7 @@ Starlink usage counts are files in the parent repository (excluding `thirdparty/
 
 ### automake stage 2 (replay on v1.15.1)
 
-`starlink/fsf-base` (2 commits) and `starlink/local-base` (12 commits) in `automake-gnu` reproduce the fork exactly over the changed paths.
+`starlink/fsf-1.15.1` (2 commits) and `starlink/local-1.15.1` (12 commits) reproduce the fork exactly over the changed paths.
 `perl -c bin/automake.in` passes at every one of the 14 commits.
 
 Upstream's `./bootstrap` fails on the fork's `configure.ac`: it reads the version from both the new `AC_INIT` and the old one left in a `dnl` comment (`am-star-name`).
@@ -171,7 +175,7 @@ The old fork never ran `bootstrap` because its generated files were committed; t
 Testsuite, tests `t/fort*`, `t/f77*`, `t/f90*`, `t/ppf*`, `t/strictness*`, `t/gnu*`, `t/foreign*`, `t/link_*`, `t/instdat*`, `t/instman*`, `t/instsh*`, `t/instfail*` (32 tests, gfortran 16.2, macOS arm64):
 
 - v1.15.1: 27 pass, 5 skip, 0 fail.
-- `starlink/local-base`: 17 pass, 5 skip, 10 fail.
+- `starlink/local-1.15.1`: 17 pass, 5 skip, 10 fail.
   - `fort1`, `fort4`, `fortdep`, `link_f_only`, `link_fc`, `link_fccxx`, `link_fcxx`, `ppf77`: expected, `am-star-f-as-fc` makes `.f` an FC source (upstream expects F77).
   - `strictness-override`: expected, `am-star-startree` changes the default strictness.
   - `instfail-java`: **bug** in `am-star-manifest`: `java.am` ends the `$(INSTALL_DATA)` command with `;` instead of `|| exit $$?`, so a failed install is ignored. Fix when rebasing.
@@ -179,8 +183,8 @@ Testsuite, tests `t/fort*`, `t/f77*`, `t/f90*`, `t/ppf*`, `t/strictness*`, `t/gn
 
 ### automake stage 3 (rebase onto v1.20)
 
-`starlink/fsf` in `automake-gnu` is `v1.20` itself: the only generic topic, `am-fpp`, is dropped, so `.F` and `.F90` sources use automake's own `PPFCCOMPILE`.
-`starlink/local` carries the eleven remaining Starlink topics on `v1.20`, plus fix-up commits (`fixup!` subjects) for `am-star-f-as-fc`, `am-star-flags`, `am-star-stardocs` and `am-star-monoliths`; `git rebase --autosquash starlink/fsf` folds them in.
+`starlink/fsf` is `gnu/v1.20` itself: the only generic topic, `am-fpp`, is dropped, so `.F` and `.F90` sources use automake's own `PPFCCOMPILE`.
+`starlink/local` carries the eleven remaining Starlink topics on `gnu/v1.20`, plus fix-up commits (`fixup!` subjects) for `am-star-f-as-fc`, `am-star-flags`, `am-star-stardocs` and `am-star-monoliths`; `git rebase --autosquash starlink/fsf` folds them in.
 Each changed block carries a "Starlink-specific" comment (`#` in Perl, `##` in `.am` files, `dnl` in `configure.ac`).
 
 Changes made while rebasing:
@@ -228,8 +232,7 @@ Fork bugs carried unchanged (behavior kept for now):
 
 ## libtool
 
-Nothing is carried: libtool v2.6.2 is used unmodified, and `libtool-gnu` has no Starlink branches.
-The clone is kept only as a reference for the platform scan.
+Nothing is carried: libtool v2.6.2 is used unmodified.
 
 | Topic | Class | Status | Old commits | Starlink uses | Notes |
 |-------|-------|--------|-------------|---------------|-------|
@@ -297,3 +300,14 @@ Questions raised while committing the macOS build work (`macos-build-wip`), to s
 - kaplibs `ira`: `libira_adam.la` depends on `libira.la` in the same directory, and a clean parallel build once raced on it; check that a `-j` build orders them.
 
 ## Stage-4 results
+
+macOS arm64, Apple clang and Homebrew gfortran, 2026-12-19.
+
+- The whole tree bootstraps, configures with `--without-stardocs` and builds with `make world` using the new tools; GAIA and KAPPA run on the `xw` and `xserve` devices.
+- `make -k check` over the tree: 3342 tests, 3316 pass, 4 expected failures, 1 skipped, 21 fail.
+  None of the failures comes from the tools: they are tests that read the terminal or need an X display, tests that need an installed Starlink (`cupidtest.sh`, `tsp_test`), ifd's test data (unchanged since 2008), SLALIB's `sla_PA` zenith case with fused multiply-add on arm64, and the GSL 1.16 `uchar`/`char` and 15th-order polynomial tests.
+  PAL's `palPa` zenith case failed for the same fused multiply-add reason and is fixed in PAL.
+- The starbench integration scripts pass for KAPPA, PISA, SPECDRE and CCDPACK.
+- No baseline was built with the old forks.
+  Building the current tree with them needs `LC_ALL=C` (the libtool fork's `ltversion.m4` rule reads the Latin-1 `ChangeLog.1997` with awk) and fails in automake 1.15, which rejects options inside a backquoted link script in `_LIBADD` (`` `ast_link -ems` ``, `` `pgplot_link -star` ``); automake 1.20 accepts them.
+- `./bootstrap --buildsupport` builds m4 1.4.21, autoconf 2.73, automake 1.20-starlink, libtool 2.6.2 and starconf from the submodules with no autotools on `PATH`, without regenerating any file.
