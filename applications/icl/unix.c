@@ -328,7 +328,7 @@ func_status(void)
  ******************************************************************************
  */
 static value
-func_ok(void)
+func_ok(value val)
 {
     return exception(
 		"OSERR  Function OK() not available on UNIX; use STATUS()");
@@ -366,7 +366,7 @@ func_getenv(char *s)
  ******************************************************************************
  */
 static value
-func_get_symbol(void)
+func_get_symbol(value val)
 {
     return exception(
 	"OSERR  get_symbol() is not available on UNIX; use getenv()");
@@ -382,7 +382,7 @@ func_get_symbol(void)
  ******************************************************************************
  */
 static value
-func_unimpl(void)
+func_unimpl(char *name)
 {
     return exception("IMPLERR  Unimplemented function");
 }
