@@ -9,6 +9,8 @@ libndg_la_SOURCES = \
 	$(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) \
         $(BASIC_C_WRAPPER)
+libndg_la_LIBADD = `grp_link` `chr_link` `ndf_link` `ary_link` \
+	`atl_link` `one_link`
 
 libndg_adam_la_SOURCES = \
 	$(PRIVATE_INCLUDES) \
@@ -19,6 +21,8 @@ libndg_adam_la_SOURCES = \
         $(BASIC_C_WRAPPER) \
         $(ADAM_F_ROUTINES) \
         $(ADAM_C_WRAPPER)
+libndg_adam_la_LIBADD = `grp_link_adam` `ndf_link_adam` `ary_link_adam` \
+	`atl_link_adam` `one_link_adam`
 
 cincludedir = $(includedir)/star
 include_HEADERS = $(PUBLIC_INCLUDES)
