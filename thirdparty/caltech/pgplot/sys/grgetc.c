@@ -73,8 +73,7 @@
 #define GRGETC grgetc
 #endif
 
-void GRGETC(val)
-int *val;
+void GRGETC( int *val )
 {
     static char valid_table[] = {
 		'A','B','C','D', 'P','Q','R','S',

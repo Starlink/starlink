@@ -59,9 +59,7 @@
  *                   an error occurred while opening the file.
  *-
  */
-int GROFIL(fname, fname_len)
-     char *fname;
-     int fname_len;
+int GROFIL( char *fname, int fname_len )
 {
   char *name = fname;      /* C pointer to FORTRAN string */
   int   slen = fname_len;  /* Length of the FORTRAN string */
@@ -122,8 +120,7 @@ int GROFIL(fname, fname_len)
  *  GRCFIL (output) : Error code or 0 on proper closing.
  *-
  */
-int GRCFIL(fd)
-     int *fd;
+int GRCFIL( int *fd )
 {
   if ((*fd) == 1) {
     return 0;
@@ -153,9 +150,7 @@ int GRCFIL(fd)
  *  GRWFIL (output) : Number of bytes written, or (if negative) error code.
  *-
  */
-int GRWFIL(fd, nbytes, buf)
-     int *fd, *nbytes;
-     char *buf;
+int GRWFIL( int *fd, int *nbytes, char *buf )
 {
   return write(*fd, (void *) buf, *nbytes);
 }
@@ -179,10 +174,7 @@ int GRWFIL(fd, nbytes, buf)
  *  GRWFCH (output) : Number of bytes written, or (if negative) error code.
  *-
  */
-int GRWFCH(fd, buf, buf_len)
-     int *fd;
-     char *buf;
-     int buf_len;
+int GRWFCH( int *fd, char *buf, int buf_len )
 {
   return write(*fd, (void *) buf, buf_len);
 }

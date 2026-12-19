@@ -18,8 +18,7 @@ static char rcsid[]="@(#)$Id$";
 #include "figdisp.h"
 #include "globals.h"
 
-void exposelgwin(event)
-XExposeEvent event;
+void exposelgwin( XExposeEvent event )
 {
 	/* pretty simple */
 	XCopyArea(display, lg.pixmap, lg.win, linegc, event.x-lg.winxoff,

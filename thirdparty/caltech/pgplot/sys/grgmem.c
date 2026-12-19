@@ -20,9 +20,7 @@
 #define GRFMEM grfmem
 #endif
 
-int GRGMEM(size, pointer)
-int *size;
-void **pointer;
+int GRGMEM( int *size, void **pointer )
 {
   *pointer = malloc(*size);
   /* printf("grgmem: %d %p\n", *size, *pointer); */
@@ -41,9 +39,7 @@ void **pointer;
 
 */
 
-int GRFMEM(size, pointer)
-int *size;
-void **pointer;
+int GRFMEM( int *size, void **pointer )
 {
   free(*pointer);
   return 1;
