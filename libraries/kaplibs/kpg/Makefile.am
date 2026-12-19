@@ -61,7 +61,7 @@ libkpg_grf_la_SOURCES = \
 
 # Non-ADAM graphics support also calls AGP/PGPLOT/AST directly.
 libkpg_grf_la_LIBADD = libkpg.la `agp_link` `pgplot_link` \
-	`ast_link` ../kapgrf/libkapgrf.la
+	`ast_link -ems` ../kapgrf/libkapgrf.la
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)

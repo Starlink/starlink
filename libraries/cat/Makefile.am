@@ -14,7 +14,7 @@ libcat_la_DEPENDENCIES = \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES)
 libcat_la_LIBADD = `cfitsio_link` `sla_link` `chr_link` \
-	`fio_link` `err_link` `psx_link` `ast_link`
+	`fio_link` `err_link` `psx_link` `ast_link -ems`
 
 libcat_adam_la_SOURCES = \
 	$(BLOCK_DATA_FILES) \

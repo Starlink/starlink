@@ -11,7 +11,7 @@ libary_la_SOURCES = \
 	$(include_MESSAGES) \
 	$(C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
-libary_la_LIBADD = `prm_link` `err_link` `hds_link` `ast_link`
+libary_la_LIBADD = `prm_link` `err_link` `hds_link` `ast_link -ems`
 
 # Make all library code position independent. This is handy for creating
 # shareable libraries from the static ones (Java JNI libraries).

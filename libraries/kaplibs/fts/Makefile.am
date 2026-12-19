@@ -10,7 +10,7 @@ libfts_convenience_la_SOURCES = \
 	$(G_ROUTINES:.gen=.f) \
 	$(GN_ROUTINES:.gn=.f)
 
-libfts_convenience_la_LIBADD = `ast_link` `chr_link` `ndf_link` `fio_link` \
+libfts_convenience_la_LIBADD = `ast_link -ems` `chr_link` `ndf_link` `fio_link` \
 	`err_link` `psx_link` `cnf_link` ../aif/libaif.la
 
 libfts_adam_convenience_la_SOURCES = \

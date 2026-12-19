@@ -11,7 +11,7 @@ libcvg_la_SOURCES = \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) \
         $(GEN_F_ROUTINES)
-libcvg_la_LIBADD = `cfitsio_link` `ndg_link` `ast_link` `err_link` \
+libcvg_la_LIBADD = `cfitsio_link` `ndg_link` `ast_link -ems` `err_link` \
         `psx_link` `chr_link` `fio_link`
 
 libcvg_adam_la_SOURCES = \

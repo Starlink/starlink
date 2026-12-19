@@ -9,7 +9,7 @@ libatl_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES)
-libatl_la_LIBADD = `cfitsio_link` `sla_link` `grp_link` `ast_link` \
+libatl_la_LIBADD = `cfitsio_link` `sla_link` `grp_link` `ast_link -ems` \
         `err_link` `psx_link` `chr_link` `hds_link`
 
 libatl_adam_la_SOURCES = \
