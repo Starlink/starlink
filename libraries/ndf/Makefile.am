@@ -5,6 +5,7 @@ cincludedir = $(includedir)/star
 dist_noinst_SCRIPTS = make_h
 
 lib_LTLIBRARIES = libndf.la libndf_adam.la
+ASTEMS_LINK = $(shell ast_link $$(printf '%s%s%s%s' '' '-' 'em' 's'))
 
 libndf_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
@@ -13,6 +14,9 @@ libndf_la_SOURCES = \
 	$(BUILT_C_ROUTINES) \
 	$(STANDALONE_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
+libndf_la_LIBADD = `ary_link` `hds_link` `err_link` `ems_link` \
+	`prm_link` $(ASTEMS_LINK)
+libndf_la_DEPENDENCIES =
 
 libndf_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
@@ -21,6 +25,8 @@ libndf_adam_la_SOURCES = \
 	$(BUILT_C_ROUTINES) \
 	$(ADAM_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
+libndf_adam_la_LIBADD = `ary_link_adam` `hds_link_adam` \
+	`err_link_adam` `ems_link_adam` `prm_link_adam` `ast_link_adam`
 
 
 # Make all library code position independent. This is handy for creating
@@ -224,4 +230,3 @@ $(GEN_C_ROUTINES:.cgen=.c):
 
 # Need to distribute the generic files
 EXTRA_DIST = $(GEN_C_ROUTINES) ndf_err.msg ndf1_cgen.h
-
