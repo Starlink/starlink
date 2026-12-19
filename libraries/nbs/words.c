@@ -63,9 +63,7 @@ static int status;	/* Global status				    */
 static FILE *fid;	/* Input file id				    */
 
 int
-main(argc,argv)
-int	argc;
-char	*argv[];
+main( int argc, char *argv[] )
 {
 
 /* External function declarations */
@@ -149,11 +147,9 @@ if (status)
     return (status);
 }
 
-void create_tree (envsid,first,last,n)
+void create_tree( int envsid, int first, int last, int n )
 
 /* Create a recursive tree to hold the word entries.			    */
-
-int envsid,first,last,n;
 {
 
 /* Local variable declarations */
@@ -193,12 +189,9 @@ else
 	}
 }
 
-int find_word (envid,n,word)
+int find_word( int envid, int n, char *word )
 
 /* Create a recursive tree to hold the word entries.			    */
-
-int envid,n;
-char *word;
 {
 
 /* Local variable declarations */
@@ -230,8 +223,7 @@ nbc_find_item (envid,word,&id,&dstatus);
 return id;
 }
 
-char *get_word (word)
-char *word;
+char *get_word( char *word )
 {
 
 /* Local variable declarations */

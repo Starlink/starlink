@@ -293,7 +293,7 @@ struct item_descriptor {
       data_id data;       /* Pointer to associated data (P) */
       short accessed;     /* Number of items accessed from this one (S) */
    } da;
-   int (*trigger)();      /* Routine to call when item is updated (P) */
+   int (*trigger)( int_id, int * ); /* Routine to call when item is updated (P) */
    int modified;          /* Used to check whether updated (SP) */
 };
 

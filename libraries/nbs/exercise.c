@@ -764,9 +764,7 @@ report (expect_ok,"nbc_lose_noticeboard e3n");
 /******************************************************************************/
 
 void
-report (function,message)
-enum REPORT_FUNCTION function;
-char *message;
+report( enum REPORT_FUNCTION function, char *message )
 {
 static FILE *file;
 int error,output;
@@ -835,8 +833,7 @@ if ( status > (int) expect_ok )
 /******************************************************************************/
 /******************************************************************************/
 
-char *errtext (status)
-int status;
+char *errtext( int status )
 {
 static int bufptr = 0;
 static char buffer[2][257];
@@ -912,9 +909,7 @@ return buffer[bufptr];
 /******************************************************************************/
 /******************************************************************************/
 
-int trigger (id,status)
-int id;
-int *status;
+int trigger( int id, int *status )
 {
   return 0;
 }

@@ -20,7 +20,7 @@ int nbc_put_cvalue(int, int, char*, int*);
 int nbc_put_shape(int, int, int[], int*);
 int nbc_inc_modified(int, int*);
 int nbc_put_size(int, int, int*);
-int nbc_put_trigger(int, int(*)(), int*);
+int nbc_put_trigger(int, int(*)(int, int*), int*);
 int nbc_get_cvalue(int, int, char*, int*, int*);
 int nbc_get_value(int, int, int, char[], int*, int*);
 int nbc_get_shape(int, int*, int[], int*, int*);
