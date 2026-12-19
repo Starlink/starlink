@@ -22,7 +22,10 @@
 
 
 CONFIG_CPT=test -f config.status \
-  || ./configure >configure-output.log 2>configure-output.log.err \
+  || { case "`uname -s`" in Darwin) \
+       STARCONF_CFG_LDFLAGS=`echo " $$LDFLAGS " | sed -e 's/ -Wl,-dead_strip_dylibs / /g' -e 's/^ //' -e 's/  */ /g' -e 's/ $$//'`; \
+     ;; *) STARCONF_CFG_LDFLAGS="$$LDFLAGS"; ;; esac; \
+     LDFLAGS="$$STARCONF_CFG_LDFLAGS" ./configure >configure-output.log 2>configure-output.log.err; } \
   || { cat configure-output.log.err; false; }
 MAKE_CPT=(make && make install) >make.log 2>make.log.err \
   || { cat make.log.err; false; }

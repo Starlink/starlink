@@ -289,10 +289,11 @@ public class GenerateDependencies {
                 makefile.println(banner[i]);
 
             makefile.println("CONFIG_CPT=test -f config.status \\\n" +
-                             "  || " +
-                             "./configure >configure-output.log 2>configure-output.log.err \\\n" +
-                             "  || " +
-                             "{ cat configure-output.log.err; false; }");
+                             "  || { case \"`uname -s`\" in Darwin) \\\n" +
+                             "       STARCONF_CFG_LDFLAGS=`echo \" $$LDFLAGS \" | sed -e 's/ -Wl,-dead_strip_dylibs / /g' -e 's/^ //' -e 's/  */ /g' -e 's/ $$//'`; \\\n" +
+                             "     ;; *) STARCONF_CFG_LDFLAGS=\"$$LDFLAGS\"; ;; esac; \\\n" +
+                             "     LDFLAGS=\"$$STARCONF_CFG_LDFLAGS\" ./configure >configure-output.log 2>configure-output.log.err; } \\\n" +
+                             "  || { cat configure-output.log.err; false; }");
             makefile.println("MAKE_CPT=(make && make install) >make.log 2>make.log.err \\\n" +
                              "  || " +
                              "{ cat make.log.err; false; }");
