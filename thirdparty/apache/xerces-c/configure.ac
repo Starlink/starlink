@@ -60,11 +60,12 @@ export star_extra_items
    cd xerces-c; \
    cmd="./configure --prefix=$prefix \
                     --srcdir=. \
+                    --disable-netaccessor-curl \
                     $star_extra_items \
                     --cache-file=../config.cache"; \
    echo $cmd; \
    $cmd; \
-)
+) || AC_MSG_ERROR([failed to configure the nested xerces-c source tree])
            
 STAR_SPECIAL_INSTALL_COMMAND([
    ( cd xerces-c; $(MAKE) INSTALL_ROOT=$$DESTDIR DESTDIR=$$DESTDIR install );
