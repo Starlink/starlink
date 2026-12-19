@@ -189,7 +189,15 @@ __________________________________________________________________________
 
 #define PLEN 256
 
-int get_aline_(line, prompt, terminate, llen, plen)
+int get_aline_(
+   char line[],                          /* (out) Line read */
+   char prompt[],                        /* (in) Prompt to use */
+   int *terminate,                       /* (in) Terminate line upon return? */
+   int llen,
+   int plen                              /* (in) Length of line and prompt. Answer
+                                            will be truncated; last position
+                                            used for \0 if *terminate = 1 */
+)
 /*----------------------------------------------------------------------*/
 /*
 ** Function to get a line from stdin. This routine interfaces with
@@ -212,18 +220,12 @@ int get_aline_(line, prompt, terminate, llen, plen)
 **
 ** Arguments:
 */
-char line[];         /*     (out)    Line read                          */
-char prompt[];       /*     (in)     Prompt to use                      */
-int  *terminate;     /*     (in)     Terminate line upon return?        */
-int  llen, plen;     /*     (in)     Length of line and prompt. Answer  */
-                     /*              will be truncated; last position   */
-                     /*              used for \0 if *terminate = 1      */
 /*----------------------------------------------------------------------*/
 {
   static char *line_read;
   char lprompt[PLEN];
 
-  char *do_gets();
+  char *do_gets( char *prompt );
   int   i, len, slen;
 
   line[llen-1] = '\0';         /* make sure string is terminated  */
@@ -284,7 +286,9 @@ int  llen, plen;     /*     (in)     Length of line and prompt. Answer  */
 
 #if HAVE_READLINE
 
-char *do_gets(prompt)
+char *do_gets(
+   char *prompt                          /* (in) Prompt to use (can be empty: "") */
+)
 /*----------------------------------------------------------------------*/
 /*
 ** Function to get an 'answer' from the user. This functions supports
@@ -299,7 +303,6 @@ char *do_gets(prompt)
 **                else:     NULL or EOF as for gets (man gets).
 ** Arguments:
 */
-char *prompt;             /*   (in)   Prompt to use  (can be empty: "") */
 /*----------------------------------------------------------------------*/
 {
   static char *line_read;
