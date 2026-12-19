@@ -1,0 +1,11 @@
+Fortran: add AC_FC_HAVE_BOZ
+
+Check whether the Fortran compiler supports Fortran 95 BOZ integer
+constants.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_BOZ): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-boz (generic).
+Original authors: Peter W. Draper, David Berry.
+Starlink autoconf fork commits: 03d1fda0 7cd92417 173667c7 bacc0796.

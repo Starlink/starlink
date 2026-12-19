@@ -86,6 +86,21 @@ Authors: Martin Wilck (original FPP patch, 2000, posted to autoconf-patches), No
 | `ac-mod-path-flag`: `AC_FC_CHECK_MOD_PATH_FLAG` | unused | carried at stage 2 | `217f6af4` (White 2005) | 0 | Compare with upstream `AC_FC_MODULE_FLAG`. |
 | `ac-starlink-name`: package renamed "Starlink Autoconf", bug address `starlink@jiscmail.ac.uk` | starlink | carried at stage 2 | `3f9bc8a2` and earlier (Draper 2013) | — | Identifies the forked tool; reconsider at stage 3. |
 
+### autoconf stage 2 (replay on v2.69)
+
+`starlink/fsf-base` (21 commits) and `starlink/local-base` (1 commit) in `autoconf-gnu` reproduce the fork exactly: `fork-netdiff starlink/local-base starlink-old/fork-tip` over the changed paths is empty.
+
+Testsuite, all tests from `tests/fortran.at` and `tests/acfortran.at` (gfortran 16.2, macOS arm64):
+
+- v2.69: 37 of 37 pass.
+- `starlink/local-base`: all upstream tests pass; 5 of the tests that `mktests.sh` now generates for the fork's macros fail.
+  The old fork never ran these, because it hand-edited the generated `acfortran.at`.
+  - `AC_CHECK_FC_FPP`: leaks unprefixed shell variables (`FPP_SRCEXT`, `FPPFLAGS_*`, ...) into the environment.
+  - `AC_CHECK_FC_FREEFORM_FPP`, `AC_FPP_SRCEXT`: fail without arguments.
+  - `AC_FC_CHECK_HEADERS`: requires an argument; needs an `ac_exclude_list` entry in `tests/mktests.sh`.
+  - `AC_FC_CHECK_MOD_PATH_FLAG`: `AC_COMPILE_IFELSE` body lacks `AC_LANG_SOURCE` (warning under `-W obsolete`).
+  The FPP macros are dropped at stage 3; the other two are fixed when rebased.
+
 ## automake
 
 ## libtool

@@ -1,0 +1,18 @@
+Fortran: add the Preprocessed Fortran language and AC_PROG_FPP
+
+Add a "Preprocessed Fortran" language and AC_PROG_FPP, which find out
+whether the Fortran compiler can preprocess source itself and, if not,
+find a separate preprocessor and generate an indirect .F -> .f build
+rule.  Also add AC_CHECK_FC_FPP, AC_CHECK_FC_FREEFORM_FPP and
+AC_FPP_SRCEXT, and document them.
+
+Based on the patch by Martin Wilck posted to autoconf-patches in July
+2000.
+
+* lib/autoconf/fortran.m4 (Preprocessed Fortran, AC_PROG_FPP)
+(AC_CHECK_FC_FPP, AC_CHECK_FC_FREEFORM_FPP, AC_FPP_SRCEXT): New.
+* doc/autoconf.texi (Preprocessing Fortran): New node.
+
+Starlink topic ac-fpp (generic).
+Original authors: Martin Wilck, Norman Gray, Toby White, Peter W. Draper.
+Starlink autoconf fork commits: 82355afb 217f6af4 6548b28a deb807ac 18113f16 de1f7558.

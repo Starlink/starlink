@@ -1,0 +1,12 @@
+Fortran: add AC_FC_OPEN_SPECIFIERS
+
+Check which OPEN statement specifiers the Fortran compiler accepts,
+defining HAVE_FC_OPEN_<SPECIFIER> for each.
+
+* lib/autoconf/fortran.m4 (AC_FC_OPEN_SPECIFIERS): New macro.
+* doc/autoconf.texi: Document it.
+* tests/fortran.at: Test it.
+
+Starlink topic ac-open-specifiers (generic).
+Original authors: Norman Gray.
+Starlink autoconf fork commits: 0db7ed37.

@@ -1,0 +1,9 @@
+Fortran: add AC_FC_CHECK_HEADERS
+
+Check whether Fortran INCLUDE files can be found.
+
+* lib/autoconf/fortran.m4 (AC_FC_CHECK_HEADERS): New macro.
+
+Starlink topic ac-check-headers (unused).
+Original authors: Norman Gray.
+Starlink autoconf fork commits: 0f0667af.

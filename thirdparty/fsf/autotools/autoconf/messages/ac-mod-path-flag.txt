@@ -1,0 +1,9 @@
+Fortran: add AC_FC_CHECK_MOD_PATH_FLAG
+
+Find the flag that adds a directory to the Fortran module search path.
+
+* lib/autoconf/fortran.m4 (AC_FC_CHECK_MOD_PATH_FLAG): New macro.
+
+Starlink topic ac-mod-path-flag (unused).
+Original authors: Toby White, Norman Gray.
+Starlink autoconf fork commits: 217f6af4.
