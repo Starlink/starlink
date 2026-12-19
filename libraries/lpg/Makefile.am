@@ -12,6 +12,8 @@ liblpg_la_SOURCES = \
 	$(BLOCK_DATA_FILES) \
 	$(C_ROUTINES) \
 	$(F_ROUTINES)
+liblpg_la_LIBADD = `ndf_link_adam` `chr_link_adam` `prm_link_adam` \
+	`ctg_link_adam`
 
 PRIVATE_INCLUDES = LPG_COM LPG_CONST
 BLOCK_DATA_FILES = lpg1_init.f
