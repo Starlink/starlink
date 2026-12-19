@@ -128,6 +128,23 @@ Starlink usage counts are files in the parent repository (excluding `thirdparty/
 | `am-star-stardocs`: `stardocs`, `staretc`, `starexamples`, `starhelp`, `starnews` directories; `stardocs_DATA` uses `lib/am/starlink_stardocs.am`; `per-package-dirs` allows `bin_DATA` and installs `version.dat` | starlink | carried at stage 2 | `a0558de78`, `426f27699`, `295f76063`, `f49415f99` (Gray 2004) | `stardocs_DATA` 219, other `star*_DATA` 108, `per-package-dirs` 40 | |
 | `am-star-monoliths`: `bin_MONOLITHS`/`check_MONOLITHS`/`noinst_MONOLITHS` primary with `_TASKS`; links with `$(ALINK)`; builds the monolith `.ifl` from task `.ifl` files; installs `.ifc` files and task links (`lib/am/monoliths.am`) | starlink | carried at stage 2 | `5bbedfca2` (Gray 2004) | 54 `Makefile.am`, `STAR_MONOLITHS` 45 | |
 
+### automake stage 2 (replay on v1.15.1)
+
+`starlink/fsf-base` (2 commits) and `starlink/local-base` (12 commits) in `automake-gnu` reproduce the fork exactly over the changed paths.
+`perl -c bin/automake.in` passes at every one of the 14 commits.
+
+Upstream's `./bootstrap` fails on the fork's `configure.ac`: it reads the version from both the new `AC_INIT` and the old one left in a `dnl` comment (`am-star-name`).
+The old fork never ran `bootstrap` because its generated files were committed; the stage-2 test deleted that comment line in the test worktree only.
+
+Testsuite, tests `t/fort*`, `t/f77*`, `t/f90*`, `t/ppf*`, `t/strictness*`, `t/gnu*`, `t/foreign*`, `t/link_*`, `t/instdat*`, `t/instman*`, `t/instsh*`, `t/instfail*` (32 tests, gfortran 16.2, macOS arm64):
+
+- v1.15.1: 27 pass, 5 skip, 0 fail.
+- `starlink/local-base`: 17 pass, 5 skip, 10 fail.
+  - `fort1`, `fort4`, `fortdep`, `link_f_only`, `link_fc`, `link_fccxx`, `link_fcxx`, `ppf77`: expected, `am-star-f-as-fc` makes `.f` an FC source (upstream expects F77).
+  - `strictness-override`: expected, `am-star-startree` changes the default strictness.
+  - `instfail-java`: **bug** in `am-star-manifest`: `java.am` ends the `$(INSTALL_DATA)` command with `;` instead of `|| exit $$?`, so a failed install is ignored. Fix when rebasing.
+- `am-star-linkmagic` names the variable from every extension seen, not every distinct language, so a program with `.f` and `.f90` sources gets `$(FC_FC_FCLINK_MAGIC)`. Harmless (undefined variables are empty) but worth fixing when rebasing.
+
 ## libtool
 
 ## m4

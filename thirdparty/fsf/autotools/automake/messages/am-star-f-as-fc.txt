@@ -1,0 +1,8 @@
+[starlink] Compile .f files with the FC compiler
+
+Treat .f as an extension of the 'fc' language rather than 'f77', so
+that all Starlink Fortran is compiled with $(FC) and $(FCFLAGS).
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 12cec092f.
