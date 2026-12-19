@@ -92,7 +92,7 @@ int GWM_FindWindow( Display *display, char name[], Window *win_id)
     Window *win_ptr = NULL;
     int actual_format;
     unsigned long nitems, bytes_after;
-    int (*prev_handler)();
+    XErrorHandler prev_handler;
 
 /*
 **  Convert the window name to a property atom and get its value from the
