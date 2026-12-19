@@ -13,6 +13,7 @@ The topics are described in a spec file::
     topic ID CLASS Subject line of the commit
     range ID PATH SIDE START[-END]
     file  ID PATH
+    align PATH OLDSTART-OLDEND NEWSTART-NEWEND
 
 ``topic`` lines define topics in the order they will be committed.
 ``range`` assigns changed lines of PATH to topic ID: SIDE ``+`` counts
@@ -23,12 +24,23 @@ may include unchanged lines; only changed lines are assigned.  Every
 changed line in every path named in the spec must be assigned to exactly
 one topic, otherwise the spec is rejected.
 
+``align`` forces lines OLDSTART-OLDEND of the BASE file to be compared
+with lines NEWSTART-NEWEND of the TIP file, and the parts before and after
+to be compared separately.  Use it when the fork copied a block of code
+and the diff pairs the original with the copy, which would otherwise make
+the intermediate commits incoherent.  Line numbers for ``range`` then
+follow the aligned diff, which ``show`` prints.
+
 Commands::
 
+    fork-split-topics show  REPO BASE TIP SPEC [PATH...]
     fork-split-topics check REPO BASE TIP SPEC [--paths-from FILE]
     fork-split-topics apply REPO BASE TIP SPEC --onto REV --branch NAME
                       [--class CLASS]... [--base-class CLASS]...
                       [--messages DIR]
+
+``show`` prints the changed lines of each PATH (default: every path in
+the spec) with their line numbers and assigned topic, ``?`` if none.
 
 ``check`` validates the spec.  With ``--paths-from``, every path listed in
 FILE (one per line, e.g. from ``fork-netdiff --name-only``) must be named
@@ -83,6 +95,7 @@ class Spec:
     topics: list[Topic]
     ranges: dict[str, list[tuple[str, str, int, int]]]
     whole_files: dict[str, str]
+    aligns: dict[str, list[tuple[int, int, int, int]]]
 
 
 def git(repo: str, *args: str, input: bytes | None = None,
@@ -98,12 +111,21 @@ def git(repo: str, *args: str, input: bytes | None = None,
     return result.stdout
 
 
+def split_lines(text: str) -> list[str]:
+    """Split on newlines only (str.splitlines also splits on form feeds)."""
+    lines = text.split("\n")
+    out = [line + "\n" for line in lines[:-1]]
+    if lines[-1]:
+        out.append(lines[-1])
+    return out
+
+
 def read_blob(repo: str, rev: str, path: str) -> list[str] | None:
     result = subprocess.run(["git", "-C", repo, "cat-file", "-p", f"{rev}:{path}"],
                             capture_output=True)
     if result.returncode != 0:
         return None
-    return result.stdout.decode("utf-8", errors="surrogateescape").splitlines(keepends=True)
+    return split_lines(result.stdout.decode("utf-8", errors="surrogateescape"))
 
 
 def file_mode(repo: str, rev: str, path: str) -> str | None:
@@ -115,6 +137,7 @@ def parse_spec(path: str) -> Spec:
     topics: list[Topic] = []
     ranges: dict[str, list[tuple[str, str, int, int]]] = {}
     whole: dict[str, str] = {}
+    aligns: dict[str, list[tuple[int, int, int, int]]] = {}
     known: set[str] = set()
     with open(path) as fh:
         for lineno, raw in enumerate(fh, 1):
@@ -136,6 +159,9 @@ def parse_spec(path: str) -> Spec:
                 ranges.setdefault(fpath, []).append((ident, side, int(lo), int(hi or lo)))
             elif words[0] == "file" and len(words) == 3:
                 whole[words[2]] = words[1]
+            elif words[0] == "align" and len(words) == 4:
+                (a, _, b), (c, _, d) = words[2].partition("-"), words[3].partition("-")
+                aligns.setdefault(words[1], []).append((int(a), int(b), int(c), int(d)))
             else:
                 sys.exit(f"{where}: cannot parse: {raw.rstrip()}")
     for fpath, items in ranges.items():
@@ -145,22 +171,32 @@ def parse_spec(path: str) -> Spec:
     for fpath, ident in whole.items():
         if ident not in known:
             sys.exit(f"{path}: file entry for unknown topic {ident} ({fpath})")
-    return Spec(topics, ranges, whole)
+    for items in aligns.values():
+        items.sort()
+    return Spec(topics, ranges, whole, aligns)
 
 
-def load_diff(repo: str, base: str, tip: str, path: str) -> FileDiff:
-    base_lines = read_blob(repo, base, path)
-    tip_lines = read_blob(repo, tip, path)
-    mode = file_mode(repo, tip, path) or file_mode(repo, base, path) or "100644"
-    fd = FileDiff(path, base_lines, tip_lines, mode)
-    out = git(repo, "diff", "--no-color", "--no-ext-diff", "-U0", base, tip, "--", path)
+def diff_hunks(old: list[str], new: list[str], old_offset: int,
+               new_offset: int) -> list[Hunk]:
+    """Diff two line lists with git's default algorithm; offset the numbers."""
+    with tempfile.TemporaryDirectory() as tmp:
+        a, b = os.path.join(tmp, "a"), os.path.join(tmp, "b")
+        for name, lines in ((a, old), (b, new)):
+            with open(name, "wb") as fh:
+                fh.write("".join(lines).encode("utf-8", errors="surrogateescape"))
+        result = subprocess.run(["git", "diff", "--no-index", "--no-color",
+                                 "--no-ext-diff", "-U0", a, b], capture_output=True)
+        if result.returncode not in (0, 1):
+            sys.exit(f"fork-split-topics: git diff --no-index failed:\n"
+                     f"{result.stderr.decode(errors='replace')}")
+    hunks: list[Hunk] = []
     current: Hunk | None = None
     last: list[str] | None = None
-    for raw in out.decode("utf-8", errors="surrogateescape").splitlines(keepends=True):
+    for raw in split_lines(result.stdout.decode("utf-8", errors="surrogateescape")):
         m = HUNK_RE.match(raw)
         if m:
-            current = Hunk(int(m.group(1)), [], int(m.group(3)), [])
-            fd.hunks.append(current)
+            current = Hunk(int(m.group(1)) + old_offset, [], int(m.group(3)) + new_offset, [])
+            hunks.append(current)
         elif current is not None and raw.startswith("-") and not raw.startswith("--- "):
             current.old_lines.append(raw[1:])
             last = current.old_lines
@@ -170,6 +206,28 @@ def load_diff(repo: str, base: str, tip: str, path: str) -> FileDiff:
         elif raw.startswith("\\") and last:
             # "\ No newline at end of file" applies to the previous line.
             last[-1] = last[-1].rstrip("\n")
+    return hunks
+
+
+def load_diff(repo: str, base: str, tip: str, path: str,
+              aligns: list[tuple[int, int, int, int]]) -> FileDiff:
+    base_lines = read_blob(repo, base, path)
+    tip_lines = read_blob(repo, tip, path)
+    mode = file_mode(repo, tip, path) or file_mode(repo, base, path) or "100644"
+    fd = FileDiff(path, base_lines, tip_lines, mode)
+    old, new = base_lines or [], tip_lines or []
+    # Segment boundaries: (old_from, old_to, new_from, new_to), 1-based inclusive.
+    segments = []
+    o, n = 1, 1
+    for a, b, c, d in aligns:
+        if a < o or c < n:
+            sys.exit(f"fork-split-topics: overlapping align for {path}")
+        segments.append((o, a - 1, n, c - 1))
+        segments.append((a, b, c, d))
+        o, n = b + 1, d + 1
+    segments.append((o, len(old), n, len(new)))
+    for a, b, c, d in segments:
+        fd.hunks.extend(diff_hunks(old[a - 1:b], new[c - 1:d], a - 1, c - 1))
     return fd
 
 
@@ -237,11 +295,11 @@ def compose(fd: FileDiff, old_tag: dict[int, str], new_tag: dict[int, str],
 
 
 def load_all(repo: str, base: str, tip: str, spec: Spec):
-    paths = sorted(set(spec.ranges) | set(spec.whole_files))
+    paths = sorted(set(spec.ranges) | set(spec.whole_files) | set(spec.aligns))
     diffs = []
     errors: list[str] = []
     for p in paths:
-        fd = load_diff(repo, base, tip, p)
+        fd = load_diff(repo, base, tip, p, spec.aligns.get(p, []))
         if not fd.hunks:
             errors.append(f"{p}: named in spec but unchanged between BASE and TIP")
         old_tag, new_tag, errs = assign(fd, spec)
@@ -280,6 +338,25 @@ def cmd_check(args) -> int:
         for t in spec.topics:
             print(f"{t.ident:12s} {t.klass:10s} {counts.get(t.ident, 0):6d} lines  {t.subject}")
     return 1 if errors else 0
+
+
+def cmd_show(args) -> int:
+    spec = parse_spec(args.spec)
+    paths = args.paths or sorted(set(spec.ranges) | set(spec.whole_files) | set(spec.aligns))
+    for p in paths:
+        fd = load_diff(args.repo, args.base, args.tip, p, spec.aligns.get(p, []))
+        old_tag, new_tag, _ = assign(fd, spec)
+        print(f"=== {p}")
+        for h in fd.hunks:
+            first_old = h.old_start if h.old_lines else h.old_start + 1
+            print(f"@@ -{h.old_start} +{h.new_start}")
+            for i, line in enumerate(h.old_lines):
+                n = first_old + i
+                print(f"-{n} [{old_tag.get(n, '?')}] {line.rstrip()[:110]}")
+            for i, line in enumerate(h.new_lines):
+                n = h.new_start + i
+                print(f"+{n} [{new_tag.get(n, '?')}] {line.rstrip()[:110]}")
+    return 0
 
 
 def cmd_apply(args) -> int:
@@ -330,6 +407,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    show = sub.add_parser("show")
+    for name in ("repo", "base", "tip", "spec"):
+        show.add_argument(name)
+    show.add_argument("paths", nargs="*")
     for name in ("check", "apply"):
         p = sub.add_parser(name)
         p.add_argument("repo")
@@ -345,7 +426,7 @@ def main() -> int:
             p.add_argument("--base-class", action="append")
             p.add_argument("--messages")
     args = parser.parse_args()
-    return cmd_check(args) if args.command == "check" else cmd_apply(args)
+    return {"show": cmd_show, "check": cmd_check, "apply": cmd_apply}[args.command](args)
 
 
 if __name__ == "__main__":
