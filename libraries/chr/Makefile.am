@@ -9,6 +9,7 @@ libchr_la_SOURCES = \
 	$(C_ROUTINES) \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES)
+libchr_la_LIBADD = `cnf_link` `starutil_link`
 
 # Make all library code position independent. This is handy for creating
 # shareable libraries from the static ones (Java JNI libraries).
@@ -87,7 +88,6 @@ dist_pkgdata_DATA = LICENCE
 EXTRA_DIST = chr_err.msg
 
 CLEANFILES = CHR_ERR
-
 
 
 
