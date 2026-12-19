@@ -9,6 +9,7 @@ libtrn_la_SOURCES = \
 	$(include_MESSAGES) \
 	$(F_ROUTINES) \
 	$(PRIVATE_INCLUDES)
+libtrn_la_LIBADD = `hds_link` `err_link` `chr_link` `prm_link`
 
 include_HEADERS = TRN_PAR
 include_MESSAGES = TRN_ERR
