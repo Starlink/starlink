@@ -31,6 +31,27 @@ fi
 
 dnl    To configure gsl, run ./configure in the subdirectory.
 
+dnl    Refresh the nested package's config.sub and config.guess, which
+dnl    predate current hosts such as arm64 and aarch64, from the copies
+dnl    that come with automake.
+star_aux_dir=
+for star_automake in automake "$STARCONF_DEFAULT_PREFIX/buildsupport/bin/automake"
+do
+    star_aux_dir=`$star_automake --print-libdir 2>/dev/null` || star_aux_dir=
+    if test -n "$star_aux_dir" && test -f "$star_aux_dir/config.sub" \
+       && test -f "$star_aux_dir/config.guess"; then
+        break
+    fi
+    star_aux_dir=
+done
+if test -n "$star_aux_dir"; then
+   cp "$star_aux_dir/config.sub" gsl/config.sub \
+   && cp "$star_aux_dir/config.guess" gsl/config.guess \
+   && chmod +x gsl/config.sub gsl/config.guess
+else
+   AC_MSG_WARN([unable to find a modern config.sub/config.guess for gsl])
+fi
+
 #  Look for --disable-shared and pass it on.
 star_extra_items=
 for ac_arg in $ac_configure_args; do
