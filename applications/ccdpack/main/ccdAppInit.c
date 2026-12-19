@@ -70,8 +70,9 @@ Tcl_ObjCmdProc NdgexpandCmd;
  */
 
 int
-Tcl_AppInit(interp)
-    Tcl_Interp *interp;		/* Interpreter for application. */
+Tcl_AppInit(
+   Tcl_Interp *interp                    /* Interpreter for application. */
+)
 {
     char *ccdpackdir;
 
