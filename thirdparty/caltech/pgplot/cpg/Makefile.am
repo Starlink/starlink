@@ -19,6 +19,7 @@ cpgplot.c cpgplot.h: pgbind
 
 lib_LTLIBRARIES = libcpgplot.la
 libcpgplot_la_SOURCES = $(C_WRAPPERS)
+libcpgplot_la_LIBADD = ../libpgplot.la
 include_HEADERS = $(PUBLIC_INCLUDES)
 
 # Build the test
@@ -34,5 +35,4 @@ DEMO_ROUTINES = cpgdemo.c
 cpgdemo_LDADD = libcpgplot.la ../libpgplot.la $(PGXLIBS) $(PGPNGLIBS) @FCLIBS@ 
 
 CLEANFILES = $(C_WRAPPERS) $(PUBLIC_INCLUDES) pgbind_prototypes
-
 
