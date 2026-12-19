@@ -38,14 +38,16 @@ liberr_standalone_la_SOURCES = \
 	$(C_INTERFACE_STAND) \
 	$(F_INTERFACE_STAND) \
 	$(PRIVATE_INCLUDES)
-liberr_standalone_la_LIBADD = liberr.la `ems_link`
+liberr_standalone_la_LIBADD = liberr.la `chr_link` `cnf_link` \
+	`ems_link` `starutil_link`
 
 liberr_adam_la_SOURCES = \
 	$(C_ROUTINES_ADAM) \
 	$(C_INTERFACE_ADAM) \
 	$(F_INTERFACE_ADAM) \
 	$(PRIVATE_INCLUDES)
-liberr_adam_la_LIBADD = liberr.la `ems_link`
+liberr_adam_la_LIBADD = liberr.la `chr_link_adam` `cnf_link_adam` \
+	`ems_link_adam` `starutil_link`
 
 PRIVATE_INCLUDES = mers_f77.h mers1.h
 
@@ -211,5 +213,3 @@ mers_test_LDADD = liberr_standalone.la `chr_link` `cnf_link` `ems_link` `staruti
 
 dist_starnews_DATA = mers.news
 dist_pkgdata_DATA = LICENCE
-
-
