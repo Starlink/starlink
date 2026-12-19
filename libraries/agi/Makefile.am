@@ -25,10 +25,14 @@ stardocs_DATA = @STAR_LATEX_DOCUMENTATION@
 # AGI libraries
 libagi_la_SOURCES = $(COMMON_F_ROUTINES) $(AGI_F_ROUTINES) \
                     $(COMMON_C_ROUTINES) $(BLOCK_DATA_ROUTINES)
+libagi_la_LIBADD = `ast_link` `ref_link` `trn_link` `sgs_link` \
+                   `pgp_link` `idi_link` `err_link`
 libagi_adam_la_SOURCES = $(AGI_ADAM_F_ROUTINES) $(AGI_F_ROUTINES) \
                          $(COMMON_C_ROUTINES) $(COMMON_F_ROUTINES) \
                          $(BLOCK_DATA_ROUTINES)
-libagi_adam_la_LIBADD = `idi_link`
+libagi_adam_la_LIBADD = `ast_link_adam` `ref_link_adam` `trn_link_adam` \
+                        `sgs_link_adam` `pgp_link_adam` `idi_link_adam` \
+                        `err_link_adam`
 
 # Shared AGP infrastructure
 libagp_la_SOURCES = $(COMMON_F_ROUTINES) $(BLOCK_DATA_ROUTINES) \
@@ -38,8 +42,10 @@ libagp_adam_la_SOURCES = $(AGP_ADAM_F_ROUTINES) $(COMMON_F_ROUTINES) \
 
 # AGP libraries also need replacement files from agp directory
 # since the files have the same name but different content
-libagp_la_LIBADD = agp/libagp_base.la
-libagp_adam_la_LIBADD = agp/libagp_base.la
+libagp_la_LIBADD = agp/libagp_base.la `ast_link` `ref_link` `trn_link` \
+                   `pgplot_link -star`
+libagp_adam_la_LIBADD = agp/libagp_base.la `ref_link_adam` `trn_link_adam` \
+                        `pgplot_link_adam` `ast_link_adam` `par_link_adam`
 
 COMMON_F_ROUTINES = agi1_cinit.f  agi1_fdb.f agi1_fetcu.f \
               agi1_finit.f agi1_fname.f agi1_fnext.f agi1_fpar.f \
@@ -97,4 +103,3 @@ EXTRA_DIST = agi_err.msg
 
 dist_starnews_DATA = agi.news
 dist_pkgdata_DATA = LICENCE
-
