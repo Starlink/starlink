@@ -67,9 +67,10 @@ AM_CFLAGS = $(X_CFLAGS) @TCL_CFLAGS@ @TK_CFLAGS@
 # that it has to load a libgwm twice.
 
 libtclAdam_la_SOURCES = $(ADAM_ROUTINES)
+libtclAdam_la_LIBADD = `ams_link_adam` `ems_link_adam`
 
 libtkGwm_la_SOURCES = $(GWM_ROUTINES)
-libtkGwm_la_LIBADD = -ljpeg
+libtkGwm_la_LIBADD = -ljpeg `gwm_link_adam` @TCL_LIBS@ @TK_LIBS@
 
 atclsh_SOURCES = tclAppInit.c $(NBS_ROUTINES)
 atclsh_LDADD = libtclAdam.la `nbs_link` `ams_link_adam` `ems_link_adam` \
@@ -146,6 +147,3 @@ EXTRA_DIST = $(PRIVATE_INCLUDES) $(LIBRARY_FILES) adamMessageRelay.in adamtest.i
 dist_starnews_DATA = startcl.news
 
 CLEANFILES = gwmXrefresh gwm adamtest adamMessageRelay tclIndex
-
-
-
