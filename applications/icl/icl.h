@@ -28,7 +28,7 @@ extern void outstringe(char *mess);				 /* output.c */
 
 typedef struct _node
  {
- 	value (*interpret)();
+ 	value (*interpret)( struct _node *, int );
  	int n_nodes;
 	struct _node **sub;
 	value val;

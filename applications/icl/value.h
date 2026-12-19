@@ -55,7 +55,8 @@ typedef struct _value
  * Null values relating to ICL value types
  */
 extern value *VALUENIL;
-extern value (*INTERPRETNIL)();
+struct _node;
+extern value (*INTERPRETNIL)( struct _node *, int );
 #define VALUENULL ((value *)0)
 /******************************************************************************
  *

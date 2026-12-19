@@ -96,8 +96,8 @@ extern void bufstring(char *mess);				 /* output.c */
 extern void outstring(char *mess);				 /* output.c */
 
 extern node *node_value(value v);				 /* node.c   */
-extern node *node_builtin(value (*fn)() );			 /* node.c   */
-extern node *node1(value (*interpreter)(), value val, node *n0); /* node.c   */
+extern node *node_builtin(value (*fn)( node * ) );			 /* node.c   */
+extern node *node1(value (*interpreter)( node *, int ), value val, node *n0); /* node.c   */
 
 /******************************************************************************
  *
@@ -2626,7 +2626,7 @@ node * n		/* ICL 'node' structure (given) */
 static value
 proc_unimpl
 (
-void
+node *n
 )
 {
     return exception("UNIMPLERR  command not yet implemented");

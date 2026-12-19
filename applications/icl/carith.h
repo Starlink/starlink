@@ -17,8 +17,8 @@
 extern void  init_arith ( void );
 extern value do_operator ( value left, int op, value right );
 extern value do_reloperator ( value val1, int op, value val2 );
-extern value call_unary_integer_func ( value val, int (*fn)() );
-extern value call_binary_integer_func ( value val1, value val2, int (*fn)() );
+extern value call_unary_integer_func ( value val, int (*fn)( int ) );
+extern value call_binary_integer_func ( value val1, value val2, int (*fn)( int, int ) );
 extern value stringtointvalue ( char *thestring );
 extern value basedstringtointvalue ( char *thestring );
 extern value func_abs ( value arg );
