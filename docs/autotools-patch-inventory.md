@@ -6,7 +6,7 @@ The design is in `docs/superpowers/specs/2026-12-18-autotools-rebase-design.md`.
 The old forks are `github.com/Starlink/<tool>`, checked out at `thirdparty/fsf/autotools/<tool>/<tool>`.
 Their `vendor` branches are imports of release tarballs.
 The same repositories now also hold the rebuilt patch series.
-In autoconf and automake, `gnu/master` tracks `https://git.savannah.gnu.org/git/<tool>.git` (remote `gnu`, fetched without tags), and the GNU release tags used are kept as `gnu/v<version>` so that they do not clash with the vendor tags.
+In autoconf and automake, `gnu/master` tracks `master` of `https://git.savannah.gnu.org/git/<tool>.git` (remote `savannah`, fetched without tags), and the GNU release tags used are kept as `gnu/v<version>` so that they do not clash with the vendor tags.
 `starlink/fsf-<old>` and `starlink/local-<old>` replay the old fork on the old GNU release (stage 2); `starlink/fsf` and `starlink/local` sit on the target release (stage 3).
 `master` is the build branch: it merges the vendor import of the target release, applies the `starlink/local` commits, and commits the regenerated files, as described in each `README.Starlink`.
 The old fork tip is the first parent of that vendor merge, and the old vendor import is the vendor tag of the old release.
