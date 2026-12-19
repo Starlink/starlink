@@ -10,12 +10,15 @@ libgrp_la_SOURCES = \
 	$(include_MESSAGES) \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) $(STANDALONE_F_ROUTINES) $(BLOCKDATA)
+libgrp_la_LIBADD = `chr_link` `err_link` `psx_link` `one_link`
 
 libgrp_adam_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) $(ADAM_F_ROUTINES) $(ADAM_C_ROUTINES) $(BLOCKDATA)
+libgrp_adam_la_LIBADD = `chr_link_adam` `err_link_adam` \
+	`psx_link_adam` `one_link_adam`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)
