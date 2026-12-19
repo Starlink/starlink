@@ -1,0 +1,8 @@
+Whitespace and call-style changes in automake.in
+
+Indentation, '&sub ()' call style and cperl-mode settings that
+accumulated in the Starlink fork.  No functional change.
+
+Starlink topic am-whitespace (obsolete).
+Original authors: Norman Gray, Peter W. Draper.
+Starlink automake fork commits: merge commits.

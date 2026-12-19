@@ -1,0 +1,10 @@
+[starlink] Add STAR_CPPFLAGS, STAR_FFLAGS, STAR_FCFLAGS and STAR_LDFLAGS
+
+Add $(STAR_CPPFLAGS) to the preprocessor flags, $(STAR_FFLAGS) and
+$(STAR_FCFLAGS) to the Fortran compile commands, and $(STAR_LDFLAGS) to
+every link command.  starconf's STAR_DEFAULTS sets these to the
+Starlink include and library directories.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: ba6eab17c f7bdd46d2.
