@@ -346,13 +346,13 @@ if test "$use_fortran" = "1"; then
       DOUBLE PRECISION DIN
       END
    ])])
-   if $FC -c $FCFLAGS -fallow-argument-mismatch -o conftest conftest.f 2>&5
+   if $FC -c $FCFLAGS -fallow-argument-mismatch -o conftest conftest.$ac_ext 2>&5
    then
       STAR_FCFLAGS="$STAR_FCFLAGS -fallow-argument-mismatch"
       STAR_FFLAGS="$STAR_FFLAGS -fallow-argument-mismatch"
    fi
    AC_LANG_POP([Fortran])
-   rm -f conftest.f
+   rm -f conftest.$ac_ext
 fi
 
 ])# STAR_DEFAULTS
@@ -533,7 +533,7 @@ void func_two_() { return; }
         # used do only the single-underscore mangling.
         for opt in "" "-fno-second-underscore"
         do
-            if $FC $FCFLAGS $opt -o conftest conftest.f c-conftest.$ac_objext 2>&5
+            if $FC $FCFLAGS $opt -o conftest conftest.$ac_ext c-conftest.$ac_objext 2>&5
             then
                 star_cv_cnf_compatible_symbols=$opt
                 break
@@ -607,7 +607,7 @@ float fred_() {
       END
 ])])
            star_cv_cnf_f2c_compatible=yes
-           $FC $FCFLAGS $opt -o conftest conftest.f c-conftest.$ac_objext 2>&5
+           $FC $FCFLAGS $opt -o conftest conftest.$ac_ext c-conftest.$ac_objext 2>&5
            if test -r conftest
            then
               star_cv_cnf_f2c_compatible=`eval ./conftest | sed 's/\ //g'` > /dev/null
@@ -716,12 +716,12 @@ AC_DEFUN([STAR_PRM_COMPATIBLE_SYMBOLS],
       PARAMETER ( VAL__BADUB = 255 )
       END
 ])])
-                 if $FC -c $FCFLAGS -fno-range-check -o conftest conftest.f 2>&5
+                 if $FC -c $FCFLAGS -fno-range-check -o conftest conftest.$ac_ext 2>&5
                  then
                     star_cv_prm_compatible_symbols="-fno-range-check"
                  fi
                  AC_LANG_POP([Fortran])
-                 rm -f conftest.f
+                 rm -f conftest.$ac_ext
               fi
            else
               star_cv_prm_compatible_symbols=""
@@ -830,7 +830,7 @@ C  checks passing 4 byte character string lengths on 64bit compiler.
       end
 ])])
               star_cv_cnf_trail_type=int
-              $FC $FCFLAGS $opt -o conftest conftest.f 2>&5
+              $FC $FCFLAGS $opt -o conftest conftest.$ac_ext 2>&5
               if test -r conftest
               then
                  star_cv_cnf_trail_type=`eval ./conftest | sed 's/\ //g'` > /dev/null
