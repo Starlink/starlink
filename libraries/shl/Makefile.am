@@ -10,7 +10,7 @@ cinclude_HEADERS = shl.h
 browsehlp_SOURCES = browsehlp.c
 browsehlp_LDADD = libshl.la `err_link` `one_link` `hlp_link` `fio_link`\
 	`psx_link` `cnfrtl_link` @FCLIBS@
-browsehlp_DEPENDENCIES = shl.h
+browsehlp_DEPENDENCIES = shl.h libshl.la
 
 lib_LTLIBRARIES = libshl.la libshl_adam.la
 
