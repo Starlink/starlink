@@ -210,7 +210,7 @@ F77_SUBROUTINE(fatimer_cantim)( INTEGER(id), INTEGER(status) )
 
 /* Function Definition: */
 F77_SUBROUTINE(fatimer_settimr)( INTEGER(delay), INTEGER(id),
-                                 void (*handler)(), INTEGER(status) )
+                                 void (*handler)( int ), INTEGER(status) )
 {
 
 /* Exit if bad given status
