@@ -147,6 +147,16 @@ Testsuite, tests `t/fort*`, `t/f77*`, `t/f90*`, `t/ppf*`, `t/strictness*`, `t/gn
 
 ## libtool
 
+Nothing is carried: libtool v2.6.2 is used unmodified, and `libtool-gnu` has no Starlink branches.
+The clone is kept only as a reference for the platform scan.
+
+| Topic | Class | Status | Old commits | Starlink uses | Notes |
+|-------|-------|--------|-------------|---------------|-------|
+| Darwin 11 `-undefined dynamic_lookup` (`libltdl/m4/libtool.m4`), plus one trailing-space removal | obsolete | dropped | `7b1cbca5` (David Berry, EAO, 2021) | — | See Platform scan. |
+| `checkout-fixup` target in `Makefile.am` | scaffolding | dropped | `d9318728` (Gray 2005) | — | Same purpose as `am-star-checkout-fixup`. |
+| `STAR_MANIFEST_DIR` in `configure.ac` and `libltdl/configure.ac`; `component.xml` in `AC_CONFIG_FILES` | scaffolding | dropped | `c602071f`, `429e7339`, `f5e1345e` (Gray 2004) | — | Installed libtool itself as a Starlink component with a manifest; the tools are now built outside the component system. |
+| Blank-line removal in `configure.ac` | obsolete | dropped | merge | — | Noise. |
+
 ## m4
 
 No patches: the fork's only difference from its base is `.gitignore` (commit `f4b2f0c` "Revert to vendor sources").
