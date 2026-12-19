@@ -8,10 +8,14 @@ dist_bin_SCRIPTS = ard_link ard_link_adam
 libard_la_SOURCES = \
         $(PUBLIC_INCLUDES) $(PRIVATE_INCLUDES) $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) $(STANDALONE_F_ROUTINES) $(BLOCKDATA)
+libard_la_LIBADD = `ast_link` `sla_link` `grp_link` `chr_link` \
+        `err_link` `psx_link`
 
 libard_adam_la_SOURCES = \
         $(include_MESSAGES) $(PRIVATE_INCLUDES) $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) $(ADAM_F_ROUTINES) $(BLOCKDATA)
+libard_adam_la_LIBADD = `ast_link_adam` `sla_link_adam` \
+        `grp_link_adam` `chr_link_adam` `err_link_adam` `psx_link_adam`
 
 stardocs_DATA = @STAR_LATEX_DOCUMENTATION@
 
