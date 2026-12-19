@@ -157,6 +157,15 @@ TEA_ENABLE_SHARED
 
 TEA_CONFIG_CFLAGS
 
+# On macOS, avoid flat-namespace builds for shared modules. They can
+# defer unresolved C++ symbols to runtime (dlopen), causing failures
+# when loading libgaiavo.
+case "$host_os" in
+  darwin*)
+    SHLIB_LD=`echo "$SHLIB_LD" | sed -e 's/ -flat_namespace -undefined suppress//g'`
+    ;;
+esac
+
 #--------------------------------------------------------------------
 # Set the default compiler switches based on the --enable-symbols option.
 #--------------------------------------------------------------------
