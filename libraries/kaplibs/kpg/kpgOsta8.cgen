@@ -156,6 +156,8 @@ void CGEN_FUNCTION(kpgOsta8)( ThrWorkForce *wf, int bad, int64_t el,
 *     10-JAN-2020 (DSB):
 *        Original version transliterated from kpg_ostat8.gn (written by
 *        MJC).
+*     2026 December 19 (MJC):
+*        Correct the calculation of the second and third moments.
 *     {enter_further_changes_here}
 
 *-
@@ -307,9 +309,9 @@ void CGEN_FUNCTION(kpgOsta8)( ThrWorkForce *wf, int bad, int64_t el,
             moment[ 0 ] += devn*nB;
             moment[ 3 ] += pdata->moment[ 3 ] +
                            devsqn*devsq*(double)( nA*nA - nA*nB + nB*nB ) +
-                           6.0*devsq*( m1A*nA + m1B*nB ) -
+                           6.0*devsq*( m1A*nA + m1B*nB ) +
                            4.0*devn*( nA*pdata->moment[2] - nB*moment[2] );
-            moment[ 2 ] +=  pdata->moment[ 2 ] + devsqn * devn * ( nA - nB ) -
+            moment[ 2 ] +=  pdata->moment[ 2 ] + devsqn * devn * ( nA - nB ) +
                             3.0 * devn * ( m1A - m1B );
             moment[ 1 ] += pdata->moment[ 1 ] + devsqn;
          }
