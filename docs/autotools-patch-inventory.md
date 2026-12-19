@@ -245,6 +245,21 @@ m4 v1.4.21 is used unmodified.
 
 ## FPP migration list
 
+`AC_PROG_FPP` is replaced according to how each component uses `.F` files.
+Upstream `AC_FC_PP_SRCEXT([F])` serves components that compile `.F` sources, which automake now compiles with `$(FC)` directly.
+Starconf's `STAR_PROG_FPP` serves components whose `Makefile.am` runs `$(FPP) $(FPPFLAGS) ... $(FPP_OUTPUT)` to generate Fortran files; it substitutes `FPP`, `FPPFLAGS`, `FPP_OUTPUT` and `FPP_MAKE_FLAGS`.
+
+| Replacement | Components |
+|---|---|
+| `STAR_PROG_FPP` | `libraries/prm`, `libraries/cat` |
+| `STAR_PROG_FPP` and `AC_FC_PP_SRCEXT([F])` | `libraries/fio`, `libraries/gks`, `libraries/cnf` (was `AC_PROG_FPP(substitute)`) |
+| `AC_FC_PP_SRCEXT([F])` | `applications/astrom`, `applications/coco`, `applications/convert`, `applications/dipso`, `applications/echomop`, `applications/figaro`, `applications/obsolete/chart`, `applications/obsolete/echwind`, `applications/rv`, `applications/specx`, `applications/surf`, `libraries/agi`, `libraries/ard`, `libraries/gns`, `libraries/obsolete/jpl`, `libraries/pcs`, `libraries/sla`, `libraries/snx`, `thirdparty/caltech/pgplot`, `thirdparty/knoxville/ncar` |
+| removed (no `.F` files) | `applications/obsolete/starman`, `applications/polmap`, `applications/sst`, `applications/tsp` |
+
+`STAR_PROG_FPP` is tested with gfortran 16.2 and flang 23.1 on macOS arm64; neither needs `-P`.
+flang's `-E` reformats the Fortran it emits (`NM = 1.0` becomes `XXXX= 1.0`), so generated files differ in spacing between the compilers.
+SSN/78 still documents `AC_PROG_FPP` and needs updating to describe `STAR_PROG_FPP` and `AC_FC_PP_SRCEXT`.
+
 ## Design notes for later
 
 Questions raised while committing the macOS build work (`macos-build-wip`), to settle when the build moves to the new toolchain or to starconf.
@@ -269,6 +284,8 @@ Questions raised while committing the macOS build work (`macos-build-wip`), to s
   The February 2026 work took the count of affected libraries from 109 to 57.
   Libraries still to do then included kpg, fts, kgs, cpgplot and gsl.
 - `ard_link` once forwarded its options to `ast_link`; with link scripts that name only their own library, how ard passes AST options through is still to be decided.
+- `bootstrap` once took the first `gm4`, `gnum4` or `m4` on `PATH`, which on macOS is Xcode's GNU m4 1.4.6; Autoconf 2.70 and later pass `--gnu`, which that m4 rejects.
+  It now searches the buildsupport `bin` directory and then `PATH`, a directory at a time, for an m4 that accepts `--gnu` and supports frozen state.
 - kaplibs `ira`: `libira_adam.la` depends on `libira.la` in the same directory, and a clean parallel build once raced on it; check that a `-j` build orders them.
 
 ## Stage-4 results
