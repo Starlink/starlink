@@ -64,7 +64,7 @@
 Display *GWM_display_id;
 
 /* X error handler */
-int (*X_error_handler)();
+XErrorHandler X_error_handler;
 
 /* Structure for defining window characteristics. */
 /* The types are I - integer, L - logical, C - character string */
