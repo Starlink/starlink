@@ -5,7 +5,7 @@ dist_bin_SCRIPTS = nbs_link nbs_link_adam
 bin_PROGRAMS = nbtrace
 
 nbtrace_SOURCES = nbtrace.c
-nbtrace_LDADD = `$(srcdir)/nbs_link`
+nbtrace_LDADD = libnbs.la
 
 lib_LTLIBRARIES = libnbs.la
 
@@ -59,9 +59,9 @@ time_SOURCES = time.c timer.c
 words_SOURCES = words.c
 
 # Because we invoke nbs_link
-exercise_LDADD = `$(srcdir)/nbs_link`
-time_LDADD = `$(srcdir)/nbs_link`
-words_LDADD = `$(srcdir)/nbs_link`
+exercise_LDADD = libnbs.la
+time_LDADD = libnbs.la
+words_LDADD = libnbs.la
 
 CLEANFILES = exercise.lis NBS_ERR
 
