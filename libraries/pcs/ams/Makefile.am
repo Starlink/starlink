@@ -8,6 +8,7 @@ libams_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(PRIVATE_INCLUDES) \
 	$(C_ROUTINES)
+libams_adam_la_LIBADD = ../msp/libmsp.la ../atimer/libatimer.la `cnf_link_adam`
 AM_CFLAGS = -I../adam -I../dtask -I../messys -I../msp -I../atimer
 
 ## List headers which are to be installed -- these are built first if necessary
@@ -35,5 +36,4 @@ amsmastertest: amsmaster amsslave
 	chmod 755 amsmastertest
 
 CLEANFILES = amsmastertest
-
 

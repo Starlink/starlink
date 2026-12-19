@@ -8,6 +8,7 @@ liblex_adam_la_SOURCES = \
 	$(include_HEADERS) \
 	$(include_MESSAGES) \
 	$(F_ROUTINES)
+liblex_adam_la_LIBADD = `ems_link_adam`
 
 include_HEADERS = LEX_PAR
 include_MESSAGES = LEX_ERR

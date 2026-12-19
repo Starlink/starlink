@@ -37,6 +37,19 @@ compifl_LDADD = \
 # source.  This is enough to tell automake to use Fortran in the link.
 libsubpar_adam_la_SOURCES = dummy_routine.f
 libsubpar_adam_la_LIBADD = \
+	ams/libams_adam.la \
+	atimer/libatimer.la \
+	msp/libmsp.la \
+	sock/libsock.la \
+	string/libstring_adam.la \
+	lex/liblex_adam.la \
+	misc/libmisc_adam.la \
+	`chr_link` \
+	`ems_link` \
+	`hds_link_adam` \
+	`hlp_link_adam` \
+	`psx_link_adam` \
+	@CURSES_LIB@ \
 	subpar/libsubpar_convenience.la \
 	parsecon/libparsecon_convenience.la
 
