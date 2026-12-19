@@ -173,7 +173,7 @@ Tcl_Interp *interp
    Tcl_CreateCommand(interp, "gwm",
                      (Tcl_CmdProc *)GwmCmd,
                      (ClientData)Tk_MainWindow(interp),
-                     (void (*)()) NULL);
+                     NULL);
 
 /*
  * Initialize the tagsOptions structure.
@@ -232,12 +232,12 @@ Tcl_Interp *interp
 #define BUFLEN 64
 
 static int
-GwmCmd(clientData, interp, argc, argv)
-    ClientData clientData;	/* Main window associated with
-				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings. */
+GwmCmd(
+   ClientData clientData,                /* Main window associated with * interpreter. */
+   Tcl_Interp *interp,                   /* Current interpreter. */
+   int argc,                             /* Number of arguments. */
+   char **argv                           /* Argument strings. */
+)
 {
     Tk_Window winMain = (Tk_Window) clientData;
     Gwm *gwmPtr;
@@ -362,7 +362,7 @@ GwmCmd(clientData, interp, argc, argv)
     gwmPtr->widgetCmd = Tcl_CreateCommand(interp, Tk_PathName(gwmPtr->tkwin),
                                           (Tcl_CmdProc *)GwmWidgetCmd,
                                           (ClientData) gwmPtr,
-                                          (void (*)()) NULL);
+                                          NULL);
 
     Tcl_SetResult(interp, Tk_PathName(gwmPtr->tkwin), TCL_VOLATILE);
     return TCL_OK;
@@ -387,11 +387,12 @@ GwmCmd(clientData, interp, argc, argv)
  */
 
 static int
-GwmWidgetCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Information about gwm widget. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Argument strings. */
+GwmWidgetCmd(
+   ClientData clientData,                /* Information about gwm widget. */
+   Tcl_Interp *interp,                   /* Current interpreter. */
+   int argc,                             /* Number of arguments. */
+   char **argv                           /* Argument strings. */
+)
 {
     Gwm *gwmPtr = (Gwm *) clientData;
     int result = TCL_OK;
@@ -680,13 +681,13 @@ GwmWidgetCmd(clientData, interp, argc, argv)
  */
 
 static int
-GwmConfigure(interp, gwmPtr, argc, argv, flags)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    Gwm *gwmPtr;			/* Information about widget. */
-    int argc;				/* Number of valid entries in argv. */
-    char **argv;			/* Arguments. */
-    int flags;				/* Flags to pass to
-					 * Tk_ConfigureWidget. */
+GwmConfigure(
+   Tcl_Interp *interp,                   /* Used for error reporting. */
+   Gwm *gwmPtr,                          /* Information about widget. */
+   int argc,                             /* Number of valid entries in argv. */
+   char **argv,                          /* Arguments. */
+   int flags                             /* Flags to pass to * Tk_ConfigureWidget. */
+)
 {
     Atom atom;
     Tk_ConfigSpec *p;
@@ -867,9 +868,10 @@ GwmConfigure(interp, gwmPtr, argc, argv, flags)
  */
 
 static void
-GwmEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+GwmEventProc(
+   ClientData clientData,                /* Information about window. */
+   XEvent *eventPtr                      /* Information about event. */
+)
 {
     int status;
     Window root;
@@ -920,8 +922,9 @@ GwmEventProc(clientData, eventPtr)
  */
 
 static void
-GwmDisplay(clientData)
-    ClientData clientData;	/* Information about window. */
+GwmDisplay(
+   ClientData clientData                 /* Information about window. */
+)
 {
 #if 0
     Gwm *gwmPtr = (Gwm *) clientData;
@@ -951,8 +954,9 @@ GwmDisplay(clientData)
  */
 
 static void
-GwmDestroy(clientData)
-    char* clientData;	/* Info about square widget. */
+GwmDestroy(
+   char * clientData                     /* Info about square widget. */
+)
 {
     Gwm *gwmPtr = (Gwm *) clientData;
 
