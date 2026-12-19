@@ -10,11 +10,13 @@ libidi_la_SOURCES = \
 	$(PRIVATE_INCLUDES) \
 	$(F_ROUTINES) \
 	$(C_ROUTINES)
+libidi_la_LIBADD = `gwm_link` `gns_link` `cnf_link` `starX_link`
 
 libidi_adam_la_SOURCES = $(ADAM_F_ROUTINES) \
 	$(PRIVATE_INCLUDES)
 
-libidi_adam_la_LIBADD = libidi.la
+libidi_adam_la_LIBADD = libidi.la `gwm_link_adam` `gns_link_adam` \
+	`cnf_link_adam` `starX_link`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = IDI_ERR idi_err.h
@@ -78,4 +80,3 @@ dist_pkgdata_DATA = LICENCE
 EXTRA_DIST = xworks.dct
 
 CLEANFILES = xworks.dat idi_test.ifc idi_err.h IDI_ERR
-
