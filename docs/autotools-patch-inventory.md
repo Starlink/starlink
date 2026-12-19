@@ -260,6 +260,14 @@ Starconf's `STAR_PROG_FPP` serves components whose `Makefile.am` runs `$(FPP) $(
 flang's `-E` reformats the Fortran it emits (`NM = 1.0` becomes `XXXX= 1.0`), so generated files differ in spacing between the compilers.
 SSN/78 still documents `AC_PROG_FPP` and needs updating to describe `STAR_PROG_FPP` and `AC_FC_PP_SRCEXT`.
 
+Candidate for a later upstream proposal, separate from the first patch set: Autoconf has preprocessor macros for C (`AC_PROG_CPP`), C++ (`AC_PROG_CXXCPP`) and Objective C (`AC_PROG_OBJCPP`) but none for Fortran, and `AC_PREPROC_IFELSE` does not support Fortran.
+The core of `STAR_PROG_FPP` (user `FPP` or `$FC -E`, checked to preprocess without compiling, `-P` added if needed) could fill that gap.
+- It would need to hook into autoconf's language framework so that `AC_PREPROC_IFELSE` works for Fortran, with a name and output variable that follow autoconf conventions.
+- `FPP_MAKE_FLAGS` (which names automake variables) and `FPP_OUTPUT` (for make rules) would stay in starconf.
+- Upstream would expect more compilers covered (for example ifx and nvfortran), so some of the old fallbacks (`fpp`, `cpp`, `$CC -E`) would return, with documentation and testsuite entries.
+- It is new code, not covered by the STFC copyright permission, so it needs its own FSF assignment or disclaimer from Tim or NOIRLab; it was written with an AI assistant, so check the maintainers' policy on that first.
+- Check the autoconf mailing-list archives for the mid-2000s discussion of Norman Gray's `AC_PROG_FPP`, which was not accepted, before proposing it.
+
 ## Design notes for later
 
 Questions raised while committing the macOS build work (`macos-build-wip`), to settle when the build moves to the new toolchain or to starconf.
