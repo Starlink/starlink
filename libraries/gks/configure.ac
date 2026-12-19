@@ -23,7 +23,8 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+STAR_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 AC_PROG_MAKE_SET
 
