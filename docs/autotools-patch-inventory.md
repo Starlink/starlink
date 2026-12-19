@@ -147,18 +147,18 @@ Starlink usage counts are files in the parent repository (excluding `thirdparty/
 |-------|-------|--------|-------------|---------------|-------|
 | `am-whitespace`: indentation, `&sub()` call style, cperl settings | obsolete | carried at stage 2, dropped at stage 3 | merges | — | Noise. |
 | `am-fpp`: `ppfc` language uses `.@FPP_COMPILE_EXT@`, `.F`/`.fpp` suffix rules, `.@FPP_PREPROCESS_EXT@.f` rule in `lang-compile.am`, `ppf77` disabled | generic | carried at stage 2, dropped at stage 3 | `f8c49dfd2`, `76da42895` (Gray 2004), `15f429c3f`, `f74f3a716` (Gray 2005) | paired with `AC_PROG_FPP` (29) | Replaced by automake's own `PPFCCOMPILE` for `.F`/`.F90`. The `ppfc` compile line also carries `$(STAR_FCFLAGS)` from `am-star-flags`; a single line cannot be split. |
-| `am-star-name`: "Starlink Automake", version `1.15.1-starlink` in `configure.ac` and `m4/amversion.m4` | starlink | carried at stage 2 | `de0546715` (Gray 2004), `01df2ea7a` (Draper 2007) | — | Reconsider at stage 3. |
+| `am-star-name`: "Starlink Automake", version `1.15.1-starlink` in `configure.ac` and `m4/amversion.m4` | starlink | carried at stage 3 | `de0546715` (Gray 2004), `01df2ea7a` (Draper 2007) | — | Reconsider at stage 3. |
 | `am-star-checkout-fixup`: `checkout-fixup` target touching checked-in generated files | starlink | carried at stage 2, dropped at stage 3 | `46fcf63d5`, `cc3fa2f14` (Gray 2005) | — | Scaffolding for building from a repository with generated files. |
-| `am-star-startree`: `startree` strictness (like `foreign`), the default; `--startree` option; empty `check_startree_standards` | starlink | carried at stage 2 | `9ae0e775f`, `c10d13365`, `3ee1ec24d` (Gray 2004) | default for every Starlink `Makefile.am`; 5 set `AUTOMAKE_OPTIONS` | starconf could pass `foreign` via `AM_INIT_AUTOMAKE` instead. |
-| `am-star-f-as-fc`: `.f` compiled by the `fc` language (FC/FCFLAGS) instead of `f77` | starlink | carried at stage 2 | `12cec092f` (Gray 2004) | 114 `Makefile.am` list `.f` sources | Starlink builds everything with `$(FC)`. |
-| `am-star-flags`: `$(STAR_CPPFLAGS)` in `@cpplike_flags`, `$(STAR_FFLAGS)`/`$(STAR_FCFLAGS)` in compile, `$(STAR_LDFLAGS)` in every link command | starlink | carried at stage 2 | `ba6eab17c`, `f7bdd46d2` (Gray 2005) | set by `STAR_DEFAULTS` in `starconf.m4` (268 `configure.ac`) | Adds `-I$STARLINK/include` and `-L$STARLINK/lib`. |
-| `am-star-link-scripts`: accept `` `x_link` `` and `` `x_link_adam` `` in `LDADD`/`LIBADD` without adding them to `_DEPENDENCIES` | starlink | carried at stage 2 | `1faa87c98` (Gray 2004) | 102 `Makefile.am` | |
-| `am-star-linkmagic`: `derive_linkmagic` adds `$(LANG_LANG_XLINK_MAGIC)` to program and libtool-library link lines when languages are mixed; adds `$(prog_LDFLAGS)` to `program.am` and `ltlibrary.am` | starlink | carried at stage 2 | `8bd1a1a25`, `8ad9c9b54` (Gray 2004) | 79 files define `*_LINK_MAGIC` | `ltlibrary.am` also lost upstream's `$(EXTRA_%XLTLIBRARY%_DEPENDENCIES)` in a merge; restore at stage 3. The explicit `_LDFLAGS` may duplicate per-target linker variables; check at stage 3. |
-| `am-star-core`: `%starlink_seen_features`; traces of `STAR_DEFAULTS`, `STAR_LATEX_DOCUMENTATION`, `STAR_XML_DOCUMENTATION`, `STAR_MESSGEN`, `STAR_MONOLITHS`, `STAR_PREDIST_SOURCES`, `STAR_SPECIAL_INSTALL_COMMAND`, `STAR_SUPPRESS_BUILD_IF`; `handle_starlink` and `lib/am/starlink.am` (LaTeX/XML documentation rules, `.ifl.ifc` rule, `version.dat`, suppressed `all-am`); `handle_starlink_dist` (warn about `STAR_PREDIST_SOURCES` in the distribution); STARLINK-MODS notes | starlink | carried at stage 2 | `c10d13365` (Gray 2004), `685a3164b`, `2a6d845f8` (Gray 2005), many | `STAR_DEFAULTS` 268, `STAR_LATEX_DOCUMENTATION` 212, `STAR_XML_DOCUMENTATION` 2, `STAR_PREDIST_SOURCES` 3, `STAR_SUPPRESS_BUILD_IF` 1 | Prerequisite for the topics below. |
-| `am-star-manifest`: `install` runs `install-manifest` when `STAR_MANIFEST_DIR` is set, writing an XML manifest of installed files; every install rule (`data`, `libs`, `ltlib`, `progs`, `scripts`, `mans`, `python`, `lisp`, `java`, `texinfos`) echoes `MANIFEST:` lines; `STAR_SPECIAL_INSTALL_COMMAND` staging install; `STAR_SUPPRESS_BUILD` placeholder manifest | starlink | carried at stage 2 | `1b2d50b98`, `bbf5151f9`, `b27a0eb44` (Gray 2004) | every component; `STAR_SPECIAL_INSTALL_COMMAND` 19 | Biggest obstacle to plain automake: touches every install rule. |
-| `am-star-messgen`: `include_MESSAGES`/`noinst_MESSAGES` primary; reads `.FACILITY` from `.msg` files; rules in `lib/am/starlink_messgen.am`; adds `fac_*_err` to `starfacs_DATA` | starlink | carried at stage 2 | `56b96453e` (Gray 2004) | 54 `Makefile.am`, `STAR_MESSGEN` 44 | |
-| `am-star-stardocs`: `stardocs`, `staretc`, `starexamples`, `starhelp`, `starnews` directories; `stardocs_DATA` uses `lib/am/starlink_stardocs.am`; `per-package-dirs` allows `bin_DATA` and installs `version.dat` | starlink | carried at stage 2 | `a0558de78`, `426f27699`, `295f76063`, `f49415f99` (Gray 2004) | `stardocs_DATA` 219, other `star*_DATA` 108, `per-package-dirs` 40 | |
-| `am-star-monoliths`: `bin_MONOLITHS`/`check_MONOLITHS`/`noinst_MONOLITHS` primary with `_TASKS`; links with `$(ALINK)`; builds the monolith `.ifl` from task `.ifl` files; installs `.ifc` files and task links (`lib/am/monoliths.am`) | starlink | carried at stage 2 | `5bbedfca2` (Gray 2004) | 54 `Makefile.am`, `STAR_MONOLITHS` 45 | |
+| `am-star-startree`: `startree` strictness (like `foreign`), the default; `--startree` option; empty `check_startree_standards` | starlink | carried at stage 3 | `9ae0e775f`, `c10d13365`, `3ee1ec24d` (Gray 2004) | default for every Starlink `Makefile.am`; 5 set `AUTOMAKE_OPTIONS` | starconf could pass `foreign` via `AM_INIT_AUTOMAKE` instead. |
+| `am-star-f-as-fc`: `.f` compiled by the `fc` language (FC/FCFLAGS) instead of `f77` | starlink | carried at stage 3 | `12cec092f` (Gray 2004) | 114 `Makefile.am` list `.f` sources | Starlink builds everything with `$(FC)`. |
+| `am-star-flags`: `$(STAR_CPPFLAGS)` in `@cpplike_flags`, `$(STAR_FFLAGS)`/`$(STAR_FCFLAGS)` in compile, `$(STAR_LDFLAGS)` in every link command | starlink | carried at stage 3 | `ba6eab17c`, `f7bdd46d2` (Gray 2005) | set by `STAR_DEFAULTS` in `starconf.m4` (268 `configure.ac`) | Adds `-I$STARLINK/include` and `-L$STARLINK/lib`. |
+| `am-star-link-scripts`: accept `` `x_link` `` and `` `x_link_adam` `` in `LDADD`/`LIBADD` without adding them to `_DEPENDENCIES` | starlink | carried at stage 3 | `1faa87c98` (Gray 2004) | 102 `Makefile.am` | |
+| `am-star-linkmagic`: `derive_linkmagic` adds `$(LANG_LANG_XLINK_MAGIC)` to program and libtool-library link lines when languages are mixed; adds `$(prog_LDFLAGS)` to `program.am` and `ltlibrary.am` | starlink | carried at stage 3 | `8bd1a1a25`, `8ad9c9b54` (Gray 2004) | 79 files define `*_LINK_MAGIC` | `ltlibrary.am` also lost upstream's `$(EXTRA_%XLTLIBRARY%_DEPENDENCIES)` in a merge; restore at stage 3. The explicit `_LDFLAGS` may duplicate per-target linker variables; check at stage 3. |
+| `am-star-core`: `%starlink_seen_features`; traces of `STAR_DEFAULTS`, `STAR_LATEX_DOCUMENTATION`, `STAR_XML_DOCUMENTATION`, `STAR_MESSGEN`, `STAR_MONOLITHS`, `STAR_PREDIST_SOURCES`, `STAR_SPECIAL_INSTALL_COMMAND`, `STAR_SUPPRESS_BUILD_IF`; `handle_starlink` and `lib/am/starlink.am` (LaTeX/XML documentation rules, `.ifl.ifc` rule, `version.dat`, suppressed `all-am`); `handle_starlink_dist` (warn about `STAR_PREDIST_SOURCES` in the distribution); STARLINK-MODS notes | starlink | carried at stage 3 | `c10d13365` (Gray 2004), `685a3164b`, `2a6d845f8` (Gray 2005), many | `STAR_DEFAULTS` 268, `STAR_LATEX_DOCUMENTATION` 212, `STAR_XML_DOCUMENTATION` 2, `STAR_PREDIST_SOURCES` 3, `STAR_SUPPRESS_BUILD_IF` 1 | Prerequisite for the topics below. |
+| `am-star-manifest`: `install` runs `install-manifest` when `STAR_MANIFEST_DIR` is set, writing an XML manifest of installed files; every install rule (`data`, `libs`, `ltlib`, `progs`, `scripts`, `mans`, `python`, `lisp`, `java`, `texinfos`) echoes `MANIFEST:` lines; `STAR_SPECIAL_INSTALL_COMMAND` staging install; `STAR_SUPPRESS_BUILD` placeholder manifest | starlink | carried at stage 3 | `1b2d50b98`, `bbf5151f9`, `b27a0eb44` (Gray 2004) | every component; `STAR_SPECIAL_INSTALL_COMMAND` 19 | Biggest obstacle to plain automake: touches every install rule. |
+| `am-star-messgen`: `include_MESSAGES`/`noinst_MESSAGES` primary; reads `.FACILITY` from `.msg` files; rules in `lib/am/starlink_messgen.am`; adds `fac_*_err` to `starfacs_DATA` | starlink | carried at stage 3 | `56b96453e` (Gray 2004) | 54 `Makefile.am`, `STAR_MESSGEN` 44 | |
+| `am-star-stardocs`: `stardocs`, `staretc`, `starexamples`, `starhelp`, `starnews` directories; `stardocs_DATA` uses `lib/am/starlink_stardocs.am`; `per-package-dirs` allows `bin_DATA` and installs `version.dat` | starlink | carried at stage 3 | `a0558de78`, `426f27699`, `295f76063`, `f49415f99` (Gray 2004) | `stardocs_DATA` 219, other `star*_DATA` 108, `per-package-dirs` 40 | |
+| `am-star-monoliths`: `bin_MONOLITHS`/`check_MONOLITHS`/`noinst_MONOLITHS` primary with `_TASKS`; links with `$(ALINK)`; builds the monolith `.ifl` from task `.ifl` files; installs `.ifc` files and task links (`lib/am/monoliths.am`) | starlink | carried at stage 3 | `5bbedfca2` (Gray 2004) | 54 `Makefile.am`, `STAR_MONOLITHS` 45 | |
 
 ### automake stage 2 (replay on v1.15.1)
 
@@ -176,6 +176,52 @@ Testsuite, tests `t/fort*`, `t/f77*`, `t/f90*`, `t/ppf*`, `t/strictness*`, `t/gn
   - `strictness-override`: expected, `am-star-startree` changes the default strictness.
   - `instfail-java`: **bug** in `am-star-manifest`: `java.am` ends the `$(INSTALL_DATA)` command with `;` instead of `|| exit $$?`, so a failed install is ignored. Fix when rebasing.
 - `am-star-linkmagic` names the variable from every extension seen, not every distinct language, so a program with `.f` and `.f90` sources gets `$(FC_FC_FCLINK_MAGIC)`. Harmless (undefined variables are empty) but worth fixing when rebasing.
+
+### automake stage 3 (rebase onto v1.20)
+
+`starlink/fsf` in `automake-gnu` is `v1.20` itself: the only generic topic, `am-fpp`, is dropped, so `.F` and `.F90` sources use automake's own `PPFCCOMPILE`.
+`starlink/local` carries the eleven remaining Starlink topics on `v1.20`, plus fix-up commits (`fixup!` subjects) for `am-star-f-as-fc`, `am-star-flags`, `am-star-stardocs` and `am-star-monoliths`; `git rebase --autosquash starlink/fsf` folds them in.
+Each changed block carries a "Starlink-specific" comment (`#` in Perl, `##` in `.am` files, `dnl` in `configure.ac`).
+
+Changes made while rebasing:
+
+- `am-star-name`: version `1.20-starlink`.
+  The fork identifier is functional: `Automake::Version::check` accepts a required version with a fork identifier only from an automake with the same one, and 271 Starlink `configure.ac` files require `1.8.2-starlink` in `AM_INIT_AUTOMAKE` (262 alone, 9 with `subdir-objects`).
+  The second, `dnl`-ed `AC_INIT` that broke `./bootstrap` is gone; the tarname stays `automake`.
+- `am-star-f-as-fc`: `.f` and now also `.F` are FC extensions (`.F` moves from `ppf77` to `ppfc`), replacing the fork's FPP handling of `.F`; `ppf77` has no extensions left.
+- `am-star-flags`: `$(STAR_FCFLAGS)` added to the native `PPFCCOMPILE` command; `ppf77` gets the same `STAR_*` flags as `f77`, since languages sharing a linker must have identical link commands.
+- `am-star-link-scripts`: upstream moved `_DEPENDENCIES` computation from `handle_lib_objects` into the new `handle_link_dependencies` (bug#60508); the `` `X_link` `` exclusion moved with it.
+- `am-star-linkmagic`: `%LINKMAGIC%` added to v1.20's `program.am` and `ltlibrary.am` lines.
+  The fork's explicit `$(target_LDFLAGS)` on those lines is dropped: it dates from the automake 1.8 import, and since 1.10 automake puts per-target `_LDFLAGS` into a `target_LINK` variable, so the fork listed them twice.
+  `$(EXTRA_%XLTLIBRARY%_DEPENDENCIES)`, lost in an old merge, is back.
+- `am-star-core`: the fork's `handle_all` replacement and v1.20's call-style change merged into two `all-am` rules; the old fork also emitted `all-am` twice.
+  Now emitted once.
+  The CVS `$Id$` header line is dropped.
+- `am-star-manifest`: `install-exec` keeps v1.20's `%maybe_BUILT_SOURCES%` dependency; `java.am` now stops on a failed install (`|| exit $$?`), fixing `t/instfail-java.sh`.
+- `am-star-stardocs`: only the template-file argument of the `file_contents` call in `am_install_var` changes.
+- `am-star-monoliths`: `handle_monoliths` follows v1.20's `handle_programs` (one-argument `handle_lib_objects`); it defines the monolith's `_DEPENDENCIES` from its `LDADD` through `define_link_dependencies`, a helper split out of `handle_link_dependencies`, before adding the monolith `.ifc` file; and the monolith link goes through `mon_LINK = $(ALINK) $(mon_LDFLAGS)`, as `define_per_target_linker_variable` does for programs, since `program.am` no longer lists `_LDFLAGS`.
+
+Testsuite, the stage-2 tests (32, gfortran 16.2, macOS arm64):
+
+- v1.20: 28 pass, 4 skip, 0 fail.
+- `starlink/local`: 19 pass, 4 skip, 9 fail: `fort1`, `fort4`, `fortdep`, `link_f_only`, `link_fc`, `link_fccxx`, `link_fcxx`, `ppf77` (`.f`/`.F` are FC sources) and `strictness-override` (`startree` default), all intended; `instfail-java` now passes.
+
+Characterization: `starconf`, `libtoolize`, `aclocal`, `autoheader` and `automake --add-missing` on clean copies of `applications/sst`, `libraries/chr` and `libraries/prm`, with the old installed fork (1.15.1-starlink) and with `starlink/local` (both tracing with the old Starlink autoconf 2.69).
+Both runs give the same warnings.
+In the `Makefile.in` outputs, the monolith, `.ifl`/`.ifc`, stardocs, messgen, install-manifest and `install` rules and variables are identical, except:
+
+- `all-am`: listed once instead of twice (see `am-star-core`); `prm` lists `$(PROGRAMS)` before `$(LTLIBRARIES)`, from v1.20's `handle_targets`.
+- `sst_mon$(EXEEXT)`: `$(sst_mon_LINK) …` with `sst_mon_LINK = $(ALINK) $(sst_mon_LDFLAGS)`, the same command as the old `$(ALINK) $(sst_mon_LDFLAGS) …`.
+- `libchr.la`, `libprm.la`: no explicit `$(lib_la_LDFLAGS)` (see `am-star-linkmagic`; neither defines it) and `$(EXTRA_lib_la_DEPENDENCIES)` restored.
+- `install-exec`: depends on `$(BUILT_SOURCES)` (v1.20).
+
+Fork bugs carried unchanged (behavior kept for now):
+
+- `STAR_XML_DOCUMENTATION` accumulates with `+=` (numeric) instead of `.=`; harmless while each `configure.ac` calls it at most once.
+- `handle_data` tests `var('bin_PRORGRAMS')`, so `bin_PROGRAMS` alone does not install `version.dat` with `per-package-dirs`.
+- `python.am` manifest lines use the unset `$$d`, and the `nobase` branch has an unbalanced `}`.
+- `derive_linkmagic` builds the variable name from every extension seen in the directory, so `.f` plus `.f90` gives `FC_FC_…_MAGIC`.
+- `AUTOMAKE_OPTIONS = startree` is not recognized (only the default and `--startree`).
 
 ## libtool
 
