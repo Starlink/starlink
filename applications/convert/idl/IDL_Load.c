@@ -14,7 +14,7 @@ int IDL_Load(void)
  * in hds2idl.dlm
 */
 static IDL_SYSFUN_DEF function_addr[] = {
-  { hds2idl, "HDS2IDL", 1, 1, 0 },
+  { (IDL_FUN_RET) hds2idl, "HDS2IDL", 1, 1, 0 },
 };
 static IDL_SYSFUN_DEF procedure_addr[] = {
   { (IDL_FUN_RET) crehds, "CREHDS", 2, 3, 0 },
