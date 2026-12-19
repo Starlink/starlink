@@ -18,6 +18,11 @@ libshl_la_SOURCES = \
 	$(F_ROUTINES) \
 	$(C_ROUTINES)
 
+# SHL routines call into HLP/FIO/ERR/ONE/PSX (and their dependency chain)
+# directly. Link them into libshl so runtime startup does not rely on
+# dynamic lookup from whatever binary happens to load libshl.
+libshl_la_LIBADD = `hlp_link` `one_link` `err_link` `fio_link` `psx_link`
+
 libshl_la_DEPENDENCIES = $(PRIVATE_INCLUDES)
 
 libshl_adam_la_SOURCES = $(ADAM_F_ROUTINES) $(ADAM_C_ROUTINES)
@@ -72,4 +77,3 @@ EXTRA_DIST = $(PRIVATE_INCLUDES) demo.hlp
 CLEANFILES = testhelp demo.shl testhelp.ifc
 
 dist_pkgdata_DATA = LICENCE
-
