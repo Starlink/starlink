@@ -11,6 +11,8 @@ libcvg_la_SOURCES = \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) \
         $(GEN_F_ROUTINES)
+libcvg_la_LIBADD = `cfitsio_link` `ndg_link` `ast_link` `err_link` \
+        `psx_link` `chr_link` `fio_link`
 
 libcvg_adam_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
@@ -20,6 +22,9 @@ libcvg_adam_la_SOURCES = \
         $(ADAM_C_ROUTINES) \
         $(ADAM_F_ROUTINES) \
         $(GEN_F_ROUTINES)
+libcvg_adam_la_LIBADD = libcvg.la `ndg_link_adam` `ast_link_adam` \
+        `err_link_adam` `psx_link_adam` `chr_link_adam` `fio_link_adam` \
+        `cfitsio_link`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)
@@ -70,5 +75,4 @@ MAINTAINERCLEANFILES = $(GEN_F_ROUTINES)
 
 .gn.f:
 	$(FGENERIC) $(<)
-
 
