@@ -1,0 +1,191 @@
+#!/bin/bash
+#
+# build-gnu-tools - build the GNU autotools used by Starlink into a prefix.
+#
+# Usage: build-gnu-tools [--no-docs] [PREFIX]
+#
+# Builds, in this order, each with the tools already installed in PREFIX
+# first on PATH:
+#
+#   m4 1.4.21        GNU release tarball, unmodified
+#   autoconf         branch starlink/local of autoconf/autoconf-gnu
+#   automake         branch starlink/local of automake/automake-gnu
+#   libtool 2.6.2    GNU release tarball, unmodified (Starlink carries no
+#                    libtool changes)
+#
+# PREFIX defaults to ~/star-gnu-tools.
+#
+# Bootstrap route: autoconf and automake are built from a shared git clone
+# of their starlink/local branch, bootstrapped with the project's own
+# ./bootstrap script, then configured and installed directly.  This
+# needs an Autoconf and Automake on PATH for the first bootstrap (autoconf
+# needs automake to bootstrap; automake then uses the newly installed
+# autoconf).  The tarballs are verified against pinned SHA-256 sums.
+#
+# Generating the manual pages and Info manuals needs help2man and makeinfo
+# (texinfo).  With --no-docs, placeholder pages are installed instead,
+# for hosts that lack those tools.
+#
+# Environment:
+#   AUTOCONF_REPO, AUTOMAKE_REPO  override the repository locations
+#   STARLINK_BRANCH               branch to build (default starlink/local)
+#   DOWNLOAD_DIR                  where tarballs are cached (default
+#                                 PREFIX/src)
+
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+
+docs=yes
+if [ "${1-}" = --no-docs ]; then
+    docs=no
+    shift
+fi
+prefix=${1:-$HOME/star-gnu-tools}
+mkdir -p "$prefix"
+prefix=$(cd "$prefix" && pwd)
+
+autoconf_repo=${AUTOCONF_REPO:-$here/autoconf/autoconf-gnu}
+automake_repo=${AUTOMAKE_REPO:-$here/automake/automake-gnu}
+branch=${STARLINK_BRANCH:-starlink/local}
+download_dir=${DOWNLOAD_DIR:-$prefix/src}
+
+m4_version=1.4.21
+m4_sha256=f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66
+libtool_version=2.6.2
+libtool_sha256=2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e
+
+jobs=$( (getconf _NPROCESSORS_ONLN || sysctl -n hw.ncpu || echo 2) 2>/dev/null )
+
+export PATH="$prefix/bin:$PATH"
+
+build_root=$(mktemp -d "${TMPDIR:-/tmp}/build-gnu-tools.XXXXXX")
+# Keep the logs if anything fails.
+trap 'status=$?; if [ $status -ne 0 ]; then log "logs kept in $build_root"; else rm -rf "$build_root"; fi' EXIT
+
+log() { printf '%s: %s\n' "${0##*/}" "$*" >&2; }
+die() { log "error: $*"; exit 1; }
+
+sha256() {
+    if command -v sha256sum >/dev/null; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
+
+# Placeholder generators for --no-docs.  They write the output file the
+# build expects, so the build itself stays strict.
+make_doc_stubs() {
+    local dir=$build_root/doc-stubs
+    mkdir -p "$dir"
+    cat >"$dir/help2man" <<'EOF'
+#!/bin/sh
+# Write a placeholder manual page to the --output file.
+out=
+prog=
+for arg in "$@"; do
+  case $arg in
+    --output=*) out=${arg#--output=} ;;
+    -*) ;;
+    *) prog=$arg ;;
+  esac
+done
+test -n "$out" || exit 0
+name=$(basename "$prog" .w)
+printf '.TH %s 1\n.SH NAME\n%s \\- placeholder (built without help2man)\n' \
+  "$name" "$name" >"$out"
+EOF
+    cat >"$dir/makeinfo" <<'EOF'
+#!/bin/sh
+# Write a placeholder Info file to the -o/--output file.
+out=
+while test $# -gt 0; do
+  case $1 in
+    -o) out=$2; shift ;;
+    --output=*) out=${1#--output=} ;;
+    --version) echo "makeinfo (placeholder) 7.0"; exit 0 ;;
+  esac
+  shift
+done
+test -n "$out" || exit 0
+printf 'This manual was not built: makeinfo was not available.\n' >"$out"
+EOF
+    chmod +x "$dir/help2man" "$dir/makeinfo"
+    echo "$dir"
+}
+
+doc_args=()
+if [ $docs = yes ]; then
+    command -v help2man >/dev/null ||
+        die "help2man not found (install it, or use --no-docs)"
+    command -v makeinfo >/dev/null ||
+        die "makeinfo not found (install texinfo, or use --no-docs)"
+else
+    stubs=$(make_doc_stubs)
+    doc_args=(HELP2MAN="$stubs/help2man" MAKEINFO="$stubs/makeinfo")
+    log "building without documentation tools: placeholder docs installed"
+fi
+
+fetch() {
+    local url=$1 sum=$2 file
+    file=$download_dir/${url##*/}
+    mkdir -p "$download_dir"
+    if [ ! -f "$file" ]; then
+        log "downloading $url"
+        curl -fsSL -o "$file.part" "$url"
+        mv "$file.part" "$file"
+    fi
+    [ "$(sha256 "$file")" = "$sum" ] || die "checksum mismatch for $file"
+    echo "$file"
+}
+
+build_tarball() {
+    local name=$1 version=$2 sum=$3 tarball
+    tarball=$(fetch "https://ftp.gnu.org/gnu/$name/$name-$version.tar.xz" "$sum")
+    log "building $name $version"
+    tar -xJf "$tarball" -C "$build_root"
+    (
+        cd "$build_root/$name-$version"
+        ./configure --prefix="$prefix" >"$build_root/$name.configure.log" 2>&1 ||
+            die "$name configure failed: see $build_root/$name.configure.log"
+        make -j"$jobs" >"$build_root/$name.make.log" 2>&1 ||
+            die "$name build failed"
+        make install >"$build_root/$name.install.log" 2>&1 ||
+            die "$name install failed"
+    )
+}
+
+build_git() {
+    local name=$1 repo=$2 src=$build_root/$1
+    git -C "$repo" rev-parse --verify -q "$branch^{commit}" >/dev/null ||
+        die "$repo has no branch $branch"
+    log "building $name from $repo $branch ($(git -C "$repo" describe --tags "$branch"))"
+    # The bootstrap scripts and git-version-gen need a git checkout; a
+    # shared clone borrows the repository's objects instead of copying them.
+    git clone -q --shared --branch "$branch" "$repo" "$src"
+    (
+        cd "$src"
+        ./bootstrap >"$build_root/$name.bootstrap.log" 2>&1 ||
+            die "$name bootstrap failed: see $build_root/$name.bootstrap.log"
+        ./configure --prefix="$prefix" ${doc_args[@]+"${doc_args[@]}"} \
+            >"$build_root/$name.configure.log" 2>&1 ||
+            die "$name configure failed: see $build_root/$name.configure.log"
+        make -j"$jobs" ${doc_args[@]+"${doc_args[@]}"} \
+            >"$build_root/$name.make.log" 2>&1 ||
+            die "$name build failed: see $build_root/$name.make.log"
+        make install ${doc_args[@]+"${doc_args[@]}"} \
+            >"$build_root/$name.install.log" 2>&1 ||
+            die "$name install failed: see $build_root/$name.install.log"
+    )
+}
+
+build_tarball m4 $m4_version $m4_sha256
+build_git autoconf "$autoconf_repo"
+build_git automake "$automake_repo"
+build_tarball libtool $libtool_version $libtool_sha256
+
+log "installed into $prefix:"
+for tool in m4 autoconf automake libtool; do
+    printf '  %s\n' "$("$prefix/bin/$tool" --version | head -n 1)" >&2
+done
