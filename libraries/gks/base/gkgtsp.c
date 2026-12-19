@@ -60,9 +60,10 @@
  *   zero.
  */
 
-f77_integer gkgtsp_(ichan, ittspd)
-  f77_integer *ichan;		/* Internal channel number (Input). */
-  f77_integer *ittspd;		/* Connection baud rate (Output). */
+f77_integer gkgtsp_(
+   f77_integer *ichan,                   /* Internal channel number (Input). */
+   f77_integer *ittspd                   /* Connection baud rate (Output). */
+)
 {
   static int bauds[16] =
   {
