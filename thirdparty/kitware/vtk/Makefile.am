@@ -29,17 +29,29 @@ all-local: $(MAIN_TARGET)
 ##  so that searches for them are not made (this picks up libraries from
 ##  non-standard places quite often). If managled Mesa is required for
 ##  offscreen rendering this will need a better fix (create local version).
+##  The Mesa component installs its OpenGL into the prefix only when the
+##  system has none, so the prefix copy is used only when it is there.
 vtk-src:
-	( cd cmake && $(MAKE) )
+	( cd cmake && CMAKE_OSX_DEPLOYMENT_TARGET= MACOSX_DEPLOYMENT_TARGET= CXXFLAGS="$(CXXFLAGS) -std=gnu++11" ./bootstrap -- -DCMAKE_OSX_DEPLOYMENT_TARGET:STRING= )
+	( cd cmake && CMAKE_OSX_DEPLOYMENT_TARGET= MACOSX_DEPLOYMENT_TARGET= CXXFLAGS="$(CXXFLAGS) -std=gnu++11" $(MAKE) )
 	( PATH=`pwd`/cmake/bin:${PATH}; export PATH; \
 	  pwd=`pwd`; \
+	  unset CMAKE_OSX_DEPLOYMENT_TARGET MACOSX_DEPLOYMENT_TARGET; \
 	  TCL_LIBRARY_PATH=$(prefix)/lib; export TCL_LIBRARY_PATH; \
+	  mesa_gl_info=; \
+	  if test -f $(prefix)/include/GL/glx.h; then \
+	    mesa_gl_info="-D OPENGL_INCLUDE_DIR:PATH=$(prefix)/include \
+	      -D OPENGL_gl_LIBRARY:FILEPATH=$(prefix)/lib/libGL$(SHLIB_EXT) \
+	      -D OPENGL_glu_LIBRARY:FILEPATH=$(prefix)/lib/libGLU$(SHLIB_EXT)"; \
+	  fi; \
 	  cd VTK && \
 	  cmake -Wno-dev \
 	        -D BUILD_SHARED_LIBS:BOOL=ON \
 	        -D BUILD_TESTING:BOOL=OFF \
 		-D CMAKE_INCLUDE_PATH:PATH=$(prefix)/include \
 	        -D CMAKE_INSTALL_PREFIX:PATH=$(prefix) \
+	        -D CMAKE_OSX_DEPLOYMENT_TARGET:STRING= \
+	        -D CMAKE_CXX_FLAGS:STRING="$(CXXFLAGS) -std=gnu++11" \
 		-D CMAKE_LIBRARY_PATH:PATH=$(prefix)/lib \
 	        -D TCL_TCLSH:PATH=$(prefix)/bin/tclsh \
 	        -D TCL_INCLUDE_PATH:PATH=$(prefix)/include \
@@ -47,6 +59,7 @@ vtk-src:
 	        -D TK_INCLUDE_PATH:PATH=$(prefix)/include \
                 -D TK_XLIB_PATH:PATH=$(X11_INCLUDES) \
 	        -D TK_LIBRARY:FILEPATH=$(prefix)/lib/libtk8.6$(SHLIB_EXT) \
+	        $$mesa_gl_info \
 		-D VTK_USE_TK:BOOL=ON \
                 -D VTK_WRAP_TCL:BOOL=ON \
                 -D VTK_USE_X:BOOL=ON \
