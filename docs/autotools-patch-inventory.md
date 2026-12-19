@@ -265,5 +265,10 @@ Questions raised while committing the macOS build work (`macos-build-wip`), to s
   The uncommitted `__APPLE__` switch-off of RTD PostScript output in skycat's `tkCanvasPsImage.c` covered for this and is not needed with Starlink's Tk.
 - Future work after the autotools cleanup: update Tcl/Tk to a current release with native macOS widgets, and update VTK to a release that supports Metal on macOS.
   Both would remove much of the X11 and Mesa dependency on macOS.
+- macOS run-time lookup audit: libraries still relying on run-time symbol lookup are found by scanning the installed `lib*.0.dylib` with `nm -m` for `(dynamically looked up)` symbols, and with `otool -L` against `nm -u` for undefined symbols supplied by another Starlink library that is not a direct dependency.
+  The February 2026 work took the count of affected libraries from 109 to 57.
+  Libraries still to do then included kpg, fts, kgs, cpgplot and gsl.
+- `ard_link` once forwarded its options to `ast_link`; with link scripts that name only their own library, how ard passes AST options through is still to be decided.
+- kaplibs `ira`: `libira_adam.la` depends on `libira.la` in the same directory, and a clean parallel build once raced on it; check that a `-j` build orders them.
 
 ## Stage-4 results
