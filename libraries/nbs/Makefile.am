@@ -17,7 +17,7 @@ libnbs_la_SOURCES = \
 
 # Need to merge the fortran and C bindings into the main library
 
-libnbs_la_LIBADD = libnbsc.la
+libnbs_la_LIBADD = libnbsc.la `ems_link Conly` `cnf_link`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = nbs_err.h NBS_ERR
@@ -70,7 +70,6 @@ dist_starnews_DATA = nbs.news
 dist_pkgdata_DATA = LICENCE
 
 EXTRA_DIST = nbs_err.msg
-
 
 
 
