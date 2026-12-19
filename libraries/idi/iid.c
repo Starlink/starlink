@@ -194,7 +194,6 @@ int     iiderr;
 int     depth, lutlen;
 int     index;
 float   lut0 [768], r;
-float   icol1();
 float   factor;
 #if !HAVE_DECL_RINT
 double rint( double x );
