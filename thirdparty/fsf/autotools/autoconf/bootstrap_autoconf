@@ -1,36 +1,41 @@
-#!/bin/sh 
-
-#  Commands used to bootstrap the autoconf/ directory after tracking a new
-#  revision, generating various files. You may also need to revisit the
-#  bootstrap_timeorder issues. Remember cd into autoconf before running
-#  this command.
+#!/bin/sh
 #
-#  Note that you should ideally use a build of the vendor autoconf for this
-#  part, not the old Starlink patched version.
+#  Regenerate the generated files in the autoconf/ directory after the
+#  Starlink changes have been applied to a new vendor import. Run it in
+#  autoconf/, then commit the modified tracked files.
+#
+#  Use the unmodified GNU tools that generated the vendor release (see the
+#  first lines of configure, Makefile.in and doc/autoconf.info): for
+#  Autoconf 2.73 that is GNU Autoconf 2.73 and GNU Automake 1.18.1, plus
+#  texinfo and help2man. Put them first on PATH and set AUTOMAKE_VERSION
+#  to the Automake API version, for example
+#
+#     AUTOMAKE_VERSION=1.18 ../bootstrap_autoconf
 
 if ! test -f "maint.mk"; then
   echo "Run this command in autoconf/"
   exit 1
 fi
-
-#  Cribbed from: http://lifecs.likai.org/2012/06/building-autotools-from-git.html
+if test -z "$AUTOMAKE_VERSION"; then
+  echo "Set AUTOMAKE_VERSION to the Automake API version of the vendor release"
+  exit 1
+fi
 
 run () {
     echo $*
-    eval $*
+    eval $* || exit 1
 }
 
-#  Do this initially.
 git clean -fdx
-run aclocal -I m4
-run automake --add-missing
-run autoconf
-run rm INSTALL
+run ACLOCAL=aclocal-$AUTOMAKE_VERSION AUTOMAKE=automake-$AUTOMAKE_VERSION autoreconf -v
 
-run git status
-
+#  The manual pages and the Info manual depend on configure.ac and on the
+#  sources, which may have the same modification time after a checkout, so
+#  remove them to have make generate them again.
+run rm -f man/*.1 doc/autoconf.info doc/stamp-vti doc/version.texi
+run ./configure
+run make
+run git status --short --untracked-files=no
 echo
-echo "*** Now run configure and make to regenerate INSTALL ***"
+echo "*** Commit the modified files, then run: git clean -fdx ***"
 echo
-
-exit
