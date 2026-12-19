@@ -1,0 +1,10 @@
+AC_FC_FREEFORM: also try -qfree=f90 and document more flags
+
+Try -qfree=f90 for newer IBM xlf versions and document the Lahey
+--nfix flag.
+
+* lib/autoconf/fortran.m4 (AC_FC_FREEFORM): Try -qfree=f90.
+
+Starlink topic ac-fc-freeform (generic).
+Original authors: Norman Gray, Toby White.
+Starlink autoconf fork commits: 217f6af4.

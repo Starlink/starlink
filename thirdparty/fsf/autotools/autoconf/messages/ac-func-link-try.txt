@@ -1,0 +1,12 @@
+Fortran: declare the function EXTERNAL in AC_LANG_FUNC_LINK_TRY(Fortran 77)
+
+Produce a test program that declares the function EXTERNAL before
+calling it, so that AC_CHECK_FUNCS works when the current language is
+Fortran 77.
+
+* lib/autoconf/fortran.m4 (AC_LANG_FUNC_LINK_TRY(Fortran 77)):
+Declare the function EXTERNAL.
+
+Starlink topic ac-func-link-try (generic).
+Original authors: Norman Gray, Peter W. Draper.
+Starlink autoconf fork commits: 79939f26 580057c7 73694155.

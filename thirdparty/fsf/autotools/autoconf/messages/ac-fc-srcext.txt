@@ -1,0 +1,10 @@
+AC_FC_SRCEXT: append to FCFLAGS_ext instead of replacing it
+
+Append the flags found for a source extension to FCFLAGS_<ext>
+rather than replacing any value the user already set.
+
+* lib/autoconf/fortran.m4 (AC_FC_SRCEXT): Append to FCFLAGS_<ext>.
+
+Starlink topic ac-fc-srcext (generic).
+Original authors: Norman Gray, Toby White.
+Starlink autoconf fork commits: 217f6af4.
