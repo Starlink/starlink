@@ -2,9 +2,10 @@
 
 dist_bin_SCRIPTS = alink ilink dtask_link_adam dtask_libtool
 
-lib_LTLIBRARIES = libdtask_adam.la
+# The DTASK routines go into libdtask_adam, which ../Makefile.am links.
+noinst_LTLIBRARIES = libdtask_convenience.la
 
-libdtask_adam_la_SOURCES = \
+libdtask_convenience_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(F_ROUTINES) \

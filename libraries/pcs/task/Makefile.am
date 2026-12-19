@@ -2,9 +2,10 @@
 
 dist_bin_SCRIPTS = task_link_adam
 
-lib_LTLIBRARIES = libtask_adam.la
+# The TASK routines go into libdtask_adam, which ../Makefile.am links.
+noinst_LTLIBRARIES = libtask_convenience.la
 
-libtask_adam_la_SOURCES = \
+libtask_convenience_la_SOURCES = \
 	$(F_ROUTINES) \
 	$(C_ROUTINES) \
 	$(PUBLIC_INCLUDES) \
