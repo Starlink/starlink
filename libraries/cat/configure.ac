@@ -19,7 +19,7 @@ STAR_DEFAULTS
 
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
-AC_PROG_FPP
+STAR_PROG_FPP
 LT_INIT
 
 dnl    Other options here, such as

@@ -19,7 +19,6 @@ STAR_MONOLITHS
  
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
-AC_PROG_FPP
 STAR_CHECK_PROGS([ifd2star])
 
 dnl    Use libtool for linking since it will try to use the -rpath option
