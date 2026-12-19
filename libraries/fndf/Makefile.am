@@ -14,7 +14,8 @@ libndf_la_SOURCES = \
 	$(STANDALONE_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
 
-libndf_la_LIBADD = `psx_link`
+libndf_la_LIBADD = `psx_link` `ary_link` `hds_link` `err_link` `ems_link` \
+	`chr_link` `prm_link` `ast_link -ems`
 
 libndf_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
@@ -196,4 +197,3 @@ EXTRA_DIST = $(PRIVATE_INCLUDES)
 
 .gcdikrl.f:
 	$(FGENERIC)  -t gcdikrl $<
-
