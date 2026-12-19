@@ -263,5 +263,7 @@ Questions raised while committing the macOS build work (`macos-build-wip`), to s
   skycat's `librtd` was linked against conda's Tk, which lacks Starlink's `getTkImageType`, and gaiavo picked up an older conda libxerces-c.
   The Starlink prefix's `lib` must come first in the link line; the macOS build currently uses Homebrew compilers without conda.
   The uncommitted `__APPLE__` switch-off of RTD PostScript output in skycat's `tkCanvasPsImage.c` covered for this and is not needed with Starlink's Tk.
+- Future work after the autotools cleanup: update Tcl/Tk to a current release with native macOS widgets, and update VTK to a release that supports Metal on macOS.
+  Both would remove much of the X11 and Mesa dependency on macOS.
 
 ## Stage-4 results
