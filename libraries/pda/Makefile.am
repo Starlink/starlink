@@ -14,6 +14,7 @@ libpda_la_SOURCES = \
         $(GEN_F_ROUTINES) \
 	$(C_ROUTINES) \
         $(include_MESSAGES)
+libpda_la_LIBADD = `ems_link`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)
