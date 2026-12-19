@@ -15,14 +15,14 @@ AC_CONFIG_SRCDIR([sysinfo.c])
 
 STAR_DEFAULTS(per-package-dirs)
 
-STAR_MONOLITHS
-
 STAR_CHECK_PROGS(fgeneric)
 STAR_CHECK_PROGS(ifd2star)
 
 dnl    Find required versions of the programs we need for configuration
+AC_PROG_CC
 AC_PROG_FC
 LT_INIT
+STAR_MONOLITHS
 
 STAR_CNF_COMPATIBLE_SYMBOLS
 
