@@ -41,7 +41,8 @@ Build the tools into a separate prefix and build the three test components in a 
 ## File Structure
 
 Parent repo (`~/work/starlink`, branch `autotools-gnu`):
-- Create `thirdparty/fsf/autotools/fork-netdiff`: prints a fork's net diff with generated files and Starlink scaffolding excluded; used by every split and equivalence check.
+- Create `buildsupport/misc/fork-netdiff`: generic tool printing a vendored package's net local diff with generated files excluded; reusable for other thirdparty packages.
+- Create `thirdparty/fsf/autotools/fork-netdiff.exclude`: autotools-specific exclusions (Starlink scaffolding, help2man pages); used by every split and equivalence check here.
 - Create `docs/autotools-patch-inventory.md`: the inventory (sections: Platform scan, autoconf, automake, libtool, m4, FPP migration list, Stage-4 results).
 - Create `thirdparty/fsf/autotools/build-gnu-tools`: builds m4, autoconf, automake, libtool from the `-gnu` clones into a given prefix.
 
@@ -53,21 +54,25 @@ New repositories (untracked by the parent):
 ### Task 1: Clone upstream repositories and the net-diff helper
 
 **Files:**
-- Create: `thirdparty/fsf/autotools/fork-netdiff`
+- Create: `buildsupport/misc/fork-netdiff`
+- Create: `thirdparty/fsf/autotools/fork-netdiff.exclude`
 - Create: `thirdparty/fsf/autotools/{autoconf/autoconf-gnu,automake/automake-gnu,libtool/libtool-gnu}` (clones)
 
 **Interfaces:**
-- Produces: `fork-netdiff <repo-dir> <base-rev> <tip-rev> [git-diff-options...] [-- <paths>...]` — runs `git -C <repo-dir> diff <options> <base> <tip> -- <paths, default .> <exclude pathspecs>`; exit 0.
-  Exclusions: `configure`, `**/Makefile.in`, `aclocal.m4`, `**/*.info*`, `doc/stamp-vti`, `doc/version.texi`, `INSTALL`, `build-aux/*`, `config/*` (libtool), `doc/*.1` (help2man), `.gitignore`, `component.xml*`, `STARLINK_BRANCHES`, `bootstrap*`, `README.Starlink`.
+- Produces: `fork-netdiff [--exclude-from FILE]... [--no-default-excludes] <repo-dir> <base-rev> <tip-rev> [git-diff-options...] [-- <paths>...]` — runs `git -C <repo-dir> diff <options> <base> <tip> -- <paths, default .> <exclude pathspecs>`; exit status of git; `--help` prints usage.
+  Built-in default exclusions (generic autotools output): `configure`, `**/Makefile.in`, `aclocal.m4`, `**/*.info*`, `**/stamp-vti`, `**/version.texi`, `INSTALL`, `build-aux/*`, `config.guess`, `config.sub`, `install-sh`, `missing`, `depcomp`, `compile`, `ltmain.sh`, `**/autom4te.cache/**`, `.gitignore`.
+  Exclude file format: one git pathspec per line (prefixed `:!` by the tool), `#` comments and blank lines ignored.
+- Produces: `thirdparty/fsf/autotools/fork-netdiff.exclude` containing `config/*` (libtool), `doc/*.1` (help2man), `component.xml*`, `STARLINK_BRANCHES`, `bootstrap*`, `README.Starlink`.
+- All later uses in this plan written as `fork-netdiff` mean `buildsupport/misc/fork-netdiff --exclude-from thirdparty/fsf/autotools/fork-netdiff.exclude`.
 - Produces: in each `<tool>-gnu`, remote `starlink-old` = the local fork path, fetched, so `starlink-old/master` and `starlink-old/vendor` resolve.
 
 - [ ] **Step 1:** Clone each repository from Savannah into its `<tool>-gnu` path (m4 is not cloned; it is built from its release tarball in Task 11).
 - [ ] **Step 2:** In each clone, add and fetch remote `starlink-old` pointing at `../<tool>` (the fork submodule).
 - [ ] **Step 3:** Verify: `git -C <clone> rev-parse v2.69^{commit}` (and `v1.15.1`, `v2.4.2`, and each target tag) succeed; run `git ls-remote --tags` to confirm no newer release than the targets, and update the Global Constraints line if there is one.
   If the libtool old-base tag is spelled differently (the vendor branch is described as `2.4.2`), record the actual name here.
-- [ ] **Step 4:** Write `fork-netdiff` (zsh, executable).
+- [ ] **Step 4:** Write `fork-netdiff` (POSIX sh or zsh, executable, header comment explaining its purpose for finding local patches in vendored packages) and the exclude file.
 - [ ] **Step 5:** Verify: `fork-netdiff automake/automake-gnu starlink-old/vendor bacc079` fails (wrong repo), and `fork-netdiff autoconf/autoconf-gnu starlink-old/vendor bacc079 --stat` lists exactly `configure.ac`, `doc/autoconf.texi`, `lib/autoconf/fortran.m4`, `lib/autoconf/libs.m4`, `tests/acfortran.at`, `tests/fortran.at` (plus any file the stat earlier hid under `.in` exclusions that is in fact hand-written — inspect and adjust the exclusion list, e.g. `bin/*.in` must NOT be excluded for automake).
-- [ ] **Step 6:** Commit `fork-netdiff` on `autotools-gnu`: `git commit -m "autotools: add fork-netdiff helper" -- thirdparty/fsf/autotools/fork-netdiff`.
+- [ ] **Step 6:** Commit both on `autotools-gnu`: `git commit -m "Add fork-netdiff for finding local patches in vendored packages" -- buildsupport/misc/fork-netdiff thirdparty/fsf/autotools/fork-netdiff.exclude`.
 
 ### Task 2: Stage 0 platform scan and inventory skeleton
 
