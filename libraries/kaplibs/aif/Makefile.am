@@ -3,6 +3,7 @@
 lib_LTLIBRARIES = libaif.la libaif_adam.la
 
 libaif_la_SOURCES = $(F_ROUTINES)
+libaif_la_LIBADD = `hds_link` `fio_link` `err_link` `chr_link`
 libaif_adam_la_SOURCES = $(ADAM_F_ROUTINES)
 
 F_ROUTINES = aif_antmp.f aif_getvm.f aif_temp.f aif_opfio.f

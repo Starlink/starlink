@@ -8,8 +8,16 @@ libira_la_SOURCES = \
 	$(PRIVATE_INCLUDES) \
 	$(BLOCK_DATA_FILES) \
 	$(F_ROUTINES) 
+libira_la_LIBADD = `ndf_link` `sla_link`
 
-libira_adam_la_SOURCES = $(ADAM_F_ROUTINES)
+libira_adam_la_SOURCES = \
+	$(PUBLIC_INCLUDES) \
+	$(include_MESSAGES) \
+	$(PRIVATE_INCLUDES) \
+	$(BLOCK_DATA_FILES) \
+	$(F_ROUTINES) \
+	$(ADAM_F_ROUTINES)
+libira_adam_la_LIBADD = `ndf_link_adam` `sla_link_adam` `par_link_adam`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = IRA_ERR

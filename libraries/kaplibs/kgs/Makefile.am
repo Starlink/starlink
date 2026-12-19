@@ -6,9 +6,18 @@ libkgs_la_SOURCES = \
         $(PRIVATE_INCLUDES) \
 	$(F_ROUTINES) \
 	$(NCAR_F_ROUTINES)
+libkgs_la_LIBADD = ../kpg/libkpg.la ../kpg/libkpg_grf.la -lgkspar_adam \
+	`sgs_link` `snx_link` `gks_link` `gns_link` `agi_link` \
+	`chr_link` `err_link` `ndf_link` `psx_link`
 
 libkgs_adam_la_SOURCES = \
+	$(F_ROUTINES) \
+	$(NCAR_F_ROUTINES) \
 	$(ADAM_F_ROUTINES)
+libkgs_adam_la_LIBADD = ../kpg/libkpg_adam.la ../kpg/libkpg_grf_adam.la -lgkspar_adam \
+	`sgs_link_adam` `snx_link_adam` `gks_link_adam` `gns_link_adam` \
+	`agi_link_adam` `chr_link_adam` `err_link_adam` \
+	`ndf_link_adam` `psx_link_adam` `par_link_adam`
 
 PRIVATE_INCLUDES = IRM_COM
 
