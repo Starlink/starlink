@@ -961,7 +961,7 @@ int HtmlInsertToken(
     char **argv;
     char *zBuf;
 
-    if( Tcl_SplitList(htmlPtr->interp, zArgs, &argc, &argv)!=TCL_OK ){
+    if( Tcl_SplitList(htmlPtr->interp, zArgs, &argc, (CONST84 char ***)&argv)!=TCL_OK ){
       TestPoint(0);
       return 1;
     }

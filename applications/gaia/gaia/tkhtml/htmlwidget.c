@@ -816,7 +816,7 @@ int ConfigureHtmlWidget(
       redraw = 1;
     }
   }
-  rc = Tk_ConfigureWidget(interp, htmlPtr->tkwin, configSpecs, argc, argv,
+  rc = Tk_ConfigureWidget(interp, htmlPtr->tkwin, configSpecs, argc, (CONST84 char **)argv,
                          (char *) htmlPtr, flags);
   if( rc!=TCL_OK || redraw==0 ){ TestPoint(0); return rc; }
   memset(htmlPtr->fontValid, 0, sizeof(htmlPtr->fontValid));
@@ -1900,9 +1900,11 @@ static int HtmlCommand(
     htmlPtr->flags = RESIZE_CLIPWIN;
     htmlPtr->varId = varId++;
     Tcl_CreateCommand(interp, htmlPtr->zCmdName,
-      HtmlWidgetCommand, (ClientData)htmlPtr, HtmlCmdDeletedProc);
+      (Tcl_CmdProc *) HtmlWidgetCommand, (ClientData)htmlPtr,
+      HtmlCmdDeletedProc);
     Tcl_CreateCommand(interp, htmlPtr->zClipwin,
-      HtmlWidgetCommand, (ClientData)htmlPtr, HtmlCmdDeletedProc);
+      (Tcl_CmdProc *) HtmlWidgetCommand, (ClientData)htmlPtr,
+      HtmlCmdDeletedProc);
 
     Tk_SetClass(new,"Html");
     Tk_SetClass(clipwin,"HtmlClip");
@@ -2006,7 +2008,7 @@ DLL_EXPORT int Tkhtml_Init(Tcl_Interp *interp){
     return TCL_ERROR;
   }
 #endif
-  Tcl_CreateCommand(interp,"html", HtmlCommand,
+  Tcl_CreateCommand(interp,"html", (Tcl_CmdProc *) HtmlCommand,
       Tk_MainWindow(interp), 0);
   /* Tcl_GlobalEval(interp,HtmlLib); */
 #ifdef DEBUG

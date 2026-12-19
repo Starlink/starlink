@@ -183,7 +183,8 @@ static Tk_CustomOption arrowShapeOption = {
     ParseArrowShape, PrintArrowShape, (ClientData) NULL
 };
 static Tk_CustomOption tagsOption = {
-    (Tk_OptionParseProc *) Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc, (ClientData) NULL
+    (Tk_OptionParseProc *) Tk_CanvasTagsParseProc,
+    (Tk_OptionPrintProc *) Tk_CanvasTagsPrintProc, (ClientData) NULL
 };
 static Tk_CustomOption dashOption = {
     DashParseProc, DashPrintProc, (ClientData) NULL
@@ -227,10 +228,10 @@ static Tk_ConfigSpec configSpecs[] = {
 Tk_ItemType tkSegmentType = {
     "rtd_segment",                      /* name */
     sizeof(SegmentItem),                /* itemSize */
-    CreateLine,                         /* createProc */
+    (Tk_ItemCreateProc *) CreateLine,   /* createProc */
     configSpecs,                        /* configSpecs */
-    ConfigureLine,                      /* configureProc */
-    LineCoords,                         /* coordProc */
+    (Tk_ItemConfigureProc *) ConfigureLine, /* configureProc */
+    (Tk_ItemCoordProc *) LineCoords,    /* coordProc */
     DeleteLine,                         /* deleteProc */
     RtdSegmentDisplay,                  /* displayProc */
     0,                                  /* alwaysRedraw */
