@@ -11,7 +11,7 @@ libgns_la_SOURCES = \
   $(include_MESSAGES) \
   $(PRIVATE_INCLUDES)
 
-libgns_la_LIBADD = `ems_link`
+libgns_la_LIBADD = `psx_link` `ems_link` `chr_link` `gks_link` `gwm_link`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = GNS_ERR
@@ -80,7 +80,6 @@ dist_starnews_DATA = gns.news
 dist_pkgdata_DATA = LICENCE gnsrun_gks.f
 
 EXTRA_DIST = gns_idinames ididevices.txt gns_gksnames gksdevices.txt gns_err.msg
-
 
 
 
