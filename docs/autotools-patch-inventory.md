@@ -63,28 +63,28 @@ Authors: Martin Wilck (original FPP patch, 2000, posted to autoconf-patches), No
 
 | Topic | Class | Status | Old commits | Starlink uses | Notes |
 |-------|-------|--------|-------------|---------------|-------|
-| `ac-func-link-try`: `AC_LANG_FUNC_LINK_TRY(Fortran 77)` declares the function `EXTERNAL` | generic | carried at stage 2 | `79939f26`, `580057c7` (Gray 2004), `73694155` (Draper 2013) | 4 `configure.ac` run `AC_CHECK_FUNCS` in a Fortran language | Upstream's version just emits `call $1`. |
-| `ac-compiler-list`: compiler search order (`lf95` before `f95`, `'f77 -old_f77'`) | generic | carried at stage 2 | `2e47ed6f` (Gray 2005), `deb807ac` (Draper 2013) | implicit | For Lahey and DIGITAL compilers; expected obsolete at stage 3. |
-| `ac-fc-main`: `AC_FC_MAIN` defines `HAVE_F77_MAIN`/`HAVE_FC_MAIN` when Fortran main is not C `main` | generic | carried at stage 2 | `7b26fd9a` (Draper 2005) | 17 C source files test `HAVE_FC_MAIN` | Needed. |
-| `ac-fc-srcext`: `AC_FC_SRCEXT` appends to `FCFLAGS_<ext>` | generic | carried at stage 2 | `217f6af4` (Gray/White 2005) | 1 `configure.ac` | |
-| `ac-fc-freeform`: `AC_FC_FREEFORM` tries `-qfree=f90`; comments for Lahey | generic | carried at stage 2 | `217f6af4` | 0 direct | Old IBM/Lahey compilers; expected obsolete. |
-| `ac-fc-modext-clean`: `AC_FC_MODULE_EXTENSION` removes conftest files | generic | carried at stage 2 | `31af8e09` (Draper 2013) | 0 direct | Check against v2.73. |
+| `ac-func-link-try`: `AC_LANG_FUNC_LINK_TRY(Fortran 77)` declares the function `EXTERNAL` | generic | carried at stage 3 | `79939f26`, `580057c7` (Gray 2004), `73694155` (Draper 2013) | 4 `configure.ac` run `AC_CHECK_FUNCS` in a Fortran language | Upstream's version just emits `call $1`. |
+| `ac-compiler-list`: compiler search order (`lf95` before `f95`, `'f77 -old_f77'`) | generic | dropped at stage 3 | `2e47ed6f` (Gray 2005), `deb807ac` (Draper 2013) | implicit | For Lahey and DIGITAL compilers; expected obsolete at stage 3. |
+| `ac-fc-main`: `AC_FC_MAIN` defines `HAVE_F77_MAIN`/`HAVE_FC_MAIN` when Fortran main is not C `main` | generic | carried at stage 3 | `7b26fd9a` (Draper 2005) | 17 C source files test `HAVE_FC_MAIN` | Needed. |
+| `ac-fc-srcext`: `AC_FC_SRCEXT` appends to `FCFLAGS_<ext>` | generic | carried at stage 3 | `217f6af4` (Gray/White 2005) | 1 `configure.ac` | |
+| `ac-fc-freeform`: `AC_FC_FREEFORM` tries `-qfree=f90`; comments for Lahey | generic | dropped at stage 3 | `217f6af4` | 0 direct | Old IBM/Lahey compilers; expected obsolete. |
+| `ac-fc-modext-clean`: `AC_FC_MODULE_EXTENSION` removes conftest files | generic | dropped at stage 3 | `31af8e09` (Draper 2013) | 0 direct | Check against v2.73. |
 | `ac-whitespace`: tabs to spaces, blank lines, `[Fortran]` quoting | obsolete | carried at stage 2, dropped at stage 3 | merges | — | Noise. |
 | `ac-x11-opt`: `/opt/X11/include` | obsolete | carried at stage 2, dropped at stage 3 | `b71b2ac` | — | See Platform scan. |
 | `ac-fpp`: Preprocessed Fortran language, `AC_PROG_FPP`, `AC_CHECK_FC_FPP`, `AC_CHECK_FC_FREEFORM_FPP`, `AC_FPP_SRCEXT`, `_AC_FPP_BUILD_RULE`, docs node "Preprocessing Fortran" | generic | carried at stage 2, dropped at stage 3 | `82355afb` (Gray 2004), `217f6af4` (Gray/White 2005), `6548b28a`, `deb807ac`, `18113f16`, `de1f7558` (Draper 2007–2013) | `AC_PROG_FPP` in 29 `configure.ac` | Only modern self-preprocessing compilers are supported, so upstream `AC_FC_PP_SRCEXT`/`AC_FC_PP_DEFINE` replace it; see FPP migration list. |
-| `ac-check-intrinsics`: `AC_FC_CHECK_INTRINSICS` + docs + test | generic | carried at stage 2 | `49b81ceb` (Gray 2004) | 9 | Test reorders the upstream `AC_FC_FREEFORM` check to run last. |
-| `ac-recl-unit`: `AC_FC_RECL_UNIT` + docs + test | generic | carried at stage 2 | `49b81ceb` (Gray 2004) | 8 | |
-| `ac-open-specifiers`: `AC_FC_OPEN_SPECIFIERS` + docs + test | generic | carried at stage 2 | `0db7ed37` (Gray 2004) | 15 | |
-| `ac-check-headers`: `AC_FC_CHECK_HEADERS` | unused | carried at stage 2 | `0f0667af` (Gray 2004) | 0 | No docs. |
-| `ac-percentval`: `AC_FC_HAVE_PERCENTVAL` + docs | unused | carried at stage 2 | `0f0667af` (Gray 2004), `3f08eb32` (Draper 2005) | 0 | |
-| `ac-percentloc`: `AC_FC_HAVE_PERCENTLOC` + docs | generic | carried at stage 2 | `03d1fda0`, `3f08eb32` (Draper 2005) | 6 | |
-| `ac-boz`: `AC_FC_HAVE_BOZ` + docs | generic | carried at stage 2 | `03d1fda0`, `7cd92417`, `173667c7` (Draper 2005), `bacc0796` (Berry 2020) | 5 | `bacc0796` (gfortran 10 rejects BOZ in `PARAMETER`; use `DATA`) is by David Berry at EAO, outside the STFC permission. |
-| `ac-typeless-boz`: `AC_FC_HAVE_TYPELESS_BOZ` + docs | generic | carried at stage 2 | `03d1fda0` (Draper 2005), `bacc0796` (Berry 2020) | 4 | Same `bacc0796` note. |
-| `ac-old-typeless-boz`: `AC_FC_HAVE_OLD_TYPELESS_BOZ` + docs | generic | carried at stage 2 | `03d1fda0`, `6502d462` (Draper 2005–2007), `bacc0796` (Berry 2020) | 6 | Same `bacc0796` note. VMS `'xxx'X` syntax. |
-| `ac-volatile`: `AC_FC_HAVE_VOLATILE` + docs | generic | carried at stage 2 | `03d1fda0` (Draper 2005) | 1 | |
-| `ac-literal-backslash`: `AC_FC_LITERAL_BACKSLASH` | unused | carried at stage 2 | `0614997b`, `96a6628d` (Gray 2005) | 0 | |
-| `ac-mod-path-flag`: `AC_FC_CHECK_MOD_PATH_FLAG` | unused | carried at stage 2 | `217f6af4` (White 2005) | 0 | Compare with upstream `AC_FC_MODULE_FLAG`. |
-| `ac-starlink-name`: package renamed "Starlink Autoconf", bug address `starlink@jiscmail.ac.uk` | starlink | carried at stage 2 | `3f9bc8a2` and earlier (Draper 2013) | — | Identifies the forked tool; reconsider at stage 3. |
+| `ac-check-intrinsics`: `AC_FC_CHECK_INTRINSICS` + docs + test | generic | carried at stage 3 | `49b81ceb` (Gray 2004) | 9 | Test reorders the upstream `AC_FC_FREEFORM` check to run last. |
+| `ac-recl-unit`: `AC_FC_RECL_UNIT` + docs + test | generic | carried at stage 3 | `49b81ceb` (Gray 2004) | 8 | |
+| `ac-open-specifiers`: `AC_FC_OPEN_SPECIFIERS` + docs + test | generic | carried at stage 3 | `0db7ed37` (Gray 2004) | 15 | |
+| `ac-check-headers`: `AC_FC_CHECK_HEADERS` | unused | carried at stage 3 | `0f0667af` (Gray 2004) | 0 | No docs. |
+| `ac-percentval`: `AC_FC_HAVE_PERCENTVAL` + docs | unused | carried at stage 3 | `0f0667af` (Gray 2004), `3f08eb32` (Draper 2005) | 0 | |
+| `ac-percentloc`: `AC_FC_HAVE_PERCENTLOC` + docs | generic | carried at stage 3 | `03d1fda0`, `3f08eb32` (Draper 2005) | 6 | |
+| `ac-boz`: `AC_FC_HAVE_BOZ` + docs | generic | carried at stage 3 | `03d1fda0`, `7cd92417`, `173667c7` (Draper 2005), `bacc0796` (Berry 2020) | 5 | `bacc0796` (gfortran 10 rejects BOZ in `PARAMETER`; use `DATA`) is by David Berry at EAO, outside the STFC permission. |
+| `ac-typeless-boz`: `AC_FC_HAVE_TYPELESS_BOZ` + docs | generic | carried at stage 3 | `03d1fda0` (Draper 2005), `bacc0796` (Berry 2020) | 4 | Same `bacc0796` note. |
+| `ac-old-typeless-boz`: `AC_FC_HAVE_OLD_TYPELESS_BOZ` + docs | generic | carried at stage 3 | `03d1fda0`, `6502d462` (Draper 2005–2007), `bacc0796` (Berry 2020) | 6 | Same `bacc0796` note. VMS `'xxx'X` syntax. |
+| `ac-volatile`: `AC_FC_HAVE_VOLATILE` + docs | generic | carried at stage 3 | `03d1fda0` (Draper 2005) | 1 | |
+| `ac-literal-backslash`: `AC_FC_LITERAL_BACKSLASH` | unused | carried at stage 3 | `0614997b`, `96a6628d` (Gray 2005) | 0 | |
+| `ac-mod-path-flag`: `AC_FC_CHECK_MOD_PATH_FLAG` | unused | dropped at stage 3 | `217f6af4` (White 2005) | 0 | Compare with upstream `AC_FC_MODULE_FLAG`. |
+| `ac-starlink-name`: package renamed "Starlink Autoconf", bug address `starlink@jiscmail.ac.uk` | starlink | carried at stage 3 | `3f9bc8a2` and earlier (Draper 2013) | — | Identifies the forked tool; reconsider at stage 3. |
 
 ### autoconf stage 2 (replay on v2.69)
 
@@ -100,6 +100,38 @@ Testsuite, all tests from `tests/fortran.at` and `tests/acfortran.at` (gfortran 
   - `AC_FC_CHECK_HEADERS`: requires an argument; needs an `ac_exclude_list` entry in `tests/mktests.sh`.
   - `AC_FC_CHECK_MOD_PATH_FLAG`: `AC_COMPILE_IFELSE` body lacks `AC_LANG_SOURCE` (warning under `-W obsolete`).
   The FPP macros are dropped at stage 3; the other two are fixed when rebased.
+
+### autoconf stage 3 (rebase onto v2.73)
+
+`starlink/fsf` (generic topics) and `starlink/local` (plus `ac-starlink-name`) in `autoconf-gnu` sit on `v2.73`.
+`starlink/fsf` carries fix-up commits (`fixup!` subjects) for five topics; `git rebase --autosquash v2.73` folds them in.
+
+Dropped, with the reason:
+
+- `ac-fpp`, `ac-whitespace`, `ac-x11-opt`: as classified above.
+- `ac-compiler-list`: Lahey and DIGITAL Fortran ordering; only modern compilers are supported, and v2.73 already searches `lf95`.
+- `ac-fc-freeform`: v2.73 tries `-qfree`; `-qfree=f90` was for old IBM xlf.
+- `ac-fc-modext-clean`: v2.73 runs `AC_FC_MODULE_EXTENSION` in `conftest.dir` and removes it.
+- `ac-mod-path-flag`: replaced by upstream `AC_FC_MODULE_FLAG` (same purpose; the fork's version also used the non-portable `test ==`).
+
+None of the carried `AC_FC_*` macros exists in v2.73.
+The unused topics (`ac-check-headers`, `ac-percentval`, `ac-literal-backslash`) are kept by default, for Norman Gray and Tim Jenness to decide whether to offer them.
+
+Changes made while rebasing:
+
+- `ac-check-intrinsics` and later macro topics: the old commits inserted text just before the dropped FPP section; the macros now sit after `_AC_FC_CRAY_POINTERS`/`AC_FC_CRAY_POINTERS` in `fortran.m4` and after the `AC_F77_CRAY_POINTERS` entry in `autoconf.texi`.
+- `ac-fc-main`: the v2.73 tests "AC_F77_MAIN usage" and "AC_FC_MAIN usage" pin the `config.h` template list; they now expect `HAVE_F77_MAIN`/`HAVE_FC_MAIN`.
+- `ac-check-headers`: excluded from the generated `acfortran.at` tests in `tests/mktests.pl` (it needs an argument).
+- `ac-recl-unit`, `ac-typeless-boz`, `ac-old-typeless-boz`: these run programs and stop with an error when cross-compiling; v2.73 also runs every macro in cross-compilation mode, so they are marked `[no-cross]` in `tests/mktests.pl`, and the `AC_FC_RECL_UNIT` check moved from the "GNU Fortran" test into its own `no-cross` test group, "GNU Fortran RECL unit".
+- `ac-starlink-name`: v2.73 defines the name and address with `m4_define([autoconf_PACKAGE_*])`; the topic now changes those, and passes the tarname `autoconf` so installation directories are unchanged.
+
+Testsuite, tests in `fortran.at` and `acfortran.at` (gfortran 16.2, macOS arm64; `autoreconf -fi` rather than `./bootstrap`):
+
+- v2.73: 43 tests, 2 fail ("AC_F77_MAIN usage", "AC_FC_MAIN usage": the C and Fortran output lines of `./cprogram` arrive out of order on this host).
+- `starlink/fsf`: 54 tests, the same 2 fail at the same check.
+- `starlink/local`: 54 tests, the same 2 fail; `autoconf --version` reports "autoconf (Starlink Autoconf) 2.73…".
+
+For the FSF submission (later): give `AC_FC_RECL_UNIT` and the typeless-BOZ macros a cross-compilation default instead of an error; use the `@acindex{FC_…}` form v2.73 uses in `autoconf.texi`; v2.73 generates `ChangeLog` from git (`gitlog-to-changelog`), so the ChangeLog-style entries in the commit messages are what upstream needs.
 
 ## automake
 
