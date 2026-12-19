@@ -1,3 +1,1 @@
-echo -lcat_adam -lcat `cfitsio_link` `subpar_link_adam` `err_link_adam` \
-      `fio_link_adam` `sla_link_adam` `chr_link_adam` `ast_link_adam` | \
-awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+echo -lcat_adam
