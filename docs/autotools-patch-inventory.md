@@ -191,6 +191,9 @@ Changes made while rebasing:
 - `am-star-f-as-fc`: `.f` and now also `.F` are FC extensions (`.F` moves from `ppf77` to `ppfc`), replacing the fork's FPP handling of `.F`; `ppf77` has no extensions left.
 - `am-star-flags`: `$(STAR_FCFLAGS)` added to the native `PPFCCOMPILE` command; `ppf77` gets the same `STAR_*` flags as `f77`, since languages sharing a linker must have identical link commands.
 - `am-star-link-scripts`: upstream moved `_DEPENDENCIES` computation from `handle_lib_objects` into the new `handle_link_dependencies` (bug#60508); the `` `X_link` `` exclusion moved with it.
+  The exclusion now also covers a call with arguments, such as `` `ast_link -ems` `` or `` `ems_link Conly` ``, which spans several words: none of its words becomes a dependency, and none counts as a linker flag in `handle_lib_objects`.
+  The fork rejected such calls with "linker flags such as '-ems`' belong in 'LDFLAGS'" (an error) and made non-flag arguments into dependencies, so `libraries/ndf` reaches `ast_link -ems` through `$(shell …)`.
+  Test: `t/starlink-link-scripts.sh`.
 - `am-star-linkmagic`: `%LINKMAGIC%` added to v1.20's `program.am` and `ltlibrary.am` lines.
   The fork's explicit `$(target_LDFLAGS)` on those lines is dropped: it dates from the automake 1.8 import, and since 1.10 automake puts per-target `_LDFLAGS` into a `target_LINK` variable, so the fork listed them twice.
   `$(EXTRA_%XLTLIBRARY%_DEPENDENCIES)`, lost in an old merge, is back.
@@ -241,5 +244,20 @@ No patches: the fork's only difference from its base is `.gitignore` (commit `f4
 m4 v1.4.21 is used unmodified.
 
 ## FPP migration list
+
+## Design notes for later
+
+Questions raised while committing the macOS build work (`macos-build-wip`), to settle when the build moves to the new toolchain or to starconf.
+
+- Link-script calls with arguments (`` `ast_link -ems` ``, `` `pgplot_link -star` ``, `` `ems_link Conly` ``) need the new automake; the 1.15.1-starlink fork fails on the first two.
+  Once the new tools are the default, `libraries/ndf` can drop its `$(shell ast_link …)` workaround.
+  Loading AST's error handler at run time (rather than choosing it with `-ems` at link time) would remove the need for the arguments.
+- `libraries/fndf`, the Fortran NDF, has been replaced by the C `libraries/ndf` but is still in the tree, and `componentset.xml` lists both under the component id `ndf`.
+- Relocation on macOS: a binary distribution unpacked anywhere relies on `DYLD_LIBRARY_PATH`, which macOS removes whenever a protected program such as `/bin/sh` or `/usr/bin/env` starts a process, so it is lost through shell-script wrappers.
+  The robust alternative is `@rpath` install names with run paths relative to each binary (`@loader_path/../lib`, `@executable_path/../lib`), as conda does; libtool does not do this by itself, so it would come from starconf or the libtool configuration.
+- X11 on macOS: where users have libX11 (XQuartz, conda) is unknown at build time.
+  The startup scripts add the usual places to `DYLD_FALLBACK_LIBRARY_PATH`; shipping the X11 client libraries in the distribution with `@rpath` names would remove the dependence on the user's installation.
+  Mesa's libGL has no run path to X11 and a bare install name (`libGL.1.dylib`), which is a Mesa build fix.
+  The longer-term aim on macOS is a build that does not need X11 at all.
 
 ## Stage-4 results
