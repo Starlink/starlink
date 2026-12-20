@@ -188,7 +188,8 @@ char    wtype , filwnd[256];
 char    fildat[256];
 int     i, j, k , l , m , nit , n_devices , nitt , x0 , y0;
 int     devstream , devxoff , devyoff , devxdim , devydim , dstatus;
-int     xdisp, xwind;
+Display *xdisp;
+int     xwind;
 int     uniflag;
 int     iiderr;
 int     depth, lutlen;
@@ -296,7 +297,7 @@ if (nit == 0)
    return(iiderr);
    }
 
-xdisp = arg[0];
+xdisp = vdm_disp_x( wind );
 xwind = arg[1];
 devxdim = arg[4];
 devydim = arg[5];
@@ -980,7 +981,7 @@ if (device[display].opened == 0)
 wr_lut_gwm( display );
 
 /* inquire the current pixmap_id from GWM */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 GWM_GetPixmap( display_id, w_id, &pixmap_id );
 
@@ -1057,9 +1058,9 @@ for (i = 0; i < device[display].n_conf; i++)
    conf = II_NULL;
    }
 
-XFreeGC (display_id, (GC)device[display].gcima_id);
-XFreeGC (display_id, (GC)device[display].gcdraw_id);
-XFreeGC (display_id, (GC)device[display].gccurs_id);
+XFreeGC (display_id, device[display].gcima_id);
+XFreeGC (display_id, device[display].gcdraw_id);
+XFreeGC (display_id, device[display].gccurs_id);
 
 device[display].opened = 0;
 device[display].unique = 0;
@@ -2350,7 +2351,7 @@ else
 
 /* Pass the pixmap id to GWM */
 mem = conf->memory[0];
-GWM_SetPixmap( (Display*) device[display].vd_id,
+GWM_SetPixmap( device[display].vd_id,
                (Window) device[display].wd_id, (Pixmap) mem->pm_id );
 
 /* Refresh the window */
@@ -2695,7 +2696,7 @@ if (device[display].opened == 0)
 conf = device[display].config[confid];
 
 /* inquire the current pixmap_id from GWM */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 GWM_GetPixmap( display_id, w_id, &pixmap_id );
 

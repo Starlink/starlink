@@ -197,7 +197,7 @@ void local_init ( int display )
 
 {
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
 cur_id  = 34 ;
@@ -215,7 +215,7 @@ return;
 
 /******************************************************************************/
 
-void disp_init ( int display, char wind[], int xdisp, int xwind, int* depth,
+void disp_init ( int display, char wind[], Display *xdisp, int xwind, int* depth,
                  int* lutlen, int* idierr )
 
 /*
@@ -235,7 +235,7 @@ void disp_init ( int display, char wind[], int xdisp, int xwind, int* depth,
 *  Arguments:
 *     display = int
 *     wind = char[]
-*     xdisp = int
+*     xdisp = Display *
 *     xwind = int
 *     depth = int
 *     lutlen = int
@@ -291,7 +291,7 @@ if (nit == 0)
 
 device [display].bitmap   = arg[0] ;
 
-display_id = (Display*) xdisp;
+display_id = xdisp;
 w_id       = (Window) xwind;
 screen     = XDefaultScreen (display_id);
 white      = XWhitePixel (display_id, screen);
@@ -329,9 +329,9 @@ XSetPlaneMask( display_id, gccurs, AllPlanes );
 
 XFlush(display_id);
 
-device[display].gcima_id  = (int) gcima ;
-device[display].gcdraw_id = (int) gcdraw ;
-device[display].gccurs_id = (int) gccurs ;
+device[display].gcima_id  = gcima ;
+device[display].gcdraw_id = gcdraw ;
+device[display].gccurs_id = gccurs ;
 
 /* Inquire the memory depth from X */
 XGetWindowAttributes( display_id, w_id, &winatt);
@@ -475,7 +475,7 @@ unsigned long *pixels;
 unsigned long ncol = 0;
 int i, j, ncolors, value;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 /* Inquire the allocated colour entries from GWM */
@@ -642,7 +642,7 @@ int val;
 Display   *disp;
 Window    wnd;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 /* Clear the window */
@@ -697,7 +697,7 @@ void wr_lut ( int display )
 int ncolors;
 int i;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 
 ncolors = curlut.nalloc;
 
@@ -753,7 +753,7 @@ void wr_lut_gwm ( int display )
 int ncolors;
 int i;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 ncolors = curlut.nalloc;
@@ -866,9 +866,9 @@ BM_WINDOW  bm0;
 CONF_DATA  *conf;
 MEM_DATA    *mem;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
-gcima      = (GC) device[display].gcima_id;
+gcima      = device[display].gcima_id;
 screen     = XDefaultScreen(display_id);
 visual     = VisualOfWindow( display );
 dpth       = XDisplayPlanes(display_id, screen);
@@ -982,9 +982,9 @@ BM_WINDOW  bm0, bm1;
 CONF_DATA  *conf;
 MEM_DATA   *mem;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
-gcima      = (GC) device[display].gcima_id;
+gcima      = device[display].gcima_id;
 screen     = XDefaultScreen(display_id);
 visual     = VisualOfWindow( display );
 dpth       = XDisplayPlanes(display_id, screen);
@@ -1122,9 +1122,9 @@ CONF_DATA  *conf;
 MEM_DATA   *mem;
 
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
-gcima      = (GC) device[display].gcima_id;
+gcima      = device[display].gcima_id;
 screen     = XDefaultScreen(display_id);
 visual     = VisualOfWindow( display );
 dpth       = XDisplayPlanes(display_id, screen);
@@ -1257,7 +1257,7 @@ key_shift_l = trg->def;
 trg         = intdev->trg[54-3];
 key_shift_r = trg->def;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
 wind_attrib.event_mask = StructureNotifyMask;
@@ -1417,7 +1417,7 @@ void int_disable ( int display )
 int    status;
 XEvent event;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
 XDefineCursor (display_id, w_id, cur_def);
@@ -1503,7 +1503,7 @@ XEvent event;
 INTER_DATA     *intdata;
 INT_DEV_DATA   *intdev;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
 wind_attrib.event_mask = StructureNotifyMask;
@@ -1574,7 +1574,7 @@ void exit_trg_disable ( int display )
 
 {
 
-  display_id = (Display*) device[display].vd_id;
+  display_id = device[display].vd_id;
   w_id       = (Window) device[display].wd_id;
 
   XDefineCursor (display_id, w_id, cur_def);
@@ -1633,7 +1633,7 @@ void wait_int ( int display, int* ew, short* type, short* data,
 
 {
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
 
@@ -2117,7 +2117,7 @@ ITT_DATA  *itt;
 
 *idierr = II_SUCCESS;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id;
 
                  /* inquire current display size to determine bar length */
@@ -2249,9 +2249,9 @@ int    x_off, y_off, zoom;
 CONF_DATA *conf;
 MEM_DATA *mem, *memf;
 
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
-gccurs     = (GC) device[display].gccurs_id ;
+gccurs     = device[display].gccurs_id ;
 screen	   = XDefaultScreen(display_id);
 cmap       = ColormapOfWindow( display );
 
@@ -2385,9 +2385,9 @@ int    x_off, y_off, zoom;
 CONF_DATA *conf;
 MEM_DATA *mem, *memf;
 
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
-gccurs     = (GC) device[display].gccurs_id ;
+gccurs     = device[display].gccurs_id ;
 screen	   = XDefaultScreen(display_id);
 cmap       = ColormapOfWindow( display );
 
@@ -2521,9 +2521,9 @@ void rectangle ( int display, int x0, int y0, int x1, int y1, int roicol )
 int    nsegments;
 int    colpix;
 
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
-gccurs     = (GC) device[display].gccurs_id ;
+gccurs     = device[display].gccurs_id ;
 screen     = XDefaultScreen(display_id);
 cmap       = ColormapOfWindow(display);
 
@@ -2618,10 +2618,10 @@ unsigned int	     width;
 CONF_DATA  *conf;
 MEM_DATA    *mem;
 
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
-gcima      = (GC) device[display].gcima_id ;
-gcdraw     = (GC) device[display].gcdraw_id ;
+gcima      = device[display].gcima_id ;
+gcdraw     = device[display].gcdraw_id ;
 screen     = XDefaultScreen (display_id);
 cmap	   = ColormapOfWindow (display);
 
@@ -2763,9 +2763,9 @@ int         forcol , bckcol;
 int         txtlen;
 
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id ;
-gcima      = (GC) device[display].gcima_id ;
+gcima      = device[display].gcima_id ;
 
 screen	   = XDefaultScreen(display_id);
 white	   = XWhitePixel( display_id, screen);
@@ -2838,7 +2838,7 @@ Colormap ColormapOfWindow( int display )
 XWindowAttributes        winatt;
 
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id ;
 
 XGetWindowAttributes( display_id, w_id, &winatt);
@@ -2884,7 +2884,7 @@ Visual *VisualOfWindow( int display )
 XWindowAttributes        winatt;
 
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id       = (Window) device[display].wd_id ;
 
 XGetWindowAttributes( display_id, w_id, &winatt);
