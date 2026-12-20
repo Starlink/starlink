@@ -34,8 +34,11 @@ dnl    automake to assume it's allowed to play there, too.
 dnl
 dnl    Added -disable-model-fitting so that we can build the basic
 dnl    SExtractor without requiring an ATLAS library.
+dnl    The SExtractor sources define global variables in headers, so they
+dnl    need -fcommon with compilers that default to -fno-common.
 (
     CFLAGS="$CFLAGS -fcommon"
+    export CFLAGS
     cd extract
     ./configure --prefix=$prefix --cache-file=config.cache -disable-model-fitting STARLINK=$STARLINK
     cd ..
