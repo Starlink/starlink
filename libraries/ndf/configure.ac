@@ -39,8 +39,6 @@ AC_CHECK_LIB([pthread],[pthread_mutex_lock])
 
 dnl check required rtl functions
 
-AC_HEADER_TIME
-AC_HEADER_STDC
 AC_CHECK_HEADERS([unistd.h sys/types.h errno.h])
 
 AC_CHECK_FUNCS([getpwuid geteuid getlogin cuserid getusername getenv gettimeofday uname])

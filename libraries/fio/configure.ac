@@ -84,7 +84,7 @@ STAR_MESSGEN(fio_err.msg)
 #   included by anything.  However we might as well include this
 #   stanza here, to support that in future, but also to keep down
 #   the length of generated command lines.
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 
 AC_CONFIG_FILES(Makefile component.xml)

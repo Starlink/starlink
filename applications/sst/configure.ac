@@ -25,7 +25,6 @@ LT_INIT
 AC_PROG_LN_S
 
 dnl    Check if sys/wait.h exists and is POSIX compatible
-AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_FUNCS(memcpy)
 
