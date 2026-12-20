@@ -95,13 +95,11 @@
 
 
 /* See if we have IEEE floats */
-#if STDC_HEADERS
-# include <float.h>
-# if FLT_RADIX == 2
+#include <float.h>
+#if FLT_RADIX == 2
 #  if FLT_MANT_DIG == 24
 #    define HAVE_IEEE_FLOATS
 #  endif
-# endif
 #endif
 
 /* Choose the endianness of our ints and floats*/

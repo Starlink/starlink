@@ -20,8 +20,6 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_LN_S
-AC_HEADER_STDC
-AC_HEADER_TIME
 AC_CHECK_HEADERS([time.h])
 AC_CHECK_HEADERS([sys/times.h])
 AC_CHECK_HEADERS([sys/types.h])
@@ -32,9 +30,9 @@ AC_CHECK_HEADERS([descrip.h])
 AC_CHECK_HEADERS([secdef.h])
 AC_CHECK_HEADERS([ssdef.h])
 AC_CHECK_FUNCS([atexit on_exit])
-AC_CHECK_FUNCS([memcpy ots\$move3])
+AC_CHECK_FUNCS([memcpy])
 AC_CHECK_FUNCS([shmctl])
-AC_CHECK_FUNCS([LIB\$WAIT select])
+AC_CHECK_FUNCS([select])
 LT_INIT
 
 dnl    Declare the build and use dependencies for this package
@@ -48,7 +46,7 @@ STAR_LATEX_DOCUMENTATION(sun77)
 STAR_MESSGEN(nbs_err.msg)
 
 dnl    Header checks
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 dnl    If you wish to configure extra files, you can add them to this
 dnl    declaration.

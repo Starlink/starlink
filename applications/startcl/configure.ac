@@ -12,7 +12,6 @@ STAR_DEFAULTS
 AC_PROG_CC
 AC_PROG_FC
 LT_INIT
-AC_HEADER_STDC
 AC_CHECK_HEADERS(malloc.h)
 
 dnl    Uses C compiler to link against Fortran libraries, so we need

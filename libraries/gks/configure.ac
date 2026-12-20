@@ -36,7 +36,6 @@ STAR_DECLARE_DEPENDENCIES(build, [cnf gwm])
 STAR_DECLARE_DEPENDENCIES(link,  [ems gwm starx])
 
 
-AC_HEADER_STDC
 
 dnl    Terminal control
 AC_CHECK_HEADERS([termios.h termio.h sgtty.h sys/ioctl.h])

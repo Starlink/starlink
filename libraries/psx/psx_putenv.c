@@ -93,9 +93,7 @@
 #include <config.h>
 
 #include <stdlib.h>
-#if STDC_HEADERS
-# include <string.h>
-#endif
+#include <string.h>
 #include "sae_par.h"   /* SSE Constants */
 #include "f77.h"       /* CNF macros and prototypes */
 #include "psx_err.h"   /* PSX errors */

@@ -151,10 +151,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>		 /* Standard C library			    */
-#if STDC_HEADERS
-#  include <string.h>
-#  include <stdint.h>            /* int64_t definition                      */
-#endif
+#include <string.h>
+#include <stdint.h>            /* int64_t definition                      */
 #include "f77.h"		 /* C - Fortran interface		    */
 #include "psx_err.h"             /* PSX error values                        */
 #include "sae_par.h"		 /* ADAM constants			    */
