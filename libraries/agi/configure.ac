@@ -29,7 +29,7 @@ STAR_CNF_COMPATIBLE_SYMBOLS
 AC_FC_CHECK_INTRINSICS([SLEEP EXIT])
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [cnf ast psx gks sae hds par idi])
+STAR_DECLARE_DEPENDENCIES(build, [cnf ast psx gks sae hds par idi graphpar pgp pgplot ref sgs trn])
 dnl    agi_link_adam depends on {pgp,sgs}_link_adam, which are in
 dnl    graphpar
 STAR_DECLARE_DEPENDENCIES(link,  [ref ast trn sgs pgp pgplot idi hds graphpar])

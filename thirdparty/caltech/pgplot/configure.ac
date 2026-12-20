@@ -138,7 +138,7 @@ AM_CONDITIONAL( HAVE_XMOTIF, \
    [test "$have_xmheader" = "yes" && test "$have_xmlib" = "yes"] )
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES([build], [cnf gwm psx mers chr tcl tk])
+STAR_DECLARE_DEPENDENCIES([build], [cnf gwm psx mers chr tcl tk starx])
 STAR_DECLARE_DEPENDENCIES([link],  [gwm cnf psx mers chr tcl tk])
 
 

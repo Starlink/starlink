@@ -32,7 +32,7 @@ dnl    Other options here, such as
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [cnf gwm])
+STAR_DECLARE_DEPENDENCIES(build, [cnf gwm starx])
 STAR_DECLARE_DEPENDENCIES(link,  [ems gwm starx])
 
 

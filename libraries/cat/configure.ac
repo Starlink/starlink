@@ -28,7 +28,7 @@ STAR_PRM_COMPATIBLE_SYMBOLS
 STAR_CHECK_PROGS([fgeneric])
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [ast sae par prm])
+STAR_DECLARE_DEPENDENCIES(build, [ast sae par prm cfitsio sla])
 STAR_DECLARE_DEPENDENCIES(link,  [cfitsio par mers sla chr ast])
 
 dnl    List the sun/ssn/... numbers which document this package and

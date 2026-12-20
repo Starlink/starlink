@@ -34,7 +34,7 @@ dnl    Check for %LOC, if not present assume we have LOC.
 AC_FC_HAVE_PERCENTLOC()
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [ast cnf grp pcs sae])
+STAR_DECLARE_DEPENDENCIES(build, [ast cnf grp pcs sae sla])
 STAR_DECLARE_DEPENDENCIES(link, [ast chr mers psx])
 
 dnl    List the sun/ssn/... numbers which document this package and

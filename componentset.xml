@@ -3151,7 +3151,7 @@ to handle data from a variety of different instruments.
 </component>
 
 <component id="ast" support="S">
-  <version>9.2.13</version>
+  <version>9.3.0</version>
   <path>libext/ast</path>
   <description>WCS library</description>
   <abstract>
@@ -3307,7 +3307,7 @@ to handle data from a variety of different instruments.
   <description>Applications Graphics Interface Library</description>
   <abstract><p>AGI and AGP interface.</p></abstract>
   <dependencies >
-    <build>cnf</build><build>ast</build><build>psx</build><build>gks</build><build>sae</build><build>hds</build><build>par</build><build>idi</build><link>ref</link><link>ast</link><link>trn</link><link>sgs</link><link>pgp</link><link>pgplot</link><link>idi</link><link>hds</link><link>graphpar</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>cnf</build><build>ast</build><build>psx</build><build>gks</build><build>sae</build><build>hds</build><build>par</build><build>idi</build><build>graphpar</build><build>pgp</build><build>pgplot</build><build>ref</build><build>sgs</build><build>trn</build><link>ref</link><link>ast</link><link>trn</link><link>sgs</link><link>pgp</link><link>pgplot</link><link>idi</link><link>hds</link><link>graphpar</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -3347,7 +3347,7 @@ to handle data from a variety of different instruments.
      operators (AND, OR, NOT, etc.) to create more complex shapes.
      Data arrays can be multi-dimensional.</p></abstract>
   <dependencies >
-    <build>ast</build><build>cnf</build><build>grp</build><build>pcs</build><build>sae</build><link>ast</link><link>chr</link><link>mers</link><link>psx</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>ast</build><build>cnf</build><build>grp</build><build>pcs</build><build>sae</build><build>sla</build><link>ast</link><link>chr</link><link>mers</link><link>psx</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -3403,7 +3403,7 @@ to handle data from a variety of different instruments.
   <abstract><p>ATL provides routines that perform high-level AST-related
             functions.</p></abstract>
   <dependencies >
-    <build>cnf</build><build>fio</build><build>grp</build><build>ast</build><build>sae</build><build>hds</build><link>chr</link><link>cfitsio</link><link>mers</link><link>ast</link><link>psx</link><link>fio</link><link>grp</link><link>hds</link><sourceset>star2html</sourceset>
+    <build>cnf</build><build>fio</build><build>grp</build><build>ast</build><build>sae</build><build>hds</build><build>cfitsio</build><build>sla</build><link>chr</link><link>cfitsio</link><link>mers</link><link>ast</link><link>psx</link><link>fio</link><link>grp</link><link>hds</link><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -3430,7 +3430,7 @@ CAT is the Starlink Fortran subroutine library for manipulating
 astronomical catalogues and similar tabular datasets.
 </p></abstract>
   <dependencies >
-    <build>ast</build><build>sae</build><build>par</build><build>prm</build><link>cfitsio</link><link>par</link><link>mers</link><link>sla</link><link>chr</link><link>ast</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>ast</build><build>sae</build><build>par</build><build>prm</build><build>cfitsio</build><build>sla</build><link>cfitsio</link><link>par</link><link>mers</link><link>sla</link><link>chr</link><link>ast</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -3574,7 +3574,7 @@ No longer under active control.
   CONVERT routines, so that applications that use data-conversion can be
   written and built independently of CONVERT.</p></abstract>
   <dependencies >
-    <build>cnf</build><build>fio</build><build>ndg</build><build>grp</build><build>ast</build><build>sae</build><build>generic</build><link>chr</link><link>cfitsio</link><link>mers</link><link>ast</link><link>psx</link><link>fio</link><link>ndg</link><link>grp</link><sourceset>star2html</sourceset>
+    <build>cnf</build><build>fio</build><build>ndg</build><build>grp</build><build>ast</build><build>sae</build><build>generic</build><build>cfitsio</build><link>chr</link><link>cfitsio</link><link>mers</link><link>ast</link><link>psx</link><link>fio</link><link>ndg</link><link>grp</link><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -3739,7 +3739,7 @@ No longer under active control.
   <path>libraries/gks</path>
   <description>The tarlink RAL/ICL GKS graphics package.</description>
   <dependencies >
-    <build>cnf</build><build>gwm</build><link>ems</link><link>gwm</link><link>starx</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>cnf</build><build>gwm</build><build>starx</build><link>ems</link><link>gwm</link><link>starx</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -4076,7 +4076,7 @@ KAPLIBS provides software developers with access to many of the internal
 KAPPA routines, so that KAPPA-like applications can be written and built
 independently of KAPPA.</p></abstract>
   <dependencies >
-    <build>pcs</build><build>agi</build><build>ast</build><build>atl</build><build>cat</build><build>chr</build><build>cnf</build><build>fio</build><build>generic</build><build>gks</build><build>gns</build><build>grp</build><build>gsl</build><build>hds</build><build>idi</build><build>lpg</build><build>mers</build><build>ndf</build><build>ndg</build><build>par</build><build>pcs</build><build>prm</build><build>psx</build><build>sae</build><build>snx</build><build>trn</build><build>thr</build><link>agi</link><link>ast</link><link>atl</link><link>cat</link><link>ctg</link><link>fio</link><link>grp</link><link>gsl</link><link>irq</link><link>lpg</link><link>mers</link><link>ndf</link><link>ndg</link><link>pcs</link><link>pda</link><link>pgplot</link><link>prm</link><link>psx</link><link>psx</link><link>snx</link><link>trn</link><link>thr</link><sourceset>htx</sourceset><sourceset>sst</sourceset><sourceset>messgen</sourceset><sourceset>star2html</sourceset>
+    <build>pcs</build><build>agi</build><build>ast</build><build>atl</build><build>cat</build><build>chr</build><build>cnf</build><build>fio</build><build>generic</build><build>gks</build><build>gns</build><build>grp</build><build>gsl</build><build>hds</build><build>idi</build><build>lpg</build><build>mers</build><build>ndf</build><build>ndg</build><build>par</build><build>pcs</build><build>prm</build><build>psx</build><build>sae</build><build>snx</build><build>trn</build><build>thr</build><build>graphpar</build><build>pda</build><build>pgplot</build><build>sla</build><link>agi</link><link>ast</link><link>atl</link><link>cat</link><link>ctg</link><link>fio</link><link>grp</link><link>gsl</link><link>irq</link><link>lpg</link><link>mers</link><link>ndf</link><link>ndg</link><link>pcs</link><link>pda</link><link>pgplot</link><link>prm</link><link>psx</link><link>psx</link><link>snx</link><link>trn</link><link>thr</link><sourceset>htx</sourceset><sourceset>sst</sourceset><sourceset>messgen</sourceset><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -4109,7 +4109,7 @@ independently of KAPPA.</p></abstract>
      including wildcards to be processed in a single command.
   </p></abstract>
   <dependencies >
-    <build>cat</build><build>grp</build><build>hds</build><build>ndf</build><build>par</build><build>pcs</build><build>sae</build><link>cat</link><link>chr</link><link>ctg</link><link>grp</link><link>mers</link><link>ndf</link><link>ndg</link><link>par</link><link>pcs</link><link>psx</link><sourceset>htx</sourceset><sourceset>sst</sourceset><sourceset>star2html</sourceset>
+    <build>cat</build><build>grp</build><build>hds</build><build>ndf</build><build>par</build><build>pcs</build><build>sae</build><build>ctg</build><link>cat</link><link>chr</link><link>ctg</link><link>grp</link><link>mers</link><link>ndf</link><link>ndg</link><link>par</link><link>pcs</link><link>psx</link><sourceset>htx</sourceset><sourceset>sst</sourceset><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -4139,7 +4139,7 @@ independently of KAPPA.</p></abstract>
       used specifically for reporting error messages.</p>
   </abstract>
   <dependencies >
-    <build>cnf</build><build>ems</build><build>starutil</build><build>sae</build><link>chr</link><link>ems</link><link>starutil</link><sourceset>messgen</sourceset><sourceset>messgen</sourceset><sourceset>star2html</sourceset>
+    <build>cnf</build><build>ems</build><build>starutil</build><build>sae</build><build>chr</build><link>chr</link><link>ems</link><link>starutil</link><sourceset>messgen</sourceset><sourceset>messgen</sourceset><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -4231,7 +4231,7 @@ independently of KAPPA.</p></abstract>
       The syntax for specifying groups of NDFs is inherited from the GRP
       library (see SUN/150).</p></abstract>
   <dependencies >
-    <build>hds</build><build>grp</build><build>ndf</build><build>par</build><build>prm</build><build>psx</build><build>cnf</build><build>sae</build><link>grp</link><link>ndf</link><link>one</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>hds</build><build>grp</build><build>ndf</build><build>par</build><build>prm</build><build>psx</build><build>cnf</build><build>sae</build><build>atl</build><link>grp</link><link>ndf</link><link>one</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -4614,7 +4614,7 @@ Ultrix and for SunOS and may still work for them.
   GKS implementation of the PGPLOT graphics library.
   </p></abstract>
   <dependencies >
-    <build>sae</build><build>gks</build><link>gks</link><link>gns</link><link>graphpar</link><link>psx</link><link>mers</link><link>chr</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>sae</build><build>gks</build><build>chr</build><build>gns</build><build>mers</build><build>psx</build><link>gks</link><link>gns</link><link>graphpar</link><link>psx</link><link>mers</link><link>chr</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
@@ -5002,7 +5002,7 @@ Ultrix and for SunOS and may still work for them.
   <path>thirdparty/caltech/pgplot</path>
   <description>Native PGPLOT</description>
   <dependencies >
-    <build>cnf</build><build>gwm</build><build>psx</build><build>mers</build><build>chr</build><build>tcl</build><build>tk</build><link>gwm</link><link>cnf</link><link>psx</link><link>mers</link><link>chr</link><link>tcl</link><link>tk</link>
+    <build>cnf</build><build>gwm</build><build>psx</build><build>mers</build><build>chr</build><build>tcl</build><build>tk</build><build>starx</build><link>gwm</link><link>cnf</link><link>psx</link><link>mers</link><link>chr</link><link>tcl</link><link>tk</link>
   </dependencies>
   <!--
   <developers>
@@ -5053,7 +5053,7 @@ Ultrix and for SunOS and may still work for them.
 </component>
 
 <component id="autoconf" buildsupport="yes" support="U">
-  <version>starlink-2.69</version>
+  <version>starlink-2.73</version>
   <path>thirdparty/fsf/autotools/autoconf</path>
   <description>Starlink autoconf</description>
   <dependencies/>
@@ -5090,7 +5090,7 @@ Ultrix and for SunOS and may still work for them.
 </component>
 
 <component id="automake" buildsupport="yes" support="U">
-  <version>starlink-1.15</version>
+  <version>starlink-1.20</version>
   <path>thirdparty/fsf/autotools/automake</path>
   <description>GNU automake, patched</description>
   <dependencies>
@@ -5127,7 +5127,7 @@ Ultrix and for SunOS and may still work for them.
 </component>
 
 <component id="libtool" buildsupport="yes" support="U">
-  <version>2.4.2</version>
+  <version>2.6.2</version>
   <path>thirdparty/fsf/autotools/libtool</path>
   <description>GNU libtool</description>
   <dependencies/>
@@ -5157,7 +5157,7 @@ Ultrix and for SunOS and may still work for them.
        build rule to be generated (by GenerateDependencies.java), but does
        not include it in the list of buildsupport dependencies, so that it
        is not build automatically. -->
-  <version>1.4.17</version>
+  <version>1.4.21</version>
   <path>thirdparty/fsf/autotools/m4</path>
   <description>GNU m4</description>
   <dependencies/>
