@@ -15,18 +15,21 @@ libndf_la_SOURCES = \
 	$(STANDALONE_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
 libndf_la_LIBADD = `ary_link` `hds_link` `err_link` `ems_link` \
-	`prm_link` $(ASTEMS_LINK)
+	`prm_link` `cnf_link` `starutil_link` $(ASTEMS_LINK)
 libndf_la_DEPENDENCIES =
 
+# The ADAM library adds the ADAM routines to the standalone library and
+# selects the ADAM versions of the environment-dependent routines when
+# it is loaded.
 libndf_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
-	$(BASIC_C_ROUTINES) \
-	$(BUILT_C_ROUTINES) \
 	$(ADAM_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
-libndf_adam_la_LIBADD = `ary_link_adam` `hds_link_adam` \
-	`err_link_adam` `ems_link_adam` `prm_link_adam` `ast_link_adam`
+libndf_adam_la_LIBADD = libndf.la `par_link_adam` `subpar_link_adam` \
+	`task_link_adam` `ary_link_adam` `hds_link_adam` \
+	`err_link_adam` `ems_link_adam` `prm_link_adam` `cnf_link_adam` \
+	`starutil_link` `ast_link_adam`
 
 
 # Make all library code position independent. This is handy for creating
@@ -137,13 +140,13 @@ ndf1_cgen.h: ndf1_cgen.h.source make_h
 ndf_cgen.h: ndf_cgen.h.source make_h
 	./make_h
 
-#  Additional C files required for the standalone library.
-STANDALONE_C_ROUTINES = ndf1Hwenv.c ndf1Getap.c
+#  C files for the standalone environment and for selecting the environment.
+STANDALONE_C_ROUTINES = ndf1Hwenv.c ndf1Getap.c ndf1Setenv.c
 
 #  Additional C files required for the ADAM library.
 ADAM_C_ROUTINES = ndfAssoc.c ndfCinp.c ndfCreat.c ndfCrep.c \
 ndfExist.c ndfProp.c ndf1Getap_a.c ndf1Hwenv_a.c ndfCrepl.c \
-ndf1Ptloc.c ndfCancl.c fortran_interface_adam.c v1_interface_adam.c
+ndf1Adamenv.c ndf1Ptloc.c ndfCancl.c fortran_interface_adam.c v1_interface_adam.c
 
 
 

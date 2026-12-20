@@ -52,8 +52,9 @@
 
 #.
 
-#  Echo only the ADAM NDF library reference. Dependencies are encoded in
-#  libndf_adam itself via LIBADD.
-      echo -lndf_adam
+#  The ADAM NDF library adds the ADAM routines to the standalone library,
+#  so programs link against both. Their other dependencies are recorded
+#  in the libraries themselves.
+      echo -lndf_adam -lndf
 
 #  End of script.
