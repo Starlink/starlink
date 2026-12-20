@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msg1Form( const char *param, const char *text, int clean,
+*     msg1FormAdam( const char *param, const char *text, int clean,
 *               int useformat, size_t msglen, char *msgstr, int * status );
 
 *  Description:
@@ -156,7 +156,7 @@
 /* Name of token representing STATUS error string */
 #define STATSTR "STATUS"
 
-void msg1Form ( const char * param, const char * text, int clean,
+void msg1FormAdam ( const char * param, const char * text, int clean,
                 int useformat, size_t msglen, char * msgstr, int * status ) {
 
   /*  Local Variables: */

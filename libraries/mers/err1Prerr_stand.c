@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     err1Prerr( const char * text, int * status );
+*     err1PrerrStand( const char * text, int * status );
 
 *  Description:
 *     The given error message text is delivered to the user.
@@ -75,7 +75,7 @@
 #include <unistd.h>
 #include <stdio.h>
 
-void err1Prerr( const char * text, int * status ) {
+void err1PrerrStand( const char * text, int * status ) {
 
   int errstat = 0;          /* status from printf */
 

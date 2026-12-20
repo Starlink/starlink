@@ -46,8 +46,11 @@ liberr_adam_la_SOURCES = \
 	$(C_INTERFACE_ADAM) \
 	$(F_INTERFACE_ADAM) \
 	$(PRIVATE_INCLUDES)
-liberr_adam_la_LIBADD = liberr.la `chr_link_adam` `cnf_link_adam` \
-	`ems_link_adam` `starutil_link`
+# The ADAM library adds the ADAM routines to the standalone library and
+# selects the ADAM versions of the environment-dependent routines when
+# it is loaded.
+liberr_adam_la_LIBADD = liberr_standalone.la `chr_link_adam` \
+	`cnf_link_adam` `ems_link_adam` `starutil_link`
 
 PRIVATE_INCLUDES = mers_f77.h mers1.h
 
@@ -156,10 +159,11 @@ C_INTERFACE_STAND = \
 msgSync_stand.c
 
 F_INTERFACE_STAND = \
-msg_sync_stand.c
+msg_sync.c
 
 C_ROUTINES_STAND = \
 err1Prerr_stand.c \
+mers1Setenv.c \
 msg1Form_stand.c \
 msg1Prtln_stand.c
 
@@ -177,11 +181,11 @@ F_INTERFACE_ADAM = \
 err_clear_adam.c \
 err_start_adam.c \
 err_stop_adam.c \
-msg_ifget_adam.c \
-msg_sync_adam.c
+msg_ifget_adam.c
 
 C_ROUTINES_ADAM = \
 err1Prerr_adam.c \
+mers1Adamenv.c \
 msg1Form_adam.c \
 msg1Genv_adam.c \
 msg1Gkey_adam.c \

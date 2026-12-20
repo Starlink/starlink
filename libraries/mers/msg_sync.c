@@ -23,8 +23,8 @@
 *        The global status: it is returned set to MSG__SYNER on error.
 
 *  Implementation Notes:
-*     -  This subroutine is the STANDALONE version of MSG_SYNC.
-*     -  The STANDALONE version calls msgSync which does nothing.
+*     -  This subroutine calls msgSync, which performs the
+*     synchronisation for the current software environment.
 
 *  Copyright:
 *     Copyright (C) 2008 Science and Technology Facilities Council.
