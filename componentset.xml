@@ -5196,7 +5196,7 @@ Ultrix and for SunOS and may still work for them.
 </component>
 
 <component id="hdf5" support="U">
-  <version>1.8.13</version>
+  <version>1.14.6</version>
   <path>thirdparty/hdfgroup/hdf5</path>
   <description>Hierarchical Data Format version 5</description>
   <dependencies >
