@@ -23,44 +23,41 @@ libkpg_la_LIBADD = -lgsl -lgslcblas `prm_link` -last `psx_link` `chr_link` \
 	`sla_link` `thr_link` `atl_link` `ndg_link` ../ccg/libccg_convenience.la \
 	../fts/libfts_convenience.la ../ira/libira.la
 
+# The ADAM libraries add the ADAM routines to the standalone libraries.
 libkpg_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(PRIVATE_INCLUDES) \
 	$(include_MESSAGES) \
-	$(BLOCK_DATA_FILES) \
-	$(F_ROUTINES) \
-	$(C_ROUTINES) \
-	$(BUILT_C_ROUTINES) \
 	$(ADAM_F_ROUTINES) \
 	$(ADAM_C_ROUTINES)
 
 # ADAM KPG routines (e.g. kpg1_gtobj) call CFITSIO entry points directly.
 # Link CFITSIO explicitly to avoid runtime NULL calls on macOS.
-libkpg_adam_la_LIBADD = -lcfitsio -lgsl -lgslcblas \
+libkpg_adam_la_LIBADD = libkpg.la ../aif/libaif_adam.la -lcfitsio -lgsl -lgslcblas \
 	`ndf_link_adam` `par_link_adam` `fio_link_adam` `grp_link_adam` \
 	`trn_link_adam` `cat_link_adam` `atl_link_adam` `ndg_link_adam` \
 	`subpar_link_adam` `lpg_link_adam` `hdspar_link_adam` \
 	`prm_link_adam` `psx_link_adam` `chr_link_adam` `pda_link_adam` \
 	`thr_link_adam` `ast_link_adam` \
-	../ira/libira_adam.la ../ccg/libccg_convenience.la ../fts/libfts_adam_convenience.la
+	../ira/libira_adam.la ../fts/libfts_adam_convenience.la
 
 libkpg_grf_adam_la_SOURCES = \
-	$(GRAPHIC_F_ROUTINES) \
 	$(ADAM_GRAPHIC_F_ROUTINES)
 
 # Graphics ADAM entry points (e.g. kpg1_plota) call PAR directly and use
 # AGP/PGPLOT/AST stacks. Link these explicitly to avoid runtime NULL calls
 # from unresolved flat-namespace symbols on macOS.
-libkpg_grf_adam_la_DEPENDENCIES = libkpg_adam.la
-libkpg_grf_adam_la_LIBADD = libkpg_adam.la `par_link_adam` \
+libkpg_grf_adam_la_DEPENDENCIES = libkpg_grf.la libkpg_adam.la
+libkpg_grf_adam_la_LIBADD = libkpg_grf.la libkpg_adam.la `par_link_adam` \
 	`agp_link_adam` `pgplot_link_adam` `ast_link_adam` \
 	../kapgrf/libkapgrf.la
 
 libkpg_grf_la_SOURCES = \
 	$(GRAPHIC_F_ROUTINES)
 
-# Non-ADAM graphics support also calls AGP/PGPLOT/AST directly.
-libkpg_grf_la_LIBADD = libkpg.la `agp_link` `pgplot_link` \
+# Non-ADAM graphics support also calls AGP/PGPLOT/AST directly. It uses
+# the Starlink build of PGPLOT, as AGP does.
+libkpg_grf_la_LIBADD = libkpg.la `agp_link` `pgplot_link -star` \
 	`ast_link -ems` ../kapgrf/libkapgrf.la
 
 include_HEADERS = $(PUBLIC_INCLUDES)

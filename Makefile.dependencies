@@ -2068,12 +2068,14 @@ $(MANIFESTS)/libtool:
 $(MANIFESTS)/lpg: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
 		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
+		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/hdf5 \
@@ -2084,6 +2086,7 @@ $(MANIFESTS)/lpg: \
 		$(MANIFESTS)/htx \
 		$(MANIFESTS)/mers \
 		$(MANIFESTS)/ndf \
+		$(MANIFESTS)/ndg \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \

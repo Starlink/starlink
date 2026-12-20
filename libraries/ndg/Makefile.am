@@ -12,16 +12,14 @@ libndg_la_SOURCES = \
 libndg_la_LIBADD = `grp_link` `chr_link` `ndf_link` `ary_link` \
 	`atl_link` `one_link`
 
+# The ADAM library adds the ADAM routines to the standalone library.
 libndg_adam_la_SOURCES = \
 	$(PRIVATE_INCLUDES) \
 	$(PUBLIC_INCLUDES) \
         $(PUBLIC_C_INCLUDES) \
-	$(BASIC_C_ROUTINES) \
-        $(BASIC_F_ROUTINES) \
-        $(BASIC_C_WRAPPER) \
         $(ADAM_F_ROUTINES) \
         $(ADAM_C_WRAPPER)
-libndg_adam_la_LIBADD = `grp_link_adam` `ndf_link_adam` `ary_link_adam` \
+libndg_adam_la_LIBADD = libndg.la `grp_link_adam` `ndf_link_adam` `ary_link_adam` \
 	`atl_link_adam` `one_link_adam`
 
 cincludedir = $(includedir)/star

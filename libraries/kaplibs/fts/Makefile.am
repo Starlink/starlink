@@ -13,14 +13,12 @@ libfts_convenience_la_SOURCES = \
 libfts_convenience_la_LIBADD = `ast_link -ems` `chr_link` `ndf_link` `fio_link` \
 	`err_link` `psx_link` `cnf_link` ../aif/libaif.la
 
+# The ADAM routines, added to the ADAM KPG library, which links the
+# standalone KPG library for the rest of FTS.
 libfts_adam_convenience_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(PRIVATE_INCLUDES) \
-	$(C_ROUTINES) \
-	$(F_ROUTINES) \
-	$(ADAM_F_ROUTINES) \
-	$(G_ROUTINES:.gen=.f) \
-	$(GN_ROUTINES:.gn=.f)
+	$(ADAM_F_ROUTINES)
 libfts_adam_convenience_la_LIBADD = `ndf_link_adam` `fio_link_adam` \
 	`err_link_adam` `par_link_adam` `psx_link_adam` \
 	`hdspar_link_adam` ../aif/libaif_adam.la

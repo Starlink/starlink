@@ -16,17 +16,15 @@ libcat_la_DEPENDENCIES = \
 libcat_la_LIBADD = `cfitsio_link` `sla_link` `chr_link` \
 	`fio_link` `err_link` `psx_link` `ast_link -ems`
 
+# The ADAM library adds the ADAM routines to the standalone library.
 libcat_adam_la_SOURCES = \
-	$(BLOCK_DATA_FILES) \
-	$(F_ROUTINES) \
-	$(GEN_F_ROUTINES) \
 	$(ADAM_F_ROUTINES)
 
-libcat_adam_la_DEPENDENCIES = \
+libcat_adam_la_DEPENDENCIES = libcat.la \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES)
-libcat_adam_la_LIBADD = `subpar_link_adam` `cfitsio_link` `fio_link_adam` \
+libcat_adam_la_LIBADD = libcat.la `subpar_link_adam` `cfitsio_link` `fio_link_adam` \
 	`sla_link_adam` `chr_link_adam` `err_link_adam` `psx_link_adam` \
 	`ast_link_adam`
 

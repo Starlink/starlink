@@ -66,6 +66,6 @@
 
 #  Echo only the ADAM NDG library reference. NDG_ADAM's own link
 #  dependencies are carried in the shared library metadata via LIBADD.
-echo -lndg_adam
+echo -lndg_adam -lndg
 
 #  End of script.

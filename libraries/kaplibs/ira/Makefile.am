@@ -10,14 +10,13 @@ libira_la_SOURCES = \
 	$(F_ROUTINES) 
 libira_la_LIBADD = `ndf_link` `sla_link`
 
+# The ADAM library adds the ADAM routines to the standalone library.
 libira_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES) \
-	$(BLOCK_DATA_FILES) \
-	$(F_ROUTINES) \
 	$(ADAM_F_ROUTINES)
-libira_adam_la_LIBADD = `ndf_link_adam` `sla_link_adam` `par_link_adam`
+libira_adam_la_LIBADD = libira.la `ndf_link_adam` `sla_link_adam` `par_link_adam`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = IRA_ERR

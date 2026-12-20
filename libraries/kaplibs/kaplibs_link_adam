@@ -30,10 +30,10 @@
 
       if test "${nogrf}" = 'y'; then
 #   No graphics
-         echo -lkpg_adam -laif_adam -laif
+         echo -lkpg_adam -lkpg -laif_adam -laif
       elif test "${nogks}" = 'y'; then
 #  Form list of graphics libraries.
-         echo -lkpg_grf_adam -lkpg_adam -laif_adam -laif
+         echo -lkpg_grf_adam -lkpg_grf -lkpg_adam -lkpg -laif_adam -laif
       else
-         echo -lkgs_adam -lkpg_grf_adam -lkpg_adam -laif_adam -laif
+         echo -lkgs_adam -lkgs -lkpg_grf_adam -lkpg_grf -lkpg_adam -lkpg -laif_adam -laif
       fi

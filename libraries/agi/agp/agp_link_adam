@@ -50,6 +50,6 @@
 
 #-
 
-      echo -lagp_adam
+      echo -lagp_adam -lagp
 
 #  End of script.

@@ -1,1 +1,1 @@
-echo -lgrp_adam
+echo -lgrp_adam -lgrp

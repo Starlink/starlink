@@ -47,6 +47,6 @@
 
 #-
 
-      echo -lirq_adam
+      echo -lirq_adam -lirq
 
 #  End of script.
