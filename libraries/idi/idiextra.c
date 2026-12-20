@@ -182,7 +182,7 @@ CONF_DATA *conf;
 MEM_DATA *mem;
 
 /* Allocate the memory for the pixmap */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 screen = XDefaultScreen( display_id );
 
@@ -306,7 +306,7 @@ ydim = mem->y_size;
 XSetCloseDownMode( display_id, RetainTemporary );
 
 /* Allocate the memory for the pixmap */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 screen = XDefaultScreen( display_id );
 XGetGeometry( display_id, w_id, &root, &x, &y, &width, &height, &bw, &dpth);
@@ -435,7 +435,7 @@ ydim = mem->y_size;
 lut = device[display].lookup[mem->lut_id];
 
 /* Inquire the foreground and background colours */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 pixmap_id = (Pixmap) mem->pm_id;
 
 /* Fill the pixmap with the background colour */
@@ -502,7 +502,7 @@ if ( memid >= 0 )
    {
 
 /* Release the memory for the pixmap */
-   display_id = (Display*) device[display].vd_id;
+   display_id = device[display].vd_id;
 
 /* Get the pixmap_id from the memory structure */
    conf = device[display].config[confid];
@@ -623,7 +623,7 @@ unsigned int width, height, bw;
 *err = II_SUCCESS;
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 /* Get the window descriptors from X */
@@ -944,7 +944,7 @@ unsigned int width, height, bw;
 *err = II_SUCCESS;
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 /* Get the window descriptors from X */
@@ -1380,7 +1380,7 @@ if ( lmemid == -1 )
    }
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 
 /* Get the window descriptors from X */
 screen = XDefaultScreen( display_id );
@@ -1551,8 +1551,8 @@ if ( lmemid == -1 )
    }
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
-gcima = (GC) device[display].gcima_id;
+display_id = device[display].vd_id;
+gcima = device[display].gcima_id;
 
 /* Get the window descriptors from X */
 screen = XDefaultScreen( display_id );
@@ -1759,8 +1759,8 @@ if ( lmemid == -1 )
    }
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
-gcima = (GC) device[display].gcima_id;
+display_id = device[display].vd_id;
+gcima = device[display].gcima_id;
 
 /* Get the window descriptors from X */
 screen = XDefaultScreen( display_id );
@@ -2137,8 +2137,8 @@ if ( lmemid == -1 )
    }
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id ;
-gcdraw     = (GC) device[display].gcdraw_id ;
+display_id = device[display].vd_id ;
+gcdraw     = device[display].gcdraw_id ;
 mem = conf->memory[lmemid];
 pixmap_id = (Pixmap) mem->pm_id;
 w_id = (Window) device[display].wd_id;
@@ -2397,7 +2397,7 @@ if ( lmemid == -1 )
    }
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 mem = conf->memory[lmemid];
 pixmap_id = (Pixmap) mem->pm_id;
 w_id = (Window) device[display].wd_id;
@@ -2559,7 +2559,7 @@ int x_off;
 int y_off;
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 
 /* Get details of the current configuration */
@@ -2721,7 +2721,7 @@ green = (pow( (double) 2., (double) depth ) - 1. ) * 0.59;
 blue = (pow( (double) 2., (double) depth ) - 1. ) * 0.11;
 
 /* Get the display identifier */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 curconf = device[display].confid;
 conf = device[display].config[curconf];
@@ -3058,7 +3058,7 @@ conf = device[display].config[curconf];
 mem = conf->memory[device[display].pm_mem];
 
 /* Inquire the pixmap size */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 w_id = (Window) device[display].wd_id;
 pixmap_id = (Pixmap) mem->pm_id;
 XGetGeometry( display_id, pixmap_id, &root_id, &x_off, &y_off,
@@ -3562,7 +3562,7 @@ EVL_DATA *evl;
 TRG_DATA *trg;
 
 /* Get the X display identifier from the global storage */
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 
 /* Allocate space for the character strings */
 for( i = 0; i < ARGSIZE; i++ )

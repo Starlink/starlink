@@ -73,12 +73,12 @@ struct      dev_data    /* device data structure   */
     {
     int     unique;     /* display is unique                   */
     int     opened;     /* display is opened                   */
-    int     vd_id;      /* display identifier	               */
+    Display *vd_id;    /* display identifier	               */
     int     wd_id;      /* window identifier                   */
     int     inwin;      /* input window identifier             */
-    int     gcima_id;   /* GC identifier                       */
-    int     gcdraw_id;  /* GC identifier                       */
-    int     gccurs_id;  /* GC identifier                       */
+    GC      gcima_id;   /* GC identifier                       */
+    GC      gcdraw_id;  /* GC identifier                       */
+    GC      gccurs_id;  /* GC identifier                       */
     unsigned long pm_mask;
                         /* GC plane mask                       */
     int     kb_id;      /* keyboard identifier                 */
