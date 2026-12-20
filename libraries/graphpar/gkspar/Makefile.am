@@ -6,6 +6,8 @@ lib_LTLIBRARIES = libgkspar_adam.la
 
 libgkspar_adam_la_SOURCES = $(F_ROUTINES) $(BLOCKDATA_ROUTINES) \
         $(PRIVATE_INCLUDES)
+libgkspar_adam_la_LIBADD = `gks_link` `gns_link_adam` `par_link_adam` \
+	`subpar_link_adam` `err_link_adam` `ems_link_adam` `chr_link_adam`
 
 F_ROUTINES = gks1_activ.f gks1_chkid.f gks1_getgd.f gks_assoc.f	       \
 gks_gstat.f gks1_ass.f gks1_deas.f gks1_stop.f gks_cancl.f gks_reset.f \

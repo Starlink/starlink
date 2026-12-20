@@ -6,6 +6,10 @@ lib_LTLIBRARIES = libpgppar_adam.la
 
 libpgppar_adam_la_SOURCES = $(F_ROUTINES) $(BLOCKDATA_ROUTINES) \
         $(PRIVATE_INCLUDES)
+# The PGPLOT routines are left to the program, which links either native
+# PGPLOT (pgplot_link_adam) or the GKS-based PGP (pgp_link_adam).
+libpgppar_adam_la_LIBADD = `par_link_adam` `subpar_link_adam` \
+	`err_link_adam` `ems_link_adam` `chr_link_adam`
 
 F_ROUTINES = pgp1_activ.f pgp1_chkun.f pgp1_getud.f pgp_assoc.f \
 pgp_deact.f  pgp1_fndud.f pgp_annul.f  pgp_cancl.f
