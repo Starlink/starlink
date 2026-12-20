@@ -277,6 +277,7 @@ void disp_init ( int display, char wind[], int xdisp, int xwind, int* depth,
 char   filwnd[256];
 int    nit;
 unsigned long *pixels;
+unsigned long ncol;
 XWindowAttributes winatt;
 
 /* get virtual display parameters from memory file */
@@ -337,8 +338,12 @@ XGetWindowAttributes( display_id, w_id, &winatt);
 *depth = winatt.depth;
 
 /* Inquire the LUT length from GWM */
-*idierr = GWM_GetColTable( display_id, w_id, &pixels, lutlen );
-if (*idierr==0) free( pixels );
+*idierr = GWM_GetColTable( display_id, w_id, &pixels, &ncol );
+if (*idierr==0)
+   {
+   *lutlen = (int) ncol;
+   free( pixels );
+   }
 
 return;
 }
@@ -467,6 +472,7 @@ void acq_lut ( int display )
 
 /* Local Variables */
 unsigned long *pixels;
+unsigned long ncol = 0;
 int i, j, ncolors, value;
 
 display_id = (Display*) device[display].vd_id;
@@ -474,7 +480,8 @@ w_id = (Window) device[display].wd_id;
 
 /* Inquire the allocated colour entries from GWM */
 curlut.id = 0;
-GWM_GetColTable( display_id, w_id, &pixels, &ncolors );
+GWM_GetColTable( display_id, w_id, &pixels, &ncol );
+ncolors = (int) ncol;
 
 /* Remember the number of allocated colours allowing for the overlay plane */
 if ( device[display].overlay )
