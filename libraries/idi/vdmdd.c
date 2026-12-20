@@ -279,7 +279,8 @@ int            screen;
 
 char   wind0[4], lname[32], geom[32], cols[32], *argv[5];
 char   *getdev();
-int    col, i, j, jstat, ncolors, newwin, nit, wfree;
+int    col, i, j, jstat, newwin, nit, wfree;
+unsigned long ncolors;
 unsigned long *pixels, *pix;
 
 * status = VD_SUCCESS;
