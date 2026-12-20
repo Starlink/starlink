@@ -189,6 +189,15 @@ else
     STAR_FFLAGS=
     STAR_LDFLAGS=
 fi
+# The macOS linker gives each library or program its own copy of a
+# Fortran COMMON block, even one that a library it links against already
+# defines, so the code on either side would see different data.  Make it
+# use the definition in the library instead.
+case `uname -s` in
+    Darwin)
+        STAR_LDFLAGS="$STAR_LDFLAGS -Wl,-commons,use_dylibs"
+        ;;
+esac
 AC_SUBST(STAR_CPPFLAGS)
 AC_SUBST(STAR_FCFLAGS)
 AC_SUBST(STAR_FFLAGS)
