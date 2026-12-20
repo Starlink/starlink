@@ -44,7 +44,7 @@ AC_DEFUN([STAR_DEFAULTS],
 [##
 ## Options must be parsed at autoconf time.
 m4_ifval([$1],
-         [AC_FOREACH([Option], [$1],
+         [m4_foreach_w([Option], [$1],
                      [m4_case(Option,
                               [per-package-dirs], [_star_per_package_dirs=:],
                               [docs-only], [_star_docs_only=:],
@@ -1102,7 +1102,7 @@ AC_DEFUN([STAR_LATEX_DOCUMENTATION],
         ],
        [dnl second arg empty -- use defaults
         if $_star_build_docs; then
-            AC_FOREACH([DocCode], [$1],
+            m4_foreach_w([DocCode], [$1],
                [m4_if(m4_bregexp(DocCode,[/]), -1,
                       [STAR@&t@_LATEX_DOCUMENTATION="$STAR@&t@_LATEX_DOCUMENTATION DocCode.tex DocCode.pdf DocCode.htx_tar"
 ],
@@ -1206,7 +1206,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
                 VERSINT=[`echo "[Ss[z0<a]x]sa $JADEVERS 0 0 0 lax Ls100* Ls+100* Ls+p" | dc`]
                 if test $VERSINT -ge 10302; then
                   AC_MSG_RESULT([ok])
-                  AC_FOREACH([DocCode], [$1],
+                  m4_foreach_w([DocCode], [$1],
                    [m4_if(m4_bregexp(DocCode,[/]), -1,
                           [STAR@&t@_XML_DOCUMENTATION="$STAR@&t@_XML_DOCUMENTATION DocCode.texml_tar DocCode.htx_tar DocCode.ps DocCode.pdf"
 ],
@@ -1310,7 +1310,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
 # revisit this.  Again.
 AC_DEFUN([STAR_CHECK_PROGS],
          [eval default_bindir=`echo $bindir | sed 's,\${exec_prefix},$ac_default_prefix,'`
-          AC_FOREACH([ProgramName], [$1],
+          m4_foreach_w([ProgramName], [$1],
                      [m4_define([star_prog],
                                 _STAR_UPCASE(m4_bpatsubst(ProgramName,
                                                           [[^0-9a-zA-Z_]],
@@ -1611,8 +1611,8 @@ $_star_docs_only && AC_MSG_ERROR([STAR_[]PLATFORM_SOURCES in docs-only dir])
 AC_REQUIRE([AC_CANONICAL_BUILD])dnl
 m4_ifval([$1], [], [AC_FATAL([$0: no target-file-list given])])dnl
 m4_ifval([$2], [], [AC_FATAL([$0: no platform-list given])])dnl
-AC_FOREACH([TargetFile], [$1],
-  [AC_FOREACH([Ext], [$2],
+m4_foreach_w([TargetFile], [$1],
+  [m4_foreach_w([Ext], [$2],
     [m4_if(Ext, [NONE], , [AC_LIBSOURCE(TargetFile[]Ext)])])])dnl
 AC_MSG_CHECKING([platform-specific source for file(s) $1])
 _star_tmp=
