@@ -47,13 +47,10 @@ cat <<EOF > temp.h
 
 EOF
 
-#  Look for include files in $STARCONF_DEFAULT_PREFIX if defined.
-#  Otherwise look in $STARLINK_DIR if defined. otherwise look in "/star".
-star=${STARLINK_DIR:-/star}
-star=${STARCONF_DEFAULT_PREFIX:-$star}
+#  Look for the installed include files where configure found them.
 
 
-@CPP@ -P temp.h -I. -I$star/include | grep ndf1 > ndf1_cgen.h
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf1 > ndf1_cgen.h
 rm temp.h
 
 
@@ -107,7 +104,7 @@ cat <<EOF > temp.h
 
 EOF
 
-@CPP@ -P temp.h -I. -I$star/include | grep ndf > ndf_cgen.h
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf > ndf_cgen.h
 rm temp.h
 
 
