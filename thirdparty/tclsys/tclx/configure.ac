@@ -44,9 +44,17 @@ for ac_arg in $ac_configure_args; do
    esac
 done
 export star_extra_items
+
+dnl    TEA uses Tcl's exec_prefix unless --exec-prefix is given, so pass
+dnl    one explicitly to keep the installation under $prefix.
+star_exec_prefix=$exec_prefix
+if test "$star_exec_prefix" = "NONE"; then
+   star_exec_prefix=$prefix
+fi
 (
    cd tclx; \
    cmd="./configure --prefix=$prefix \
+                    --exec-prefix=$star_exec_prefix \
                     --srcdir=. \
                     $star_extra_items \
                     --cache-file=../config.cache \
