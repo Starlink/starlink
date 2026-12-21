@@ -87,7 +87,7 @@ ary_test32_LDADD = libary.la `ast_link` `hds_link` `err_link` `chr_link` `prm_li
 dist_starnews_DATA = ary.news
 dist_pkgdata_DATA = LICENCE
 
-CLEANFILES = ARY_ERR
+CLEANFILES = ARY_ERR aryTest.sdf aryTest2.sdf
 
 # Create the .c file which defines type-specific code generated from each
 # .cgen file.
