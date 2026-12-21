@@ -8,7 +8,7 @@
 #define NUM_MIN(t) JOIN2(NUM__MIN,t)
 #define NUM_MAX(t) JOIN2(NUM__MAX,t)
 
-void CGEN_FUNCTION(vecBto)( char bad, size_t n, const char *argv,
+void CGEN_FUNCTION(vecBto)( char bad, size_t n, const signed char *argv,
                             CGEN_TYPE *resv, size_t *ierr, size_t *nerr,
                             int *status ){
 /*
@@ -20,7 +20,7 @@ void CGEN_FUNCTION(vecBto)( char bad, size_t n, const char *argv,
 *     Convert vectorised _BYTE values to another data type.
 
 *  Synopsis:
-*     void vecBto<T>( char bad, size_t n, const char *argv,
+*     void vecBto<T>( char bad, size_t n, const signed char *argv,
 *                     CGEN_TYPE *resv, size_t *ierr, size_t *nerr,
 *                     int *status )
 
@@ -90,7 +90,7 @@ void CGEN_FUNCTION(vecBto)( char bad, size_t n, const char *argv,
 
 /* Local Variables: */
    CGEN_TYPE *pout;      /* Pointer to next output value */
-   const char *pin;      /* Pointer to next input value */
+   const signed char *pin; /* Pointer to next input value */
    double dhi1;          /* Upper bound on input data */
    double dhi2;          /* Upper bound on output data */
    double dhi;           /* Upper bound on data */
@@ -100,8 +100,8 @@ void CGEN_FUNCTION(vecBto)( char bad, size_t n, const char *argv,
    size_t i;             /* Loop counter */
 
 /* Static variables: */
-   static char hi;       /* Upper bound on argument */
-   static char lo;       /* Lower bound on argument */
+   static signed char hi; /* Upper bound on argument */
+   static signed char lo; /* Lower bound on argument */
    static char first=1;  /* Have lo and hi been initialised? */
 
 /* A mutex used to serialise access to the static values declared above so
@@ -144,8 +144,8 @@ void CGEN_FUNCTION(vecBto)( char bad, size_t n, const char *argv,
 
 /* Convert the limits to the input data type and note they have been
    set up. */
-         lo = (char) dlo;
-         hi = (char) dhi;
+         lo = (signed char) dlo;
+         hi = (signed char) dhi;
          first = 0;
       }
 

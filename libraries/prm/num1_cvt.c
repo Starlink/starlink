@@ -406,12 +406,12 @@ int num1_ktoi_( int64_t *num_argk ) {
   }
 }
 
-char num1_ktob_( int64_t *num_argk ) {
+signed char num1_ktob_( int64_t *num_argk ) {
   int64_t inval = *num_argk;
   if ( inval > VAL__MAXB || inval < VAL__MINB ) {
     return VAL__BADB;
   } else {
-    char outval = inval;
+    signed char outval = inval;
     return outval;
   }
 }
