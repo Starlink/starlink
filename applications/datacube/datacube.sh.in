@@ -179,7 +179,7 @@ ascii2ndf () {       ${CONVERT_DIR}/ascii2ndf ${1+"$@"}; }
 cubehelp () {        ${DATACUBE_DIR}/datacube_help ${1+"$@"}; }
 
 #  Set DATACUBE_HELP.
-setenv DATACUBE_HELP   ${DATACUBE_DIR}/../../help/datacube/datacube
+DATACUBE_HELP=${DATACUBE_DIR}/../../help/datacube/datacube; export DATACUBE_HELP
 
 #if ($#argv == 0 || $1 != "-quiet") then
       echo " "

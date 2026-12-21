@@ -71,7 +71,7 @@ echo " "
 echo "  Datacube file:"
 echo "    ${cubfile}.sdf"
 echo "  White light image:"
-echo "    ${wlifile},sdf"
+echo "    ${wlifile}.sdf"
 echo " "
 
 # Graphics
