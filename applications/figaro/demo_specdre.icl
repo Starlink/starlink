@@ -9,7 +9,7 @@
 {     ICL procedure
 
 {  Invocation:
-{     load FIG_DIR:demo_specdre
+{     load $FIG_DIR/demo_specdre
 
 {  Arguments:
 {     none.
@@ -44,6 +44,9 @@
 
 {-
 {.
+
+{  Start-up.
+figaro
 
 bbody 1000 logar=true xstart=12 xstep=0.05 xend=17 ~
    xlabel=frequency xunit=log10(Hz) out=bb1000 accept
