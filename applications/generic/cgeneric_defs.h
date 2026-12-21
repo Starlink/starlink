@@ -143,7 +143,7 @@
 /* signed char */
 #elif CGEN_CODE_TYPE == CGEN_BYTE_TYPE
 
-#define CGEN_TYPE char
+#define CGEN_TYPE signed char
 #define CGEN_BIG_TYPE short int
 #define CGEN_CODE B
 #define CGEN_PRM_TYPE B

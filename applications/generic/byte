@@ -4,7 +4,7 @@ s/<TLC>/b/g
 s/<TYPE>/BYTE/g
 s/<LTYPE>/BYTE/g
 s/<CONST>/ /g
-s/<CTYPE>/char/g
+s/<CTYPE>/signed char/g
 s/<HTYPE>/_BYTE/g
 s/<CNFTYPE>/BYTE/g
 s/<COMM>/BYTE/g
@@ -17,4 +17,4 @@ s/<const>/ /g
 s/<htype>/_BYTE/g
 s/<cnftype>/BYTE/g
 s/<comm>/BYTE/g
-s/<ctype>/char/g
+s/<ctype>/signed char/g
