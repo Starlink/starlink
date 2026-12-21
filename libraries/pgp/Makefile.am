@@ -77,18 +77,23 @@ grfont.dat : pack grfont.txt
 
 # Test the build
 
-TESTS = pgp_test
+# pgp_test asks for a graphics device, which pgp_test.sh supplies.
+TESTS = pgp_test.sh
 check_PROGRAMS = pgp_test
+check_SCRIPTS = pgp_test.sh
 
 pgp_test_SOURCES = pgp_test.f
 pgp_test_LDADD = libpgp.la `$(srcdir)/pgp_link`
 
 EXTRA_DIST = pgp_err.msg pgplot.inc grecom.inc grfont.txt pack.f PGP_ERR_ext \
-	makehtml pgplot.html
+	makehtml pgplot.html pgp_test.sh
 
 noinst_INCLUDES = pgplot.inc grecom.inc
 
-CLEANFILES = PGP_ERR pack grfont.dat 
+CLEANFILES = PGP_ERR pack grfont.dat
+
+clean-local:
+	-rm -rf pgp_test.dir
 
 dist_starnews_DATA = pgp.news
 
