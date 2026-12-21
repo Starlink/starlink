@@ -5,6 +5,10 @@ AM_FCFLAGS = -I../include
 
 lib_LTLIBRARIES = libfda.la
 
+libfda_la_LIBADD = `ndf_link_adam` `hds_link_adam` `prm_link_adam` \
+	`chr_link_adam` `fio_link_adam` `psx_link_adam` `par_link_adam` \
+	`subpar_link_adam` `err_link_adam` `cnf_link`
+
 libfda_la_SOURCES = \
         $(PRIVATE_INCLUDES) \
         $(BLOCK_DATA_FILES) \
