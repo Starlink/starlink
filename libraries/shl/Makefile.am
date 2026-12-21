@@ -49,7 +49,10 @@ ADAM_C_ROUTINES = cwrapper_adam.c
 C_ROUTINES = shl_standalone.c cwrapper.c
 
 # Testing
-TESTS = testhelp ctesthelp test_pager
+# The test programs read from standard input, so they are run by
+# shl_tests.sh, which supplies it.
+TESTS = shl_tests.sh
+check_SCRIPTS = shl_tests.sh
 
 check_PROGRAMS = ctesthelp test_pager
 check_MONOLITHS = testhelp
@@ -72,8 +75,11 @@ test_pager_LDADD = libshl.la `hlp_link` `err_link` `one_link` `fio_link` `psx_li
 demo.shl: demo.hlp
 	@HLIB@ demo.hlp
 
-EXTRA_DIST = $(PRIVATE_INCLUDES) demo.hlp
+EXTRA_DIST = $(PRIVATE_INCLUDES) demo.hlp shl_tests.sh
 
 CLEANFILES = testhelp demo.shl testhelp.ifc
+
+clean-local:
+	-rm -rf shl_tests.dir
 
 dist_pkgdata_DATA = LICENCE
