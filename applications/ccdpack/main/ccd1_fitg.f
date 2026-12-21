@@ -318,7 +318,7 @@
 
 *  Trap numeric errors.
          IF ( .NOT. NUM_WASOK() ) THEN
-            CALL NUM_GETERR()
+            CALL NUM_GETERR( STATUS )
             CALL ERR_REP( ' ',
      :'  A numeric error occurred when performing fit', STATUS )
             GO TO 99
