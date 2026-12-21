@@ -42,7 +42,14 @@ BUILT_SOURCES = SGS_ERR
 
 # Tests. These are normally installed into the examples directory
 
-TESTS = sgs_test sgs_workstations sgsx1 sgsx2
+# sgs_test, sgsx1 and sgsx2 ask for a workstation, so they are run by
+# sgs_examples.sh, which gives them a PostScript device.
+TESTS = sgs_workstations sgs_examples.sh
+check_SCRIPTS = sgs_examples.sh
+EXTRA_DIST = sgs_examples.sh
+
+clean-local:
+	-rm -rf sgs_examples.dir
 
 check_PROGRAMS = sgs_test sgs_workstations sgsx1 sgsx2
 
