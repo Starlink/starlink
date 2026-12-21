@@ -70,11 +70,12 @@ F77_SUBROUTINE(ndf_acget)( INTEGER(INDF),
    char *comp = ndf1Creim( COMP, COMP_length );
    char *value = malloc( VALUE_length+1 );
    if( value ) {
-      strcpy( value, "<null>" );
+
+/* Pass the given value, so that ndfAcget can return a default when it is
+   blank and the component is undefined, and leave it unchanged otherwise. */
+      cnfImprt( VALUE, VALUE_length, value );
       ndfAcget_( *INDF, comp, *IAXIS, value, VALUE_length+1, STATUS );
-      if( strcmp( value, "<null>" ) ) {
-         cnfExprt( value, VALUE, VALUE_length );
-      }
+      cnfExprt( value, VALUE, VALUE_length );
       free( value );
    }
    cnfFree( comp );
