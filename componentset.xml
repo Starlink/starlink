@@ -4231,7 +4231,7 @@ independently of KAPPA.</p></abstract>
       The syntax for specifying groups of NDFs is inherited from the GRP
       library (see SUN/150).</p></abstract>
   <dependencies >
-    <build>hds</build><build>grp</build><build>ndf</build><build>par</build><build>prm</build><build>psx</build><build>cnf</build><build>sae</build><build>atl</build><link>grp</link><link>ndf</link><link>one</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
+    <build>hds</build><build>grp</build><build>ndf</build><build>par</build><build>prm</build><build>psx</build><build>cnf</build><build>sae</build><build>atl</build><build>ast</build><build>mers</build><build>ems</build><build>pcs</build><build>chr</build><build>ary</build><build>one</build><link>grp</link><link>ndf</link><link>one</link><link>hds</link><link>ast</link><link>mers</link><link>ems</link><link>pcs</link><link>chr</link><link>ary</link><link>atl</link><link>psx</link><link>cnf</link><sourceset>star2html</sourceset><sourceset>messgen</sourceset>
   </dependencies>
   <developers>
     <person>
