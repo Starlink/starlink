@@ -886,6 +886,7 @@ F77_SUBROUTINE(ccg1_cend)(
          char *dname;
          AstFrame *newframe;
          AstMapping *map;
+         F77_INTEGER_TYPE imap;
          Tcl_Obj **ov;
 
 /* Check syntax. */
@@ -924,12 +925,14 @@ F77_SUBROUTINE(ccg1_cend)(
             dname = " ";
          }
 
-/* Turn the coefficients into a linear mapping. */
+/* Turn the coefficients into a linear mapping.  The Fortran routine
+   returns an AST identifier, which is converted to a C pointer. */
          STARCALL(
-            F77_CALL(ccd1_lnmap)( DOUBLE_ARRAY_ARG(coeffs), INTEGER_ARG(&map),
+            F77_CALL(ccd1_lnmap)( DOUBLE_ARRAY_ARG(coeffs), INTEGER_ARG(&imap),
                                   INTEGER_ARG(status) );
          )
          ASTCALL(
+            map = astI2P( imap );
 
 /* Construct a new frame; make it a (deep) copy of the selected base frame. */
             newframe = astCopy( astGetFrame( wcs, ibfrm ) );
