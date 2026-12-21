@@ -32,7 +32,7 @@ all-local: $(MAIN_TARGET)
 ##  The Mesa component installs its OpenGL into the prefix only when the
 ##  system has none, so the prefix copy is used only when it is there.
 vtk-src:
-	( cd cmake && CMAKE_OSX_DEPLOYMENT_TARGET= MACOSX_DEPLOYMENT_TARGET= CXXFLAGS="$(CXXFLAGS) -std=gnu++11" ./bootstrap -- -DCMAKE_OSX_DEPLOYMENT_TARGET:STRING= )
+	( cd cmake && CMAKE_OSX_DEPLOYMENT_TARGET= MACOSX_DEPLOYMENT_TARGET= CXXFLAGS="$(CXXFLAGS) -std=gnu++11" ./bootstrap -- -DCMAKE_OSX_DEPLOYMENT_TARGET:STRING= -DBUILD_TESTING:BOOL=OFF )
 	( cd cmake && CMAKE_OSX_DEPLOYMENT_TARGET= MACOSX_DEPLOYMENT_TARGET= CXXFLAGS="$(CXXFLAGS) -std=gnu++11" $(MAKE) )
 	( PATH=`pwd`/cmake/bin:${PATH}; export PATH; \
 	  pwd=`pwd`; \

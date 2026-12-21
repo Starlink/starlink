@@ -58,19 +58,9 @@ AC_ARG_WITH(vtk,
     fi])
 
 if $_star_build_vtk; then
+   dnl    VTK and CMake do not use any autotools.  Make bootstraps the
+   dnl    bundled CMake and then uses it to configure and build VTK.
    MAIN_TARGET="vtk-src"
-
-   dnl    VTK and CMake do not use any autotools, so most of this is a
-   dnl    complete fudge. Configuration consists of running bootstrap in CMake
-   dnl    (this also does a basic build). Make runs the local cmake and then
-   dnl    make in the VTK directory. Remove cmConfigure.h file as that
-   dnl    maybe from a full build and include components that are not to be
-   dnl    used during a bootstrap (cmELF for instance).
-   (
-      cmd="cd cmake && rm -f Source/cmConfigure.h && ./bootstrap";\
-      echo $cmd; \
-      eval $cmd
-   )
 else
    AC_MSG_RESULT([omitting VTK build])
    MAIN_TARGET="vtk-stamp"
