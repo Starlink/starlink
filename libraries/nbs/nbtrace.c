@@ -116,14 +116,14 @@
  */
 
 void parse ( char item[], char file[], char name[], char *path[], int *np);
-void list ( int level, char* patt[], int id);
-void output ( int level, char * patt, int id, int *done);
+void list ( int level, char* patt[], item_id id);
+void output ( int level, char * patt, item_id id, int *done);
 int match( char *name, char *type );
 
-void output_type(int id, char type[]);
+void output_type(item_id id, char type[]);
 void output_name(char name[]);
-void output_shape(int id);
-void output_value(char type[], int id);
+void output_shape(item_id id);
+void output_value(char type[], item_id id);
 void modify_type(char type[], int actbytes, char tmod[]);
 int siglen(char string[]);
 
@@ -156,9 +156,9 @@ main( int argc, char *argv[] )
    char		name[81];
    char		*path[11];
    int		i;
-   int		id;
+   item_id	id;
    int		np;
-   int		tid;
+   item_id	tid;
    int		defn_size;
    int		section_size;
    int		version;
@@ -303,7 +303,7 @@ parse( char item[], char file[], char name[], char *path[], int *np )
 }
 
 void
-list( int level, char *patt[], int id )
+list( int level, char *patt[], item_id id )
 
 /*+ LIST
  *
@@ -312,7 +312,7 @@ list( int level, char *patt[], int id )
 {
    int		done;
    int		item;
-   int		son_id;
+   item_id	son_id;
    int		status = 0;
 
    output (level,*patt,id,&done);
@@ -340,7 +340,7 @@ list( int level, char *patt[], int id )
 }
 
 void
-output( int level, char *patt, int id, int *done )
+output( int level, char *patt, item_id id, int *done )
 
 /*+ OUTPUT
  *
@@ -417,7 +417,7 @@ match( char *word, char *patt )
 }
 
 void
-output_type( int id, char type[] )
+output_type( item_id id, char type[] )
 
 /*+ OUTPUT_TYPE
  *
@@ -445,7 +445,7 @@ output_name( char name[] )
 }
 
 void
-output_shape( int id )
+output_shape( item_id id )
 
 /*+ OUTPUT_SHAPE
  *
@@ -494,7 +494,7 @@ output_shape( int id )
 }
 
 void
-output_value( char type[], int id )
+output_value( char type[], item_id id )
 
 /*+ OUTPUT_VALUE
  *
@@ -541,7 +541,7 @@ output_value( char type[], int id )
    if (primitive) {
       nbc_get_size (id,&nbytes,&actbytes,&status);
       nbc_get_modified (id,&modified,&status);
-      nbc_get_value (id,0,maxbytes,&val,&actbytes,&status);
+      nbc_get_value (id,0,maxbytes,val.c,&actbytes,&status);
       modify_type (type,actbytes,tmod);
       if (status == 0) {
 	 printf ("(%d/%d/%d) ",actbytes,nbytes,modified);

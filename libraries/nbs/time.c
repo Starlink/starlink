@@ -54,6 +54,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include "nbs_typ.h"
+#include "nbs.h"
 
 #ifdef vms
 #define _chmove(n,sptr,dptr) ots$move3(n,sptr,dptr)
@@ -80,8 +82,8 @@ int count,items,item;	/* # iterations, # items, item no */
 int inc,check;		/* Control flags */
 int old_inc,old_check;	/* Previous values of control flags */
 int old_defn_size;     	/* Previous value of max defn size */
-int sid,tsid;		/* Static ids */
-int id,tid,zid;		/* Item ids */
+item_id sid,tsid;	/* Static ids */
+item_id id,tid,zid;	/* Item ids */
 int maxbytes,actbytes;	/* Max and actual bytes */
 int i,j;		/* Counters */
 int status;		/* Status variable */
@@ -177,7 +179,7 @@ if (status == 0)
    	fprintf (file,"\nTest 2, put scalar\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_put_value (zid,0,4,value,&status);
+   		nbc_put_value (zid,0,4,(char *) value,&status);
    	report (file,count);
 	}
 
@@ -188,7 +190,7 @@ if (status == 0)
    	fprintf (file,"\nTest 3, get scalar\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_get_value (zid,0,4,value,&j,&status);
+   		nbc_get_value (zid,0,4,(char *) value,&j,&status);
    	report (file,count);
 	}
 
@@ -210,7 +212,7 @@ if (status == 0)
    	fprintf (file,"\nTest 5, put 10 longword array\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_put_value (zid,0,40,value,&status);
+   		nbc_put_value (zid,0,40,(char *) value,&status);
    	report (file,count);
 	}
 
@@ -221,7 +223,7 @@ if (status == 0)
    	fprintf (file,"\nTest 6, get 10 longword array\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_get_value (zid,0,40,value,&j,&status);
+   		nbc_get_value (zid,0,40,(char *) value,&j,&status);
    	report (file,count);
 	}
 
@@ -243,7 +245,7 @@ if (status == 0)
    	fprintf (file,"\nTest 8, put 1024 longword array\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_put_value (zid,0,4096,value,&status);
+   		nbc_put_value (zid,0,4096,(char *) value,&status);
    	report (file,count);
 	}
 
@@ -254,7 +256,7 @@ if (status == 0)
    	fprintf (file,"\nTest 9, get 1024 longword array\n");
    	timer_start ();
    	for (i = 1; i <= count; i++)
-   		nbc_get_value (zid,0,4096,value,&j,&status);
+   		nbc_get_value (zid,0,4096,(char *) value,&j,&status);
    	report (file,count);
 	}
 

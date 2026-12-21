@@ -242,6 +242,17 @@ typedef int int_id;
 typedef int *int_id;
 #endif
 
+/* Item IDs are passed to the C interface as item_id pointers, and to the
+ * Fortran interface as the address of an INTEGER holding the CNF Fortran
+ * version of the pointer. */
+
+#ifdef c_string
+typedef struct item_descriptor *item_arg;
+#else
+#include "f77.h"
+typedef F77_POINTER_TYPE *item_arg;
+#endif
+
 /*  Fixed_info is the part of the information associated with a noticeboard item
  *  that contains no addresses and thus that does not have to be relocated.
  *  Fixed_id is a pointer to it. The MODIFIED field MUST be word-aligned,
@@ -293,7 +304,7 @@ struct item_descriptor {
       data_id data;       /* Pointer to associated data (P) */
       short accessed;     /* Number of items accessed from this one (S) */
    } da;
-   int (*trigger)( int_id, int * ); /* Routine to call when item is updated (P) */
+   int (*trigger)( item_arg, int * ); /* Routine to call when item is updated (P) */
    int modified;          /* Used to check whether updated (SP) */
 };
 

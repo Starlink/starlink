@@ -1184,15 +1184,14 @@ NBS_READ_FILE ( FILE *chan,
 *-
 */
 void
-NBS_CLOSE_FILE ( RW_POINTER(chan) )
+NBS_CLOSE_FILE ( FILE *chan )
 {
-  GENPTR_POINTER(chan)
 
 /* Start of code */
 
 /* Simply close the file.   */
 
-   fclose ((FILE *) chan);
+   fclose (chan);
 }
 
 /*
@@ -1610,7 +1609,7 @@ char *NBS_CREATE_SECTION ( RW_CHARACTER(name), int section_size,
       }
 
 /* Attach to it */
-   else if ((int)(retadr[0] = shmat (memid,(char *)0,0)) == -1) {
+   else if ((retadr[0] = shmat (memid,(char *)0,0)) == (void *) -1) {
       emsRep( "NBS_CREATE_SECTION_ERRMAP",
                  "Error mapping global memory section", status );
       }
@@ -1814,11 +1813,11 @@ char *NBS_MAP_SECTION ( RW_CHARACTER(name), W_INTEGER(status) TRAIL(name) )
       emsRep( "NBS_CREATE_SECTION_SECNOTFOUND",
                  "Section not found", status );
       }
-   else if ((int)(retadr[0] = NBS_MLIST_FIND (memid,status)) != -1 )
+   else if ((retadr[0] = NBS_MLIST_FIND (memid,status)) != (char *) -1 )
       *status = SAI__OK;
 
 /* Attach to the shared memory segment.	*/
-   else if ((int)(retadr[0] = shmat (memid,(char*)0,0)) == -1) {
+   else if ((retadr[0] = shmat (memid,(char *)0,0)) == (void *) -1) {
       emsRep( "NBS_MAP_SECTION_ERRMAP",
                  "Error mapping global memory section", status );
       }
@@ -1912,9 +1911,8 @@ char *NBS_MAP_SECTION ( RW_CHARACTER(name), W_INTEGER(status) TRAIL(name) )
 *-
 */
 void
-NBS_UNMAP_SECTION ( RW_POINTER(start), int section_size, W_INTEGER(status) )
+NBS_UNMAP_SECTION ( char *start, int section_size, W_INTEGER(status) )
 {
-  GENPTR_POINTER(start)
   GENPTR_INTEGER(status)
 
 /* VMS-specific code */
@@ -2092,8 +2090,8 @@ NBS_MLIST_UNMAP ((char *) start,status);
 *-
 */
 void
-NBS_RELOCATE_POINTERS (item_id id,int i_offset,int fbs_offset,
-                       int d_offset,int add)
+NBS_RELOCATE_POINTERS (item_id id,intptr_t i_offset,intptr_t fbs_offset,
+                       intptr_t d_offset,int add)
 {
 
 /* Start of code */
@@ -2199,7 +2197,7 @@ NBS_RELOCATE_POINTERS (item_id id,int i_offset,int fbs_offset,
 *-
 */
 void
-NBS_RELOCATE_ITEM (item_id id,int i_offset,int fbs_offset,int d_offset,int add)
+NBS_RELOCATE_ITEM (item_id id,intptr_t i_offset,intptr_t fbs_offset,intptr_t d_offset,int add)
 {
 
 /* Start of code */
@@ -2297,7 +2295,7 @@ NBS_RELOCATE_ITEM (item_id id,int i_offset,int fbs_offset,int d_offset,int add)
 
 *-
 */
-char *NBS_RELOCATE_ADDRESS (char *address,int offset,int add)
+char *NBS_RELOCATE_ADDRESS (char *address,intptr_t offset,int add)
 {
 
 /* Start of code */
@@ -2310,8 +2308,8 @@ char *NBS_RELOCATE_ADDRESS (char *address,int offset,int add)
 /* If the address os not NIL and if the result of offsetting is not NIL
    return the offset address. Otherwise return the unaltered input address. */
 
-   if (address != NIL && ((address + offset) != NIL))
-      return ((char *) ((int) address + offset));
+   if (address != NIL && ((intptr_t) address + offset) != 0)
+      return ((char *) ((intptr_t) address + offset));
    else
       return (address);
 }

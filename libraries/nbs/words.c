@@ -49,13 +49,17 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
+#include "nbs_typ.h"
+#include "nbs.h"
 
 /* prototypes */
-int find_word(int envid,int n,char *word);
+item_id find_word(item_id envid,int n,char *word);
+void create_tree(item_id envsid,int first,int last,int n);
+char *get_word(char *word);
 
 /* External variable declarations					    */
 
-static int lsid[128];	/* Static ID's for words starting with given	    */
+static item_id lsid[128];	/* Static ID's for words starting with given	    */
 			/* letters.					    */
 
 static int status;	/* Global status				    */
@@ -66,16 +70,11 @@ int
 main( int argc, char *argv[] )
 {
 
-/* External function declarations */
-
-void create_tree();
-char *get_word();
-
 /* Local variable declarations */
 
 int n;
-int envsid,dsid;
-int envid;
+item_id envsid,dsid;
+item_id envid;
 int dum;
 char file[81],word[81];
 
@@ -147,14 +146,15 @@ if (status)
     return (status);
 }
 
-void create_tree( int envsid, int first, int last, int n )
+void create_tree( item_id envsid, int first, int last, int n )
 
 /* Create a recursive tree to hold the word entries.			    */
 {
 
 /* Local variable declarations */
 
-int i,j,sid;
+int i,j;
+item_id sid;
 char name[16],type[16];
 
 /* Start of code */
@@ -189,14 +189,15 @@ else
 	}
 }
 
-int find_word( int envid, int n, char *word )
+item_id find_word( item_id envid, int n, char *word )
 
 /* Create a recursive tree to hold the word entries.			    */
 {
 
 /* Local variable declarations */
 
-int i,j,id;
+int i,j;
+item_id id;
 int dstatus;
 
 /* Start of code */
