@@ -1,6 +1,11 @@
 #!/bin/bash
 
-set -e
+set -e -o pipefail
+
+#  Each header is written to a temporary file and only renamed once it is
+#  complete, so that a failed run does not leave a header that make would
+#  take to be up to date.
+trap 'rm -f temp.h ndf1_cgen.h.tmp ndf_cgen.h.tmp' EXIT
 
 cat <<EOF > temp.h
 #include "cgeneric.h"
@@ -50,7 +55,8 @@ EOF
 #  Look for the installed include files where configure found them.
 
 
-@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf1 > ndf1_cgen.h
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf1 > ndf1_cgen.h.tmp
+mv ndf1_cgen.h.tmp ndf1_cgen.h
 rm temp.h
 
 
@@ -104,7 +110,7 @@ cat <<EOF > temp.h
 
 EOF
 
-@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf > ndf_cgen.h
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ndf > ndf_cgen.h.tmp
 rm temp.h
 
 
@@ -112,19 +118,16 @@ ccodes=(D F I W UW B UB K)
 fcodes=(d r i w uw b ub k)
 funlist=`@PERL@ -nle 'print $1 if /CGEN_FUNCTION2\( *(ndf\w+) *,_ *\)/' ndf_cgen.h.source`
 
-echo "" >> ndf_cgen.h
-echo "/* Now define the macros used by application code to invoke the appropriate" >> ndf_cgen.h
-echo "   functions, depending on whether the old or new interface is required. " >> ndf_cgen.h
-echo "   Currently, there is no diffference betwen the two interfaces for the " >> ndf_cgen.h
-echo "   functions defined in this file but this may change in the future. */" >> ndf_cgen.h
-echo "" >> ndf_cgen.h
+echo "" >> ndf_cgen.h.tmp
+echo "/* Now define the macros used by application code to invoke the appropriate" >> ndf_cgen.h.tmp
+echo "   functions, depending on whether the old or new interface is required. " >> ndf_cgen.h.tmp
+echo "   Currently, there is no diffference betwen the two interfaces for the " >> ndf_cgen.h.tmp
+echo "   functions defined in this file but this may change in the future. */" >> ndf_cgen.h.tmp
+echo "" >> ndf_cgen.h.tmp
 for fun in $funlist; do
    for i in ${!ccodes[@]}; do
-      echo "#define ${fun}${fcodes[$i]} ${fun}${ccodes[$i]}_"  >> ndf_cgen.h
+      echo "#define ${fun}${fcodes[$i]} ${fun}${ccodes[$i]}_"  >> ndf_cgen.h.tmp
    done
 done
-echo "" >> ndf_cgen.h
-
-
-
-
+echo "" >> ndf_cgen.h.tmp
+mv ndf_cgen.h.tmp ndf_cgen.h
