@@ -277,9 +277,12 @@ void msg1FormAdam ( const char * param, const char * text, int clean,
     /*     Make a first pass to expand plain ^ tokens
      *     This will also kill tokens  - note that we have to force
      *     STREAM mode in EMS so that we can control it ourselves
-     *     later on */
+     *     later on. A "%" in a token value is doubled whenever "%" is
+     *     an escape character in the expanded text (a format specifier
+     *     or a keyword escape), so that the value is output unchanged. */
     oldstm = emsStune( "STREAM", !clean, &lstat );
-    emsExpnd( texst0, texst2, sizeof(texst2), useformat, &texlen, &lstat);
+    emsExpnd( texst0, texst2, sizeof(texst2),
+              useformat || strcmp(MSG__KEYEC, "%") == 0, &texlen, &lstat);
     (void) emsStune( "STREAM", oldstm, &lstat );
 
     /*     Initialise token escape state flag. */
