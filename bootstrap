@@ -327,6 +327,12 @@ done
 
 # NOW do the autoreconf in all the children
 
+#  Starlink packages take the libtool macros from the installed
+#  buildsupport rather than keeping copies in each package, so run
+#  libtoolize quietly to suppress its advice to keep them in-tree.
+LIBTOOLIZE="${LIBTOOLIZE-libtoolize} --quiet"
+export LIBTOOLIZE
+
 # (Re)configure, installing missing files
 echo "GENERATING configure SCRIPTS..."
 echorun autoreconf --install --symlink
