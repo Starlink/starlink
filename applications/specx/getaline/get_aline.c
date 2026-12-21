@@ -187,11 +187,13 @@ __________________________________________________________________________
 #endif
 
 
+#include "get_aline.h"
+
 #define PLEN 256
 
 int get_aline_(
    char line[],                          /* (out) Line read */
-   char prompt[],                        /* (in) Prompt to use */
+   const char prompt[],                  /* (in) Prompt to use */
    int *terminate,                       /* (in) Terminate line upon return? */
    int llen,
    int plen                              /* (in) Length of line and prompt. Answer
@@ -267,7 +269,7 @@ int get_aline_(
 
   if (*terminate != 0)
     {
-      line[llen] = '\0';            /* make sure it's terminated  */
+      line[llen-1] = '\0';          /* make sure it's terminated  */
       if (len < llen) line[len] = '\0';
     }
   else

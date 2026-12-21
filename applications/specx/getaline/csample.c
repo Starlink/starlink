@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "get_aline.h"
+
 #define SLEN 81
 
 int main()
@@ -15,13 +17,13 @@ int main()
 
   llen = get_aline_(line, "Hello World (over): ", &itrm, SLEN, 20);
 
-  if (llen == 0)
+  if (llen == 0 || llen == -1)
     printf("....Nobody home I guess.\n");
   else
    {
      printf("World replied:\n");
      printf("'%s'\n",line);
-     if (llen == -1)
+     if (llen == -2)
        printf("....*choke* remainder truncated\n");
    }
 
@@ -30,13 +32,13 @@ int main()
 
   llen = get_aline_(line, prompt, &itrm, SLEN, strlen(prompt));
 
-  if (llen == 0)
+  if (llen == 0 || llen == -1)
     printf("....Still a dusty and lonely place.\n");
   else
     {
       printf("Moon replied:\n");
       printf("'%s'\n",line);
-      if (llen == -1)
+      if (llen == -2)
 	printf("....*choke* remainder truncated\n");
     }
   printf("\n");
