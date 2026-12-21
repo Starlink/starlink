@@ -19,7 +19,9 @@
 *     run then constructs from it the parameter file name, using the
 *     directory defined by the SUBPAR_ADMUS routine.
 *     It then searches the ADAM_IFL path to find the first occurrence
-*     of a .IFL or .IFC file with the same name.
+*     of a .IFL or .IFC file with the same name. If there is none, it
+*     looks in the directory holding the executable and, if that is the
+*     .libs directory of a libtool build, in the directory above it.
 
 *  Arguments:
 *     TSKNAM = CHARACTER*(*) (Returned)
@@ -85,6 +87,9 @@
 *        pcs/misc/access.c but it was not being used on all compilers.
 *     15-FEB-2006 (TIMJ):
 *        Change calling scheme for PSX_ACCESS
+*     21-DEC-2026 (TIMJ):
+*        When the executable is in the .libs directory of a libtool
+*        build, also look for the interface file in the directory above.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -126,6 +131,11 @@
       INTEGER REASON             ! Reason for ACCESS failure
       LOGICAL ACCIFL             ! IFL file accessible
       LOGICAL ACCIFC             ! IFC file accessible
+      CHARACTER*(256) IFBASE     ! Interface file name without type
+      INTEGER IFBLEN             ! Used length of IFBASE
+      INTEGER DIRLEN             ! Length of directory searched
+      INTEGER NTRY               ! Number of directories to search
+      INTEGER ITRY               ! Index of directory searched
 *.
 
 *  Check inherited global status.
@@ -192,41 +202,71 @@
             CALL SUBPAR_FIFIL ( 'ADAM_IFL', TSKNAM, '.ifc!.ifl', 'r',
      :       IFNAM, IND, STATUS )
 
-*        If not found, look in same directory as executable
+*        If not found, look in the directory holding the executable.
+*        If that is the .libs directory of a libtool build, which holds
+*        the program run by libtool's wrapper script, look next in the
+*        build directory above it, which holds the interface files.
             IF ( STATUS .NE. SAI__OK ) THEN
 
 *           First annul the error messages from _FIFIL
                CALL EMS_ANNUL ( STATUS )
-               CALL PSX_ACCESS( EXENAM(1:ENDNM)//'.ifc',
-     :              'R', ACCIFC, REASON, STATUS )
 
-               IF ( ACCIFC ) THEN
-
-*              An IFC is found
-                  IFC = .TRUE.
-                  IFNAM = EXENAM(1:ENDNM)//'.ifc'
-
-               ELSE
-
-                  CALL PSX_ACCESS( EXENAM(1:ENDNM)//'.ifl',
-     :                 'R', ACCIFL, REASON, STATUS )
-
-                  IF ( ACCIFL ) THEN
-
-*     An IFL is found
-                     IFC = .FALSE.
-                     IFNAM = EXENAM(1:ENDNM)//'.ifl'
-
-                  ELSE
-*     No interface module found
-                     STATUS = SUBPAR__IFNF
-                     CALL EMS_SETC( 'TSKNAM', TSKNAM )
-                     CALL EMS_REP( 'SUP_TSKNM1',
-     :                    'Interface file for ^TSKNAM not found',
-     :                    STATUS )
-
+               DIRLEN = STNM - 1
+               NTRY = 1
+               IF ( DIRLEN .GE. 6 ) THEN
+                  IF ( EXENAM(DIRLEN-5:DIRLEN) .EQ. '.libs/' ) THEN
+                     IF ( DIRLEN .EQ. 6 ) THEN
+                        NTRY = 2
+                     ELSE IF ( EXENAM(DIRLEN-6:DIRLEN-6) .EQ. '/' ) THEN
+                        NTRY = 2
+                     END IF
                   END IF
-               ENDIF
+               END IF
+
+               ACCIFC = .FALSE.
+               ACCIFL = .FALSE.
+               DO ITRY = 1, NTRY
+                  IF ( .NOT. ( ACCIFC .OR. ACCIFL ) .AND.
+     :                 ( STATUS .EQ. SAI__OK ) ) THEN
+                     IF ( ITRY .EQ. 2 ) DIRLEN = DIRLEN - 6
+                     IF ( DIRLEN .GT. 0 ) THEN
+                        IFBASE = EXENAM(1:DIRLEN) //
+     :                           TSKNAM(1:CHR_LEN(TSKNAM))
+                     ELSE
+                        IFBASE = TSKNAM
+                     END IF
+                     IFBLEN = CHR_LEN( IFBASE )
+
+                     CALL PSX_ACCESS( IFBASE(1:IFBLEN)//'.ifc',
+     :                    'R', ACCIFC, REASON, STATUS )
+                     IF ( ACCIFC ) THEN
+
+*                    An IFC is found
+                        IFC = .TRUE.
+                        IFNAM = IFBASE(1:IFBLEN)//'.ifc'
+
+                     ELSE
+                        CALL PSX_ACCESS( IFBASE(1:IFBLEN)//'.ifl',
+     :                       'R', ACCIFL, REASON, STATUS )
+                        IF ( ACCIFL ) THEN
+
+*                       An IFL is found
+                           IFC = .FALSE.
+                           IFNAM = IFBASE(1:IFBLEN)//'.ifl'
+                        END IF
+                     END IF
+                  END IF
+               END DO
+
+*           No interface module found
+               IF ( ( STATUS .EQ. SAI__OK ) .AND.
+     :              .NOT. ( ACCIFC .OR. ACCIFL ) ) THEN
+                  STATUS = SUBPAR__IFNF
+                  CALL EMS_SETC( 'TSKNAM', TSKNAM )
+                  CALL EMS_REP( 'SUP_TSKNM1',
+     :                 'Interface file for ^TSKNAM not found',
+     :                 STATUS )
+               END IF
 
             ELSE
 *           Interface module was found along ADAM_IFL - set IFC appropriately
