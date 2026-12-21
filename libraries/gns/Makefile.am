@@ -64,9 +64,10 @@ gns_ididevices : idibuild$(EXEEXT) ididevices.txt
 
 # Tests
 
-TESTS = gns_test gnsrun_gks
+TESTS = gns_test gnsrun_gks.sh
 
 check_PROGRAMS = gns_test gnsrun_gks
+check_SCRIPTS = gnsrun_gks.sh
 
 gnsrun_gks_SOURCES = gnsrun_gks.f
 gnsrun_gks_LDADD = libgns.la `psx_link` `err_link` `chr_link` `gks_link` `gwm_link`
@@ -74,12 +75,16 @@ gnsrun_gks_LDADD = libgns.la `psx_link` `err_link` `chr_link` `gks_link` `gwm_li
 gns_test_SOURCES = gns_test.f
 gns_test_LDADD = libgns.la `psx_link` `err_link` `chr_link` `gks_link` `gwm_link`
 
+clean-local:
+	-rm -rf gnsrun_gks.dir
+
 CLEANFILES = gns_ididevices gns_gksdevices GNS_ERR
 
 dist_starnews_DATA = gns.news
 dist_pkgdata_DATA = LICENCE gnsrun_gks.f
 
-EXTRA_DIST = gns_idinames ididevices.txt gns_gksnames gksdevices.txt gns_err.msg
+EXTRA_DIST = gns_idinames ididevices.txt gns_gksnames gksdevices.txt gns_err.msg \
+             gnsrun_gks.sh
 
 
 
