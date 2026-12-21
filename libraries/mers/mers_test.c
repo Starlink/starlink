@@ -117,6 +117,14 @@ int main ( void ) {
   errRep(" ", "Line 2 of flush but this one has to be a bit longer so that we can force a word wrap", &status );
   errFlush( &status );
 
+  /* Delivering the messages must succeed whether or not STDERR is a
+     terminal. */
+  if ( status != SAI__OK ) {
+    printf( "errFlush returned status %d\n", status );
+    exstat = EXIT_FAILURE;
+    status = SAI__OK;
+  }
+
   msgBlank( &status );
   status = SAI__ERROR;
   errRep(" ", "Test flush via MSG", &status );
