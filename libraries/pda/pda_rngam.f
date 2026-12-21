@@ -64,6 +64,8 @@
 *        Starlink global status argument removed.
 *     1997 February 27 (MJC)
 *        Added SAVE statement.
+*     21-DEC-2026 (TIMJ):
+*        Save Q0, which is only recomputed when A changes.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -133,7 +135,7 @@
       DATA Q4, Q5, Q6 / 0.00144121, -0.00007388, 0.00024511 /
       DATA Q7 / 0.00024240 /
 
-      SAVE AA, AAA, B, C, D, S, S2, SI
+      SAVE AA, AAA, B, C, D, Q0, S, S2, SI
 
 *.
 
