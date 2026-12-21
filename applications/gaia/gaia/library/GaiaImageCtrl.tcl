@@ -623,7 +623,15 @@ itcl::class gaia::GaiaImageCtrl {
    }
 
    #  Methods to deal with the autoscroll when dragging off canvas.
-   protected method start_autoscan_ {x y} {
+   #  Only a real pointer exit starts a repeat: Leave events caused by
+   #  pointer grabs (mode NotifyGrab or NotifyUngrab) do not.  Any repeat
+   #  already running is cancelled first, as only the latest can be
+   #  cancelled later.
+   protected method start_autoscan_ {x y mode} {
+      cancelrepeat_
+      if { $mode != "NotifyNormal" } {
+         return
+      }
       set movex 0
       set movey 0
       if { $y >= [winfo height $canvas_]} {
@@ -635,7 +643,9 @@ itcl::class gaia::GaiaImageCtrl {
       } elseif {$x < 0} {
          set movex -10
       }
-      autoscan_ $movex $movey
+      if { $movex != 0 || $movey != 0 } {
+         autoscan_ $movex $movey
+      }
    }
    protected method autoscan_ {movex movey} {
       $canvas_ yview scroll $movey units
@@ -1489,7 +1499,7 @@ itcl::class gaia::GaiaImageCtrl {
          bind $canvas_ <B2-Motion> [code $canvas_ scan dragto %x %y]
          set after_id_ {}
          bind mytag$this <ButtonRelease-1> [code $this cancelrepeat_]
-         bind $canvas_ <B1-Leave> [code $this start_autoscan_ %x %y]
+         bind $canvas_ <B1-Leave> [code $this start_autoscan_ %x %y %m]
          bind $canvas_ <B1-Enter> [code $this cancelrepeat_]
       } else {
          bind $canvas_ <2> {}
