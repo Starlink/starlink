@@ -9,9 +9,14 @@ dist_noinst_SCRIPTS = observe_link_adam
 
 observe_LDADD = $(LDADD) `$(srcdir)/observe_link_adam`
 
-TESTS = observe.dat
+TESTS = observetest.sh
+check_SCRIPTS = observetest.sh
+EXTRA_DIST = observetest.sh observe_test.dat
 
 ##  observe news file.
 dist_starnews_DATA = observe.news
 
 CLEANFILES = observe.ifc
+
+clean-local:
+	rm -rf observetest.dir
