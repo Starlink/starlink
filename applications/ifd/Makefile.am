@@ -17,3 +17,6 @@ EXTRA_DIST = ifd2iraf.in ifd2star.in ifd2irafifl.in ifl2ifd.in \
 TESTS = tester.sh
 
 dist_starnews_DATA = ifd.news
+
+clean-local:
+	rm -rf tester.dir
