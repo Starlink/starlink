@@ -110,21 +110,21 @@ int main( int argc, char *argv[] ) {
    errMark();
 
 /* Try two different techniques                                             */
-   ndfPlace( NULL, "ndf_ptest", &place, &status );
+   ndfPlace( NULL, "ndfCtest_p", &place, &status );
    ndfNew( "_REAL", 2, lbnd, ubnd, &place, &indf, &status );
    ndfMap( indf, "DATA", "_REAL","WRITE", &pntr, &el, &status );
    ndfUnmap( indf, "DATA", &status);
    ndfDelet( &indf, &status );
 
 /* Create a new file containing an NDF.                                     */
-   ndfOpen( NULL, "ndf_test", "write", "new", &indf, &place, &status );
+   ndfOpen( NULL, "ndfCtest", "write", "new", &indf, &place, &status );
    ndfNewp( "_integer", 2, dim, &place, &indf, &status );
 
 /* Check it is locked by the current thread. */
    ival = ndfLocked( indf, &status );
    if( ival != 1 && status == SAI__OK ){
       status = SAI__ERROR;
-      errRepf( " ", "NDF 'ndf_test' not locked by current thread (%d != 1)",
+      errRepf( " ", "NDF 'ndfCtest' not locked by current thread (%d != 1)",
                &status, ival );
    }
 
@@ -275,7 +275,7 @@ int main( int argc, char *argv[] ) {
    ndfAnnul( &indf, &status );
 
 /* Re-open the NDF.                                                         */
-   ndfOpen( NULL, "ndf_test.sdf", "update", "old", &indf, &place, &status );
+   ndfOpen( NULL, "ndfCtest.sdf", "update", "old", &indf, &place, &status );
 
 /* Unlock and then lock the identifier */
    if (hdsversion < 5) {

@@ -168,7 +168,7 @@ ndf_ftest8_LDADD = libndf.la `$(srcdir)/ndf_link`
 dist_starnews_DATA = ndf.news
 dist_pkgdata_DATA = LICENCE
 
-CLEANFILES = NDF_ERR
+CLEANFILES = NDF_ERR ndfCnulltest.sdf
 
 # Create the .c file which defines type-specific code generated from each
 # .cgen file.

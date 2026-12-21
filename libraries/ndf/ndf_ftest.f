@@ -86,8 +86,8 @@
       STATUS = SAI__OK
 
 *  Create a new file containing an NDF.
-      CALL NDF_OPEN( DAT__ROOT, 'ndf_test', 'WRITE', 'NEW', INDF, PLACE,
-     :               STATUS )
+      CALL NDF_OPEN( DAT__ROOT, 'ndf_ftest', 'WRITE', 'NEW', INDF,
+     :               PLACE, STATUS )
       CALL NDF_NEWP( '_INTEGER', 2, DIM, PLACE, INDF, STATUS )
 
 *  Map the NDF's data array.
@@ -100,7 +100,7 @@
       CALL NDF_ANNUL( INDF, STATUS )
 
 *  Re-open the NDF.
-      CALL NDF_OPEN( DAT__ROOT, 'ndf_test', 'UPDATE', 'OLD', INDF,
+      CALL NDF_OPEN( DAT__ROOT, 'ndf_ftest', 'UPDATE', 'OLD', INDF,
      :               PLACE, STATUS )
 
 *  Map its data array.
