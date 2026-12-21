@@ -205,6 +205,9 @@ LTLINK       = $(LIBTOOL) --mode=link --tag=CXX $(CXX) $(CFLAGS) $(CXXFLAGS)
 
 all: @MAIN_TARGET@
 
+# There are no tests, but the Starlink build runs make check here.
+check:
+
 gaia3d-src: binaries libraries doc tclIndex
 
 gaia3d-stamp:
@@ -450,7 +453,7 @@ uninstall-binaries:
 	  rm -f $(DESTDIR)$(bindir)/$(PACKAGE_NAME)/$$p; \
 	done
 
-.PHONY: all binaries clean depend distclean doc install libraries test
+.PHONY: all binaries check clean depend distclean doc install libraries test
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

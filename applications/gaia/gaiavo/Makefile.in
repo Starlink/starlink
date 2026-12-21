@@ -206,6 +206,9 @@ LTLINK       = $(LIBTOOL) --mode=link --tag=CXX $(CXX) $(CFLAGS) $(CXXFLAGS)
 
 all: binaries libraries doc tclIndex
 
+# There are no tests, but the Starlink build runs make check here.
+check:
+
 #========================================================================
 # The binaries target builds executable programs, Windows .dll's, unix
 # shared/static libraries, and any other platform-dependent files.
@@ -457,7 +460,7 @@ uninstall-binaries:
 	  rm -f $(DESTDIR)$(bindir)/gaia/$$p; \
 	done
 
-.PHONY: all binaries clean depend distclean doc install libraries test
+.PHONY: all binaries check clean depend distclean doc install libraries test
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
