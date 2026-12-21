@@ -237,7 +237,7 @@
 *  Otherwise, get the element from the VFS.
       ELSE
          CALL ATL2_GET( VFSC, NEXT, 1, %VAL(CNF_PVAL(IPLINE)),
-     :                  TRUNC, STATUS, %VAL(MXLEN) )
+     :                  TRUNC, STATUS, %VAL(CNF_CVAL(MXLEN)) )
          IF( TRUNC .AND. STATUS .EQ. SAI__OK ) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP( ' ', 'ATL: Text truncated whilst reading an'//
@@ -246,7 +246,8 @@
          ELSE
 
 *  Get its used length.
-            BLEN = CHR_LEN( %VAL(CNF_PVAL(IPLINE)), %VAL(MXLEN) )
+            BLEN = CHR_LEN( %VAL(CNF_PVAL(IPLINE)),
+     :                      %VAL(CNF_CVAL(MXLEN)) )
 
 *  Increase this length by one to include a trailing space (Fortran strings
 *  are space padded). This space acts as a separator between the last value
@@ -258,7 +259,7 @@
 *  Store the line in the channel, and increment the index of the next
 *  element to be read from the group.
             CALL AST_PUTLINE( %VAL(CNF_PVAL(IPLINE)), BLEN, STATUS,
-     :                        %VAL(MXLEN) )
+     :                        %VAL( CNF_CVAL( MXLEN ) ) )
             NEXT = NEXT + 1
          END IF
       END IF
