@@ -49,16 +49,21 @@ libkpg_grf_adam_la_SOURCES = \
 # from unresolved flat-namespace symbols on macOS.
 libkpg_grf_adam_la_DEPENDENCIES = libkpg_grf.la libkpg_adam.la
 libkpg_grf_adam_la_LIBADD = libkpg_grf.la libkpg_adam.la `par_link_adam` \
-	`agp_link_adam` `pgplot_link_adam` `ast_link_adam` \
-	../kapgrf/libkapgrf.la
+	`agp_link_adam` `pgplot_link_adam` `ast_link_adam`
 
 libkpg_grf_la_SOURCES = \
 	$(GRAPHIC_F_ROUTINES)
 
 # Non-ADAM graphics support also calls AGP/PGPLOT/AST directly. It uses
 # the Starlink build of PGPLOT, as AGP does.
+#
+# The GRF_ routines and the AST graphics module in ../kapgrf are left to
+# the program, which links libkapgrf through kaplibs_link.  AST uses the
+# first astG* functions the dynamic linker finds, and the libraries here
+# link AST's null modules, so libkapgrf must be a direct dependency of the
+# program rather than of a library.
 libkpg_grf_la_LIBADD = libkpg.la `agp_link` `pgplot_link -star` \
-	`ast_link -ems` ../kapgrf/libkapgrf.la
+	`ast_link -ems`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)

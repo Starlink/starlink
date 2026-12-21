@@ -2,6 +2,7 @@
 #  Initialise linking options.
       nogks=''
       nogrf=''
+      kapgrf='-lkapgrf'
 
 #  Interpret command line switches.
 #  --------------------------------
@@ -16,6 +17,14 @@
 #  -nogrf - Requests linking without any graphics libraries
          -nogrf)
             nogrf='y'
+            shift;;
+
+#  -nokapgrf - Omits the KAPLIBS AST graphics module.  Use this when
+#  linking a library rather than a program: AST uses the first graphics
+#  module the dynamic linker finds, and a library that depends on this
+#  one would place it behind the null modules other libraries link.
+         -nokapgrf)
+            kapgrf=''
             shift;;
 
 #  Once all switches have been read, continue with the rest of the script.
@@ -33,7 +42,7 @@
          echo -lkpg -laif
       elif test "${nogks}" = 'y'; then
 #  Form list of graphics libraries.
-         echo -lkpg_grf -lkpg -laif
+         echo -lkpg_grf -lkpg -laif ${kapgrf}
       else
-         echo -lkgs -lkpg_grf -lkpg -laif
+         echo -lkgs -lkpg_grf -lkpg -laif ${kapgrf}
       fi
