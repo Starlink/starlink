@@ -183,15 +183,15 @@
 
 *  Get units for both axes and compare them. (The comparison is a little
 *  crude - the strings are converted to upper case, and blanks removed
-*  before they are compared).
+*  before they are compared). An axis without a units component has
+*  the NDF default units, which NDF_ACGET returns when given a blank
+*  value.
       UNITS1 = ' '
       UNITS2 = ' '
-      CALL NDF_ASTAT( DSA__REFID1(SLO1), 'UNITS', AXIS1, EXST1, STATUS )
-      CALL NDF_ASTAT( DSA__REFID1(SLO2), 'UNITS', AXIS2, EXST2, STATUS )
-      IF ( EXST1 ) CALL NDF_ACGET( DSA__REFID1(SLO1), 'UNITS', AXIS1,
-     :   UNITS1, STATUS )
-      IF ( EXST2 ) CALL NDF_ACGET( DSA__REFID1(SLO2), 'UNITS', AXIS2,
-     :   UNITS2, STATUS )
+      CALL NDF_ACGET( DSA__REFID1(SLO1), 'UNITS', AXIS1, UNITS1,
+     :   STATUS )
+      CALL NDF_ACGET( DSA__REFID1(SLO2), 'UNITS', AXIS2, UNITS2,
+     :   STATUS )
       CALL CHR_UCASE( UNITS1 )
       CALL CHR_UCASE( UNITS2 )
       LEN1 = CHR_LEN( UNITS1 )
