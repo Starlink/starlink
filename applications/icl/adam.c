@@ -134,7 +134,7 @@ static struct task *task_list = &tasks;
 static struct nbslist {
     struct nbslist *next;
     char name[17];
-    int id;
+    item_id id;
     } *nbs_list = NULL;
 
 /******************************************************************************
@@ -2240,20 +2240,21 @@ node * n		/* ICL 'node' structure (given) */
  * nbsname.{level1...}.component_name this routine accesses the NBS (and adds
  * it to a ICL internal list) and works down to the last specified component.
  *
- * It returns either the component NBS identifier (as the integer part of the
- * returned value) or some form of exception.
+ * The component NBS identifier is returned in *id.  The function returns
+ * either trueval or some form of exception.
  *
  ******************************************************************************
  */
 static value
 nbs_access
 (
-char *name	/* NBS specification (given) */
+char *name,	/* NBS specification (given) */
+item_id *id	/* Component NBS identifier (returned) */
 )
 {
     char *nbsname, *comp_name;
     struct nbslist *nbs_ll, *nbs_new;
-    int nbs_id, new_id;
+    item_id nbs_id, new_id;
     int found = FALSE, status = SAI__OK;
 
     if ( (nbsname = strtok(name, ".")) == NULL ||
@@ -2300,7 +2301,8 @@ char *name	/* NBS specification (given) */
 	    nbs_id = new_id;
 	} while( (comp_name = strtok(CHARNIL, ".")) != NULL);
 
-    return value_integer(nbs_id);
+    *id = nbs_id;
+    return trueval;
 }
 
 /******************************************************************************
@@ -2327,7 +2329,7 @@ node * n		/* ICL 'node' structure (given) */
     value val, newval;
     char *name, stype[NBS_K_MAXTYPE];
     int slen, nbslen;
-    int nbs_id;
+    item_id nbs_id;
     int ival;
     int oval;
     char *sval;
@@ -2356,10 +2358,8 @@ node * n		/* ICL 'node' structure (given) */
 	return adam_exception("NBSERR",  status);
 
 /* Obtain the NBS identifier for required component */
-    if (isexc(val = nbs_access(name)))
+    if (isexc(val = nbs_access(name, &nbs_id)))
 	return val;
-    else
-	nbs_id = integer_part(val);
 /*
  * Get the component type and put the value into it if a recognised primitive
  * type
@@ -2369,16 +2369,16 @@ node * n		/* ICL 'node' structure (given) */
 	return adam_exception("NBSERR",  status);
     if (strcmp(stype, "_INTEGER") == 0 ) {
 	ival = integer_part(integer_val(newval));
-	nbc_put_value(nbs_id, 0, sizeof(ival), &ival, &status);
+	nbc_put_value(nbs_id, 0, sizeof(ival), (char *) &ival, &status);
     } else if (strcmp(stype, "_LOGICAL") == 0 ) {
 	ival = as_logical(newval);
-	nbc_put_value(nbs_id, 0, sizeof(ival), &ival, &status);
+	nbc_put_value(nbs_id, 0, sizeof(ival), (char *) &ival, &status);
     } else if (strcmp(stype, "_REAL") == 0) {
 	rval = real_part(real_val(newval));
-	nbc_put_value(nbs_id, 0, sizeof(rval), &rval, &status);
+	nbc_put_value(nbs_id, 0, sizeof(rval), (char *) &rval, &status);
     } else if (strcmp(stype, "_DOUBLE") == 0) {
 	dval = real_part(real_val(newval));
-	nbc_put_value(nbs_id, 0, sizeof(dval), &dval, &status);
+	nbc_put_value(nbs_id, 0, sizeof(dval), (char *) &dval, &status);
     } else if (strncmp(stype, "_CHAR", 5) == 0) {
 	char buff[200];
 	nbc_get_size(nbs_id, &nbslen, &slen, &status);
@@ -2427,7 +2427,7 @@ node * n		/* ICL 'node' structure (given) */
     node *variable;
     char *name, stype[NBS_K_MAXTYPE];
     int actbytes, clen;
-    int nbs_id;
+    item_id nbs_id;
     int ival;
     char cval[200], *sval;
     float rval;
@@ -2459,25 +2459,23 @@ node * n		/* ICL 'node' structure (given) */
 		"GETNBS : Assignment to a parameter which is not a variable");
 
 /* Obtain NBS identifier for required component */
-    if (isexc(val = nbs_access(name)))
+    if (isexc(val = nbs_access(name, &nbs_id)))
 	return val;
-    else
-	nbs_id = integer_part(val);
 
     nbc_get_type(nbs_id, stype, &status);
 	if (status != SAI__OK)
 	    return adam_exception("NBSERR",  status);
     if (strcmp(stype, "_INTEGER") == 0) {
-	nbc_get_value(nbs_id, 0, sizeof(ival), &ival, &actbytes, &status);
+	nbc_get_value(nbs_id, 0, sizeof(ival), (char *) &ival, &actbytes, &status);
 	val = value_integer(ival);
     } else if (strcmp(stype, "_LOGICAL") == 0 ) {
-	nbc_get_value(nbs_id, 0, sizeof(ival), &ival, &actbytes, &status);
+	nbc_get_value(nbs_id, 0, sizeof(ival), (char *) &ival, &actbytes, &status);
 	val = value_logical(ival);
     } else if (strcmp(stype, "_REAL") == 0) {
-	nbc_get_value(nbs_id, 0, sizeof(rval), &rval, &actbytes, &status);
+	nbc_get_value(nbs_id, 0, sizeof(rval), (char *) &rval, &actbytes, &status);
 	val = value_real(rval);
     } else if (strcmp(stype, "_DOUBLE") == 0) {
-	nbc_get_value(nbs_id, 0, sizeof(dval), &dval, &actbytes, &status);
+	nbc_get_value(nbs_id, 0, sizeof(dval), (char *) &dval, &actbytes, &status);
 	val = value_real(dval);
     } else if (strncmp(stype, "_CHAR", 5) == 0) {
 	pad(cval, 200, ' ');

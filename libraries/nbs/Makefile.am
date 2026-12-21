@@ -50,9 +50,10 @@ nbsc.c: nbs.c
 nbsclow.c: nbslow.c
 	$(LN_S) nbslow.c $@
 
-# Testing
+# Testing.  The time and words programs read their parameters from
+# standard input, so they are built but not run.
 
-TESTS = exercise time words
+TESTS = exercise
 check_PROGRAMS = exercise time words
 exercise_SOURCES = exercise.c
 time_SOURCES = time.c timer.c
