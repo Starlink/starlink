@@ -66,6 +66,9 @@
 #
 pisa
 
+
+#  Make tasks exit with a non-zero status when they report an error.
+setenv ADAM_EXIT 1
 #
 # Loop to perform the next section three times.
 #
@@ -79,6 +82,7 @@ if ( -e pisafind.dat ) 'rm' pisafind.dat
 if ( -e pisasize.dat ) 'rm' pisasize.dat
 pisafind in=${PISA_DIR}/frame minpix=8 method=1 \
  results=pisafind.dat sizes=pisasize.dat reset accept
+if ( $status != 0 ) goto failed
 
 
 echo " "
@@ -86,11 +90,13 @@ echo "......Fitting stars using PISAFIT and PISA profiling function......"
 pisafit in=${PISA_DIR}/frame positions=${PISA_DIR}/frame_stars.acc \
         minmode=n radius=9 again=f weighted=f background=492.2 \
        device=$device reset accept
+if ( $status != 0 ) goto failed
 #
 echo " "
 echo "......Generating model frame using PISAGEN and profile fit......"
 pisagen input=${PISA_DIR}/frame positions=pisafind.dat \
  output=model background=0 noise=g sigma=30 reset accept
+if ( $status != 0 ) goto failed
 #
 
 
@@ -100,6 +106,7 @@ echo "......Modifying PISA parameters using PISAPEAK......"
 if ( -e pisapeak.dat ) 'rm' pisapeak.dat
 pisapeak in=${PISA_DIR}/frame finddata=pisafind.dat \
  results=pisapeak.dat reset accept
+if ( $status != 0 ) goto failed
 #
 # apply a cut to the data in peakedness 
 echo " "
@@ -108,6 +115,7 @@ if ( -e stars1 ) 'rm' stars1
 if ( -e gals1 ) 'rm' gals1
 pisacut input=pisapeak.dat column=2 thresh=0.85 lower=stars1 \
  higher=gals1 reset accept
+if ( $status != 0 ) goto failed
 #
 # separate pisafind results
 echo " "
@@ -115,7 +123,9 @@ echo "......Matching PISACUT classes with pisafind data using PISAMATCH......"
 if ( -e stars11 ) 'rm' stars11
 if ( -e gals11 ) 'rm' gals11
 pisamatch one=stars1 two=pisafind.dat out=stars11 reset accept
+if ( $status != 0 ) goto failed
 pisamatch one=gals1 two=pisafind.dat out=gals11 reset accept
+if ( $status != 0 ) goto failed
 
 # end of loop.
 end
@@ -131,10 +141,17 @@ setenv LC_COLLATE C
 unsetenv LC_COLLATE
       diff dir_index_before dir_index_after | awk '/>/{print $2}' > newfiles
       set check = `diff newfiles $BENCH_DATA_DIR/bch_pisa.chk`
-      if ( "$check" != "" ) then
+      if ( "$check" != "" && ! $?taskfailed ) then
         echo "`date` : PISA benchmark failed" >> status_file
       endif
      'rm' `cat newfiles` dir_index_before newfiles
+      exit
+
+#  A task reported an error, so record it and clean up.
+failed:
+      echo "`date` : PISA benchmark failed: a task reported an error" >> status_file
+      set taskfailed
+      goto abort_script
  
 
 # @(#)pisa_demo	1.1     10/7/93     1
