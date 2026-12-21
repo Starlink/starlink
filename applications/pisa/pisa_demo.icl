@@ -24,6 +24,9 @@
 {
 {  Find out which graphics device we're using.
 proc pisa_demo p1
+   if undefined(p1)
+      input "Name of graphics device (e.g. xw): " (p1)
+   end if
    print "Using device",(p1)
 {
 {  Device needs a @ to get HDS variable resolved.
