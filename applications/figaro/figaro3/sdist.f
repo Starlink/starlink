@@ -336,7 +336,7 @@ C
 C
 C     Output results of fit
 C
-      OPEN (UNIT=FILE,FILE='sdist.dat',STATUS='NEW',IOSTAT=FSTATUS)
+      OPEN (UNIT=FILE,FILE='sdist.dat',STATUS='REPLACE',IOSTAT=FSTATUS)
       IF (FSTATUS.NE.0) THEN
          CALL PAR_WRUSER('Unable to open output file SDIST.DAT',IGNORE)
          GO TO 500
