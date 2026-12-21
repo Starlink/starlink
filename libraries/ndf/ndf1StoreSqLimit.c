@@ -7,7 +7,7 @@ int Ndf_SQLIMI;
 int64_t Ndf_SQLIMK;
 short int Ndf_SQLIMW;
 unsigned short int Ndf_SQLIMUW;
-char Ndf_SQLIMB;
+signed char Ndf_SQLIMB;
 unsigned char Ndf_SQLIMUB;
 
 void ndf1StoreSqLimit( void ){
