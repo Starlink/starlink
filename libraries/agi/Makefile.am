@@ -89,8 +89,9 @@ BUILT_SOURCES = AGI_ERR
 
 # Testing
 
-TESTS = agi_test
+TESTS = agitest.sh
 check_PROGRAMS = agi_test
+check_SCRIPTS = agitest.sh
 
 agi_test_SOURCES = agi_test.F
 agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link` `idi_link`
@@ -98,7 +99,10 @@ agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link
 
 CLEANFILES = AGI_ERR fac_1501_err
 
-EXTRA_DIST = agi_err.msg
+EXTRA_DIST = agi_err.msg agitest.sh
+
+clean-local:
+	-rm -rf agitest.dir
 
 dist_starnews_DATA = agi.news
 dist_pkgdata_DATA = LICENCE
