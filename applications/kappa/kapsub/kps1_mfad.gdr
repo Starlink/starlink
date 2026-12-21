@@ -43,7 +43,8 @@
 *     specified.
 
 *  Copyright:
-*     Copyright (C) 2007-2008 Science & Technology Facilities Council.
+*     Copyright (C) 2007-2008, 2026 Science & Technology Facilities
+*     Council.
 *     All Rights Reserved.
 
 *  Licence:
@@ -71,6 +72,11 @@
 *        Original version.
 *     2008 December 19 (MJC):
 *        Used revised (2008 May 15) API for KPS1_LFTx.
+*     2026 October 30 (MJC):
+*        Call the legacy version of KPS1_LFTx.
+*     2026 November 23 (MJC):
+*        Update KPS1_LFTx calls for the two-element ORDER array and
+*        SAVORD/BESTBS/WINORD arguments.
 *     {enter_further_changes_here}
 
 *-
@@ -121,8 +127,10 @@
       INTEGER*8 IMIN             ! Vector index of min. pixel
       INTEGER*8 IMINC            ! Vector index of min. clipped pixel
       INTEGER IPAS               ! Pointer to workspace for A matrix
+      INTEGER IPBEST             ! Pointer to best coefficients
       INTEGER IPBS               ! Pointer to coefficients
       INTEGER IPRES              ! Pointer to residuals
+      INTEGER IPWINO             ! Pointer to winning orders
       INTEGER IPWORK             ! Pointer to work array
       INTEGER IPWRK1             ! Pointer to workspace
       INTEGER IPWRK2             ! Pointer to workspace
@@ -136,11 +144,13 @@
       INTEGER*8 NERR             ! Number of errors
       INTEGER*8 NREPHI           ! Number of high residuals rejected
       INTEGER*8 NREPLO           ! Number of low residuals rejected
+      INTEGER ORDERS( 2 )        ! Order range required by KPS1_LFTx
       INTEGER*8 RANGES( MAXRNG ) ! Exclusion ranges
       DOUBLE PRECISION STDEV     ! Standard devn. of pixels in array
       DOUBLE PRECISION STDEVC    ! Std. devn. of pixels after clipping
       DOUBLE PRECISION SUM       ! Sum of pixels in array
       DOUBLE PRECISION SUMC      ! Sum of pixels after clipping
+      INTEGER*8 WORKEL           ! Number of elements in most workspaces
 
 *  Internal References:
       INCLUDE 'NUM_DEC_CVT'      ! NUM declarations for conversions
@@ -164,13 +174,14 @@
       END DO
 
 *  Obtain the workspace for the fits.
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ) * ( ORDER + 1 ),
-     :                 '_DOUBLE', IPAS, STATUS )
-
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_DOUBLE', IPBS, STATUS )
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_DOUBLE', IPWRK1, STATUS )
-      CALL PSX_CALLOC8( AREA * ( ORDER + 1 ), '_INTEGER', IPWRK2,
-     :                 STATUS )
+      WORKEL = AREA * ( ORDER + 1 )
+      CALL PSX_CALLOC8( WORKEL * ( ORDER + 1 ), '_DOUBLE', IPAS,
+     :                  STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPBS, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPBEST, STATUS )
+      CALL PSX_CALLOC8( AREA, '_INTEGER', IPWINO, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_DOUBLE', IPWRK1, STATUS )
+      CALL PSX_CALLOC8( WORKEL, '_INTEGER', IPWRK2, STATUS )
 
 *  Get some workspace for the subtracted array and a copy of the
 *  original data with rejected pixels flagged as bad.
@@ -182,20 +193,25 @@
       RANGES( 1 ) = 1
       RANGES( 2 ) = DIMS( DTAXIS )
 
+      ORDERS( 1 ) = ORDER
+      ORDERS( 2 ) = ORDER
+
       DO J = 1, NCLIP
 
 *  Fit a linear slope to all the data.
-         CALL KPS1_LFT<T>( ORDER, DTAXIS, MAXRNG, RANGES, .FALSE.,
-     :                     ARRAY, .FALSE., ARRAY, DIMS, ARRAY,
+         CALL KPS1_LFT<T>( ORDERS, DTAXIS, MAXRNG, RANGES, .FALSE.,
+     :                     ARRAY, .FALSE., ARRAY, DIMS, .FALSE., ARRAY,
      :                     %VAL( CNF_PVAL( IPAS ) ),
      :                     %VAL( CNF_PVAL( IPBS ) ),
+     :                     %VAL( CNF_PVAL( IPBEST ) ),
+     :                     %VAL( CNF_PVAL( IPWINO ) ),
      :                     %VAL( CNF_PVAL( IPWRK1 ) ),
      :                     %VAL( CNF_PVAL( IPWRK2 ) ), STATUS )
 
 *  Copy the flagged (or the initial unflagged array on the first pass)
 *  array to what will become the subtracted-fit array.
          CALL VEC8_<T>TO<T>( BAD, EL, ARRAY, %VAL( CNF_PVAL( IPRES ) ),
-     :                      IERR, NERR, STATUS )
+     :                       IERR, NERR, STATUS )
 
 *  Form the residuals from the fit.
          CALL KPS1_LFTS<T>( ORDER, DTAXIS, .TRUE., DIMS,
@@ -239,11 +255,13 @@
 
   999 CONTINUE
 
-*  Free workspaces arrays.
+*  Free workspace arrays.
       CALL PSX_FREE( IPWORK, STATUS )
       CALL PSX_FREE( IPRES, STATUS )
       CALL PSX_FREE( IPWRK2, STATUS )
       CALL PSX_FREE( IPWRK1, STATUS )
+      CALL PSX_FREE( IPWINO, STATUS )
+      CALL PSX_FREE( IPBEST, STATUS )
       CALL PSX_FREE( IPBS, STATUS )
       CALL PSX_FREE( IPAS, STATUS )
 
