@@ -2426,6 +2426,12 @@ txtlen = strlen( txt );
 
 /* Transform the y-coordinate allowing for the character size */
 font_info = XLoadQueryFont( display_id,fontname );
+/* Fall back to the "fixed" font, which every X server provides, when the
+   requested font is not installed. */
+if ( font_info == NULL )
+   font_info = XLoadQueryFont( display_id, "fixed" );
+if ( font_info == NULL )
+   return;
 y0 = mem->y_size - 1 - ( y0 +font_info->descent );
 
 /* If there is an overlay plane then use one of the overlay colours */

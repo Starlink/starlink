@@ -2785,6 +2785,15 @@ switch ( size )
 txtlen = strlen (txt);
 
 font_info = XLoadQueryFont(display_id,fontname);
+/* Fall back to the "fixed" font, which every X server provides, when the
+   requested font is not installed. */
+if ( font_info == NULL )
+   font_info = XLoadQueryFont( display_id, "fixed" );
+if ( font_info == NULL )
+   {
+   *idierr = FONTNOTDEF;
+   return;
+   }
 y0 = device[display].dev_ysiz - 1 - (y0 +font_info->ascent);
 
 XSetFont( display_id, gcima, font_info->fid );
