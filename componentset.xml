@@ -5469,7 +5469,7 @@ and some distortion.
 </component>
 
 <component id="tclx" support="U">
-  <version>8.4.1</version>
+  <version>8.6.3</version>
   <path>thirdparty/tclsys/tclx</path>
   <description>TclX</description>
   <dependencies >
