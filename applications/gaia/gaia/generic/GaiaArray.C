@@ -441,7 +441,7 @@ size_t gaiaArraySizeOf( int type )
             return sizeof( unsigned short );
 
         case HDS_BYTE :
-            return sizeof( char );
+            return sizeof( signed char );
 
     }
     /* Default, HDS_UBYTE */
@@ -504,7 +504,7 @@ void gaiaArrayToDouble( ARRAYinfo *info, double badValue, double *outPtr )
         break;
 
         case HDS_BYTE:
-            CONVERT_AND_COPY(char,VAL__BADB)
+            CONVERT_AND_COPY(signed char,VAL__BADB)
         break;
 
         case HDS_UBYTE:
@@ -687,7 +687,7 @@ static void RawImageFromCube( ARRAYinfo *cubeinfo, int dims[3], int axis,
             break;
 
             case HDS_BYTE:
-                EXTRACT_AND_COPY(char)
+                EXTRACT_AND_COPY(signed char)
             break;
 
             case HDS_UBYTE:
@@ -815,7 +815,7 @@ static void RawSubImageFromCube( ARRAYinfo *cubeinfo, int dims[3], int axis,
             break;
 
             case HDS_BYTE:
-                EXTRACT_AND_COPY(char)
+                EXTRACT_AND_COPY(signed char)
             break;
 
             case HDS_UBYTE:
@@ -1029,7 +1029,7 @@ static void RawCubeFromCube( ARRAYinfo *cubeinfo, int dims[3], int lbnd[3],
             break;
 
             case HDS_BYTE:
-                EXTRACT_AND_COPY(char)
+                EXTRACT_AND_COPY(signed char)
             break;
 
             case HDS_UBYTE:
@@ -1220,7 +1220,7 @@ void gaiaArraySpectrumFromCube( ARRAYinfo *info, int dims[3], int axis,
                 EXTRACT_AND_COPY(unsigned short)
             break;
             case HDS_BYTE:
-                EXTRACT_AND_COPY(char)
+                EXTRACT_AND_COPY(signed char)
             break;
             case HDS_UBYTE:
                 EXTRACT_AND_COPY(unsigned char)
@@ -1571,10 +1571,10 @@ void gaiaArrayRegionSpectrumFromCube( ARRAYinfo *info, int dims[3], int axis,
             break;
             case HDS_BYTE:
                 if ( method == GAIA_ARRAY_MEAN ) {
-                    EXTRACT_AND_COMBINE_MEAN(char,VAL__BADB)
+                    EXTRACT_AND_COMBINE_MEAN(signed char,VAL__BADB)
                 }
                 else {
-                    EXTRACT_AND_COMBINE_MEDIAN(char,VAL__BADB)
+                    EXTRACT_AND_COMBINE_MEDIAN(signed char,VAL__BADB)
                 }
             break;
             case HDS_UBYTE:
@@ -1934,7 +1934,7 @@ static void DataNormalise( void *inPtr, int intype, int nel, int isfits,
 
             /* Handle NDF byte conversion to word. */
             if ( !isfits ) {
-                char *ip = (char *)inPtr;
+                signed char *ip = (signed char *)inPtr;
                 short *op = (short *)*outPtr;
                 for ( i = 0; i < nel; i++ ) {
                     if ( ip[i] != VAL__BADB ) {
@@ -1948,8 +1948,8 @@ static void DataNormalise( void *inPtr, int intype, int nel, int isfits,
             else {
                 /* FITS data. */
                 if ( scaled && haveblank ) {
-                    char blank = (char) inBlank;
-                    char *ip = (char *)inPtr;
+                    signed char blank = (signed char) inBlank;
+                    signed char *ip = (signed char *)inPtr;
                     float *op = (float *)*outPtr;
                     float zero = (float) bzero;
                     float scale = (float) bscale;
@@ -1963,8 +1963,8 @@ static void DataNormalise( void *inPtr, int intype, int nel, int isfits,
                     }
                 }
                 else if ( haveblank ) {
-                    char blank = (char) inBlank;
-                    char *ptr = (char *)inPtr;
+                    signed char blank = (signed char) inBlank;
+                    signed char *ptr = (signed char *)inPtr;
                     for ( i = 0; i < nel; i++ ) {
                         if ( ptr[i] == blank ) {
                             ptr[i] = VAL__BADB;
@@ -1972,7 +1972,7 @@ static void DataNormalise( void *inPtr, int intype, int nel, int isfits,
                     }
                 }
                 else if ( scaled ) {
-                    char *ip = (char *)inPtr;
+                    signed char *ip = (signed char *)inPtr;
                     float *op = (float *)*outPtr;
                     float zero = (float) bzero;
                     float scale = (float) bscale;
@@ -2230,7 +2230,7 @@ static void DataNormaliseCopy( void *inPtr, int intype, int nel, int isfits,
            break;
 
            case HDS_BYTE:
-               CHECK_AND_REPLACE(char,VAL__BADB)
+               CHECK_AND_REPLACE(signed char,VAL__BADB)
            break;
 
            case HDS_UBYTE:
@@ -2556,8 +2556,8 @@ static void DataNormaliseCopy( void *inPtr, int intype, int nel, int isfits,
         break;
 
         case HDS_BYTE: {
-            char blank = (char) inBlank;
-            char *ip = (char *)inPtr;
+            signed char blank = (signed char) inBlank;
+            signed char *ip = (signed char *)inPtr;
             if ( scaled ) {
                 float *op = (float *)*outPtr;
                 float zero = (float) bzero;
@@ -2584,11 +2584,11 @@ static void DataNormaliseCopy( void *inPtr, int intype, int nel, int isfits,
                 }
             }
             else {
-                char *op = (char *)*outPtr;
+                signed char *op = (signed char *)*outPtr;
                 if ( haveblank ) {
-                    char badvalue = VAL__BADB;
+                    signed char badvalue = VAL__BADB;
                     if ( nullcheck ) {
-                        badvalue = (char) nullvalue;
+                        badvalue = (signed char) nullvalue;
                     }
                     for ( i = 0; i < nel; i++ ) {
                         if ( ip[i] == blank ) {
@@ -2786,7 +2786,7 @@ unsigned char *gaiaArrayCreateUnsignedMask( ARRAYinfo *info, int memtype )
         break;
 
         case HDS_BYTE: {
-            char *ptr = (char *)info->ptr;
+            signed char *ptr = (signed char *)info->ptr;
             for ( i = 0; i < nel; i++ ) {
                 if ( ptr[i] == VAL__BADB ) {
                     mask[i] = notvisible;
@@ -2991,8 +2991,8 @@ void gaiaArrayMaskData( ARRAYinfo *dataInfo, ARRAYinfo *maskInfo,
             break;
 
             case HDS_BYTE: {
-                char badValue = VAL__BADB;
-                SWAP_MASK_AND_COPY(char,badValue)
+                signed char badValue = VAL__BADB;
+                SWAP_MASK_AND_COPY(signed char,badValue)
             }
             break;
 
@@ -3085,7 +3085,7 @@ void gaiaArrayMaskData( ARRAYinfo *dataInfo, ARRAYinfo *maskInfo,
             break;
 
             case HDS_BYTE: {
-                MASK_AND_COPY(char,VAL__BADB)
+                MASK_AND_COPY(signed char,VAL__BADB)
             }
             break;
 
@@ -3174,7 +3174,7 @@ void gaiaArrayMinMax( ARRAYinfo *info, double *min, double *max )
            break;
 
            case HDS_BYTE:
-               GET_MIN_AND_MAX(char,VAL__BADB,VAL__MINB,VAL__MAXB)
+               GET_MIN_AND_MAX(signed char,VAL__BADB,VAL__MINB,VAL__MAXB)
            break;
 
            case HDS_UBYTE:
@@ -3329,10 +3329,10 @@ void gaiaArrayMinMax( ARRAYinfo *info, double *min, double *max )
         break;
 
         case HDS_BYTE: {
-            char *ip = (char *)ptr;
-            char value;
-            char tmin = VAL__MAXB;
-            char tmax = VAL__MINB;
+            signed char *ip = (signed char *)ptr;
+            signed char value;
+            signed char tmin = VAL__MAXB;
+            signed char tmax = VAL__MINB;
             if ( haveblank ) {
                 for ( i = 0; i < nel; i++ ) {
                     value = ip[i];
