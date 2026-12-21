@@ -22,10 +22,11 @@ BLOCKDATA_ROUTINES = pgp1_blk.f
 
 # pgp_test is ADAM monolith
 
-TESTS = pgppar_test pgp_test
+TESTS = pgppar_test pgp_test.sh
 
 check_PROGRAMS = pgppar_test
 check_MONOLITHS = pgp_test
+check_SCRIPTS = pgp_test.sh
 
 # Not sure why pthread is needed on linux. Need to investigate
 # no variable pgp_test_TASKS -- pgp_test is an ATASK
@@ -36,5 +37,10 @@ pgppar_test_SOURCES = pgppar_test.f
 pgppar_test_LDADD = libpgppar_adam.la `$(srcdir)/pgp_link_adam` `par_link_adam`
 
 CLEANFILES = pgp_test pgp_test.ifc
+
+clean-local:
+	-rm -rf pgp_test.dir
+
+EXTRA_DIST = pgp_test.sh
 
 

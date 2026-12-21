@@ -23,10 +23,11 @@ BLOCKDATA_ROUTINES = gks1_blk.f
 
 # gks_test is ADAM monolith
 
-TESTS = gkspar_test gks_test
+TESTS = gkspar_test gks_test.sh
 
 check_PROGRAMS = gkspar_test
 check_MONOLITHS = gks_test
+check_SCRIPTS = gks_test.sh
 
 # Not sure why pthread is needed on linux. Need to investigate
 # no variable gks_test_TASKS -- gks_test is an ATASK
@@ -40,4 +41,9 @@ gkspar_test_LDADD = libgkspar_adam.la `$(srcdir)/gks_link_adam` `par_link_adam` 
 
 CLEANFILES = gks_test gks_test.ifc
 
+clean-local:
+	-rm -rf gks_test.dir
 
+
+
+EXTRA_DIST = gks_test.sh
