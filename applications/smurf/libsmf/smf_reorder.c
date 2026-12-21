@@ -172,8 +172,8 @@ void smf_reorder( const char *type, void *in, int len, int ndim, dim_t *dims_in,
                     mask, (unsigned short *) out, status );
 
    } else if( !strncmp( type, "_CHAR", 5 ) ) {
-      smf_reorderB( (char *) in, len, ndim, dims_in, axis, index, maxis,
-                    mask, (char *) out, status );
+      smf_reorderB( (signed char *) in, len, ndim, dims_in, axis, index, maxis,
+                    mask, (signed char *) out, status );
 
    } else if( *status == SAI__OK ) {
       *status = SAI__ERROR;
