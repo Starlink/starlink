@@ -26,7 +26,7 @@ LT_INIT
 dnl    Other options here, such as
 dnl STAR_HAVE_FC_OPEN_READONLY
 STAR_CNF_COMPATIBLE_SYMBOLS
-AC_FC_CHECK_INTRINSICS([SLEEP EXIT])
+AC_FC_CHECK_INTRINSICS([EXIT])
 
 dnl    Declare the build and use dependencies for this package
 STAR_DECLARE_DEPENDENCIES(build, [cnf ast psx gks sae hds par idi graphpar pgp pgplot ref sgs trn])
