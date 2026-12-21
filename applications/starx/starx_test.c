@@ -8,6 +8,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 int main()
 {
@@ -29,7 +30,7 @@ int main()
 	}
     }
 
-    if (display = XOpenDisplay(NULL))
+    if ((display = XOpenDisplay(NULL)) != NULL)
     {
 	printf("Default visual type is %s\n",classnames[DefaultVisual(display,
 		DefaultScreen(display))->class]);
@@ -50,5 +51,5 @@ int main()
     {
 	printf("Unable to open display\n");
     }
-exit(0);
+    return EXIT_SUCCESS;
 }
