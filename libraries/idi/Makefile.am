@@ -57,11 +57,15 @@ xworks.dat: xworks.dct dctprep
 
 # Testing
 
-# idi_test.f is an ADAM task
+# gnsrun_idi is run on an Xvfb server by gnsrun_idi.sh.  idi_test is an
+# ADAM task that displays an NDF given by the user and then waits for a
+# mouse button to be pressed on the display, so it is built to check
+# that it links but is not run.
 
-TESTS = gnsrun_idi idi_test
+TESTS = gnsrun_idi.sh
 check_PROGRAMS = gnsrun_idi
 check_MONOLITHS = idi_test
+check_SCRIPTS = gnsrun_idi.sh
 
 gnsrun_idi_SOURCES = gnsrun_idi.f
 # LDADD is the expansion of ref_link, with -lref replaced by libref.la
@@ -77,6 +81,9 @@ idi_test_LDADD = libidi_adam.la `ndf_link_adam` `gwm_link_adam` \
 dist_starnews_DATA = idi.news
 dist_pkgdata_DATA = LICENCE
 
-EXTRA_DIST = xworks.dct
+EXTRA_DIST = xworks.dct gnsrun_idi.sh
 
 CLEANFILES = xworks.dat idi_test.ifc idi_err.h IDI_ERR
+
+clean-local:
+	-rm -rf gnsrun_idi.dir
