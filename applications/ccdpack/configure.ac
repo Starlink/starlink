@@ -89,6 +89,18 @@ STAR_DECLARE_DEPENDENCIES(configure, [itcl tcl tk blt])
 STAR_LATEX_DOCUMENTATION([sun139])
 
 AC_CONFIG_HEADERS(config.h)
+dnl    On macOS the incr Tcl and BLT libraries are named by their run-time
+dnl    search path (@rpath), so ccdwish, installed in bin/ccdpack, searches
+dnl    the lib directory relative to its own location.
+AC_CANONICAL_HOST
+CCDWISH_RPATH=""
+case "$host_os" in
+   darwin*)
+      CCDWISH_RPATH="-Wl,-rpath,@loader_path/../../lib"
+      ;;
+esac
+AC_SUBST(CCDWISH_RPATH)
+
 AC_CONFIG_FILES([Makefile component.xml ccdpack.ifd CCD1_PAR
     gen/Makefile  help/Makefile  main/Makefile  tasks/Makefile])
 AC_CONFIG_FILES([gen/dgeneric], [chmod +x gen/dgeneric])
