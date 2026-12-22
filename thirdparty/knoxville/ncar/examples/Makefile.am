@@ -12,7 +12,7 @@ tpwrzi tsrfac
 
 
 exampl_SOURCES = exampl.f
-exampl_LDADD = ../libncar.la ../libncar_user.la ../libncar_dashsupr.la ../libncar_conpms.la `gks_link` `sgs_link`
+exampl_LDADD = ../libncar.la ../libncar_user.la ../libncar_dashsupr.la `gks_link` `sgs_link`
 
 tautog_SOURCES = tautog.f ncarex.F
 tautog_CPPFLAGS = $(AM_CPPFLAGS) -DNCAREX_TEST=TAUTOG
@@ -40,7 +40,7 @@ tconaq_LDADD = ../libncar.la ../libncar_user.la `gks_link`
 
 tconas_SOURCES = tconas.f ncarex.F
 tconas_CPPFLAGS = $(AM_CPPFLAGS) -DNCAREX_TEST=TCONAS
-tconas_LDADD = ../libncar.la ../libncar_conras.la ../libncar_user.la `gks_link`
+tconas_LDADD = ../libncar_conras.la ../libncar.la ../libncar_user.la `gks_link`
 
 tconre_SOURCES = tconre.f ncarex.F
 tconre_CPPFLAGS = $(AM_CPPFLAGS) -DNCAREX_TEST=TCONRE

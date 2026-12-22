@@ -15,7 +15,6 @@ lib_LTLIBRARIES = libncar.la \
 		  libncar_dashsmth.la \
 		  libncar_dashsupr.la \
 		  libncar_conras.la \
-		  libncar_conpms.la \
 		  libncar_user.la \
 		  libncar_snx.la
 
@@ -36,8 +35,11 @@ libncar_conrecsupr_la_SOURCES = conrecsupr.f
 libncar_dashline_la_SOURCES = dashline.f
 libncar_dashsmth_la_SOURCES = dashsmth.f
 libncar_dashsupr_la_SOURCES = dashsupr.f
-libncar_conras_la_SOURCES = conras.f
-libncar_conpms_la_SOURCES = conpms.f
+
+# CONRAS is the version of CONRAN that draws its labels and its highs and
+# lows with the DASHSUPR character routines.
+libncar_conras_la_SOURCES = conras.f conpms.f
+libncar_conras_la_LIBADD = libncar_dashsupr.la libncar.la
 
 # Library of the user replaceable functions, dummy functions. Currently if you
 # don't use this you need to supply all the named functions.
@@ -53,7 +55,6 @@ libncar_dashline_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 libncar_dashsmth_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 libncar_dashsupr_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 libncar_conras_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
-libncar_conpms_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 libncar_user_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 endif
 
