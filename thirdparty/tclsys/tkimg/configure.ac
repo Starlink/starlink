@@ -46,7 +46,7 @@ dnl    macOS when using CFLAGS="... -I/opt/X11/include ..."), prepend "-I." to
 dnl    CFLAGS and use a local config.cache file.
 (
    if test -n "$CFLAGS"; then
-      export CFLAGS="-I. $CFLAGS -std=c99"
+      export CFLAGS="-I. $CFLAGS"
    fi
 
    cd tkimg; \
