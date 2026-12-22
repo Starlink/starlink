@@ -30,17 +30,17 @@ static int nrwvis=sizeof(rwvis)/sizeof(rwvis[0]);
 static int rovis[]={TrueColor, StaticColor, StaticGray};
 static int nrovis=sizeof(rovis)/sizeof(rovis[0]);
 
-int getcolors(vistype, visual, cmap, pix, maxcolors, mincolors, depth,
-	maxdepth, mindepth)
-int vistype;		/* The type of visual to use */
-Visual **visual;	/* The visual actually used */
-Colormap *cmap;		/* The color map actually used */
-unsigned long *pix;	/* The pixels allocated */
-int maxcolors;		/* The maximum number of colors to allocate */
-int mincolors;		/* The minimum number of colors to allocate */
-int *depth;		/* The depth of the visual actually used */
-int maxdepth;		/* The maximum allowed visual depth */
-int mindepth;		/* The minimum allowed visual depth */
+int getcolors(
+   int vistype,                          /* The type of visual to use */
+   Visual **visual,                      /* The visual actually used */
+   Colormap *cmap,                       /* The color map actually used */
+   unsigned long *pix,                   /* The pixels allocated */
+   int maxcolors,                        /* The maximum number of colors to allocate */
+   int mincolors,                        /* The minimum number of colors to allocate */
+   int *depth,                           /* The depth of the visual actually used */
+   int maxdepth,                         /* The maximum allowed visual depth */
+   int mindepth                          /* The minimum allowed visual depth */
+)
 {
 	XVisualInfo vinfo;	/* The template for our visual */
 	unsigned long pmtmp[1];	/* temporary for plane masks */

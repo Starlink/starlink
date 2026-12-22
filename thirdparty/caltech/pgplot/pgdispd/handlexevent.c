@@ -53,9 +53,10 @@ int pggcurs(short*);
 int luttransoff=0;
 int modluttransoff=0;
 
-int handlexevent(event,go_on)
-XEvent event;
-int *go_on;	/* whether the calling routine shoudl exit successfully */
+int handlexevent(
+   XEvent event,
+   int *go_on                            /* whether the calling routine shoudl exit successfully */
+)
 {
 #ifndef PGDISP
 	static int slitxs= -1,slitys;	/* the starting point for the slit */
@@ -74,10 +75,6 @@ int *go_on;	/* whether the calling routine shoudl exit successfully */
 	int dummy;
 	unsigned int keys;
 
-	void returnbuf();	/* return data to user program */
-	void resizelgwin();	/* resize line graphics window */
-	void exposelgwin();	/* expose the line graphics window */
-	void updatelgtitle();	/* update the line graphics cursor position */
 #ifndef PGDISP
 	void updatetitle();
 	void exposesee();	/* expose the seeing window */

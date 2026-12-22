@@ -1,8 +1,15 @@
 ## Process this file with automake to produce Makefile.in
 
-TESTS = pgdemo1 pgdemo2 pgdemo3 pgdemo4 pgdemo5 pgdemo6 pgdemo7	      \
-pgdemo8 pgdemo9 pgdemo10 pgdemo11 pgdemo12 pgdemo13 pgdemo14 pgdemo15 \
-pgdemo16 pgdemo17
+# pgdemo.sh runs the demonstrations that need no cursor input on a
+# PostScript device.  pgdemo5, pgdemo6, pgdemo13 and pgdemo14 read the
+# cursor of an interactive device, so they are built to check that they
+# link but are not run.
+TESTS = pgdemo.sh
+check_SCRIPTS = pgdemo.sh
+EXTRA_DIST = pgdemo.sh
+
+clean-local:
+	-rm -rf pgdemo.dir
 
 check_PROGRAMS = pgdemo1 pgdemo2 pgdemo3 pgdemo4 pgdemo5 pgdemo6     \
 pgdemo7 pgdemo8 pgdemo9 pgdemo10 pgdemo11 pgdemo12 pgdemo13 pgdemo14 \

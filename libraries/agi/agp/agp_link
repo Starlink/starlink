@@ -53,9 +53,6 @@
 
 #-
 
-      echo -lagp `ref_link` `trn_link` `pgplot_link -star`  \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lagp
 
 #  End of script.

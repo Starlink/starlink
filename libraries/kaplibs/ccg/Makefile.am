@@ -2,9 +2,9 @@
 
 BUILT_SOURCES = ccg_cgen.h
 
-lib_LTLIBRARIES = libccg.la
+noinst_LTLIBRARIES = libccg_convenience.la
 
-libccg_la_SOURCES = $(PRIVATE_INCLUDES) \
+libccg_convenience_la_SOURCES = $(PRIVATE_INCLUDES) \
                     $(F_ROUTINES) \
                     $(CCG_GN_GEN:.gn=.f) \
                     $(CCG_GDR_GEN:.gdr=.f) \
@@ -14,6 +14,7 @@ libccg_la_SOURCES = $(PRIVATE_INCLUDES) \
                     $(CCG8_CN_GEN:.cn=.c) \
                     $(CCG8_CDR_GEN:.cdr=.c) \
                     $(BUILT_C_ROUTINES)
+libccg_convenience_la_LIBADD = `prm_link` `pda_link` `thr_link`
 
 F_ROUTINES = ccg_orvar.f
 
@@ -155,4 +156,3 @@ $(GEN_C_ROUTINES:.cgen=.c): ccg_cgen.h
 	@echo "" >> $@
 
 EXTRA_DIST = CCD1_PAR $(GEN_C_ROUTINES)
-

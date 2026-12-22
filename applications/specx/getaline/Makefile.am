@@ -11,9 +11,12 @@ C_ROUTINES = get_aline.c
 
 
 # Testing
-TESTS = csample fsample
+TESTS = getalinetest.sh
 
 check_PROGRAMS = csample fsample
+check_SCRIPTS = getalinetest.sh
+noinst_HEADERS = get_aline.h
+EXTRA_DIST = getalinetest.sh
 
 fsample_SOURCES = fsample.f
 csample_SOURCES = csample.c

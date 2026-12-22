@@ -119,8 +119,9 @@ BUILT_SOURCES = $(PRIVATE_INCLUDES) $(include_MESSAGES)
 # Note that fio_test.f is not used anywhere but there is no calling
 # program for it to run as a test
 
-TESTS = fiotest
+TESTS = fiotest.sh
 check_MONOLITHS = fiotest
+check_SCRIPTS = fiotest.sh
 
 # no variable fiotest_TASKS -- fiotest is an ATASK
 fiotest_SOURCES = fiotest.f
@@ -134,6 +135,6 @@ EXTRA_DIST = sun_iosdef_sun_solaris sun_iosdef_sun fio1_serr.f_apple_darwin \
              fio1_serr.fmips fio1_serr.f_pc_cygwin fio1_serr.f_pc_linux \
              fio1_serr.f_sun fio1_serr.f_sun_solaris fio1_serr.fvax \
              FIOGO_CMN FIO_SYS FIOFIL_CMN FIOUNT_CMN FIOGOPA_CMN FIOPAR_SYS \
-             FIOPA_CMN FIO1_SERR_PC_LINUX.F
+             FIOPA_CMN FIO1_SERR_PC_LINUX.F fiotest.sh
 
 CLEANFILES = CREATEFILE.DAT NEWFILE.DAT fiotest fiotest.ifc FIO1_SERR_PC_LINUX

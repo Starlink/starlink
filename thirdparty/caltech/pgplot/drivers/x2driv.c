@@ -45,6 +45,7 @@
 
 /* The program include files */
 #include "commands.h"
+#include "figdisp_comm.h"
 
 #ifdef VMS
 #include <descrip.h>
@@ -84,13 +85,14 @@ int *lchr;	/* number of used characters in chr */
 	int chrlen=chrdsc->dsc$w_length;
 	char *chr=chrdsc->dsc$a_pointer;
 #else
-void X2DRIV(opcode,rbuf,nbuf,chr,lchr,chrlen)
-int *opcode;	/* The specific PGPLOT function */
-float *rbuf;	/* the floating point values */
-int *nbuf;	/* number of floats in rbuf */
-char *chr;	/* character data */
-int *lchr;	/* number of used characters in chr */
-int chrlen;	/* actual fortran length of chr */
+void X2DRIV(
+   int *opcode,                          /* The specific PGPLOT function */
+   float *rbuf,                          /* the floating point values */
+   int *nbuf,                            /* number of floats in rbuf */
+   char *chr,                            /* character data */
+   int *lchr,                            /* number of used characters in chr */
+   int chrlen                            /* actual fortran length of chr */
+)
 {
 #endif
 	static short *combuf=NULL; 	/* a buffer for commands */
@@ -122,11 +124,6 @@ int chrlen;	/* actual fortran length of chr */
 	char tmpstr4[20];
 	int len1,len2,len3,len4;
 
-	void figdisp_sendcommand();	/* send a command buffer */
-	short *figdisp_getresponse();	/* get a response from the server */
-	void figdisp_closecomm();	/* close connection with the server */
-	int figdisp_opencomm();		/* open connection with the server */
-	int figdisp_maxbuflen();
 
 	itmp=0;
 	switch(*opcode)

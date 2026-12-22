@@ -199,8 +199,10 @@
          MASK(1) = MASK(1) - ABS(MASK(1)) / 1E7
          MASK(1+MSKDIM/2) = MASK(1+MSKDIM/2)
      :                    + ABS(MASK(1+MSKDIM/2)) / 1E7
-         CALL PAR_DEF1R(  'MASK1', MSKDIM/2, MASK(1), STATUS )
-         CALL PAR_DEF1R(  'MASK2', MSKDIM/2, MASK(1+MSKDIM/2), STATUS )
+*     Only the first MSKUSE intervals are valid, so offer only those
+*     as the default.
+         CALL PAR_DEF1R(  'MASK1', MSKUSE, MASK(1), STATUS )
+         CALL PAR_DEF1R(  'MASK2', MSKUSE, MASK(1+MSKDIM/2), STATUS )
 
 *     Read the mask values.
          CALL PAR_GET1R(  'MASK1', MSKDIM/2, MASK(1), NRET1, STATUS )

@@ -16,6 +16,9 @@ STARLINK=@STARLINK@
 ## Configure arguments, usually "--disable-shared", if set.
 CONFIGURE_ARGS=@CONFIGURE_ARGS@
 
+## LDFLAGS for the Tcl packages, setting their run-time search path on macOS.
+TEA_LDFLAGS=@TEA_LDFLAGS@
+
 ## Fake dependency to make things happen.
 noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
                      ../gaiavo/Makefile ../gaia/Makefile
@@ -23,21 +26,36 @@ noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
 ../gaia/Makefile: $(MANIFESTS)/skycat ../gaia/Makefile.in
 	echo "gaia dependency triggered"
 	cd ../gaia && \
-	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	   cp ../build-aux/config.sub ./config.sub && \
+	   cp ../build-aux/config.guess ./config.guess && \
+	   chmod +x ./config.sub ./config.guess && \
+	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	               --with-starlink=$(STARLINK) \
 	               --cache-file=../config.cache
 
+# The TEA configure scripts of gaia3d and gaiavo look for install-sh only
+# in their own directory and the two above it, so give them a copy.
 ../gaia3d/Makefile: $(MANIFESTS)/skycat ../gaia3d/Makefile.in
 	echo "gaia3d dependency triggered"
 	cd ../gaia3d && \
-	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	   cp ../build-aux/install-sh ./install-sh && \
+	   test ! -f ./config.sub || cp ../build-aux/config.sub ./config.sub; \
+	   test ! -f ./config.guess || cp ../build-aux/config.guess ./config.guess; \
+	   test ! -f ./config.sub || chmod +x ./config.sub; \
+	   test ! -f ./config.guess || chmod +x ./config.guess; \
+	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	               --with-starlink=$(STARLINK) \
 	               --cache-file=../config.cache
 
 ../gaiavo/Makefile: $(MANIFESTS)/skycat ../gaiavo/Makefile.in
 	echo "gaiavo dependency triggered"
 	cd ../gaiavo && \
-	./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	cp ../build-aux/install-sh ./install-sh && \
+	test ! -f ./config.sub || cp ../build-aux/config.sub ./config.sub; \
+	test ! -f ./config.guess || cp ../build-aux/config.guess ./config.guess; \
+	test ! -f ./config.sub || chmod +x ./config.sub; \
+	test ! -f ./config.guess || chmod +x ./config.guess; \
+	./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	            --with-starlink=$(STARLINK) \
 	            --cache-file=../config.cache
 

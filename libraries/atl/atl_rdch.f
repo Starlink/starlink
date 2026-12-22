@@ -283,7 +283,7 @@
 *  Otherwise, get the element from the VFS.
       ELSE
          CALL ATL2_GET( VFSC, NEXT, 1, %VAL(CNF_PVAL(IPLINE)),
-     :                  TRUNC, STATUS, %VAL(MXLEN) )
+     :                  TRUNC, STATUS, %VAL(CNF_CVAL(MXLEN)) )
          IF( TRUNC .AND. STATUS .EQ. SAI__OK ) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP( ' ', 'ATL: Text truncated whilst reading an'//
@@ -292,11 +292,12 @@
          ELSE
 
 *  Get the indices of the first and last non-blank characters.
-            CALL CHR_FANDL( %VAL(CNF_PVAL(IPLINE)), F, L, %VAL(MXLEN) )
+            CALL CHR_FANDL( %VAL(CNF_PVAL(IPLINE)), F, L,
+     :                      %VAL(CNF_CVAL(MXLEN)) )
 
 *  Copy the first part of the line into a local buffer.
             CALL CHR_COPY( %VAL(CNF_PVAL(IPLINE)), .FALSE., BUF, LSTAT,
-     :                     %VAL(MXLEN) )
+     :                     %VAL( CNF_CVAL( MXLEN ) ) )
 
 *  If we have not yet read a "Begin " line, and the current line
 *  starts with "Begin ", indicate we have now read a "Begin " line
@@ -354,7 +355,7 @@
                CALL AST_PUTLINE( BUF, L, STATUS )
             ELSE
                CALL AST_PUTLINE( %VAL(CNF_PVAL(IPLINE)), L, STATUS,
-     :                           %VAL(MXLEN) )
+     :                           %VAL( CNF_CVAL( MXLEN ) ) )
             END IF
 
             NEXT = NEXT + 1

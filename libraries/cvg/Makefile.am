@@ -11,15 +11,18 @@ libcvg_la_SOURCES = \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES) \
         $(GEN_F_ROUTINES)
+libcvg_la_LIBADD = `cfitsio_link` `ndg_link` `ast_link -ems` `err_link` \
+        `psx_link` `chr_link` `fio_link`
 
+# The ADAM library adds the ADAM routines to the standalone library.
 libcvg_adam_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
         $(PRIVATE_INCLUDES) \
-        $(BASIC_C_ROUTINES) \
-        $(BASIC_F_ROUTINES) \
         $(ADAM_C_ROUTINES) \
-        $(ADAM_F_ROUTINES) \
-        $(GEN_F_ROUTINES)
+        $(ADAM_F_ROUTINES)
+libcvg_adam_la_LIBADD = libcvg.la `ndg_link_adam` `ast_link_adam` \
+        `err_link_adam` `psx_link_adam` `chr_link_adam` `fio_link_adam` \
+        `cfitsio_link`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)
@@ -67,8 +70,9 @@ dist_pkgdata_DATA = LICENCE
 # output of generic
 MAINTAINERCLEANFILES = $(GEN_F_ROUTINES)
 
+CLEANFILES = test.fit
+
 
 .gn.f:
 	$(FGENERIC) $(<)
-
 

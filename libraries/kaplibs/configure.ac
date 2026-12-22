@@ -25,7 +25,7 @@ STAR_PRM_COMPATIBLE_SYMBOLS
 STAR_MONOLITHS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [agi ast atl cat chr cnf fio generic gks gns grp gsl hds idi lpg mers ndf ndg par pcs prm psx sae snx trn thr])
+STAR_DECLARE_DEPENDENCIES(build, [agi ast atl cat chr cnf fio generic gks gns grp gsl hds idi lpg mers ndf ndg par pcs prm psx sae snx trn thr graphpar pda pgplot sla])
 STAR_DECLARE_DEPENDENCIES(link, [agi ast atl cat ctg fio grp gsl irq lpg mers ndf ndg pcs pda pgplot prm psx psx snx trn thr])
 STAR_DECLARE_DEPENDENCIES(sourceset, [htx sst])
 

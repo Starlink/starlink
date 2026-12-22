@@ -31,7 +31,7 @@ dnl   We need this for the tests
 AC_FC_LIBRARY_LDFLAGS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [cnf fio ndg grp ast sae generic])
+STAR_DECLARE_DEPENDENCIES(build, [cnf fio ndg grp ast sae generic cfitsio])
 STAR_DECLARE_DEPENDENCIES(link,  [chr cfitsio mers ast psx fio ndg grp])
 
 dnl    List the sun/ssn/... numbers which document this package and

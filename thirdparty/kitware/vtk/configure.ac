@@ -19,6 +19,17 @@ AC_SUBST(X11_INCLUDES)
 AC_SUBST(X11_LIBS)
 AM_CONDITIONAL( NEED_GLPATH, [test "x$x_includes" != "x"])
 
+dnl    On macOS name the VTK libraries by their run-time search path
+dnl    (@rpath), so the installation can be moved.
+AC_CANONICAL_HOST
+star_vtk_darwin=no
+case "$host_os" in
+   darwin*)
+      star_vtk_darwin=yes
+      ;;
+esac
+AM_CONDITIONAL( DARWIN_RPATH, [test "$star_vtk_darwin" = yes])
+
 dnl    Get extension for shared libraries.
 dnl    Need to determine the suffix for shareable libraries, as used by
 dnl    Tcl, so we can link against the GAIA dynamic library.
@@ -58,19 +69,9 @@ AC_ARG_WITH(vtk,
     fi])
 
 if $_star_build_vtk; then
+   dnl    VTK and CMake do not use any autotools.  Make bootstraps the
+   dnl    bundled CMake and then uses it to configure and build VTK.
    MAIN_TARGET="vtk-src"
-
-   dnl    VTK and CMake do not use any autotools, so most of this is a
-   dnl    complete fudge. Configuration consists of running bootstrap in CMake
-   dnl    (this also does a basic build). Make runs the local cmake and then
-   dnl    make in the VTK directory. Remove cmConfigure.h file as that
-   dnl    maybe from a full build and include components that are not to be
-   dnl    used during a bootstrap (cmELF for instance).
-   (
-      cmd="cd cmake && rm -f Source/cmConfigure.h && ./bootstrap";\
-      echo $cmd; \
-      eval $cmd
-   )
 else
    AC_MSG_RESULT([omitting VTK build])
    MAIN_TARGET="vtk-stamp"

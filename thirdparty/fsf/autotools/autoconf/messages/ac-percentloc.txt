@@ -1,0 +1,10 @@
+Fortran: add AC_FC_HAVE_PERCENTLOC
+
+Check whether the Fortran compiler supports the %LOC extension.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_PERCENTLOC): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-percentloc (generic).
+Original authors: Peter W. Draper.
+Starlink autoconf fork commits: 03d1fda0 3f08eb32.

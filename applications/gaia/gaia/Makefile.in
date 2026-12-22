@@ -115,6 +115,9 @@ CFLAGS_DEFAULT	= @CFLAGS_DEFAULT@
 CLEANFILES	= @CLEANFILES@ $(TEST_APPS) *.o tests/*.o
 EXEEXT		= @EXEEXT@
 LDFLAGS_DEFAULT	= @LDFLAGS_DEFAULT@
+
+# The link flags given to configure, used when linking the programs.
+LDFLAGS		= @LDFLAGS@
 MAKE_LIB	= @MAKE_LIB@ $(MERGE_OBJECTS)
 MAKE_SHARED_LIB	= @MAKE_SHARED_LIB@
 MAKE_STATIC_LIB	= @MAKE_STATIC_LIB@
@@ -209,6 +212,9 @@ LTLINK       = $(LIBTOOL) --tag=CXX --mode=link $(CXX) $(CFLAGS) $(CXXFLAGS)
 #========================================================================
 
 all: binaries libraries doc tclIndex
+
+# There are no tests, but the Starlink build runs make check here.
+check:
 
 #========================================================================
 # The binaries target builds executable programs, Windows .dll's, unix
@@ -310,12 +316,12 @@ $(PKG_LIB_FILE): $(PKG_OBJECTS) $(MERGE_OBJECTS)
 $(PACKAGE_NAME)_wish$(EXEEXT): tkAppInit.o initFortran.o $(PKG_LIB_FILE)
 	$(LTLINK) $(LDFLAGS) tkAppInit.o initFortran.o $(PKG_LIB_FILE) \
 	      $(LD_SEARCH_FLAGS) $(LD_LIBS) \
-              -litcl4.2.3 -litk4.1.0 -ltclx8.4 $(itcl_BUILD_SPEC) $(FCLIBS) \
+              -litcl4.2.3 -litk4.1.0 -ltclx8.6 $(itcl_BUILD_SPEC) $(FCLIBS) \
 	      -o $(PACKAGE_NAME)_wish$(EXEEXT)
 
 $(PACKAGE_NAME)_tcl$(EXEEXT): tclAppInit.o initFortran.o ast_tclerr.o grf3d_gaia.o
 	$(LTLINK) $(LDFLAGS) tclAppInit.o initFortran.o \
-	      $(LD_SEARCH_FLAGS) $(LD_LIBS) -litcl4.2.3 -ltclx8.4 \
+	      $(LD_SEARCH_FLAGS) $(LD_LIBS) -litcl4.2.3 -ltclx8.6 \
 	      $(itcl_BUILD_SPEC) $(TCL_LIB_SPEC) $(FCLIBS) ast_tclerr.o grf3d_gaia.o \
 	      -o $(PACKAGE_NAME)_tcl$(EXEEXT)
 
@@ -454,7 +460,7 @@ uninstall-binaries:
 	  rm -f $(DESTDIR)$(bindir)/$(PACKAGE_NAME)/$$p; \
 	done
 
-.PHONY: all binaries clean depend distclean doc install libraries test
+.PHONY: all binaries check clean depend distclean doc install libraries test
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

@@ -20,7 +20,7 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 
 dnl    Other options here, such as
@@ -34,7 +34,7 @@ dnl    Check for %LOC, if not present assume we have LOC.
 AC_FC_HAVE_PERCENTLOC()
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [ast cnf grp pcs sae])
+STAR_DECLARE_DEPENDENCIES(build, [ast cnf grp pcs sae sla])
 STAR_DECLARE_DEPENDENCIES(link, [ast chr mers psx])
 
 dnl    List the sun/ssn/... numbers which document this package and

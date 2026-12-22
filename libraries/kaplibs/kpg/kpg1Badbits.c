@@ -73,7 +73,7 @@ void kpg1Badbits( const char *type, char buf[8], size_t *nb, int *status ){
 */
 
 /* Local Variables: */
-   char bval;
+   signed char bval;
    double dval;
    float rval;
    int ival;

@@ -9,13 +9,17 @@ libatl_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
         $(BASIC_C_ROUTINES) \
         $(BASIC_F_ROUTINES)
+libatl_la_LIBADD = `cfitsio_link` `sla_link` `grp_link` `ast_link -ems` \
+        `err_link` `psx_link` `chr_link` `hds_link`
 
+# The ADAM library adds the ADAM routines to the standalone library.
 libatl_adam_la_SOURCES = \
         $(PUBLIC_INCLUDES) \
-        $(BASIC_C_ROUTINES) \
-        $(BASIC_F_ROUTINES) \
         $(ADAM_C_ROUTINES) \
         $(ADAM_F_ROUTINES)
+libatl_adam_la_LIBADD = libatl.la `cfitsio_link` `sla_link_adam` `grp_link_adam` \
+        `ast_link_adam` `err_link_adam` `psx_link_adam` `chr_link_adam` \
+        `fio_link_adam` `hds_link_adam`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)

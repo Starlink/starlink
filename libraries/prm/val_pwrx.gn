@@ -119,6 +119,11 @@
      :                    ( ARG2 .EQ. VAL__BAD<T> ) ) ) THEN
          VAL_PWR<T> = VAL__BAD<T>
 
+      ELSE
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+         CALL NUM_CLEARERR()
+
 *  Perform the exponentiation operation.
          VAL_PWR<T> = NUM_PWR<T>( ARG1, ARG2 )
 

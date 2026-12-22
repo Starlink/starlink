@@ -2,17 +2,17 @@
 #include "sae_par.h"
 #include "star/task_adam.h"
 
-void ndf1Getap( char *appn, size_t appn_length, int *status ){
+void ndf1GetapAdam( char *appn, size_t appn_length, int *status ){
 /*
 *+
 *  Name:
-*     ndf1Getap
+*     ndf1GetapAdam
 
 *  Purpose:
 *     Get the name of the currently-executing application.
 
 *  Synopsis:
-*     void ndf1Getap( char *appn, size_t appn_length, int *status )
+*     void ndf1GetapAdam( char *appn, size_t appn_length, int *status )
 
 *  Description:
 *     This function returns the name of the currently-running application,
@@ -71,7 +71,7 @@ void ndf1Getap( char *appn, size_t appn_length, int *status ){
    taskGetName( appn, appn_length, status );
 
 /* Call error tracing function and exit. */
-   if( *status != SAI__OK ) ndf1Trace( "ndf1Getap", status );
+   if( *status != SAI__OK ) ndf1Trace( "ndf1GetapAdam", status );
 
 }
 

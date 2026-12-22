@@ -7,6 +7,7 @@ noinst_HEADERS = $(PRIVATE_INCLUDES)
 lib_LTLIBRARIES = libstarmem.la
 
 libstarmem_la_SOURCES = $(PRIVATE_C_FILES) $(PUBLIC_C_FILES)
+libstarmem_la_LIBADD = @LIBS@
 
 # Extra files to include in a "make dist" distribution.
 EXTRA_DIST = starMemInit.c starmem_link.in
@@ -54,4 +55,3 @@ starmem_link: starmem_link.in
 	   $(srcdir)/starmem_link.in > starmem_link.tmp
 	chmod +x starmem_link.tmp
 	mv starmem_link.tmp starmem_link
-

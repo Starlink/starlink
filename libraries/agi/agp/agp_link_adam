@@ -50,10 +50,6 @@
 
 #-
 
-      echo -lagp_adam  `ref_link_adam` `trn_link_adam` \
-                             `pgplot_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lagp_adam -lagp
 
 #  End of script.

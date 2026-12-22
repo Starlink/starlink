@@ -1,6 +1,6 @@
-# generated automatically by aclocal 1.14.1-starlink -*- Autoconf -*-
+# generated automatically by aclocal 1.20-starlink -*- Autoconf -*-
 
-# Copyright (C) 1996-2013 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -14,8 +14,8 @@
 m4_ifndef([AC_CONFIG_MACRO_DIRS], [m4_defun([_AM_CONFIG_MACRO_DIRS], [])m4_defun([AC_CONFIG_MACRO_DIRS], [_AM_CONFIG_MACRO_DIRS($@)])])
 m4_ifndef([AC_AUTOCONF_VERSION],
   [m4_copy([m4_PACKAGE_VERSION], [AC_AUTOCONF_VERSION])])dnl
-m4_if(m4_defn([AC_AUTOCONF_VERSION]), [2.69],,
-[m4_warning([this file was generated for autoconf 2.69.
+m4_if(m4_defn([AC_AUTOCONF_VERSION]), [2.73.21-c240],,
+[m4_warning([this file was generated for autoconf 2.73.21-c240.
 You have another version of autoconf.  It may work, but is not guaranteed to.
 If you have problems, you may need to regenerate the build system entirely.
 To do so, use the procedure documented by the package, typically 'autoreconf'.])])
@@ -75,20 +75,20 @@ m4_ifval([$1],
 
 m4_define([per_dir_PREFIX],   [m4_ifdef([OVERRIDE_PREFIX],
                                         [OVERRIDE_PREFIX],
-                                        [/loc/pwdb/pdraper/starlink_git/build])])
+                                        [/Users/timj/star-gnu])])
 m4_define([per_dir_STARLINK], [m4_ifdef([OVERRIDE_STARLINK],
                                         [OVERRIDE_STARLINK],
-                                        [/loc/pwdb/pdraper/starlink_git/build])])
+                                        [/Users/timj/star-gnu])])
 
 test -n "$_star_per_package_dirs" || _star_per_package_dirs=false
 test -n "$_star_docs_only"        || _star_docs_only=false
 
 
 # Ensure that STARLINK has a value, defaulting to
-# /loc/pwdb/pdraper/starlink_git/build.  Note that this directory may be
+# /Users/timj/star-gnu.  Note that this directory may be
 # different from /star, and reflects the value of
 # STARCONF_DEFAULT_STARLINK that the `starconf' package was configured
-# with before its installation. 
+# with before its installation.
 #
 # We use $STARLINK as the location of any other Starlink tools we need
 # to use during the building of our packages, and for the location of
@@ -99,11 +99,11 @@ test -n "$_star_docs_only"        || _star_docs_only=false
 # is possible to make a test version of a new package, using tools
 # from an old installation, but installing in a new place.
 #
-# However, we install software in /loc/pwdb/pdraper/starlink_git/build by
+# However, we install software in /Users/timj/star-gnu by
 # default.  This is so even if $STARLINK and STARCONF_DEFAULT_STARLINK
 # are different, because in this case we are planning to use a
 # previous installation in $STARLINK or $STARCONF_DEFAULT_STARLINK,
-# but install the newly built tool elsewhere. 
+# but install the newly built tool elsewhere.
 #
 # In most cases, including the most important case where we are
 # building the tree from scratch, in a checked out directory,
@@ -112,7 +112,7 @@ test -n "$_star_docs_only"        || _star_docs_only=false
 # process, respecting the various dependencies expresses in source
 # directories, ensures that we don't use (and install) any Starlink
 # tools in one component before that component has been build and
-# installed. 
+# installed.
 
 AC_PREFIX_DEFAULT(per_dir_PREFIX)dnl
 
@@ -236,7 +236,7 @@ fi
 
 
 # Dependency declarations and checks.
-# Everything is dependent on starconf, so we don't have to declare that 
+# Everything is dependent on starconf, so we don't have to declare that
 # for each package separately.
 # STAR_DEPENDENCIES_ATTRIBUTES is currently not used.
 STAR_DEPENDENCIES_ATTRIBUTES=''
@@ -283,7 +283,7 @@ AC_SUBST(STAR_MANIFEST_DIR)
 # Each package updates the "starlink.version" file installed into the
 # manifests directory. This tracks the last git sha1 checkin for
 # the current code state by running the git show on the HEAD.
-# Define GIT as the program to run, but allow it to be overridden 
+# Define GIT as the program to run, but allow it to be overridden
 # (most likely by ":" to avoid the overhead).
 # Also requires that STAR_SOURCE_ROOT_DIR is defined to locate the
 # head of the source tree.
@@ -325,6 +325,42 @@ ALL_TARGET=all-am-normal
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
 # Let make expand exec_prefix.
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+#  As of gcc 10, gfortran reports an error rather than a warning if
+#  multiple calls to the same subroutine have different argument types.
+#  This break most uses of %VAL in starlink code, which is always assumed
+#  by the coimpiler to have a type of INTEGER*8. So test  if
+#  "-fallow-argument-mismatch" works (skip this test if we are configuring
+#  without fortran).
+AC_ARG_WITH([fortran],
+            [ --without-fortran   Build package without Fortran support],
+        if test "$withval" = "yes"; then
+           use_fortran="1"
+        else
+           use_fortran="0"
+        fi,
+        use_fortran="1")
+if test "$use_fortran" = "1"; then
+   AC_REQUIRE([AC_PROG_FC])
+   AC_LANG_PUSH([Fortran])
+   AC_LANG_CONFTEST([AC_LANG_SOURCE([
+      PROGRAM conftest
+      CALL BB( 1.0 )
+      END
+
+      SUBROUTINE BB( DIN )
+      DOUBLE PRECISION DIN
+      END
+   ])])
+   if $FC -c $FCFLAGS -fallow-argument-mismatch -o conftest conftest.f 2>&5
+   then
+      STAR_FCFLAGS="$STAR_FCFLAGS -fallow-argument-mismatch"
+      STAR_FFLAGS="$STAR_FFLAGS -fallow-argument-mismatch"
+   fi
+   AC_LANG_POP([Fortran])
+   rm -f conftest.f
+fi
+
 ])# STAR_DEFAULTS
 
 
@@ -352,8 +388,8 @@ test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 # The macro may be called more than once if you have more than one
 # .msg file in the directory.
 #
-# The files listed in the '_MESSAGES' variable will often have to be 
-# declared as `BUILT_SOURCES'.  
+# The files listed in the '_MESSAGES' variable will often have to be
+# declared as `BUILT_SOURCES'.
 #
 # The macro also implicitly declares a `sourceset' dependency on the
 # messgen package.
@@ -582,7 +618,7 @@ float fred_() {
            then
               star_cv_cnf_f2c_compatible=`eval ./conftest | sed 's/\ //g'` > /dev/null
            else
-              AC_MSG_ERROR([failed to link program]) 
+              AC_MSG_ERROR([failed to link program])
            fi
            AC_LANG_POP([Fortran])
            rm -f conftest* c-conftest*
@@ -604,7 +640,8 @@ float fred_() {
 # Define the global symbol used to access the Fortran blank common block.
 # Usually under UNIX this is _BLNK__, but gfortran uses __BLNK__, so we
 # need to check for that. Gfortran is just detected by being a GNU compiler
-# and having "Fortran (GCC) 4.x[x].x[x]" as part of its --version output.
+# and having "GNU Fortran * 4.x[x].x[x]" (or 1x.x[x].x[x]) as part of
+# its --version output.
 #
 # The effect of this macro is to substitute BLANK_COMMON_SYMBOL with
 # the expected value.
@@ -616,6 +653,8 @@ AC_DEFUN([STAR_CNF_BLANK_COMMON],
        star_cv_blank_common_symbol=_BLNK__
        if test "$ac_cv_fc_compiler_gnu" = yes; then
             if "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*[[4-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
+                star_cv_blank_common_symbol=__BLNK__
+            elif "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*1[[0-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
                 star_cv_blank_common_symbol=__BLNK__
             fi
        fi])
@@ -640,7 +679,7 @@ AC_DEFUN([STAR_CNF_BLANK_COMMON],
 #  LOGICAL parameters, so we need to use the -f77 flag.
 #
 #  In general this macro should be used by all packages that include PRM_PAR,
-#  all monoliths are assumed to use this by default. 
+#  all monoliths are assumed to use this by default.
 #
 AC_DEFUN([STAR_PRM_COMPATIBLE_SYMBOLS],
    [$_star_docs_only &&
@@ -686,7 +725,7 @@ AC_DEFUN([STAR_PRM_COMPATIBLE_SYMBOLS],
                  if $FC -c $FCFLAGS -fno-range-check -o conftest conftest.f 2>&5
                  then
                     star_cv_prm_compatible_symbols="-fno-range-check"
-                 fi              
+                 fi
                  AC_LANG_POP([Fortran])
                  rm -f conftest.f
               fi
@@ -710,17 +749,19 @@ AC_DEFUN([STAR_PRM_COMPATIBLE_SYMBOLS],
 # Work out what type to use for the trailing lengths of character strings
 # passed from Fortran to C. See the "TRAIL" descriptions in SUN/209.
 #
-# For most compilers the maximum length of a string is limited to a 32bit
+# For gfortran, version 8.1 and onwards use size_t. Earlier versions use
+# int.
+#
+# For most other compilers the maximum length of a string is limited to a 32bit
 # unsigned int, but for others, this can be a 64bit unsigned long. Currently
 # the only compilers with 64bit strings are 64bit Intel fortran and
 # Solaris studio12 with -m64.
 #
 # The test is only performed for 64bit compilers, all others are assumed
-# to use 32bit lengths. Various attempts to trap this issue permanently 
+# to use 32bit lengths. Various attempts to trap this issue permanently
 # using a test program have failed (especially for the Intel compiler), so the
 # actual test is to check for a known 64 bit compiler first and then try a
-# program that has had some success. Note no GNU compilers seem to have this
-# problem so they are never tested.
+# program that has had some success.
 #
 # The side-effect of this macro is to substitute TRAIL_TYPE with
 # the derived value and define TRAIL_TYPE. See "f77.h" in CNF.
@@ -730,7 +771,16 @@ AC_DEFUN([STAR_CNF_TRAIL_TYPE],
     AC_FC_HAVE_PERCENTLOC dnl
     AC_CACHE_CHECK([type used for Fortran string lengths],
        [star_cv_cnf_trail_type],
-       [if test "$ac_cv_sizeof_voidp" = 8 -a "$ac_cv_fc_compiler_gnu" = no; then
+       [if test "$ac_cv_fc_compiler_gnu" = yes; then
+           if "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*[[8-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
+              star_cv_cnf_trail_type=size_t
+           elif "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*1[[0-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
+              star_cv_cnf_trail_type=size_t
+           else
+              star_cv_cnf_trail_type=int
+           fi
+
+        elif test "$ac_cv_sizeof_voidp" = 8; then
            if "$FC" -V 2>&1 < /dev/null | grep 'Intel.*64' > /dev/null; then
               star_cv_cnf_trail_type=long
            elif "$FC" -V 2>&1 < /dev/null | grep 'Sun.*Fortran' > /dev/null; then
@@ -740,7 +790,7 @@ AC_DEFUN([STAR_CNF_TRAIL_TYPE],
               AC_LANG_PUSH([Fortran])
               if test "$ac_cv_fc_have_percentloc" = yes; then
                  FORTRAN_GETLOC='%loc'
-              else 
+              else
                  FORTRAN_GETLOC='loc'
               fi
               AC_LANG_CONFTEST([AC_LANG_SOURCE([
@@ -764,7 +814,7 @@ C  checks passing 4 byte character string lengths on 64bit compiler.
       l2 = 2048
 
       call report( dummy1, dummy2, %val(ip1), dummy3, dummy4,
-     :             %val(ip2), dummy5, dummy6, 
+     :             %val(ip2), dummy5, dummy6,
      :             %val(l1), %val(l2) )
 
       end
@@ -791,18 +841,18 @@ C  checks passing 4 byte character string lengths on 64bit compiler.
               then
                  star_cv_cnf_trail_type=`eval ./conftest | sed 's/\ //g'` > /dev/null
               else
-                 AC_MSG_ERROR([failed to link program]) 
+                 AC_MSG_ERROR([failed to link program])
               fi
               rm -f conftest*
               AC_LANG_POP([Fortran])
            fi
         else
-dnl  sizeof(void *) != 8 or GNU so no problems.
+dnl  sizeof(void *) != 8 and not GNU so assume no problems.
            star_cv_cnf_trail_type=int
         fi
 ])
     AC_SUBST([TRAIL_TYPE], $star_cv_cnf_trail_type )
-    AC_DEFINE_UNQUOTED([TRAIL_TYPE], $star_cv_cnf_trail_type, 
+    AC_DEFINE_UNQUOTED([TRAIL_TYPE], $star_cv_cnf_trail_type,
                        [Type of Fortran CNF TRAIL argument] )
 ])# STAR_CNF_TRAIL_TYPE
 
@@ -813,9 +863,9 @@ dnl  sizeof(void *) != 8 or GNU so no problems.
 # TCL_CFLAGS to the C compiler flags necessary to compile with Tcl, TCL_LIBS
 # to the required library flags, and TCLSH to the full path of the tclsh
 # executable, TCL_PREFIX to the installation root and TCL_LD_SEARCH_FLAGS
-# to the default search path for loading the shareable library; if Tk is  
-# requested, it similarly sets TK_CFLAGS, TK_LIBS and WISH.  Define the 
-# cpp variable TCL_MISSING to 1 if Tcl is not available.  Similar to 
+# to the default search path for loading the shareable library; if Tk is
+# requested, it similarly sets TK_CFLAGS, TK_LIBS and WISH.  Define the
+# cpp variable TCL_MISSING to 1 if Tcl is not available.  Similar to
 # macro AC_PATH_XTRA.
 #
 # If argument MINVERSION is present, it specifies the minimum Tcl/Tk
@@ -1129,10 +1179,10 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
                     # Building documentation is all we're supposed to do,
                     # and we can't, so suppress further building.
                     do_the_build=\
-"This docs-only component requires Jade, sgmlnorm and sgml2docs.  
+"This docs-only component requires Jade, sgmlnorm and sgml2docs.
         All I could find were:
-        $JADE for Jade, 
-        $SGMLNORM for sgmlnorm and 
+        $JADE for Jade,
+        $SGMLNORM for sgmlnorm and
         $SGML2DOCS for sgml2docs (requires full path).
         Your system may have a way to install Jade and sgmlnorm as a package,
         sgml2docs is part of the SGMLKIT package."
@@ -1178,7 +1228,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
     fi
     AC_SUBST([STAR@&t@_XML_DOCUMENTATION])dnl
 ])# STAR_XML_DOCUMENTATION
-            
+
 
 
 # STAR_CHECK_PROGS(progs-to-check-for, [component=''])
@@ -1202,7 +1252,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
 # For example:
 #     STAR_CHECK_PROGS(messgen)
 # would define the variable MESSGEN to have the full path to the
-# messgen application, and 
+# messgen application, and
 #     STAR_CHECK_PROGS(prolat, sst)
 # would define the variable PROLAT to have the path to the prolat
 # application within the sst component.
@@ -1239,7 +1289,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
 #
 # The default, if the program isn't in the augmented path, is the path
 # to the starconf-finder program if that's available, and the bare
-# program-name otherwise.  Is this the best default?  Would just 
+# program-name otherwise.  Is this the best default?  Would just
 # program-name be better?  The program may not be in the augmented
 # path for two reasons: (1) we are doing the global configuration done
 # during bootstrapping, and noting has been installed yet; or (2) the
@@ -1259,7 +1309,7 @@ AC_DEFUN([STAR_CHECK_PROGS],
           AC_FOREACH([ProgramName], [$1],
                      [m4_define([star_prog],
                                 _STAR_UPCASE(m4_bpatsubst(ProgramName,
-                                                          [[^0-9a-zA-Z_]], 
+                                                          [[^0-9a-zA-Z_]],
                                                           [_])))
                       AC_PATH_PROG(star_prog,
                                    ProgramName,
@@ -1319,7 +1369,7 @@ AC_DEFUN([STAR_SPECIAL_INSTALL_COMMAND],
     fi
     AC_SUBST(CP_RECURSIVE, $star_cv_cp_r)dnl
 ])# STAR_SPECIAL_INSTALL_COMMAND
-    
+
 
 # STAR_MONOLITHS
 # --------------
@@ -1475,7 +1525,7 @@ AC_DEFUN([STAR_EXAMPLES_FILES],
 # are expressed in the file component.xml in the component directory.
 AC_DEFUN([STAR_DECLARE_DEPENDENCIES],
  [m4_ifval([$1], [], [AC_FATAL([$0: no type given])])dnl
-  m4_if(m4_bregexp([$1], 
+  m4_if(m4_bregexp([$1],
                    [^\(sourceset\|build\|link\|use\|test\|configure\)$]),
         [0],
         [],
@@ -1551,7 +1601,7 @@ AC_REQUIRE([AC_CANONICAL_BUILD])dnl
 m4_ifval([$1], [], [AC_FATAL([$0: no target-file-list given])])dnl
 m4_ifval([$2], [], [AC_FATAL([$0: no platform-list given])])dnl
 AC_FOREACH([TargetFile], [$1],
-  [AC_FOREACH([Ext], [$2], 
+  [AC_FOREACH([Ext], [$2],
     [m4_if(Ext, [NONE], , [AC_LIBSOURCE(TargetFile[]Ext)])])])dnl
 AC_MSG_CHECKING([platform-specific source for file(s) $1])
 _star_tmp=
@@ -1576,7 +1626,7 @@ if test -z "$_star_tmp"; then
     # (though it should have been)
     AC_MSG_WARN([build platform $build does not match any of ($2): using `default'])
     _star_tmp=default
-fi    
+fi
 if test $_star_tmp = NONE; then
     AC_MSG_RESULT([none required])
 else
@@ -1638,7 +1688,7 @@ fi
 # is to have "IFORT" in the --version string.
 #
 # Under Solaris and the studio compilers the argc and argv values are no
-# longer automatically shared, so we test for "Sun Fortran" and have a 
+# longer automatically shared, so we test for "Sun Fortran" and have a
 # code section that copies the given argc and argv directly to the global
 # variable __xargc and __xargv, this may need fixing from time to time.
 # Doesn't seem to be a function for doing this job.
@@ -1651,6 +1701,8 @@ AC_DEFUN([STAR_INITIALISE_FORTRAN_RTL],
             if "$FC" --version 2>&1 < /dev/null | grep 'G95' > /dev/null; then
                 star_cv_initialise_fortran=g95-start
             elif "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*[[4-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
+                star_cv_initialise_fortran=gfortran-setarg
+            elif "$FC" --version 2>&1 < /dev/null | grep 'GNU Fortran.*1[[0-9]]\.[[0-9]][[0-9]]*\.[[0-9]][[0-9]]*' > /dev/null; then
                 star_cv_initialise_fortran=gfortran-setarg
             else
                 star_cv_initialise_fortran=g77-setarg
@@ -1687,7 +1739,7 @@ AC_DEFUN([STAR_INITIALISE_FORTRAN_RTL],
         AC_DEFINE([STAR_INITIALISE_FORTRAN(argc,argv)],
                   [{extern int __xargc; extern char **__xargv;__xargc = argc;__xargv = argv;}])
         ;;
-      *) 
+      *)
         AC_DEFINE([STAR_INITIALISE_FORTRAN(argc,argv)],[])
         ;;
     esac
@@ -1758,12 +1810,12 @@ AC_DEFUN([_STAR_EXTRADIR_COMMON],
 # STAR_LARGEFILE_SUPPORT
 # ----------------------
 #
-# Set C macros for compiling C routines that want to make use of large file 
+# Set C macros for compiling C routines that want to make use of large file
 # support. This is a joining of AC_SYS_LARGEFILE and AC_FUNC_FSEEKO
 # so defines the macros _FILE_OFFSET_BITS, _LARGEFILE_SOURCE and _LARGE_FILES,
 # along with HAVE_FSEEKO. To use large file support you need to use fseeko and
 # ftello when HAVE_FSEEKO is defined (and use off_t for offsets) and compile
-# all C code with the other defines. 
+# all C code with the other defines.
 #
 # This function also gathers the values of _FILE_OFFSET_BITS, _LARGEFILE_SOURCE
 # and _LARGE_FILES and sets the STAR_LARGEFILE_CFLAGS variable (this in useful
@@ -1790,6 +1842,189 @@ fi
 ])# STAR_LARGEFILE_SUPPORT
 
 
+# STAR_PROG_FPP
+# -------------
+#
+# Find a command that runs only the C preprocessor over a Fortran
+# source file, for Makefile.am rules that generate Fortran files (such
+# as include files) from .F files.  Compiling .F sources does not need
+# this macro: automake compiles them with $(FC) directly, given
+# AC_FC_PP_SRCEXT([F]).
+#
+# The user may set FPP.  Otherwise "$FC -E" is used, which suits the
+# supported compilers (gfortran and flang).  The command must
+# preprocess without compiling, and must accept -D and -I and
+# substitute macros in Fortran code lines.  If $FC cannot compile its
+# output (for example, because of "#" line markers), -P is added to
+# FPPFLAGS.
+#
+# Substitutes FPP and FPPFLAGS; FPP_OUTPUT, the redirection (if any)
+# that sends the preprocessed output to $@ in a make rule; and
+# FPP_MAKE_FLAGS, the preprocessor flags used by automake's compile
+# rules.
+AC_DEFUN([STAR_PROG_FPP],
+[AC_REQUIRE([AC_PROG_FC])dnl
+AC_ARG_VAR([FPP], [Fortran preprocessor command])dnl
+AC_ARG_VAR([FPPFLAGS], [Fortran preprocessor flags])dnl
+AC_LANG_PUSH([Fortran])dnl
+# AC_FC_SRCEXT and AC_FC_PP_SRCEXT change the extension used by the
+# Fortran tests; these tests compile preprocessor output, which is .f.
+star_fpp_save_ac_ext=$ac_ext
+star_fpp_save_fcflags_srcext=$ac_fcflags_srcext
+ac_ext=f
+ac_fcflags_srcext=
+AC_CACHE_CHECK([how to preprocess Fortran files], [star_cv_prog_fpp],
+[star_cv_prog_fpp=
+if test -n "$FPP"; then
+    _STAR_TEST_FPP([$FPP])
+    if test -z "$star_cv_prog_fpp"; then
+        AC_MSG_WARN([user-specified \$FPP ($FPP) does not work])
+    fi
+fi
+if test -z "$star_cv_prog_fpp"; then
+    _STAR_TEST_FPP([$FC -E])
+fi
+if test -z "$star_cv_prog_fpp"; then
+    AC_MSG_ERROR([cannot find a working Fortran preprocessor])
+fi])
+AC_CACHE_CHECK([how to redirect $star_cv_prog_fpp output],
+    [star_cv_fpp_out],
+    [star_cv_fpp_out=$star_fpp_out])
+FPP=$star_cv_prog_fpp
+
+AC_CACHE_CHECK([whether $FPP accepts -D and -I and substitutes macros],
+    [star_cv_prog_fpp_features],
+[star_cv_prog_fpp_features=no
+rm -rf conftest*
+mkdir conftest.dir
+echo '      REAL XXXX' >conftest.dir/conftest.inc
+cat >conftest.F <<\_ACEOF
+#include "conftest.inc"
+#ifndef OK
+      syntax error
+#endif
+      NM = 1.0
+_ACEOF
+if test -n "$star_cv_fpp_out"; then
+    star_fpp_cmd='$FPP $FPPFLAGS -DOK -DNM=XXXX -Iconftest.dir conftest.F >conftest.out'
+    star_fpp_result=conftest.out
+else
+    star_fpp_cmd='$FPP $FPPFLAGS -DOK -DNM=XXXX -Iconftest.dir conftest.F'
+    star_fpp_result=conftest.f
+fi
+if AC_TRY_EVAL([star_fpp_cmd]) \
+   && grep '^ *REAL  *XXXX' $star_fpp_result >/dev/null 2>&1 \
+   && grep '^ *XXXX *= *1\.0' $star_fpp_result >/dev/null 2>&1 \
+   && ! grep 'syntax error' $star_fpp_result >/dev/null 2>&1; then
+    star_cv_prog_fpp_features=yes
+fi
+rm -rf conftest*])
+if test "$star_cv_prog_fpp_features" != yes; then
+    AC_MSG_ERROR([$FPP does not accept -D and -I, or does not substitute macros in Fortran code])
+fi
+
+AC_CACHE_CHECK([whether $FPP needs the -P option], [star_cv_prog_fpp_p],
+[star_cv_prog_fpp_p=unknown
+rm -rf conftest*
+_STAR_FPP_TEST_SOURCE([conftest.fppsrc])
+# On a case-insensitive filesystem conftest.F and conftest.f are the
+# same file, so the source is copied in afresh for each attempt, and
+# output sent to stdout goes through a temporary file.
+if test -n "$star_cv_fpp_out"; then
+    star_fpp_cmd='$FPP $FPPFLAGS conftest.F >conftest.tmp && mv conftest.tmp conftest.f'
+else
+    star_fpp_cmd='$FPP $FPPFLAGS conftest.F'
+fi
+cp conftest.fppsrc conftest.F
+if AC_TRY_EVAL([star_fpp_cmd]) \
+   && AC_TRY_EVAL([ac_link]) && test -s conftest$ac_exeext; then
+    star_cv_prog_fpp_p=
+else
+    rm -f conftest$ac_exeext
+    cp conftest.fppsrc conftest.F
+    star_fpp_save_FPPFLAGS=$FPPFLAGS
+    FPPFLAGS="$FPPFLAGS -P"
+    if AC_TRY_EVAL([star_fpp_cmd]) \
+       && AC_TRY_EVAL([ac_link]) && test -s conftest$ac_exeext; then
+        star_cv_prog_fpp_p=-P
+    fi
+    FPPFLAGS=$star_fpp_save_FPPFLAGS
+fi
+rm -rf conftest*])
+if test "x$star_cv_prog_fpp_p" = xunknown; then
+    AC_MSG_ERROR([$FPP cannot produce code that $FC compiles])
+fi
+FPPFLAGS="$FPPFLAGS $star_cv_prog_fpp_p"
+
+if test -n "$star_cv_fpp_out"; then
+    FPP_OUTPUT='>[$]@'
+else
+    FPP_OUTPUT=' '
+fi
+FPP_MAKE_FLAGS='$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM@&t@_CPPFLAGS) $(CPPFLAGS)'
+AC_SUBST([FPP_OUTPUT])
+AC_SUBST([FPP_MAKE_FLAGS])
+
+ac_ext=$star_fpp_save_ac_ext
+ac_fcflags_srcext=$star_fpp_save_fcflags_srcext
+AC_LANG_POP([Fortran])dnl
+])# STAR_PROG_FPP
+
+
+# _STAR_FPP_TEST_SOURCE(FILE)
+# ---------------------------
+#
+# Write a Fortran program to FILE which compiles only if the
+# preprocessor has acted on it.
+AC_DEFUN([_STAR_FPP_TEST_SOURCE],
+[cat >$1 <<\_ACEOF
+#define OK
+      PROGRAM MAIN
+#ifdef OK
+      REAL A
+#else
+      syntax error
+#endif
+      END
+_ACEOF
+])# _STAR_FPP_TEST_SOURCE
+
+
+# _STAR_TEST_FPP(COMMAND)
+# -----------------------
+#
+# Check that COMMAND preprocesses a Fortran file, without compiling it.
+# On success set star_cv_prog_fpp to COMMAND, and set star_fpp_out to
+# empty if COMMAND writes conftest.f itself, or to a redirection if it
+# writes to stdout.
+AC_DEFUN([_STAR_TEST_FPP],
+[rm -rf conftest* a.out
+_STAR_FPP_TEST_SOURCE([conftest.F])
+star_fpp_command="$1"
+star_fpp_log=
+if eval '$star_fpp_command conftest.F >conftest.log 2>/dev/null' \
+   && test ! -f a.out; then
+    # A preprocessed conftest.f means COMMAND wrote it itself.  On a
+    # case-insensitive filesystem conftest.f is the unprocessed
+    # conftest.F, so the output went to stdout.
+    if test -f conftest.f \
+       && grep '^      REAL A' conftest.f >/dev/null 2>&1 \
+       && ! grep '^#ifdef' conftest.f >/dev/null 2>&1; then
+        star_fpp_log=conftest.f
+        star_fpp_out=
+    else
+        star_fpp_log=conftest.log
+        star_fpp_out=' >conftest.f'
+    fi
+    if grep '^      REAL A' $star_fpp_log >/dev/null 2>&1 \
+       && ! grep 'syntax error' $star_fpp_log >/dev/null 2>&1; then
+        star_cv_prog_fpp=$star_fpp_command
+    fi
+fi
+rm -rf conftest* a.out
+])# _STAR_TEST_FPP
+
+
 # Obsolete macros
 # ===============
 
@@ -1813,7 +2048,7 @@ AC_DEFUN([STAR_FC_LIBRARY_LDFLAGS],
 
 # end of starconf macros
 
-# Copyright (C) 2002-2013 Free Software Foundation, Inc.
+# Copyright (C) 2002-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -1825,10 +2060,10 @@ AC_DEFUN([STAR_FC_LIBRARY_LDFLAGS],
 # generated from the m4 files accompanying Automake X.Y.
 # (This private macro should not be called outside this file.)
 AC_DEFUN([AM_AUTOMAKE_VERSION],
-[am__api_version='1.14'
+[am__api_version='1.20'
 dnl Some users find AM_AUTOMAKE_VERSION and mistake it for a way to
 dnl require some minimum version.  Point them to the right macro.
-m4_if([$1], [1.14.1-starlink], [],
+m4_if([$1], [1.20-starlink], [],
       [AC_FATAL([Do not call $0, use AM_INIT_AUTOMAKE([$1]).])])dnl
 ])
 
@@ -1844,14 +2079,14 @@ m4_define([_AM_AUTOCONF_VERSION], [])
 # Call AM_AUTOMAKE_VERSION and AM_AUTOMAKE_VERSION so they can be traced.
 # This function is AC_REQUIREd by AM_INIT_AUTOMAKE.
 AC_DEFUN([AM_SET_CURRENT_AUTOMAKE_VERSION],
-[AM_AUTOMAKE_VERSION([1.14.1-starlink])dnl
+[AM_AUTOMAKE_VERSION([1.20-starlink])dnl
 m4_ifndef([AC_AUTOCONF_VERSION],
   [m4_copy([m4_PACKAGE_VERSION], [AC_AUTOCONF_VERSION])])dnl
 _AM_AUTOCONF_VERSION(m4_defn([AC_AUTOCONF_VERSION]))])
 
 # AM_AUX_DIR_EXPAND                                         -*- Autoconf -*-
 
-# Copyright (C) 2001-2013 Free Software Foundation, Inc.
+# Copyright (C) 2001-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -1896,15 +2131,47 @@ _AM_AUTOCONF_VERSION(m4_defn([AC_AUTOCONF_VERSION]))])
 # configured tree to be moved without reconfiguration.
 
 AC_DEFUN([AM_AUX_DIR_EXPAND],
-[dnl Rely on autoconf to set up CDPATH properly.
-AC_PREREQ([2.50])dnl
-# expand $ac_aux_dir to an absolute path
-am_aux_dir=`cd $ac_aux_dir && pwd`
+[AC_REQUIRE([AC_CONFIG_AUX_DIR_DEFAULT])dnl
+# Expand $ac_aux_dir to an absolute path.
+am_aux_dir=`cd "$ac_aux_dir" && pwd`
 ])
+
+# AM_CONDITIONAL                                            -*- Autoconf -*-
+
+# Copyright (C) 1997-2026 Free Software Foundation, Inc.
+#
+# This file is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# AM_CONDITIONAL(NAME, SHELL-CONDITION)
+# -------------------------------------
+# Define a conditional.
+AC_DEFUN([AM_CONDITIONAL],
+[AC_PREREQ([2.52])dnl
+ m4_if([$1], [TRUE],  [AC_FATAL([$0: invalid condition: $1])],
+       [$1], [FALSE], [AC_FATAL([$0: invalid condition: $1])])dnl
+AC_SUBST([$1_TRUE])dnl
+AC_SUBST([$1_FALSE])dnl
+_AM_SUBST_NOTMAKE([$1_TRUE])dnl
+_AM_SUBST_NOTMAKE([$1_FALSE])dnl
+m4_define([_AM_COND_VALUE_$1], [$2])dnl
+if $2; then
+  $1_TRUE=
+  $1_FALSE='#'
+else
+  $1_TRUE='#'
+  $1_FALSE=
+fi
+AC_CONFIG_COMMANDS_PRE(
+[if test -z "${$1_TRUE}" && test -z "${$1_FALSE}"; then
+  AC_MSG_ERROR([[conditional "$1" was never defined.
+Usually this means the macro was only invoked conditionally.]])
+fi])])
 
 # Do all the work for Automake.                             -*- Autoconf -*-
 
-# Copyright (C) 1996-2013 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -1932,6 +2199,10 @@ m4_defn([AC_PROG_CC])
 # release and drop the old call support.
 AC_DEFUN([AM_INIT_AUTOMAKE],
 [AC_PREREQ([2.65])dnl
+m4_ifdef([_$0_ALREADY_INIT],
+  [m4_fatal([$0 expanded multiple times
+]m4_defn([_$0_ALREADY_INIT]))],
+  [m4_define([_$0_ALREADY_INIT], m4_expansion_stack)])dnl
 dnl Autoconf wants to disallow AM_ names.  We explicitly allow
 dnl the ones we care about.
 m4_pattern_allow([^AM_[A-Z]+FLAGS$])dnl
@@ -1968,7 +2239,7 @@ m4_ifval([$3], [_AM_SET_OPTION([no-define])])dnl
 [_AM_SET_OPTIONS([$1])dnl
 dnl Diagnose old-style AC_INIT with new-style AM_AUTOMAKE_INIT.
 m4_if(
-  m4_ifdef([AC_PACKAGE_NAME], [ok]):m4_ifdef([AC_PACKAGE_VERSION], [ok]),
+  m4_ifset([AC_PACKAGE_NAME], [ok]):m4_ifset([AC_PACKAGE_VERSION], [ok]),
   [ok:ok],,
   [m4_fatal([AC_INIT should be called with package and version arguments])])dnl
  AC_SUBST([PACKAGE], ['AC_PACKAGE_TARNAME'])dnl
@@ -1991,17 +2262,18 @@ AC_REQUIRE([AM_PROG_INSTALL_STRIP])dnl
 AC_REQUIRE([AC_PROG_MKDIR_P])dnl
 # For better backward compatibility.  To be removed once Automake 1.9.x
 # dies out for good.  For more background, see:
-# <http://lists.gnu.org/archive/html/automake/2012-07/msg00001.html>
-# <http://lists.gnu.org/archive/html/automake/2012-07/msg00014.html>
+# <https://lists.gnu.org/archive/html/automake/2012-07/msg00001.html>
+# <https://lists.gnu.org/archive/html/automake/2012-07/msg00014.html>
 AC_SUBST([mkdir_p], ['$(MKDIR_P)'])
-# We need awk for the "check" target.  The system "awk" is bad on
-# some platforms.
+# We need awk for the "check" target (and possibly the TAP driver).  The
+# system "awk" is bad on some platforms.
 AC_REQUIRE([AC_PROG_AWK])dnl
 AC_REQUIRE([AC_PROG_MAKE_SET])dnl
 AC_REQUIRE([AM_SET_LEADING_DOT])dnl
 _AM_IF_OPTION([tar-ustar], [_AM_PROG_TAR([ustar])],
-	      [_AM_IF_OPTION([tar-pax], [_AM_PROG_TAR([pax])],
-			     [_AM_PROG_TAR([v7])])])
+  [_AM_IF_OPTION([tar-pax], [_AM_PROG_TAR([pax])],
+    [_AM_IF_OPTION([tar-v7], [_AM_PROG_TAR([v7])],
+      [_AM_PROG_TAR([ustar])])])])
 _AM_IF_OPTION([no-dependencies],,
 [AC_PROVIDE_IFELSE([AC_PROG_CC],
 		  [_AM_DEPENDENCIES([CC])],
@@ -2020,7 +2292,22 @@ AC_PROVIDE_IFELSE([AC_PROG_OBJCXX],
 		  [m4_define([AC_PROG_OBJCXX],
 			     m4_defn([AC_PROG_OBJCXX])[_AM_DEPENDENCIES([OBJCXX])])])dnl
 ])
-AC_REQUIRE([AM_SILENT_RULES])dnl
+# Variables for tags utilities; see am/tags.am
+if test -z "$CTAGS"; then
+  CTAGS=ctags
+fi
+AC_SUBST([CTAGS])
+if test -z "$ETAGS"; then
+  ETAGS=etags
+fi
+AC_SUBST([ETAGS])
+if test -z "$CSCOPE"; then
+  CSCOPE=cscope
+fi
+AC_SUBST([CSCOPE])
+
+AC_REQUIRE([_AM_SILENT_RULES])dnl
+AC_REQUIRE([_AM_JOBSERVER])dnl
 dnl The testsuite driver may need to know about EXEEXT, so add the
 dnl 'am__EXEEXT' conditional if _AM_COMPILER_EXEEXT was seen.  This
 dnl macro is hooked onto _AC_COMPILER_EXEEXT early, see below.
@@ -2028,47 +2315,13 @@ AC_CONFIG_COMMANDS_PRE(dnl
 [m4_provide_if([_AM_COMPILER_EXEEXT],
   [AM_CONDITIONAL([am__EXEEXT], [test -n "$EXEEXT"])])])dnl
 
-# POSIX will say in a future version that running "rm -f" with no argument
-# is OK; and we want to be able to make that assumption in our Makefile
-# recipes.  So use an aggressive probe to check that the usage we want is
-# actually supported "in the wild" to an acceptable degree.
-# See automake bug#10828.
-# To make any issue more visible, cause the running configure to be aborted
-# by default if the 'rm' program in use doesn't match our expectations; the
-# user can still override this though.
-if rm -f && rm -fr && rm -rf; then : OK; else
-  cat >&2 <<'END'
-Oops!
+AC_REQUIRE([_AM_PROG_RM_F])
+AC_REQUIRE([_AM_PROG_XARGS_N])
 
-Your 'rm' program seems unable to run without file operands specified
-on the command line, even when the '-f' option is present.  This is contrary
-to the behaviour of most rm programs out there, and not conforming with
-the upcoming POSIX standard: <http://austingroupbugs.net/view.php?id=542>
-
-Please tell bug-automake@gnu.org about your system, including the value
-of your $PATH and any error possibly output before this message.  This
-can help us improve future automake versions.
-
-END
-  if test x"$ACCEPT_INFERIOR_RM_PROGRAM" = x"yes"; then
-    echo 'Configuration will proceed anyway, since you have set the' >&2
-    echo 'ACCEPT_INFERIOR_RM_PROGRAM variable to "yes"' >&2
-    echo >&2
-  else
-    cat >&2 <<'END'
-Aborting the configuration process, to ensure you take notice of the issue.
-
-You can download and install GNU coreutils to get an 'rm' implementation
-that behaves properly: <http://www.gnu.org/software/coreutils/>.
-
-If you want to complete the configuration process using your problematic
-'rm' anyway, export the environment variable ACCEPT_INFERIOR_RM_PROGRAM
-to "yes", and re-run configure.
-
-END
-    AC_MSG_ERROR([Your 'rm' program is bad, sorry.])
-  fi
-fi])
+dnl The trailing newline in this macro's definition is deliberate, for
+dnl backward compatibility and to allow trailing 'dnl'-style comments
+dnl after the AM_INIT_AUTOMAKE invocation. See automake bug#16841.
+])
 
 dnl Hook into '_AC_COMPILER_EXEEXT' early to learn its expansion.  Do not
 dnl add the conditional right here, as _AC_COMPILER_EXEEXT may be further
@@ -2097,7 +2350,7 @@ for _am_header in $config_headers :; do
 done
 echo "timestamp for $_am_arg" >`AS_DIRNAME(["$_am_arg"])`/stamp-h[]$_am_stamp_count])
 
-# Copyright (C) 2001-2013 Free Software Foundation, Inc.
+# Copyright (C) 2001-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2108,7 +2361,7 @@ echo "timestamp for $_am_arg" >`AS_DIRNAME(["$_am_arg"])`/stamp-h[]$_am_stamp_co
 # Define $install_sh.
 AC_DEFUN([AM_PROG_INSTALL_SH],
 [AC_REQUIRE([AM_AUX_DIR_EXPAND])dnl
-if test x"${install_sh}" != xset; then
+if test x"${install_sh+set}" != xset; then
   case $am_aux_dir in
   *\ * | *\	*)
     install_sh="\${SHELL} '$am_aux_dir/install-sh'" ;;
@@ -2118,7 +2371,37 @@ if test x"${install_sh}" != xset; then
 fi
 AC_SUBST([install_sh])])
 
-# Copyright (C) 2003-2013 Free Software Foundation, Inc.
+# Enable compiler access to GNU make's jobserver.       -*- Autoconf -*-
+# Copyright (C) 2026 Free Software Foundation, Inc.
+#
+# This file is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# _AM_JOBSERVER
+# -------------
+AC_DEFUN([_AM_JOBSERVER],
+[AC_ARG_ENABLE([jobserver],
+  [AS_HELP_STRING([--enable-jobserver],
+    [let compilers and linkers use the GNU make jobserver])],
+  [], [enable_jobserver=no])
+AM_JOBSERVER=
+AS_CASE([$enable_jobserver],
+  [yes], [
+    AS_IF([${MAKE-make} --version 2>/dev/null | grep 'GNU Make' >/dev/null],
+      [], [AC_MSG_ERROR([--enable-jobserver requires GNU make])])
+    dnl MAKEFLAGS begins with the single-letter flags, without a dash.
+    dnl Prefix a dash so firstword does not pick up a later option or
+    dnl variable assignment when there are no single-letter flags.
+    dnl Do not mark commands recursive under -n, -q, or -t.
+    AM_JOBSERVER='$(if $(findstring n,$(firstword -$(MAKEFLAGS)))$(findstring q,$(firstword -$(MAKEFLAGS)))$(findstring t,$(firstword -$(MAKEFLAGS))),,+)'
+  ],
+  [no], [],
+  [AC_MSG_ERROR([bad value '$enable_jobserver' for --enable-jobserver])])
+AC_SUBST([AM_JOBSERVER])
+])
+
+# Copyright (C) 2003-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2139,7 +2422,7 @@ AC_SUBST([am__leading_dot])])
 
 # Fake the existence of programs that GNU maintainers use.  -*- Autoconf -*-
 
-# Copyright (C) 1997-2013 Free Software Foundation, Inc.
+# Copyright (C) 1997-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2160,12 +2443,7 @@ AC_DEFUN([AM_MISSING_HAS_RUN],
 [AC_REQUIRE([AM_AUX_DIR_EXPAND])dnl
 AC_REQUIRE_AUX_FILE([missing])dnl
 if test x"${MISSING+set}" != xset; then
-  case $am_aux_dir in
-  *\ * | *\	*)
-    MISSING="\${SHELL} \"$am_aux_dir/missing\"" ;;
-  *)
-    MISSING="\${SHELL} $am_aux_dir/missing" ;;
-  esac
+  MISSING="\${SHELL} '$am_aux_dir/missing'"
 fi
 # Use eval to expand $SHELL
 if eval "$MISSING --is-lightweight"; then
@@ -2178,7 +2456,7 @@ fi
 
 # Helper functions for option handling.                     -*- Autoconf -*-
 
-# Copyright (C) 2001-2013 Free Software Foundation, Inc.
+# Copyright (C) 2001-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2207,28 +2485,224 @@ AC_DEFUN([_AM_SET_OPTIONS],
 AC_DEFUN([_AM_IF_OPTION],
 [m4_ifset(_AM_MANGLE_OPTION([$1]), [$2], [$3])])
 
-# Check to make sure that the build environment is sane.    -*- Autoconf -*-
-
-# Copyright (C) 1996-2013 Free Software Foundation, Inc.
+# Copyright (C) 2022-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
 # with or without modifications, as long as this notice is preserved.
 
+# _AM_PROG_RM_F
+# ---------------
+# Check whether 'rm -f' without any arguments works.
+# https://bugs.gnu.org/10828
+AC_DEFUN([_AM_PROG_RM_F],
+[am__rm_f_notfound=
+AS_IF([(rm -f && rm -fr && rm -rf) 2>/dev/null], [], [am__rm_f_notfound='""'])
+AC_SUBST(am__rm_f_notfound)
+])
+
+# Copyright (C) 2001-2026 Free Software Foundation, Inc.
+#
+# This file is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# AM_RUN_LOG(COMMAND)
+# -------------------
+# Run COMMAND, save the exit status in ac_status, and log it.
+# (This has been adapted from Autoconf's _AC_RUN_LOG macro.)
+AC_DEFUN([AM_RUN_LOG],
+[{ echo "$as_me:$LINENO: $1" >&AS_MESSAGE_LOG_FD
+   ($1) >&AS_MESSAGE_LOG_FD 2>&AS_MESSAGE_LOG_FD
+   ac_status=$?
+   echo "$as_me:$LINENO: \$? = $ac_status" >&AS_MESSAGE_LOG_FD
+   (exit $ac_status); }])
+
+# Check to make sure that the build environment is sane.    -*- Autoconf -*-
+
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
+#
+# This file is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# _AM_SLEEP_FRACTIONAL_SECONDS
+# ----------------------------
+AC_DEFUN([_AM_SLEEP_FRACTIONAL_SECONDS], [dnl
+AC_CACHE_CHECK([whether sleep supports fractional seconds],
+               am_cv_sleep_fractional_seconds, [dnl
+AS_IF([sleep 0.001 2>/dev/null], [am_cv_sleep_fractional_seconds=yes],
+                                 [am_cv_sleep_fractional_seconds=no])
+])])
+
+# _AM_FILESYSTEM_TIMESTAMP_RESOLUTION
+# -----------------------------------
+# Determine the filesystem's resolution for file modification
+# timestamps.  The coarsest we know of is FAT, with a resolution
+# of only two seconds, even with the most recent "exFAT" extensions.
+# The finest (e.g. ext4 with large inodes, XFS, ZFS) is one
+# nanosecond, matching clock_gettime.  However, it is probably not
+# possible to delay execution of a shell script for less than one
+# millisecond, due to process creation overhead and scheduling
+# granularity, so we don't check for anything finer than that. (See below.)
+AC_DEFUN([_AM_FILESYSTEM_TIMESTAMP_RESOLUTION], [dnl
+AC_REQUIRE([_AM_SLEEP_FRACTIONAL_SECONDS])
+AC_CACHE_CHECK([filesystem timestamp resolution],
+               am_cv_filesystem_timestamp_resolution, [dnl
+# Default to the worst case.
+am_cv_filesystem_timestamp_resolution=2
+
+# Only try to go finer than 1 sec if sleep can do it.
+# Don't try 1 sec, because if 0.01 sec and 0.1 sec don't work,
+# - 1 sec is not much of a win compared to 2 sec, and
+# - it takes 2 seconds to perform the test whether 1 sec works.
+#
+# Instead, just use the default 2s on platforms that have 1s resolution,
+# accept the extra 1s delay when using $sleep in the Automake tests, in
+# exchange for not incurring the 2s delay for running the test for all
+# packages.
+#
+am_try_resolutions=
+if test "$am_cv_sleep_fractional_seconds" = yes; then
+  # Even a millisecond often causes a bunch of false positives,
+  # so just try a hundredth of a second. The time saved between .001 and
+  # .01 is not terribly consequential.
+  am_try_resolutions="0.01 0.1 $am_try_resolutions"
+fi
+
+# In order to catch current-generation FAT out, we must *modify* files
+# that already exist; the *creation* timestamp is finer.  Use names
+# that make ls -t sort them differently when they have equal
+# timestamps than when they have distinct timestamps, keeping
+# in mind that ls -t prints the *newest* file first.
+rm -f conftest.ts?
+: > conftest.ts1
+: > conftest.ts2
+: > conftest.ts3
+
+# Make sure ls -t actually works.  Do 'set' in a subshell so we don't
+# clobber the current shell's arguments. (Outer-level square brackets
+# are removed by m4; they're present so that m4 does not expand
+# <dollar><star>; be careful, easy to get confused.)
+if (
+     set X `[ls -t conftest.ts[12]]` &&
+     {
+       test "$[]*" != "X conftest.ts1 conftest.ts2" ||
+       test "$[]*" != "X conftest.ts2 conftest.ts1";
+     }
+); then :; else
+  # If neither matched, then we have a broken ls.  This can happen
+  # if, for instance, CONFIG_SHELL is bash and it inherits a
+  # broken ls alias from the environment.  This has actually
+  # happened.  Such a system could not be considered "sane".
+  _AS_ECHO_UNQUOTED(
+    ["Bad output from ls -t: \"`[ls -t conftest.ts[12]]`\""],
+    [AS_MESSAGE_LOG_FD])
+  AC_MSG_FAILURE([ls -t produces unexpected output.
+Make sure there is not a broken ls alias in your environment.])
+fi
+
+for am_try_res in $am_try_resolutions; do
+  # Any one fine-grained sleep might happen to cross the boundary
+  # between two values of a coarser actual resolution, but if we do
+  # two fine-grained sleeps in a row, at least one of them will fall
+  # entirely within a coarse interval.
+  echo alpha > conftest.ts1
+  sleep $am_try_res
+  echo beta > conftest.ts2
+  sleep $am_try_res
+  echo gamma > conftest.ts3
+
+  # We assume that 'ls -t' will make use of high-resolution
+  # timestamps if the operating system supports them at all.
+  if (set X `ls -t conftest.ts?` &&
+      test "$[]2" = conftest.ts3 &&
+      test "$[]3" = conftest.ts2 &&
+      test "$[]4" = conftest.ts1); then
+    #
+    # Ok, ls -t worked. If we're at a resolution of 1 second, we're done,
+    # because we don't need to test make.
+    make_ok=true
+    if test $am_try_res != 1; then
+      # But if we've succeeded so far with a subsecond resolution, we
+      # have one more thing to check: make. It can happen that
+      # everything else supports the subsecond mtimes, but make doesn't;
+      # notably on macOS, which ships make 3.81 from 2006 (the last one
+      # released under GPLv2). https://bugs.gnu.org/68808
+      #
+      # We test $MAKE if it is defined in the environment, else "make".
+      # It might get overridden later, but our hope is that in practice
+      # it does not matter: it is the system "make" which is (by far)
+      # the most likely to be broken, whereas if the user overrides it,
+      # probably they did so with a better, or at least not worse, make.
+      # https://lists.gnu.org/archive/html/automake/2024-06/msg00051.html
+      #
+      # Create a Makefile (real tab character here):
+      rm -f conftest.mk
+      echo 'conftest.ts1: conftest.ts2' >conftest.mk
+      echo '	touch conftest.ts2' >>conftest.mk
+      #
+      # Now, running
+      #   touch conftest.ts1; touch conftest.ts2; make
+      # should touch ts1 because ts2 is newer. This could happen by luck,
+      # but most often, it will fail if make's support is insufficient. So
+      # test for several consecutive successes.
+      #
+      # (We reuse conftest.ts[12] because we still want to modify existing
+      # files, not create new ones, per above.)
+      n=0
+      make=${MAKE-make}
+      until test $n -eq 3; do
+        echo one > conftest.ts1
+        sleep $am_try_res
+        echo two > conftest.ts2 # ts2 should now be newer than ts1
+        if $make -f conftest.mk | grep 'up to date' >/dev/null; then
+          make_ok=false
+          break # out of $n loop
+        fi
+        n=`expr $n + 1`
+      done
+    fi
+    #
+    if $make_ok; then
+      # Everything we know to check worked out, so call this resolution good.
+      am_cv_filesystem_timestamp_resolution=$am_try_res
+      break # out of $am_try_res loop
+    fi
+    # Otherwise, we'll go on to check the next resolution.
+  fi
+done
+rm -f conftest.ts?
+# (end _am_filesystem_timestamp_resolution)
+])])
+
 # AM_SANITY_CHECK
 # ---------------
 AC_DEFUN([AM_SANITY_CHECK],
-[AC_MSG_CHECKING([whether build environment is sane])
+[AC_REQUIRE([_AM_FILESYSTEM_TIMESTAMP_RESOLUTION])
+# This check should not be cached, as it may vary across builds of
+# different projects.
+AC_MSG_CHECKING([whether build environment is sane])
 # Reject unsafe characters in $srcdir or the absolute working directory
-# name.  Accept space and tab only in the latter.
+# name.  Accept space and tab only in the latter.  Also reject ':', ';'
+# and '|' in $srcdir (`make' defect). '|' separates order-only prerequisites,
+# ';' breaks the dependency-tracking setup in config.status, and ':' separates
+# VPATH entries.  (Autoconf's search for auxiliary files usually fails on
+# ':' before we get here, though.)
+# Reject '<' and '>' in $srcdir as well: unquoted source paths in compiler
+# commands would be interpreted as shell redirections, possibly clobbering
+# files in the build directory.  Likewise reject '(' and ')', which are
+# shell syntax errors in those commands.
 am_lf='
 '
 case `pwd` in
   *[[\\\"\#\$\&\'\`$am_lf]]*)
+    AC_MSG_RESULT([no])
     AC_MSG_ERROR([unsafe absolute working directory name]);;
 esac
 case $srcdir in
-  *[[\\\"\#\$\&\'\`$am_lf\ \	]]*)
+  *[[\\\"\#\$\&\'\`$am_lf\ \	:\;\|\<\>\(\)]]*)
+    AC_MSG_RESULT([no])
     AC_MSG_ERROR([unsafe srcdir value: '$srcdir']);;
 esac
 
@@ -2237,49 +2711,40 @@ esac
 # symlink; some systems play weird games with the mod time of symlinks
 # (eg FreeBSD returns the mod time of the symlink's containing
 # directory).
-if (
-   am_has_slept=no
-   for am_try in 1 2; do
-     echo "timestamp, slept: $am_has_slept" > conftest.file
-     set X `ls -Lt "$srcdir/configure" conftest.file 2> /dev/null`
-     if test "$[*]" = "X"; then
-	# -L didn't work.
-	set X `ls -t "$srcdir/configure" conftest.file`
-     fi
-     if test "$[*]" != "X $srcdir/configure conftest.file" \
-	&& test "$[*]" != "X conftest.file $srcdir/configure"; then
+am_build_env_is_sane=no
+am_has_slept=no
+rm -f conftest.file
+for am_try in 1 2; do
+  echo "timestamp, slept: $am_has_slept" > conftest.file
+  if (
+    set X `ls -Lt "$srcdir/configure" conftest.file 2> /dev/null`
+    if test "$[]*" = "X"; then
+      # -L didn't work.
+      set X `ls -t "$srcdir/configure" conftest.file`
+    fi
+    test "$[]2" = conftest.file
+  ); then
+    am_build_env_is_sane=yes
+    break
+  fi
+  # Just in case.
+  sleep "$am_cv_filesystem_timestamp_resolution"
+  am_has_slept=yes
+done
 
-	# If neither matched, then we have a broken ls.  This can happen
-	# if, for instance, CONFIG_SHELL is bash and it inherits a
-	# broken ls alias from the environment.  This has actually
-	# happened.  Such a system could not be considered "sane".
-	AC_MSG_ERROR([ls -t appears to fail.  Make sure there is not a broken
-  alias in your environment])
-     fi
-     if test "$[2]" = conftest.file || test $am_try -eq 2; then
-       break
-     fi
-     # Just in case.
-     sleep 1
-     am_has_slept=yes
-   done
-   test "$[2]" = conftest.file
-   )
-then
-   # Ok.
-   :
-else
-   AC_MSG_ERROR([newly created file is older than distributed files!
+AC_MSG_RESULT([$am_build_env_is_sane])
+if test "$am_build_env_is_sane" = no; then
+  AC_MSG_ERROR([newly created file is older than distributed files!
 Check your system clock])
 fi
-AC_MSG_RESULT([yes])
+
 # If we didn't sleep, we still need to ensure time stamps of config.status and
 # generated files are strictly newer.
 am_sleep_pid=
-if grep 'slept: no' conftest.file >/dev/null 2>&1; then
-  ( sleep 1 ) &
+AS_IF([grep 'slept: no' conftest.file >/dev/null 2>&1], [dnl
+  ( sleep "$am_cv_filesystem_timestamp_resolution" ) &
   am_sleep_pid=$!
-fi
+])
 AC_CONFIG_COMMANDS_PRE(
   [AC_MSG_CHECKING([that generated files are newer than configure])
    if test -n "$am_sleep_pid"; then
@@ -2290,18 +2755,18 @@ AC_CONFIG_COMMANDS_PRE(
 rm -f conftest.file
 ])
 
-# Copyright (C) 2009-2013 Free Software Foundation, Inc.
+# Copyright (C) 2009-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
 # with or without modifications, as long as this notice is preserved.
 
-# AM_SILENT_RULES([DEFAULT])
-# --------------------------
-# Enable less verbose build rules; with the default set to DEFAULT
-# ("yes" being less verbose, "no" or empty being verbose).
-AC_DEFUN([AM_SILENT_RULES],
-[AC_ARG_ENABLE([silent-rules], [dnl
+# _AM_SILENT_RULES
+# ----------------
+# Enable less verbose build rules support.
+AC_DEFUN([_AM_SILENT_RULES],
+[AM_DEFAULT_VERBOSITY=1
+AC_ARG_ENABLE([silent-rules], [dnl
 AS_HELP_STRING(
   [--enable-silent-rules],
   [less verbose build output (undo: "make V=1")])
@@ -2309,11 +2774,6 @@ AS_HELP_STRING(
   [--disable-silent-rules],
   [verbose build output (undo: "make V=0")])dnl
 ])
-case $enable_silent_rules in @%:@ (((
-  yes) AM_DEFAULT_VERBOSITY=0;;
-   no) AM_DEFAULT_VERBOSITY=1;;
-    *) AM_DEFAULT_VERBOSITY=m4_if([$1], [yes], [0], [1]);;
-esac
 dnl
 dnl A few 'make' implementations (e.g., NonStop OS and NextStep)
 dnl do not support nested variable expansions.
@@ -2332,14 +2792,6 @@ am__doit:
 else
   am_cv_make_support_nested_variables=no
 fi])
-if test $am_cv_make_support_nested_variables = yes; then
-  dnl Using '$V' instead of '$(V)' breaks IRIX make.
-  AM_V='$(V)'
-  AM_DEFAULT_V='$(AM_DEFAULT_VERBOSITY)'
-else
-  AM_V=$AM_DEFAULT_VERBOSITY
-  AM_DEFAULT_V=$AM_DEFAULT_VERBOSITY
-fi
 AC_SUBST([AM_V])dnl
 AM_SUBST_NOTMAKE([AM_V])dnl
 AC_SUBST([AM_DEFAULT_V])dnl
@@ -2348,9 +2800,37 @@ AC_SUBST([AM_DEFAULT_VERBOSITY])dnl
 AM_BACKSLASH='\'
 AC_SUBST([AM_BACKSLASH])dnl
 _AM_SUBST_NOTMAKE([AM_BACKSLASH])dnl
+dnl Delay evaluation of AM_DEFAULT_VERBOSITY to the end to allow multiple calls
+dnl to AM_SILENT_RULES to change the default value.
+AC_CONFIG_COMMANDS_PRE([dnl
+case $enable_silent_rules in @%:@ (((
+  yes) AM_DEFAULT_VERBOSITY=0;;
+   no) AM_DEFAULT_VERBOSITY=1;;
+esac
+if test $am_cv_make_support_nested_variables = yes; then
+  dnl Using '$V' instead of '$(V)' breaks IRIX make.
+  AM_V='$(V)'
+  AM_DEFAULT_V='$(AM_DEFAULT_VERBOSITY)'
+else
+  AM_V=$AM_DEFAULT_VERBOSITY
+  AM_DEFAULT_V=$AM_DEFAULT_VERBOSITY
+fi
+])dnl
 ])
 
-# Copyright (C) 2001-2013 Free Software Foundation, Inc.
+# AM_SILENT_RULES([DEFAULT])
+# --------------------------
+# Set the default verbosity level to DEFAULT ("yes" being less verbose, "no" or
+# empty being verbose).
+AC_DEFUN([AM_SILENT_RULES],
+[AC_REQUIRE([_AM_SILENT_RULES])
+AM_DEFAULT_VERBOSITY=m4_if([$1], [yes], [0], [1])m4_newline
+dnl We intentionally force a newline after the assignment, since a) nothing
+dnl good can come of more text following, and b) that was the behavior
+dnl before 1.17. See https://bugs.gnu.org/72267.
+])
+
+# Copyright (C) 2001-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2378,7 +2858,7 @@ fi
 INSTALL_STRIP_PROGRAM="\$(install_sh) -c -s"
 AC_SUBST([INSTALL_STRIP_PROGRAM])])
 
-# Copyright (C) 2006-2013 Free Software Foundation, Inc.
+# Copyright (C) 2006-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2397,7 +2877,7 @@ AC_DEFUN([AM_SUBST_NOTMAKE], [_AM_SUBST_NOTMAKE($@)])
 
 # Check how to create a tarball.                            -*- Autoconf -*-
 
-# Copyright (C) 2004-2013 Free Software Foundation, Inc.
+# Copyright (C) 2004-2026 Free Software Foundation, Inc.
 #
 # This file is free software; the Free Software Foundation
 # gives unlimited permission to copy and/or distribute it,
@@ -2413,14 +2893,19 @@ AC_DEFUN([AM_SUBST_NOTMAKE], [_AM_SUBST_NOTMAKE($@)])
 # $tardir.
 #     tardir=directory && $(am__tar) > result.tar
 #
-# Substitute a variable $(am__untar) that extract such
+# Substitute a variable $(am__untar) that extracts such
 # a tarball read from stdin.
 #     $(am__untar) < result.tar
 #
 AC_DEFUN([_AM_PROG_TAR],
-[# Always define AMTAR for backward compatibility.  Yes, it's still used
-# in the wild :-(  We should find a proper way to deprecate it ...
+[# Always define AMTAR for backward compatibility.  It's still used
+# in the wild, let's not break things.
 AC_SUBST([AMTAR], ['$${TAR-tar}'])
+
+# The dist rules treat anything $(am__tar) writes to standard error as
+# a failure (automake bug#19614).  Set this to "yes" for archivers that
+# write there when all is well; cpio reports a block count.
+am__tar_ignore_stderr=no
 
 # We'll loop over all known methods to create a tar archive until one works.
 _am_tools='gnutar m4_if([$1], [ustar], [plaintar]) pax cpio none'
@@ -2443,15 +2928,19 @@ m4_if([$1], [v7],
       am_uid=`id -u || echo unknown`
       am_gid=`id -g || echo unknown`
       AC_MSG_CHECKING([whether UID '$am_uid' is supported by ustar format])
-      if test $am_uid -le $am_max_uid; then
-         AC_MSG_RESULT([yes])
+      if test x$am_uid = xunknown; then
+        AC_MSG_WARN([ancient id detected; assuming current UID is ok, but dist-ustar might not work])
+      elif test $am_uid -le $am_max_uid; then
+        AC_MSG_RESULT([yes])
       else
-         AC_MSG_RESULT([no])
-         _am_tools=none
+        AC_MSG_RESULT([no])
+        _am_tools=none
       fi
       AC_MSG_CHECKING([whether GID '$am_gid' is supported by ustar format])
-      if test $am_gid -le $am_max_gid; then
-         AC_MSG_RESULT([yes])
+      if test x$gm_gid = xunknown; then
+        AC_MSG_WARN([ancient id detected; assuming current GID is ok, but dist-ustar might not work])
+      elif test $am_gid -le $am_max_gid; then
+        AC_MSG_RESULT([yes])
       else
         AC_MSG_RESULT([no])
         _am_tools=none
@@ -2469,10 +2958,13 @@ m4_if([$1], [v7],
   _am_tools=${am_cv_prog_tar_$1-$_am_tools}
 
   for _am_tool in $_am_tools; do
+    am__tar_ignore_stderr=no
     case $_am_tool in
     gnutar)
       for _am_tar in tar gnutar gtar; do
-        AM_RUN_LOG([$_am_tar --version]) && break
+        if AM_RUN_LOG([$_am_tar --version]); then
+          ($_am_tar --version) 2>&1 | grep -i busybox >/dev/null || break
+        fi
       done
       am__tar="$_am_tar --format=m4_if([$1], [pax], [posix], [$1]) -chf - "'"$$tardir"'
       am__tar_="$_am_tar --format=m4_if([$1], [pax], [posix], [$1]) -chf - "'"$tardir"'
@@ -2480,8 +2972,11 @@ m4_if([$1], [v7],
       ;;
     plaintar)
       # Must skip GNU tar: if it does not support --format= it doesn't create
-      # ustar tarball either.
-      (tar --version) >/dev/null 2>&1 && continue
+      # ustar tarball either.  The same goes for bsdtar, whose default format
+      # is not ustar.  BusyBox tar, which lacks --format=, is fine here.
+      if (tar --version) >/dev/null 2>&1; then
+        (tar --version) 2>&1 | grep -i busybox >/dev/null || continue
+      fi
       am__tar='tar chf - "$$tardir"'
       am__tar_='tar chf - "$tardir"'
       am__untar='tar xf -'
@@ -2495,6 +2990,7 @@ m4_if([$1], [v7],
       am__tar='find "$$tardir" -print | cpio -o -H $1 -L'
       am__tar_='find "$tardir" -print | cpio -o -H $1 -L'
       am__untar='cpio -i -H $1 -d'
+      am__tar_ignore_stderr=yes
       ;;
     none)
       am__tar=false
@@ -2526,5 +3022,26 @@ m4_if([$1], [v7],
 
 AC_SUBST([am__tar])
 AC_SUBST([am__untar])
+AC_SUBST([am__tar_ignore_stderr])
 ]) # _AM_PROG_TAR
+
+# Copyright (C) 2022-2026 Free Software Foundation, Inc.
+#
+# This file is free software; the Free Software Foundation
+# gives unlimited permission to copy and/or distribute it,
+# with or without modifications, as long as this notice is preserved.
+
+# _AM_PROG_XARGS_N
+# ----------------
+# Check whether 'xargs -n' works.  It should work everywhere, so the fallback
+# is not optimized at all as we never expect to use it.
+AC_DEFUN([_AM_PROG_XARGS_N],
+[AC_CACHE_CHECK([xargs -n works], am_cv_xargs_n_works, [dnl
+AS_IF([test "`echo 1 2 3 | xargs -n2 echo`" = "1 2
+3"], [am_cv_xargs_n_works=yes], [am_cv_xargs_n_works=no])])
+AS_IF([test "$am_cv_xargs_n_works" = yes], [am__xargs_n='xargs -n'], [dnl
+  am__xargs_n='$(SHELL) -c '\''shift; tr " " "\\012" | while read am__xargs_n_arg; do test -z "$$am__xargs_n_arg" || "$$@" "$$am__xargs_n_arg"; done'\'' am__xargs_n'
+])dnl
+AC_SUBST(am__xargs_n)
+])
 

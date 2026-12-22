@@ -1,0 +1,11 @@
+Fortran: add AC_FC_RECL_UNIT
+
+Determine the units of the RECL= specifier in OPEN statements.
+
+* lib/autoconf/fortran.m4 (AC_FC_RECL_UNIT): New macro.
+* doc/autoconf.texi: Document it.
+* tests/fortran.at: Test it.
+
+Starlink topic ac-recl-unit (generic).
+Original authors: Norman Gray.
+Starlink autoconf fork commits: 49b81ceb.

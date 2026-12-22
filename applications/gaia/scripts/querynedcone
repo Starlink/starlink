@@ -76,43 +76,42 @@ if { [info exists ::env(http_proxy)] } {
 ::http::config -proxyhost $proxy
 ::http::config -proxyport $port
 
-#  Proc to do the query. Needed as can be recursive if redirected.
-proc get {query} {
-
-   #  Download the response.
-   if { [catch {set response [::http::geturl $query -strict 0] } msg] } {
-
-      #  Failed.
-      puts stderr "$msg"
-      exit 1
+#  Fetch a URL and return the body of the response as raw bytes. A
+#  non-empty query is sent by POST. Redirects are followed, and an HTTP
+#  error status or a redirect loop raises an error.
+proc fetch {url {query {}} {redirects 0}} {
+   set options [list -strict 0 -binary 1]
+   if { $query != {} } {
+      lappend options -query $query
    }
-
-   #  Check for a moved response and handle the re-direct.
-   if { [::http::ncode $response] == 302 || [::http::ncode $response] == 303 } {
-      array set meta [eval set $response\(meta\)]
-      set location $meta(Location)
-
-      if { [string first "http://" $location] == -1 } {
-
-         #  Need to rebuild the query (usual case).
-         array set parts [::uri::split $query]
-         if { $parts(port) != {} } {
-            set newquery "$parts(scheme)://$parts(host):$parts(port)${location}"
-         } else {
-            set newquery "$parts(scheme)://$parts(host)${location}"
-         }
-      } else {
-
-         #  Funny location is already a URL, probably broken, but try it
-         #  anyway.
-         set newquery $location
+   set token [::http::geturl $url {*}$options]
+   set code [::http::ncode $token]
+   set status [::http::code $token]
+   set body [::http::data $token]
+   set location {}
+   foreach {key value} [::http::meta $token] {
+      if { [string tolower $key] eq "location" } {
+         set location $value
       }
-      get $newquery
-      return
    }
+   ::http::cleanup $token
 
-   #  Get content which we return as the result.
-   return [::http::data $response]
+   if { $code in {301 302 303 307 308} && $location != {} } {
+      if { $redirects >= 10 } {
+         error "Too many redirects from $url"
+      }
+      if { $code == 303 } {
+         set query {}
+      }
+      return [fetch [::uri::resolve $url $location] $query [incr redirects]]
+   }
+   if { $code eq {} || $code < 200 || $code > 299 } {
+      if { $status eq {} } {
+         set status "No HTTP response"
+      }
+      error "$status from $url"
+   }
+   return $body
 }
 
 #  Make sure RA and Dec are in degrees.
@@ -125,8 +124,12 @@ set radius [expr $radius/60.0]
 #  Construct the query.
 set query ${BASEURL}&RA=${ra}&DEC=${dec}&SR=${radius}
 
-#  Get the response
-set result [get $query]
+#  Get the response and decode it as UTF-8 text.
+if { [catch {fetch $query} result] } {
+   puts stderr $result
+   exit 1
+}
+set result [encoding convertfrom utf-8 $result]
 
 #  Add a header for a standard TAB table.
 puts {

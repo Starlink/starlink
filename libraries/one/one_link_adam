@@ -54,7 +54,7 @@
 
 #-
 
-      echo -lone `psx_link_adam` `ems_link_adam` `cnf_link_adam` `starutil_link` \
+      echo -lone \
            | awk 'BEGIN{RS=" ";FS="\n"}
                   {f[i++]=$1}
                   END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'

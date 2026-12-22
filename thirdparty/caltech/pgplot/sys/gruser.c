@@ -25,10 +25,7 @@
 
 char *getlogin();
 
-void GRUSER(string, length, maxlen)
-     char *string;
-     int *length;
-     int maxlen;
+void GRUSER( char *string, int *length, int maxlen )
 {
   int i;
 /*

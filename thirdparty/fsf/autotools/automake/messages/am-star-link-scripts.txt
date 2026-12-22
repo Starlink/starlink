@@ -1,0 +1,9 @@
+[starlink] Accept `X_link` scripts in LDADD
+
+Allow `X_link` and `X_link_adam` (optionally prefixed by $(srcdir)/)
+in LDADD and LIBADD.  These Starlink scripts print the -l options a
+library needs; they are not added to _DEPENDENCIES.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 1faa87c98.

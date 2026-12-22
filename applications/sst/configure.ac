@@ -21,12 +21,10 @@ STAR_DEFAULTS(per-package-dirs)
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
 LT_INIT
 AC_PROG_LN_S
 
 dnl    Check if sys/wait.h exists and is POSIX compatible
-AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_FUNCS(memcpy)
 

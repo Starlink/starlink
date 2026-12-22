@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT(tclx, 8.4.1, starlink@jiscmail.ac.uk)
+AC_INIT(tclx, 8.6.3, starlink@jiscmail.ac.uk)
 
 dnl    Require autoconf-2.50 at least
 AC_PREREQ(2.50)
@@ -44,9 +44,17 @@ for ac_arg in $ac_configure_args; do
    esac
 done
 export star_extra_items
+
+dnl    TEA uses Tcl's exec_prefix unless --exec-prefix is given, so pass
+dnl    one explicitly to keep the installation under $prefix.
+star_exec_prefix=$exec_prefix
+if test "$star_exec_prefix" = "NONE"; then
+   star_exec_prefix=$prefix
+fi
 (
    cd tclx; \
    cmd="./configure --prefix=$prefix \
+                    --exec-prefix=$star_exec_prefix \
                     --srcdir=. \
                     $star_extra_items \
                     --cache-file=../config.cache \

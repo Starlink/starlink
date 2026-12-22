@@ -64,10 +64,8 @@
 
 #-
 
-#  Echo the NDG library reference, followed by the list of options for
-#  packages on which the NDG library depends.  Pass the result through an
-#  awk script to remove duplicate library references.
-echo -lndg_adam -lndg `grp_link_adam` `ndf_link_adam` `atl_link_adam` `one_link_adam` \
-| awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+#  Echo only the ADAM NDG library reference. NDG_ADAM's own link
+#  dependencies are carried in the shared library metadata via LIBADD.
+echo -lndg_adam -lndg
 
 #  End of script.

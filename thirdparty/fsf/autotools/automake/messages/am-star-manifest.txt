@@ -1,0 +1,12 @@
+[starlink] Record installed files in component manifests
+
+When STAR_MANIFEST_DIR is set, make 'install' run 'install-manifest',
+which records every installed file in an XML manifest for the
+component.  Each install rule echoes MANIFEST: lines when $(MANIFEST)
+is true.  Components with STAR_SPECIAL_INSTALL_COMMAND are installed
+into a staging directory first.  Components suppressed by
+STAR_SUPPRESS_BUILD_IF get a placeholder manifest.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 1b2d50b98 bbf5151f9 b27a0eb44.

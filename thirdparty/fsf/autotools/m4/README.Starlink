@@ -1,7 +1,7 @@
+This is GNU m4 1.4.21, without any patches.
 
-This is an unpatched version of GNU m4 (previously it was patched, mainly with
-the files now found in this directory).
-
-To import a new release, add the new source to the vendor branch of the m4/
-repository and merge to master.
-
+The "m4" directory is a submodule holding the Starlink m4 repository. Its
+"vendor" branch has one commit for each GNU release, the unpacked release
+tarball, tagged with the release version, and "master" merges each vendor
+tag. To import a new release, add the release tarball to the vendor
+branch, tag it, and merge the tag into master.

@@ -2,9 +2,10 @@
 
 dist_bin_SCRIPTS = alink ilink dtask_link_adam dtask_libtool
 
-lib_LTLIBRARIES = libdtask_adam.la
+# The DTASK routines go into libdtask_adam, which ../Makefile.am links.
+noinst_LTLIBRARIES = libdtask_convenience.la
 
-libdtask_adam_la_SOURCES = \
+libdtask_convenience_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(F_ROUTINES) \
@@ -59,20 +60,21 @@ install-exec-local: dtask_main.f
 # two phases.  Script dtask_link_adam calls (uninstalled)
 # ../subpar/subpar_link adam internally, so we have to add that to
 # the PATH.
+# The values substituted below include compiler and linker flags, which
+# may contain commas (as in -Wl,...), so | is used as the sed delimiter.
 edit = sed \
-    -e 's,@staretcdir\@,$(staretcdir),g' \
-    -e 's,@bindir\@,$(bindir),g' \
-    -e 's,@libdir\@,$(libdir),g' \
-    -e 's,@includedir\@,$(includedir),g' \
-    -e 's,@CC\@,$(CC),g' \
-    -e 's,@CFLAGS\@,$(CFLAGS),g' \
-    -e 's,@FC\@,$(FC),g' \
-    -e 's,@FCFLAGS\@,@FCFLAGS@,g' \
-    -e 's,@STAR_FCFLAGS\@,@STAR_FCFLAGS@,g' \
-    -e 's,@STAR_CPPFLAGS\@,@STAR_CPPFLAGS@,g' \
-    -e 's,@STAR_LDFLAGS\@,@STAR_LDFLAGS@,g' \
-    -e 's,@FCLIBS\@,$(FCLIBS),g' \
-    -e 's,@FCFLAGS\@,@FCFLAGS@,g' \
+    -e 's|@staretcdir\@|$(staretcdir)|g' \
+    -e 's|@bindir\@|$(bindir)|g' \
+    -e 's|@libdir\@|$(libdir)|g' \
+    -e 's|@includedir\@|$(includedir)|g' \
+    -e 's|@CC\@|$(CC)|g' \
+    -e 's|@CFLAGS\@|$(CFLAGS)|g' \
+    -e 's|@FC\@|$(FC)|g' \
+    -e 's|@FCFLAGS\@|@FCFLAGS@|g' \
+    -e 's|@STAR_FCFLAGS\@|@STAR_FCFLAGS@|g' \
+    -e 's|@STAR_CPPFLAGS\@|@STAR_CPPFLAGS@|g' \
+    -e 's|@STAR_LDFLAGS\@|@STAR_LDFLAGS@|g' \
+    -e 's|@FCLIBS\@|$(FCLIBS)|g' \
     -e "s!@DTASK_LINK_ADAM\@!`PATH=../subpar:$$PATH ./dtask_link_adam`!g" \
     -e 's,@PACKAGE_NAME\@,$(PACKAGE_NAME),g' \
     -e 's,@PACKAGE_VERSION\@,$(PACKAGE_VERSION),g' \

@@ -55,7 +55,7 @@
 *          name (i.e. after the type code).
 *
 *          The value of CGEN_TYPE will be set to the C type, that is
-*          double, float, int, short int, unsigned short int, char,
+*          double, float, int, short int, unsigned short int, signed char,
 *          unsigned char, and int64_t as appropriate.
 *
 *          The value of CGEN_BAD will be set to one of the PRM constants

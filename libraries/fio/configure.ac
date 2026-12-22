@@ -19,7 +19,8 @@ STAR_DEFAULTS
 #   Checks for programs
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+STAR_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 
 AC_CHECK_HEADERS(errno.h)
@@ -83,7 +84,7 @@ STAR_MESSGEN(fio_err.msg)
 #   included by anything.  However we might as well include this
 #   stanza here, to support that in future, but also to keep down
 #   the length of generated command lines.
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 
 AC_CONFIG_FILES(Makefile component.xml)

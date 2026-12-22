@@ -80,3 +80,6 @@ EXTRA_DIST = $(PRIVATE_INCLUDES) $(mydata_DATA)
 CLEANFILES = $(MISC_BUILT_FILES) $(IFC_FILES) $(MISC_BUILT_FILES) \
              $(IFL_FILES)
 
+
+clean-local:
+	rm -rf tsp_test.dir

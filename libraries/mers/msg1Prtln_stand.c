@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msg1Prtln(const char * text, int * status);
+*     msg1PrtlnStand(const char * text, int * status);
 
 *  Description:
 *     Clear all the message tokens at the current context level.
@@ -71,7 +71,7 @@
 #include <stdio.h>
 #include <errno.h>
 
-void msg1Prtln( const char * text, int * status ) {
+void msg1PrtlnStand( const char * text, int * status ) {
   int err;                /* return value from printf */
   size_t len = 0;         /* Length of input text */
 

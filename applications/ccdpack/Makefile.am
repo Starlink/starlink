@@ -19,6 +19,7 @@ libgrf_ccdpack_la_SOURCES = grf_ccdpack.c grf.h
 
 ccdwish_SOURCES = ccdwish.c
 ccdwish_CFLAGS = $(X_CFLAGS)
+ccdwish_LDFLAGS = @CCDWISH_RPATH@
 
 STARTCL_OBJ = $(STARLINK)/lib/tkGwm.o $(STARLINK)/lib/tkGwmCanv.o \
               $(STARLINK)/lib/tkGwmPrint.o $(STARLINK)/lib/tclAdam.o

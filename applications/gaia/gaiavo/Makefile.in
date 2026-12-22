@@ -116,6 +116,9 @@ CFLAGS_DEFAULT	= @CFLAGS_DEFAULT@
 CLEANFILES	= @CLEANFILES@ $(TEST_APPS) *.o tests/*.o
 EXEEXT		= @EXEEXT@
 LDFLAGS_DEFAULT	= @LDFLAGS_DEFAULT@
+
+# The link flags given to configure, used when linking the programs.
+LDFLAGS		= @LDFLAGS@
 MAKE_LIB	= @MAKE_LIB@ $(MERGE_OBJECTS)
 MAKE_SHARED_LIB	= @MAKE_SHARED_LIB@
 MAKE_STATIC_LIB	= @MAKE_STATIC_LIB@
@@ -182,7 +185,7 @@ CPPFLAGS	= @CPPFLAGS@
 LIBS		= @PKG_LIBS@ @LIBS@
 AR		= @AR@
 CFLAGS		= @CFLAGS@
-CXXFLAGS        = @CXXFLAGS@
+CXXFLAGS        = @CXXFLAGS@ -std=gnu++14
 COMPILE		= $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CXXCOMPILE	= $(CXX) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) $(CXXFLAGS)
 
@@ -205,6 +208,9 @@ LTLINK       = $(LIBTOOL) --mode=link --tag=CXX $(CXX) $(CFLAGS) $(CXXFLAGS)
 #========================================================================
 
 all: binaries libraries doc tclIndex
+
+# There are no tests, but the Starlink build runs make check here.
+check:
 
 #========================================================================
 # The binaries target builds executable programs, Windows .dll's, unix
@@ -457,7 +463,7 @@ uninstall-binaries:
 	  rm -f $(DESTDIR)$(bindir)/gaia/$$p; \
 	done
 
-.PHONY: all binaries clean depend distclean doc install libraries test
+.PHONY: all binaries check clean depend distclean doc install libraries test
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

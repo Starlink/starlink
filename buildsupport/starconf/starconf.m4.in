@@ -44,7 +44,7 @@ AC_DEFUN([STAR_DEFAULTS],
 [##
 ## Options must be parsed at autoconf time.
 m4_ifval([$1],
-         [AC_FOREACH([Option], [$1],
+         [m4_foreach_w([Option], [$1],
                      [m4_case(Option,
                               [per-package-dirs], [_star_per_package_dirs=:],
                               [docs-only], [_star_docs_only=:],
@@ -189,6 +189,15 @@ else
     STAR_FFLAGS=
     STAR_LDFLAGS=
 fi
+# The macOS linker gives each library or program its own copy of a
+# Fortran COMMON block, even one that a library it links against already
+# defines, so the code on either side would see different data.  Make it
+# use the definition in the library instead.
+case `uname -s` in
+    Darwin)
+        STAR_LDFLAGS="$STAR_LDFLAGS -Wl,-commons,use_dylibs"
+        ;;
+esac
 AC_SUBST(STAR_CPPFLAGS)
 AC_SUBST(STAR_FCFLAGS)
 AC_SUBST(STAR_FFLAGS)
@@ -346,13 +355,13 @@ if test "$use_fortran" = "1"; then
       DOUBLE PRECISION DIN
       END
    ])])
-   if $FC -c $FCFLAGS -fallow-argument-mismatch -o conftest conftest.f 2>&5
+   if $FC -c $FCFLAGS -fallow-argument-mismatch -o conftest conftest.$ac_ext 2>&5
    then
       STAR_FCFLAGS="$STAR_FCFLAGS -fallow-argument-mismatch"
       STAR_FFLAGS="$STAR_FFLAGS -fallow-argument-mismatch"
    fi
    AC_LANG_POP([Fortran])
-   rm -f conftest.f
+   rm -f conftest.$ac_ext
 fi
 
 ])# STAR_DEFAULTS
@@ -533,7 +542,7 @@ void func_two_() { return; }
         # used do only the single-underscore mangling.
         for opt in "" "-fno-second-underscore"
         do
-            if $FC $FCFLAGS $opt -o conftest conftest.f c-conftest.$ac_objext 2>&5
+            if $FC $FCFLAGS $opt -o conftest conftest.$ac_ext c-conftest.$ac_objext 2>&5
             then
                 star_cv_cnf_compatible_symbols=$opt
                 break
@@ -607,7 +616,7 @@ float fred_() {
       END
 ])])
            star_cv_cnf_f2c_compatible=yes
-           $FC $FCFLAGS $opt -o conftest conftest.f c-conftest.$ac_objext 2>&5
+           $FC $FCFLAGS $opt -o conftest conftest.$ac_ext c-conftest.$ac_objext 2>&5
            if test -r conftest
            then
               star_cv_cnf_f2c_compatible=`eval ./conftest | sed 's/\ //g'` > /dev/null
@@ -716,12 +725,12 @@ AC_DEFUN([STAR_PRM_COMPATIBLE_SYMBOLS],
       PARAMETER ( VAL__BADUB = 255 )
       END
 ])])
-                 if $FC -c $FCFLAGS -fno-range-check -o conftest conftest.f 2>&5
+                 if $FC -c $FCFLAGS -fno-range-check -o conftest conftest.$ac_ext 2>&5
                  then
                     star_cv_prm_compatible_symbols="-fno-range-check"
                  fi
                  AC_LANG_POP([Fortran])
-                 rm -f conftest.f
+                 rm -f conftest.$ac_ext
               fi
            else
               star_cv_prm_compatible_symbols=""
@@ -830,7 +839,7 @@ C  checks passing 4 byte character string lengths on 64bit compiler.
       end
 ])])
               star_cv_cnf_trail_type=int
-              $FC $FCFLAGS $opt -o conftest conftest.f 2>&5
+              $FC $FCFLAGS $opt -o conftest conftest.$ac_ext 2>&5
               if test -r conftest
               then
                  star_cv_cnf_trail_type=`eval ./conftest | sed 's/\ //g'` > /dev/null
@@ -1102,7 +1111,7 @@ AC_DEFUN([STAR_LATEX_DOCUMENTATION],
         ],
        [dnl second arg empty -- use defaults
         if $_star_build_docs; then
-            AC_FOREACH([DocCode], [$1],
+            m4_foreach_w([DocCode], [$1],
                [m4_if(m4_bregexp(DocCode,[/]), -1,
                       [STAR@&t@_LATEX_DOCUMENTATION="$STAR@&t@_LATEX_DOCUMENTATION DocCode.tex DocCode.pdf DocCode.htx_tar"
 ],
@@ -1206,7 +1215,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
                 VERSINT=[`echo "[Ss[z0<a]x]sa $JADEVERS 0 0 0 lax Ls100* Ls+100* Ls+p" | dc`]
                 if test $VERSINT -ge 10302; then
                   AC_MSG_RESULT([ok])
-                  AC_FOREACH([DocCode], [$1],
+                  m4_foreach_w([DocCode], [$1],
                    [m4_if(m4_bregexp(DocCode,[/]), -1,
                           [STAR@&t@_XML_DOCUMENTATION="$STAR@&t@_XML_DOCUMENTATION DocCode.texml_tar DocCode.htx_tar DocCode.ps DocCode.pdf"
 ],
@@ -1310,7 +1319,7 @@ AC_DEFUN([STAR_XML_DOCUMENTATION],
 # revisit this.  Again.
 AC_DEFUN([STAR_CHECK_PROGS],
          [eval default_bindir=`echo $bindir | sed 's,\${exec_prefix},$ac_default_prefix,'`
-          AC_FOREACH([ProgramName], [$1],
+          m4_foreach_w([ProgramName], [$1],
                      [m4_define([star_prog],
                                 _STAR_UPCASE(m4_bpatsubst(ProgramName,
                                                           [[^0-9a-zA-Z_]],
@@ -1611,8 +1620,8 @@ $_star_docs_only && AC_MSG_ERROR([STAR_[]PLATFORM_SOURCES in docs-only dir])
 AC_REQUIRE([AC_CANONICAL_BUILD])dnl
 m4_ifval([$1], [], [AC_FATAL([$0: no target-file-list given])])dnl
 m4_ifval([$2], [], [AC_FATAL([$0: no platform-list given])])dnl
-AC_FOREACH([TargetFile], [$1],
-  [AC_FOREACH([Ext], [$2],
+m4_foreach_w([TargetFile], [$1],
+  [m4_foreach_w([Ext], [$2],
     [m4_if(Ext, [NONE], , [AC_LIBSOURCE(TargetFile[]Ext)])])])dnl
 AC_MSG_CHECKING([platform-specific source for file(s) $1])
 _star_tmp=
@@ -1855,6 +1864,189 @@ if test "$ac_cv_sys_largefile_source" != "no"; then
    STAR_LARGEFILE_CFLAGS="-D_LARGEFILE_SOURCE=$ac_cv_sys_largefile_source $STAR_LARGEFILE_CFLAGS"
 fi
 ])# STAR_LARGEFILE_SUPPORT
+
+
+# STAR_PROG_FPP
+# -------------
+#
+# Find a command that runs only the C preprocessor over a Fortran
+# source file, for Makefile.am rules that generate Fortran files (such
+# as include files) from .F files.  Compiling .F sources does not need
+# this macro: automake compiles them with $(FC) directly, given
+# AC_FC_PP_SRCEXT([F]).
+#
+# The user may set FPP.  Otherwise "$FC -E" is used, which suits the
+# supported compilers (gfortran and flang).  The command must
+# preprocess without compiling, and must accept -D and -I and
+# substitute macros in Fortran code lines.  If $FC cannot compile its
+# output (for example, because of "#" line markers), -P is added to
+# FPPFLAGS.
+#
+# Substitutes FPP and FPPFLAGS; FPP_OUTPUT, the redirection (if any)
+# that sends the preprocessed output to $@ in a make rule; and
+# FPP_MAKE_FLAGS, the preprocessor flags used by automake's compile
+# rules.
+AC_DEFUN([STAR_PROG_FPP],
+[AC_REQUIRE([AC_PROG_FC])dnl
+AC_ARG_VAR([FPP], [Fortran preprocessor command])dnl
+AC_ARG_VAR([FPPFLAGS], [Fortran preprocessor flags])dnl
+AC_LANG_PUSH([Fortran])dnl
+# AC_FC_SRCEXT and AC_FC_PP_SRCEXT change the extension used by the
+# Fortran tests; these tests compile preprocessor output, which is .f.
+star_fpp_save_ac_ext=$ac_ext
+star_fpp_save_fcflags_srcext=$ac_fcflags_srcext
+ac_ext=f
+ac_fcflags_srcext=
+AC_CACHE_CHECK([how to preprocess Fortran files], [star_cv_prog_fpp],
+[star_cv_prog_fpp=
+if test -n "$FPP"; then
+    _STAR_TEST_FPP([$FPP])
+    if test -z "$star_cv_prog_fpp"; then
+        AC_MSG_WARN([user-specified \$FPP ($FPP) does not work])
+    fi
+fi
+if test -z "$star_cv_prog_fpp"; then
+    _STAR_TEST_FPP([$FC -E])
+fi
+if test -z "$star_cv_prog_fpp"; then
+    AC_MSG_ERROR([cannot find a working Fortran preprocessor])
+fi])
+AC_CACHE_CHECK([how to redirect $star_cv_prog_fpp output],
+    [star_cv_fpp_out],
+    [star_cv_fpp_out=$star_fpp_out])
+FPP=$star_cv_prog_fpp
+
+AC_CACHE_CHECK([whether $FPP accepts -D and -I and substitutes macros],
+    [star_cv_prog_fpp_features],
+[star_cv_prog_fpp_features=no
+rm -rf conftest*
+mkdir conftest.dir
+echo '      REAL XXXX' >conftest.dir/conftest.inc
+cat >conftest.F <<\_ACEOF
+#include "conftest.inc"
+#ifndef OK
+      syntax error
+#endif
+      NM = 1.0
+_ACEOF
+if test -n "$star_cv_fpp_out"; then
+    star_fpp_cmd='$FPP $FPPFLAGS -DOK -DNM=XXXX -Iconftest.dir conftest.F >conftest.out'
+    star_fpp_result=conftest.out
+else
+    star_fpp_cmd='$FPP $FPPFLAGS -DOK -DNM=XXXX -Iconftest.dir conftest.F'
+    star_fpp_result=conftest.f
+fi
+if AC_TRY_EVAL([star_fpp_cmd]) \
+   && grep '^ *REAL  *XXXX' $star_fpp_result >/dev/null 2>&1 \
+   && grep '^ *XXXX *= *1\.0' $star_fpp_result >/dev/null 2>&1 \
+   && ! grep 'syntax error' $star_fpp_result >/dev/null 2>&1; then
+    star_cv_prog_fpp_features=yes
+fi
+rm -rf conftest*])
+if test "$star_cv_prog_fpp_features" != yes; then
+    AC_MSG_ERROR([$FPP does not accept -D and -I, or does not substitute macros in Fortran code])
+fi
+
+AC_CACHE_CHECK([whether $FPP needs the -P option], [star_cv_prog_fpp_p],
+[star_cv_prog_fpp_p=unknown
+rm -rf conftest*
+_STAR_FPP_TEST_SOURCE([conftest.fppsrc])
+# On a case-insensitive filesystem conftest.F and conftest.f are the
+# same file, so the source is copied in afresh for each attempt, and
+# output sent to stdout goes through a temporary file.
+if test -n "$star_cv_fpp_out"; then
+    star_fpp_cmd='$FPP $FPPFLAGS conftest.F >conftest.tmp && mv conftest.tmp conftest.f'
+else
+    star_fpp_cmd='$FPP $FPPFLAGS conftest.F'
+fi
+cp conftest.fppsrc conftest.F
+if AC_TRY_EVAL([star_fpp_cmd]) \
+   && AC_TRY_EVAL([ac_link]) && test -s conftest$ac_exeext; then
+    star_cv_prog_fpp_p=
+else
+    rm -f conftest$ac_exeext
+    cp conftest.fppsrc conftest.F
+    star_fpp_save_FPPFLAGS=$FPPFLAGS
+    FPPFLAGS="$FPPFLAGS -P"
+    if AC_TRY_EVAL([star_fpp_cmd]) \
+       && AC_TRY_EVAL([ac_link]) && test -s conftest$ac_exeext; then
+        star_cv_prog_fpp_p=-P
+    fi
+    FPPFLAGS=$star_fpp_save_FPPFLAGS
+fi
+rm -rf conftest*])
+if test "x$star_cv_prog_fpp_p" = xunknown; then
+    AC_MSG_ERROR([$FPP cannot produce code that $FC compiles])
+fi
+FPPFLAGS="$FPPFLAGS $star_cv_prog_fpp_p"
+
+if test -n "$star_cv_fpp_out"; then
+    FPP_OUTPUT='>[$]@'
+else
+    FPP_OUTPUT=' '
+fi
+FPP_MAKE_FLAGS='$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM@&t@_CPPFLAGS) $(CPPFLAGS)'
+AC_SUBST([FPP_OUTPUT])
+AC_SUBST([FPP_MAKE_FLAGS])
+
+ac_ext=$star_fpp_save_ac_ext
+ac_fcflags_srcext=$star_fpp_save_fcflags_srcext
+AC_LANG_POP([Fortran])dnl
+])# STAR_PROG_FPP
+
+
+# _STAR_FPP_TEST_SOURCE(FILE)
+# ---------------------------
+#
+# Write a Fortran program to FILE which compiles only if the
+# preprocessor has acted on it.
+AC_DEFUN([_STAR_FPP_TEST_SOURCE],
+[cat >$1 <<\_ACEOF
+#define OK
+      PROGRAM MAIN
+#ifdef OK
+      REAL A
+#else
+      syntax error
+#endif
+      END
+_ACEOF
+])# _STAR_FPP_TEST_SOURCE
+
+
+# _STAR_TEST_FPP(COMMAND)
+# -----------------------
+#
+# Check that COMMAND preprocesses a Fortran file, without compiling it.
+# On success set star_cv_prog_fpp to COMMAND, and set star_fpp_out to
+# empty if COMMAND writes conftest.f itself, or to a redirection if it
+# writes to stdout.
+AC_DEFUN([_STAR_TEST_FPP],
+[rm -rf conftest* a.out
+_STAR_FPP_TEST_SOURCE([conftest.F])
+star_fpp_command="$1"
+star_fpp_log=
+if eval '$star_fpp_command conftest.F >conftest.log 2>/dev/null' \
+   && test ! -f a.out; then
+    # A preprocessed conftest.f means COMMAND wrote it itself.  On a
+    # case-insensitive filesystem conftest.f is the unprocessed
+    # conftest.F, so the output went to stdout.
+    if test -f conftest.f \
+       && grep '^      REAL A' conftest.f >/dev/null 2>&1 \
+       && ! grep '^#ifdef' conftest.f >/dev/null 2>&1; then
+        star_fpp_log=conftest.f
+        star_fpp_out=
+    else
+        star_fpp_log=conftest.log
+        star_fpp_out=' >conftest.f'
+    fi
+    if grep '^      REAL A' $star_fpp_log >/dev/null 2>&1 \
+       && ! grep 'syntax error' $star_fpp_log >/dev/null 2>&1; then
+        star_cv_prog_fpp=$star_fpp_command
+    fi
+fi
+rm -rf conftest* a.out
+])# _STAR_TEST_FPP
 
 
 # Obsolete macros

@@ -1,0 +1,15 @@
+Fortran: support AC_PROG_FPP preprocessed Fortran
+
+Generate build rules for Fortran source handled by Autoconf's
+AC_PROG_FPP.  The ppfc language compiles '.@FPP_COMPILE_EXT@' files;
+.F, .fpp, .F90, .F95, .F03 and .F08 sources map onto that extension,
+and lang-compile.am emits a '.@FPP_PREPROCESS_EXT@.f' rule for compilers
+that need a separate preprocessing step.  The ppf77 language is
+disabled because .F is handled here.
+
+The ppfc compile command also includes $(STAR_FCFLAGS), from the
+Starlink flags topic, because that line cannot be split.
+
+Starlink topic am-fpp (generic).
+Original authors: Norman Gray.
+Starlink automake fork commits: f8c49dfd2 76da42895 15f429c3f f74f3a716.

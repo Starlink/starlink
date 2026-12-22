@@ -17,7 +17,7 @@
    define EXTERN with different arguments. */
 #undef EXTERN
 
-typedef enum { false, true } boolean;
+typedef int boolean;
 #define HAVE_BOOLEAN			/* Prevents conflicting definition of boolean in jmorecfg.h */
 
 #if HAVE_JPEGLIB_H

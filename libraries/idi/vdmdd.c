@@ -94,7 +94,13 @@
 
 static  int             arg[ARGSIZE];
 static  char            filwnd[256];
-static  int             virgin = 1;
+/* The X server connection used to look for existing windows */
+static  Display        *Vdm_display = NULL;
+
+/* The X server connection of each image window, indexed by the digit of
+   its window keyword (WI0 to WI9).  GWM_CreateWindow opens a connection
+   for each window it creates. */
+static  Display        *Vdm_wdisplay[10];
 
 /******************************************************************************/
 
@@ -279,7 +285,8 @@ int            screen;
 
 char   wind0[4], lname[32], geom[32], cols[32], *argv[5];
 char   *getdev();
-int    col, i, j, jstat, ncolors, newwin, nit, wfree;
+int    col, i, j, jstat, nit, wfree;
+unsigned long ncolors;
 unsigned long *pixels, *pix;
 
 * status = VD_SUCCESS;
@@ -288,44 +295,18 @@ unsigned long *pixels, *pix;
 /* System dependent Init              */
 /* - - - - - - - - - - - - - - - - -  */
 
-/* Connect to X server */
-
-strcpy( wind0, "WI " );
-if (virgin == 1)
+/* Connect to the X server to look for an existing window */
+if (Vdm_display == NULL)
    {
-   if (!(display_id = XOpenDisplay(NULL)))
+   if (!(Vdm_display = XOpenDisplay(NULL)))
       {
       *status = VD_XCONNERR;
       return;
       }
-   virgin++;
    }
-else
-   {
-   virgin++;
-   newwin = 0 ;
-   wind0[2]= '0';
-   while (newwin == 0 )
-      {
+display_id = Vdm_display;
 
-/* Get window information from memory file */
-      nit = 1;
-      kwm_xtr (filwnd , wind0 , &nit , arg);
-      if (nit == 0)
-         {
-         *status = VD_FILKWERR;
-         return;
-         }
-      if (arg[0] != 0)
-         {
-         display_id =  (Display*) arg[0] ;
-         wind0[2]++;
-         }
-      else
-	 newwin = 1;
-      }
-
-   }
+strcpy( wind0, "WI " );
 
 /* Window creation */
 /* Look for an existing window with this name */
@@ -345,13 +326,11 @@ if ( GWM_FindWindow( display_id, device, &w_id ) != VD_SUCCESS )
    argv[4] = NULL;
    if ( GWM_CreateWindow( 4, argv, &display_id, lname ) != VD_SUCCESS )
       {
-      if ( virgin > 1 ) virgin--;
       *status = VD_WINOTOPN;
       return;
       }
    if ( GWM_FindWindow( display_id, lname, &w_id ) != VD_SUCCESS )
       {
-      if ( virgin > 1 ) virgin--;
       *status = VD_WINOTOPN;
       return;
       }
@@ -364,7 +343,6 @@ if ( GWM_FindWindow( display_id, device, &w_id ) != VD_SUCCESS )
       if ( vinfo->class != PseudoColor && vinfo->class != GrayScale )
          {
          XFree( vinfo );
-         if ( virgin > 1 ) virgin--;
          *status = VD_UNSUPVT;
          return;
       }
@@ -373,7 +351,6 @@ if ( GWM_FindWindow( display_id, device, &w_id ) != VD_SUCCESS )
 /* Install a greyscale LUT */
    if ( GWM_GetColTable( display_id, w_id, &pixels, &ncolors ) != VD_SUCCESS )
       {
-      if ( virgin > 1 ) virgin--;
       free (pixels);
       *status = VD_WINOTOPN;
       return;
@@ -398,7 +375,6 @@ else
    if ( vinfo->class != PseudoColor && vinfo->class != GrayScale )
       {
       XFree( vinfo );
-      if ( virgin > 1 ) virgin--;
       *status = VD_UNSUPVT;
       return;
       }
@@ -407,7 +383,6 @@ else
 
 if (w_id == VD_NULL)
    {
-   if ( virgin > 1 ) virgin--;
    *status = VD_WINOTOPN;
    return;
    }
@@ -450,7 +425,8 @@ while (wfree == 0 )
       wind0[2]++;
    else
       {
-      arg[0] = (int) display_id;
+      arg[0] = 1;                  /* window slot in use */
+      Vdm_wdisplay[wind0[2] - '0'] = display_id;
       arg[1] = (int) w_id;
       arg[2] = xoff;
       arg[3] = yoff;
@@ -552,13 +528,12 @@ if (nit == 0)
    *status = VD_FILKWERR;
    return;
    }
-virgin-- ;
-
-display_id = (Display *) arg[0];
+display_id = vdm_disp_x( wind );
 w_id = (Window) arg[1];
 
 XDestroyWindow( display_id, w_id );
 XFlush( display_id );
+Vdm_wdisplay[wind[2] - '0'] = NULL;
 
 /* Update window information in memory file */
 nit = 1;
@@ -670,7 +645,7 @@ else
       *status = VD_FILKWERR;
       return;
       }
-   display_id = (Display *) arg[0];
+   display_id = vdm_disp_x( wind );
    w_id = (Window) arg[1];
    screen = XDefaultScreen (display_id);
 
@@ -790,7 +765,7 @@ if (nit == 0)
    return;
    }
 
-display_id = (Display *) arg[0];
+display_id = vdm_disp_x( wind );
 w_id = (Window) arg[1];
 
 istat = GWM_GetPixmap(display_id, w_id,&pix_id);
@@ -882,3 +857,39 @@ void vdm_sav_x ( char device[], char wind[], char bmfile[], int* status )
 return;
 }
 
+
+/******************************************************************************/
+
+Display *vdm_disp_x ( char wind[] )
+
+/*
+*+
+*  Name:
+*     vdm_disp_x
+*
+*  Purpose:
+*     Return the X server connection of a window
+*
+*  Invocation:
+*     display_id = vdm_disp_x( wind )
+*
+*  Description:
+*     Return the connection to the X server through which the virtual
+*     display manager created or found an image window.
+*
+*  Arguments:
+*     wind = char[]
+*        Window keyword (WI0 to WI9)
+*
+*  Returned Value:
+*     display_id = Display *
+*        The X server connection, or NULL if the keyword does not name
+*        an open image window.
+*-
+*/
+
+{
+if ( wind[0] != 'W' || wind[1] != 'I' || wind[2] < '0' || wind[2] > '9' )
+   return NULL;
+return Vdm_wdisplay[wind[2] - '0'];
+}

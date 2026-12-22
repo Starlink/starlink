@@ -11,7 +11,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msgSync( int * status );
+*     msgSyncAdam( int * status );
 
 *  Description:
 *     This performs a synchronisation handshake with the user interface.
@@ -76,13 +76,14 @@
 */
 
 #include "merswrap.h"
+#include "mers1.h"
 #include "star/subpar.h"
 #include "ems.h"
 
 #include "msg_err.h"
 #include "sae_par.h"
 
-void msgSync( int * status ) {
+void msgSyncAdam( int * status ) {
 
   int istat = SAI__OK;     /* Local status */
 

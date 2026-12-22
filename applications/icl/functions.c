@@ -231,7 +231,7 @@ func_element(void)
  ******************************************************************************
  */
 static value
-func_syserr(node *n)
+func_syserr(void)
 {
     value val;
     node *arg1, *arg2;

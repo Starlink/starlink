@@ -151,10 +151,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>		 /* Standard C library			    */
-#if STDC_HEADERS
-#  include <string.h>
-#  include <stdint.h>            /* int64_t definition                      */
-#endif
+#include <string.h>
+#include <stdint.h>            /* int64_t definition                      */
 #include "f77.h"		 /* C - Fortran interface		    */
 #include "psx_err.h"             /* PSX error values                        */
 #include "sae_par.h"		 /* ADAM constants			    */
@@ -222,8 +220,8 @@ F77_SUBROUTINE(psx_realloc8)( INTEGER8(size), POINTER(pntr), INTEGER(status) )
 /* Set STATUS to an error code and report the error.			    */
 
    {
-      /* Free the memory that we had already got */
-      cnfFree( pntr );
+      /* realloc failed; free the original allocation using the C pointer */
+      cnfFree( cpntr );
       *pntr = (F77_POINTER_TYPE)0;
       *status = PSX__NOALL;
       psx1_rep_c( "PSX_REALLOC_NOALL",

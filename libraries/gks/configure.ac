@@ -23,7 +23,8 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+STAR_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 AC_PROG_MAKE_SET
 
@@ -31,11 +32,10 @@ dnl    Other options here, such as
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [cnf gwm])
+STAR_DECLARE_DEPENDENCIES(build, [cnf gwm starx])
 STAR_DECLARE_DEPENDENCIES(link,  [ems gwm starx])
 
 
-AC_HEADER_STDC
 
 dnl    Terminal control
 AC_CHECK_HEADERS([termios.h termio.h sgtty.h sys/ioctl.h])

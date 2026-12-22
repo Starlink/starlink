@@ -1027,7 +1027,7 @@ nonary_func_interpret(node *n, int op)
 	if (isexc(val = nargs_should_be(0)))
 	    return val;
 	else
-	    return (*(function_part(n->val))) ();
+	    return ((value (*)(void)) function_part(n->val)) ();
     else
 	return noval;
 }
@@ -1044,7 +1044,7 @@ value
 func_interpret(node *n, int op)
 {
     if (op == OP_INTERPRET)
-	return (*(function_part(n->val))) ();
+	return ((value (*)(void)) function_part(n->val)) ();
     else
 	return noval;
 }
@@ -1074,7 +1074,7 @@ unary_func_interpret(node *n, int op)
 	else if (isexc(val = interpret(arg1)))
 	    return val;
 	else
-	    return (*(function_part(n->val))) (val);
+	    return ((value (*)(value)) function_part(n->val)) (val);
     } else
 	return noval;
 }
@@ -1107,7 +1107,7 @@ binary_func_interpret(node *n, int op)
 	else if (isexc(vals2 = interpret(arg2)))
 	    return vals2;
 	else
-	    return (*(function_part(n->val))) (vals1, vals2);
+	    return ((value (*)(value, value)) function_part(n->val)) (vals1, vals2);
     } else
 	return noval;
 }
@@ -1139,7 +1139,7 @@ unary_integer_func_interpret(node *n, int op)
 	else if (isexc(val = interpret_to_integer(arg1)))
 	    return val;
 	else
-	    return (call_unary_integer_func(val, ifunction_part(n->val)));
+	    return (call_unary_integer_func(val, (int (*)(int)) ifunction_part(n->val)));
     } else
 	return noval;
 }
@@ -1175,7 +1175,7 @@ binary_integer_func_interpret(node *n, int op)
 	    return vals[1];
 	else
 	    return (call_binary_integer_func(vals[0], vals[1],
-	    (ifunction_part(n->val))));
+	    ((int (*)(int, int)) ifunction_part(n->val))));
     } else
 	return noval;
 }
@@ -1206,7 +1206,7 @@ unary_numeric_func_interpret(node *n, int op)
 	else if (isexc(val = interpret_to_numeric(arg1)))
 	    return (exception("INVARGMAT Invalid argument to math function"));
 	else
-	    return (*(function_part(n->val))) (val);
+	    return ((value (*)(value)) function_part(n->val)) (val);
     } else
 	return noval;
 }
@@ -1240,7 +1240,7 @@ binary_numeric_func_interpret(node *n, int op)
 	else if (isexc(vals[1] = interpret_to_numeric(arg2)))
 	    return (exception("INVARGMAT Invalid argument to math function"));
 	else
-	    return (*(function_part(n->val))) (vals[0], vals[1]);
+	    return ((value (*)(value, value)) function_part(n->val)) (vals[0], vals[1]);
     } else
 	return noval;
 }
@@ -1271,7 +1271,7 @@ unary_string_func_interpret(node *n, int op)
 	else if (isexc(val = interpret_to_string(arg1)))
 	    return val;
 	else
-	    return (*(function_part(n->val))) (string_part(val));
+	    return ((value (*)(char *)) function_part(n->val)) (string_part(val));
     } else
 	return noval;
 }
@@ -1305,7 +1305,7 @@ binary_string_func_interpret(node *n, int op)
 	else if (isexc(vals[1] = interpret_to_string(arg2)))
 	    return vals[1];
 	else
-	    return (*(function_part(n->val))) (string_part(vals[0]),
+	    return ((value (*)(char *, char *)) function_part(n->val)) (string_part(vals[0]),
 		    string_part(vals[1]));
     } else
 	return noval;

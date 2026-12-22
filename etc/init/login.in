@@ -196,6 +196,31 @@ if (1) then  # Disable if library paths patched.
 endif
 
 #
+#  On macOS, the X11 client libraries may be installed in several places
+#  (XQuartz, a conda environment), unknown when Starlink was built.  Add
+#  the usual places that hold libX11 to the fallback library path, which
+#  dyld searches only for libraries it cannot find otherwise.
+switch (@build@)
+   case *-apple-darwin*:
+      set star_x11dirs = ( /opt/X11/lib )
+      if ( ${?CONDA_PREFIX} ) then
+         set star_x11dirs = ( ${CONDA_PREFIX}/lib $star_x11dirs )
+      endif
+      foreach star_x11dir ( $star_x11dirs )
+         if ( -f ${star_x11dir}/libX11.6.dylib ) then
+            if ( ! ${?DYLD_FALLBACK_LIBRARY_PATH} ) then
+               setenv DYLD_FALLBACK_LIBRARY_PATH "${HOME}/lib:/usr/local/lib:/usr/lib"
+            endif
+            if ( "`echo :${DYLD_FALLBACK_LIBRARY_PATH}: | grep -c :${star_x11dir}:`" == "0" ) then
+               setenv DYLD_FALLBACK_LIBRARY_PATH "${DYLD_FALLBACK_LIBRARY_PATH}:${star_x11dir}"
+            endif
+         endif
+      end
+      unset star_x11dir star_x11dirs
+   breaksw
+endsw
+
+#
 #  PGPLOT  (native version)
 if ( ! ${?PGPLOT_DIR} ) then
    setenv PGPLOT_DIR ${bindir}/

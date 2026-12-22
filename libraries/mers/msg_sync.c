@@ -14,22 +14,21 @@
 
 *  Description:
 *     This performs a synchronisation handshake with the user interface.
-*     This is required if the current task has been outputting messages
-*     via the user interface and now wants to use a graphics cursor on the
-*     command device. If a synchronisation error occurs, then an error
-*     report is made and the status value is returned set to MSG__SYNER.
+*     This is required it the current task has been outputting messages
+*     via the user interface and now wants to use a graphics cursor on
+*     the command device.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
 *        The global status: it is returned set to MSG__SYNER on error.
 
 *  Implementation Notes:
-*     -  This subroutine is the ADAM version of MSG_SYNC.
-*     -  This subroutine makes calls to SUBPAR_SYNC.
+*     -  This subroutine calls msgSync, which performs the
+*     synchronisation for the current software environment.
 
 *  Copyright:
 *     Copyright (C) 2008 Science and Technology Facilities Council.
-*     Copyright (C) 1985, 1989-1991 Science & Engineering Research Council.
+*     Copyright (C) 1985, 1989 Science & Engineering Research Council.
 *     All Rights Reserved.
 
 *  Licence:
@@ -59,13 +58,10 @@
 *        Original version.
 *     20-SEP-1989 (PCTR):
 *        Converted to new prologue and layout.
-*     13-MAR-1990 (PCTR):
-*        Included error reporting.
-*     26-JUN-1991 (PCTR):
-*        Added mark and release to prevent message tokens being annulled
-*        on error.
-*     28-JUL-2008 (TIMJ):
-*        Now a C wrapper to msgSync
+*     15-DEC-1989 (PCTR):
+*        Standalone version adapted from MSG_SYNC.
+*     23-JUL-2008 (TIMJ):
+*        Call msgSync
 *     {enter_further_changes_here}
 
 *  Bugs:

@@ -177,12 +177,13 @@ int centroidCmd( struct StarImageInfo *info, char *args, char **errStr )
             option (-[a-z]).  */
          istart = i;
          for ( ;i < listArgc; i++ ) {
-            if ( *listArgv[i] == '-' && isalpha((int) *listArgv[i]) ) {
+            if ( listArgv[i][0] == '-' &&
+                 isalpha( (unsigned char) listArgv[i][1] ) ) {
                i--;
                iend = i;
                break;
-            } else if (listArgv[i] == '\0' ) {
-               iend = i;
+            } else if ( listArgv[i][0] == '\0' ) {
+               iend = i - 1;
                break;
             }
          }

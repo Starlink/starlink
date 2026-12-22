@@ -64,11 +64,8 @@
 
 #-
 
-#  Echo the CTG library reference, followed by the list of options for
-#  packages on which the CTG library depends.  Pass the result through an
-#  awk script to remove duplicate library references.
-echo -lctg `grp_link_adam` `cat_link_adam` `one_link_adam` \
-`chr_link_adam` `psx_link_adam` \
-| awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+#  Echo only the CTG library reference. Dependencies are encoded in
+#  libctg itself via LIBADD.
+echo -lctg
 
 #  End of script.

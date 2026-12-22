@@ -44,10 +44,6 @@
 
 #-
 
-      echo -lagi_adam `ast_link_adam` `ref_link_adam` `trn_link_adam` `sgs_link_adam` \
-                      `pgp_link_adam` `idi_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lagi_adam -lagi
 
 #  End of script.

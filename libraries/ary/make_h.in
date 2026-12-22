@@ -1,3 +1,11 @@
+#!/bin/bash
+
+set -e -o pipefail
+
+#  Each header is written to a temporary file and only renamed once it is
+#  complete, so that a failed run does not leave a header that make would
+#  take to be up to date.
+trap 'rm -f temp.h ary1_cgen.h.tmp ary_cgen.h.tmp' EXIT
 
 cat <<EOF > temp.h
 #include "cgeneric.h"
@@ -44,7 +52,9 @@ cat <<EOF > temp.h
 
 EOF
 
-@CPP@ -P temp.h -I. -I$STARLINK_DIR/include | grep ary1 > ary1_cgen.h
+#  Look for the installed include files where configure found them.
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ary1 > ary1_cgen.h.tmp
+mv ary1_cgen.h.tmp ary1_cgen.h
 rm temp.h
 
 
@@ -98,5 +108,7 @@ cat <<EOF > temp.h
 
 EOF
 
-@CPP@ -P temp.h -I. -I$STARLINK_DIR/include | grep ary > ary_cgen.h
+#  Look for the installed include files where configure found them.
+@CPP@ -P temp.h -I. @STAR_CPPFLAGS@ @CPPFLAGS@ | grep ary > ary_cgen.h.tmp
+mv ary_cgen.h.tmp ary_cgen.h
 rm temp.h

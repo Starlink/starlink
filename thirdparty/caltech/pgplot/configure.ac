@@ -23,10 +23,8 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
-AC_C_BIGENDIAN
-AC_HEADER_STDC
 AC_PATH_XTRA
 AC_CHECK_HEADERS(values.h)
 
@@ -140,7 +138,7 @@ AM_CONDITIONAL( HAVE_XMOTIF, \
    [test "$have_xmheader" = "yes" && test "$have_xmlib" = "yes"] )
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES([build], [cnf gwm psx mers chr tcl tk])
+STAR_DECLARE_DEPENDENCIES([build], [cnf gwm psx mers chr tcl tk starx])
 STAR_DECLARE_DEPENDENCIES([link],  [gwm cnf psx mers chr tcl tk])
 
 

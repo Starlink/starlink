@@ -66,12 +66,8 @@
 
 #-
 
-#  Echo the LPG library reference, followed by the list of options for
-#  packages on which the LPG library depends.  Pass the result through an
-#  awk script to remove duplicate library references.
-      echo -llpg `ndf_link_adam` `chr_link_adam` `prm_link_adam` `ctg_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+#  Echo only the LPG library reference. Dependencies are encoded in
+#  liblpg itself via LIBADD.
+      echo -llpg
 
 #  End of script.

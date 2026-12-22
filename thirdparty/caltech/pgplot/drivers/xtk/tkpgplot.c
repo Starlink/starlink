@@ -161,8 +161,8 @@ struct TkPgplot {
   PgxWin *pgx;              /* PGPLOT generic X-window context descriptor */
 };
 
-static TkPgplot *new_TkPgplot(Tcl_Interp *interp, Tk_Window main_w, char *name,
-			      int argc, char *argv[]);
+static TkPgplot *new_TkPgplot(Tcl_Interp *interp, Tk_Window main_w, const char *name,
+			      int argc, const char *argv[]);
 static TkPgplot *del_TkPgplot(TkPgplot *tkpg);
 
 
@@ -274,15 +274,15 @@ static Tk_ConfigSpec configSpecs[] = {
 
 static TkPgplotList *tkpg_WidgetList(int type);
 
-static TkPgplot *tkpg_FindWidgetByName(char *name, int type, TkPgplot **prev);
+static TkPgplot *tkpg_FindWidgetByName(const char *name, int type, TkPgplot **prev);
 static TkPgplot *tkpg_FindWidgetByID(int tkslct_id, int type, TkPgplot **prev);
 
-static TkPgplot *tkpg_RemoveWidget(char *name, int type);
+static TkPgplot *tkpg_RemoveWidget(const char *name, int type);
 static TkPgplot *tkpg_PrependWidget(TkPgplot *tkpg, int type);
 static TkPgplot *tkpg_CurrentWidget(char *context);
 
-static TkPgplot *tkpg_open_widget(char *name);
-static TkPgplot *tkpg_close_widget(char *name);
+static TkPgplot *tkpg_open_widget(const char *name);
+static TkPgplot *tkpg_close_widget(const char *name);
 
 static void tkpg_NewPixmap(PgxWin *pgx, unsigned width, unsigned height);
 static void tkpg_update_scroll_bars(TkPgplot *tkpg);
@@ -297,7 +297,7 @@ static int tkpg_InstanceCommand(ClientData context, Tcl_Interp *interp,
 static int tkpg_InstanceCommand_return(ClientData context, int iret);
 
 static int tkpg_Configure(TkPgplot *tkpg, Tcl_Interp *interp,
-			  int argc, char *argv[], int flags);
+			  int argc, const char *argv[], int flags);
 static void tkpg_expose_handler(TkPgplot *tkpg, XEvent *event);
 static void tkpg_draw_focus_highlight(TkPgplot *tkpg);
 static void tkpg_draw_3d_border(TkPgplot *tkpg);
@@ -308,7 +308,7 @@ static void tkpg_EventHandler(ClientData context, XEvent *event);
 static void tkpg_CursorHandler(ClientData context, XEvent *event);
 
 static Tk_Window tkpg_toplevel_of_path(Tcl_Interp *interp, Tk_Window main_w,
-				       char *path);
+				       const char *path);
 
 /*
  * Enumerate supported pgband() cursor types.
@@ -333,22 +333,22 @@ static void tkpg_FreeProc(char *context);
 #endif
 
 static int tkpg_scrollbar_callback(TkPgplot *tkpg, Tcl_Interp *interp, 
-				   char *widget, char *view, int argc,
-				   char *argv[]);
+				   const char *widget, const char *view, int argc,
+				   const char *argv[]);
 static int tkpg_scrollbar_error(TkPgplot *tkpg, Tcl_Interp *interp, 
-				char *widget, char *view, int argc,
-				char *argv[]);
+				const char *widget, const char *view, int argc,
+				const char *argv[]);
 
 static int tkpg_tcl_setcursor(TkPgplot *tkpg, Tcl_Interp *interp,
-			      int argc, char *argv[]);
+			      int argc, const char *argv[]);
 static int tkpg_tcl_world(TkPgplot *tkpg, Tcl_Interp *interp, 
-			  char *widget, int argc, char *argv[]);
+			  const char *widget, int argc, const char *argv[]);
 static int tkpg_tcl_pixel(TkPgplot *tkpg, Tcl_Interp *interp, 
-			  char *widget, int argc, char *argv[]);
+			  const char *widget, int argc, const char *argv[]);
 static int tkpg_tcl_id(TkPgplot *tkpg, Tcl_Interp *interp, 
-		       char *widget, int argc, char *argv[]);
+		       const char *widget, int argc, const char *argv[]);
 static int tkpg_tcl_device(TkPgplot *tkpg, Tcl_Interp *interp, 
-			   char *widget, int argc, char *argv[]);
+			   const char *widget, int argc, const char *argv[]);
 
 #ifdef RIVET
 static void del_RvPgplot(ClientData obj);
@@ -482,8 +482,8 @@ static int PgplotCmd(ClientData context, Tcl_Interp *interp, int argc,
  *                         error will have been recorded in the result
  *                         field of the interpreter.
  */
-static TkPgplot *new_TkPgplot(Tcl_Interp *interp, Tk_Window main_w, char *name,
-			      int argc, char *argv[])
+static TkPgplot *new_TkPgplot(Tcl_Interp *interp, Tk_Window main_w, const char *name,
+			      int argc, const char *argv[])
 {
   TkPgplot *tkpg;  /* The new widget object */
   PgxWin *pgx;     /* The PGPLOT X window object of the widget */
@@ -854,7 +854,7 @@ static void tkpg_update_clip(TkPgplot *tkpg)
  * Output:
  *  tkpg     TkPgplot *  The selected widget, or NULL on error.
  */
-static TkPgplot *tkpg_open_widget(char *name)
+static TkPgplot *tkpg_open_widget(const char *name)
 {
   TkPgplot *tkpg;
 /*
@@ -902,7 +902,7 @@ static TkPgplot *tkpg_open_widget(char *name)
  * Output:
  *  return TkPgplot *  The selected widget, or NULL if not found.
  */
-static TkPgplot *tkpg_close_widget(char *name)
+static TkPgplot *tkpg_close_widget(const char *name)
 {
   TkPgplot *tkpg;
 /*
@@ -950,7 +950,7 @@ static TkPgplot *tkpg_close_widget(char *name)
  *                     the specified widget.
  *  return TkPgplot *  The located widget, or NULL if not found.
  */
-static TkPgplot *tkpg_FindWidgetByName(char *name, int type, TkPgplot **prev)
+static TkPgplot *tkpg_FindWidgetByName(const char *name, int type, TkPgplot **prev)
 {
   TkPgplotList *widget_list; /* The list to be searched */
   widget_list = tkpg_WidgetList(type);
@@ -1049,7 +1049,7 @@ static TkPgplotList *tkpg_WidgetList(int type)
  * Output:
  *  return TkPgplot *  The removed widget, or NULL if not found.
  */
-static TkPgplot *tkpg_RemoveWidget(char *name, int type)
+static TkPgplot *tkpg_RemoveWidget(const char *name, int type)
 {
   TkPgplotList *widget_list; /* The list to remove the widget from */
   TkPgplot *tkpg = NULL;     /* The widget being removed */
@@ -1150,11 +1150,7 @@ void DRIV(ifunc, rbuf, nbuf, chrdsc, lchr)
   int len = chrdsc->dsc$w_length;
   char *chr = chrdsc->dsc$a_pointer;
 #else
-void DRIV(ifunc, rbuf, nbuf, chr, lchr, len)
- int   *ifunc, *nbuf, *lchr;
- int   len;
- float rbuf[];
- char  *chr;
+void DRIV( int *ifunc, float rbuf[], int *nbuf, char *chr, int *lchr, int len )
 {
 #endif
 /*
@@ -1437,8 +1433,8 @@ static int tkpg_InstanceCommand(ClientData context, Tcl_Interp *interp,
 			       int argc, const char *argv[])
 {
   TkPgplot *tkpg = (TkPgplot *) context;
-  char *widget;     /* The name of the widget */
-  char *command;    /* The name of the command */
+  const char *widget;     /* The name of the widget */
+  const char *command;    /* The name of the command */
 /*
  * Get the name of the widget.
  */
@@ -1567,7 +1563,7 @@ static int tkpg_InstanceCommand_return(ClientData context, int iret)
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_Configure(TkPgplot *tkpg, Tcl_Interp *interp,
-			  int argc, char *argv[], int flags)
+			  int argc, const char *argv[], int flags)
 {
 /*
  * Get the X-window pgplot object.
@@ -1898,7 +1894,7 @@ static void tkpg_ClrCursor(TkPgplot *tkpg)
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_tcl_setcursor(TkPgplot *tkpg, Tcl_Interp *interp,
-			      int argc, char *argv[])
+			      int argc, const char *argv[])
 {
   TkpgCursorMode mode;  /* Cursor augmentation mode */
   double xref,yref;    /* The X and Y reference positions of the cursor */
@@ -2155,8 +2151,8 @@ static void tkpg_update_border(TkPgplot *tkpg)
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_scrollbar_callback(TkPgplot *tkpg, Tcl_Interp *interp, 
-				  char *widget, char *view, int argc,
-				  char *argv[])
+				  const char *widget, const char *view, int argc,
+				  const char *argv[])
 {
   int window_size;  /* The size of the window along the direction of motion */
   int pixmap_size;  /* The size of the pixmap along the direction of motion */
@@ -2264,8 +2260,8 @@ static int tkpg_scrollbar_callback(TkPgplot *tkpg, Tcl_Interp *interp,
  *                          is recorded in interp->result.
  */
 static int tkpg_scrollbar_error(TkPgplot *tkpg, Tcl_Interp *interp, 
-			       char *widget, char *view, int argc,
-			       char *argv[])
+			       const char *widget, const char *view, int argc,
+			       const char *argv[])
 {
   int i;
   Tcl_AppendResult(interp, "Bad command: ", widget, " ", view, NULL);
@@ -2302,11 +2298,11 @@ static int tkpg_scrollbar_error(TkPgplot *tkpg, Tcl_Interp *interp,
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_tcl_world(TkPgplot *tkpg, Tcl_Interp *interp, 
-			 char *widget, int argc, char *argv[])
+			 const char *widget, int argc, const char *argv[])
 {
   int xpix, ypix;     /* The input X window coordinate */
   float rbuf[2];      /* The conversion buffer */
-  char *axis;         /* The axis specification string */
+  const char *axis;         /* The axis specification string */
   enum {BAD_AXIS, X_AXIS, Y_AXIS, XY_AXIS}; /* Enumerated axis type */
   int axtype;         /* The decoded axis type */
   char *usage = " world [x <xpix>]|[y <xpix>]|[xy <xpix> <ypix>]";
@@ -2420,12 +2416,12 @@ static int tkpg_tcl_world(TkPgplot *tkpg, Tcl_Interp *interp,
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_tcl_pixel(TkPgplot *tkpg, Tcl_Interp *interp, 
-			 char *widget, int argc, char *argv[])
+			 const char *widget, int argc, const char *argv[])
 {
   double wx, wy;      /* The world X and Y coordinates to be converted */
   int xpix, ypix;     /* The output X window coordinate */
   float rbuf[2];      /* The conversion buffer */
-  char *axis;         /* The axis specification string */
+  const char *axis;         /* The axis specification string */
   enum {BAD_AXIS, X_AXIS, Y_AXIS, XY_AXIS}; /* Enumerated axis type */
   int axtype;         /* The decoded axis type */
   char *usage = " pixel [x <x>]|[y <x>]|[xy <x> <y>]";
@@ -2528,7 +2524,7 @@ static int tkpg_tcl_pixel(TkPgplot *tkpg, Tcl_Interp *interp,
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_tcl_id(TkPgplot *tkpg, Tcl_Interp *interp, 
-		      char *widget, int argc, char *argv[])
+		      const char *widget, int argc, const char *argv[])
 {
 /*
  * There shouldn't be any arguments.
@@ -2560,7 +2556,7 @@ static int tkpg_tcl_id(TkPgplot *tkpg, Tcl_Interp *interp,
  *                          TCL_ERROR - Failure.
  */
 static int tkpg_tcl_device(TkPgplot *tkpg, Tcl_Interp *interp, 
-			   char *widget, int argc, char *argv[])
+			   const char *widget, int argc, const char *argv[])
 {
 /*
  * There shouldn't be any arguments.
@@ -2589,9 +2585,9 @@ static int tkpg_tcl_device(TkPgplot *tkpg, Tcl_Interp *interp,
  *                        message will have been appended to interp->result.
  */
 static Tk_Window tkpg_toplevel_of_path(Tcl_Interp *interp, Tk_Window main_w,
-				       char *path)
+				       const char *path)
 {
-  char *endp;   /* The element in path[] following the first path component */
+  const char *endp;   /* The element in path[] following the first path component */
   char *first;  /* A copy of the first component of the pathname */
   int length;   /* The length of the first component of the pathname */
   Tk_Window w;  /* The Tk window of the first component of the pathname */

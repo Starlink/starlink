@@ -8,6 +8,7 @@ libsock_la_SOURCES = \
 	$(C_ROUTINES) \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES)
+libsock_la_LIBADD = @LIBS@
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = SOCK_ERR sock_err.h
@@ -21,4 +22,3 @@ BUILT_SOURCES = $(include_MESSAGES)
 CLEANFILES = fac_390_err sock_err.h
 
 EXTRA_DIST = sock_err.msg
-

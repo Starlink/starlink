@@ -150,7 +150,7 @@ void ndfAcget_( int indf, const char *comp, int iaxis, char *value,
 
 /* The label component defaults to "Axis n". */
                if( iccomp == NDF__ALAB ) {
-                  sprintf( val, "Axis %d", iax1 + 1 );
+                  nc = sprintf( val, "Axis %d", iax1 + 1 );
 
 /* The units component defaults to "pixel". */
                } else if( iccomp == NDF__AUNI ) {

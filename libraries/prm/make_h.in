@@ -44,5 +44,32 @@ cat <<EOF > temp.h
 
 EOF
 
-@CPP@ -P temp.h -I. -I$STARLINK_DIR/include | grep vec > prm_cgen.h
-rm temp.h
+# Prefer STARLINK_DIR, but fall back to STARLINK or STARCONF_DEFAULT_PREFIX.
+if test -z "$STARLINK_DIR"; then
+   for d in "$STARLINK" "$STARCONF_DEFAULT_PREFIX"; do
+      if test -n "$d" && test -f "$d/include/cgeneric.h"; then
+         STARLINK_DIR="$d"
+         break
+      fi
+   done
+fi
+
+cpp_inc="-I."
+if test -n "$STARLINK_DIR"; then
+   cpp_inc="$cpp_inc -I$STARLINK_DIR/include"
+fi
+
+if test ! -f "$STARLINK_DIR/include/cgeneric.h"; then
+   echo "make_h: cannot locate cgeneric.h (set STARLINK_DIR or STARCONF_DEFAULT_PREFIX)" >&2
+   rm -f temp.h
+   exit 1
+fi
+
+# Fail fast if preprocessing fails (do not mask errors in a pipeline).
+if ! @CPP@ -P temp.h $cpp_inc > temp.pp; then
+   rm -f temp.h temp.pp
+   exit 1
+fi
+
+grep vec temp.pp > prm_cgen.h
+rm -f temp.h temp.pp

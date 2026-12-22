@@ -70,12 +70,13 @@ in the C call.
 .B "Get_aline"
 returns the number of characters read into
 .IR line.
-If the user replies with just a return or end-of-file is encountered
-and no characters have been read, 0 is returned. In case the
+If the user replies with just a return, 0 is returned.
+If end-of-file is encountered, -1 is returned.
+In case the
 user input exceeds 
 .IR
 llen,
-the input is truncated and a value of -1 is returned.
+the input is truncated and a value of -2 is returned.
 .SH COMPILATION AND LINKING
 .B "Get_aline"
 can be linked with your code by adding
@@ -123,13 +124,13 @@ main()
   llen = get_aline_(line, "Hello World (over): ", 
          &itrm, SLEN, 20);
 
-  if (llen == 0)
+  if (llen == 0 || llen == -1)
     printf("....Nobody home I guess.\\n");
   else
    {
      printf("World replied:\\n");
      printf("'%s'\\n",line);
-     if (llen == -1)
+     if (llen == -2)
        printf("....*choke* remainder truncated\\n");
    }
 
@@ -140,13 +141,13 @@ main()
   llen = get_aline_(line, prompt, &itrm, SLEN, 
          strlen(prompt));
 
-  if (llen == 0)
+  if (llen == 0 || llen == -1)
     printf("....Still a dusty and lonely place.\\n");
   else
     {
       printf("Moon replied:\\n");
       printf("'%s'\\n",line);
-      if (llen == -1)
+      if (llen == -2)
          printf("....*choke* remainder truncated\\n");
     }
   printf("\\n");
@@ -166,13 +167,15 @@ main()
 
         llen = get_aline(line, 'Hello World (over): ', itrm)
 
-        if (llen .eq. 0) then
+        if (llen .eq. 0 .or. llen .eq. -1) then
           write(6,'(" ....Nobody home I guess.")')
+        else if (llen .eq. -2) then
+          write(6,'(" World replied:")')
+          write(6,'(" -",A,"-")') line
+          write(6,'(" ....*choke* remainder truncated.")')
         else
           write(6,'(" World replied:")')
           write(6,'(" -",A,"-")') line(1:llen)
-          if (llen .eq. -1)
-    &       write(6,'(" ....*choke* remainder truncated.")')
         endif
 
         write(6,'(/,
@@ -182,15 +185,17 @@ main()
 
         llen = get_aline(line, prompt, itrm)
 
-        if (llen .eq. 0) then
+        if (llen .eq. 0 .or. llen .eq. -1) then
           write(6,'(
      &      " ....Still a dusty and lonely place.")')
+        else if (llen .eq. -2) then
+          write(6,'(" Moon replied:")')
+          write(6,'(" -",A,"-")') line
+          write(6,'(
+     &      " ....*choke* remainder truncated.")')
         else
           write(6,'(" Moon replied:")')
-        write(6,'(" -",A,"-")') line(1:llen)
-          if (llen .eq. -1)
-            write(6,'(
-     &        " ....*choke* remainder truncated.")')
+          write(6,'(" -",A,"-")') line(1:llen)
         endif
         write(6,'(" ")')
 

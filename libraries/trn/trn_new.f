@@ -220,8 +220,8 @@
       CALL TRN1_XVFUNC( NVIN, NVOUT, %VAL( CNF_PVAL( IPW1 ) ),
      :                  %VAL( CNF_PVAL( IPW2 ) ),
      :                  DFOR, DINV, FOR, INV, STATUS,
-     :                  %VAL( LEN( FOR( 1 ) ) ),
-     :                  %VAL( LEN( INV( 1 ) ) ) )
+     :                  %VAL( CNF_CVAL( LEN( FOR( 1 ) ) ) ),
+     :                  %VAL( CNF_CVAL( LEN( INV( 1 ) ) ) ) )
 
 *   Unmap the workspace and delete the temporary objects.
       CALL TRN1_ANTMP( LOCW1, STATUS )

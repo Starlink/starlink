@@ -94,12 +94,12 @@
       case "${pgptype}" in
 
       starlink)
-         graphargs="`agi_link` `ast_link -mygrf` grf_ccdpack.o \
+         graphargs="`agi_link` `ast_link -ems -mygrf` grf_ccdpack.o \
                     `pgp_link`"
          ;;
 
       native)
-         graphargs="`agp_link` `ast_link -mygrf` grf_ccdpack.o \
+         graphargs="`agp_link` `ast_link -ems -mygrf` grf_ccdpack.o \
                     -lcpgplot `pgplot_link -star`"
          ;;
 

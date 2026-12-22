@@ -15,10 +15,11 @@
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 
-void returnbuf(msg,len,destwin)
-short *msg;	/* the message to send to the client. */
-int len;	/* The length of the message. */
-Window destwin;	/* The window who's atom should be changed. */
+void returnbuf(
+   short *msg,                           /* the message to send to the client. */
+   int len,                              /* The length of the message. */
+   Window destwin                        /* The window who's atom should be changed. */
+)
 {
 	/* If the window is still around, then send the reply */
 	if (selset) XChangeProperty(display,destwin,selatom,XA_STRING,8,

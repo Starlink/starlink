@@ -389,7 +389,7 @@
 #define NBS_GET_CINFO		nbc_get_cinfo
 
 #define NBS_INTIMP(_out,_in)	*(_out) = (_in)
-#define NBS_PTRIMP(_type,_out,_in) {(_out)=NIL; *((_type *) &_out) = (_in);}
+#define NBS_IDIMP(_out,_in)	(_out) = (_in)
 
 
 #else
@@ -440,7 +440,7 @@
 #define NBS_GET_CINFO		F77_EXTERNAL_NAME(nbs_get_cinfo)
 
 #define NBS_INTIMP(_out,_in)	*(_out) = *(_in)
-#define NBS_PTRIMP(_type,_out,_in) {(_out)=NIL; *((_type *) &_out) = *(_in);}
+#define NBS_IDIMP(_out,_in)	(_out) = (item_id) cnfCptr( *(_in) )
 
 #endif
 
@@ -456,6 +456,34 @@
 /* Error processing */
 #include "sae_par.h"
 #include "ems.h"
+
+#ifndef c_string
+
+/* Convert a C pointer into its CNF Fortran equivalent, registering it
+   with CNF if necessary.  A NULL pointer becomes zero.  If CNF cannot
+   register the pointer, zero is returned and status set. */
+
+static F77_POINTER_TYPE nbs1_export_pointer( void *cptr, int *status )
+{
+   F77_POINTER_TYPE fptr = 0;
+
+   if ( cptr != NULL && *status == SAI__OK ) {
+      fptr = cnfFptr( cptr );
+      if ( fptr == 0 ) {
+         if ( cnfRegp( cptr ) == 1 ) {
+            fptr = cnfFptr( cptr );
+         } else {
+            *status = NBS__NOFPOINTER;
+            emsRep( "NBS_EXPORT_POINTER",
+                    "Could not convert a pointer for use from Fortran",
+                    status );
+         }
+      }
+   }
+   return fptr;
+}
+
+#endif
 
 /* Several utility macros handle standard checks at the tops of procedures */
 
@@ -840,10 +868,10 @@ int NBS_TUNE ( RW_CHARACTER(name), R_INTEGER(value), W_INTEGER(oldvalue),
 
 *-
 */
-int NBS_TUNE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(name), R_INTEGER(value),
+int NBS_TUNE_NOTICEBOARD ( R_ITEM_ID(id), RW_CHARACTER(name), R_INTEGER(value),
                            W_INTEGER(oldvalue), W_INTEGER(status) TRAIL(name) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(name)
   GENPTR_INTEGER(value)
   GENPTR_INTEGER(oldvalue)
@@ -866,7 +894,7 @@ int NBS_TUNE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(name), R_INTEGER(value),
 /* Import the item ID, the parameter name (converting case) and the new
    value. */
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_STRIMP (tname,name,MAXNAME);
       NBS_INTIMP (&tvalue,value);
 
@@ -1002,7 +1030,7 @@ int NBS_TUNE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(name), R_INTEGER(value),
 
 *-
 */
-int NBS_BEGIN_DEFINITION ( item_id *sid, W_INTEGER(status) )
+int NBS_BEGIN_DEFINITION ( W_ITEM_ID(sid), W_INTEGER(status) )
 {
   GENPTR_INTEGER(status)
 
@@ -1124,7 +1152,7 @@ int NBS_BEGIN_DEFINITION ( item_id *sid, W_INTEGER(status) )
       }
 
 /* Export the pointer */
-      EXPORT_POINTER(lsid,sid);
+      EXPORT_POINTER(lsid,sid,status)
 
    }
 
@@ -1222,11 +1250,11 @@ int NBS_BEGIN_DEFINITION ( item_id *sid, W_INTEGER(status) )
 
 *-
 */
-int NBS_DEFINE_STRUCTURE ( R_INTEGER(envsid), RW_CHARACTER(name),
-                           RW_CHARACTER(type), item_id *sid,
+int NBS_DEFINE_STRUCTURE ( R_ITEM_ID(envsid), RW_CHARACTER(name),
+                           RW_CHARACTER(type), W_ITEM_ID(sid),
                            W_INTEGER(status) TRAIL(name) TRAIL(type) )
 {
-  GENPTR_INTEGER(envsid)
+  GENPTR_POINTER(envsid)
   GENPTR_CHARACTER(name)
   GENPTR_CHARACTER(type)
   GENPTR_INTEGER(status)
@@ -1256,7 +1284,7 @@ int NBS_DEFINE_STRUCTURE ( R_INTEGER(envsid), RW_CHARACTER(name),
 
 /* Import the environment static ID.	*/
 
-      NBS_PTRIMP (int,tenvsid,envsid);
+      NBS_IDIMP (tenvsid,envsid);
 
 /* Check that the parent ID is not NIL and that the parent is not primitive. */
 
@@ -1339,7 +1367,7 @@ int NBS_DEFINE_STRUCTURE ( R_INTEGER(envsid), RW_CHARACTER(name),
       }
 
 /* Export the pointer to the caller */
-      EXPORT_POINTER(lsid,sid);
+      EXPORT_POINTER(lsid,sid,status)
    }
    return (*status);
 }
@@ -1441,12 +1469,12 @@ int NBS_DEFINE_STRUCTURE ( R_INTEGER(envsid), RW_CHARACTER(name),
 
 *-
 */
-int NBS_DEFINE_PRIMITIVE ( R_INTEGER(envsid), RW_CHARACTER(name),
+int NBS_DEFINE_PRIMITIVE ( R_ITEM_ID(envsid), RW_CHARACTER(name),
                            RW_CHARACTER(type), R_INTEGER(maxdims),
-                           R_INTEGER(maxbytes), item_id *sid,
+                           R_INTEGER(maxbytes), W_ITEM_ID(sid),
                            W_INTEGER(status) TRAIL(name) TRAIL(type) )
 {
-  GENPTR_INTEGER(envsid)
+  GENPTR_POINTER(envsid)
   GENPTR_CHARACTER(name)
   GENPTR_CHARACTER(type)
   GENPTR_INTEGER(maxdims)
@@ -1480,7 +1508,7 @@ int NBS_DEFINE_PRIMITIVE ( R_INTEGER(envsid), RW_CHARACTER(name),
 /* Import the environment static ID, the maximum number of dimensions and
    the maximum number of bytes.	*/
 
-      NBS_PTRIMP (int,tenvsid,envsid);
+      NBS_IDIMP (tenvsid,envsid);
       NBS_INTIMP (&tmaxdims,maxdims);
       NBS_INTIMP (&tmaxbytes,maxbytes);
 
@@ -1572,7 +1600,7 @@ int NBS_DEFINE_PRIMITIVE ( R_INTEGER(envsid), RW_CHARACTER(name),
       }
 
 /*  Export pointer to caller */
-      EXPORT_POINTER(lsid,sid);
+      EXPORT_POINTER(lsid,sid,status)
    }
    return (*status);
 }
@@ -1654,10 +1682,10 @@ int NBS_DEFINE_PRIMITIVE ( R_INTEGER(envsid), RW_CHARACTER(name),
 
 *-
 */
-int NBS_DEFINE_SHAPE ( R_INTEGER(sid), R_INTEGER(ndims),
+int NBS_DEFINE_SHAPE ( R_ITEM_ID(sid), R_INTEGER(ndims),
                        RW_INTEGER_ARRAY(dims), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(sid)
+  GENPTR_POINTER(sid)
   GENPTR_INTEGER(ndims)
   GENPTR_INTEGER_ARRAY(dims)
   GENPTR_INTEGER(status)
@@ -1676,7 +1704,7 @@ int NBS_DEFINE_SHAPE ( R_INTEGER(sid), R_INTEGER(ndims),
 
 /* Import the item static ID and the number of dimensions.	*/
 
-      NBS_PTRIMP (int,tsid,sid);
+      NBS_IDIMP (tsid,sid);
       NBS_INTIMP (&tndims,ndims);
 
 /* Check that the item static ID is not NIL, that the item is primitive and
@@ -1894,8 +1922,8 @@ int NBS_END_DEFINITION ( RW_CHARACTER(name), RW_CHARACTER(option),
    to DATA_BASE but did not accound for the size of the definition - all the
    data immediately follows the definition in the noticeboard).	*/
 
-      NBS_RELOCATE_POINTERS (nbs_ga_base, (int) nbs_ga_base - ITEM_BASE,
-				(int) nbs_ga_base - ITEM_BASE, -defn_size, NO);
+      NBS_RELOCATE_POINTERS (nbs_ga_base, (intptr_t) nbs_ga_base - ITEM_BASE,
+				(intptr_t) nbs_ga_base - ITEM_BASE, -defn_size, NO);
 
 /* If requested, write the definition to the file.	*/
 
@@ -1921,7 +1949,7 @@ int NBS_END_DEFINITION ( RW_CHARACTER(name), RW_CHARACTER(option),
             if ( global_base != ((item_id) -1) ) {
 	      bid = global_base->board;
 	      bid = (board_id) NBS_RELOCATE_ADDRESS
-	      			(bid, (int) global_base - ITEM_BASE, YES);
+	      			((char *) bid, (intptr_t) global_base - ITEM_BASE, YES);
 	      bid->pid = getpid ();
 	      bid->world_write = world_write;
 	      bid->increment_modify = increment_modify;
@@ -2105,7 +2133,7 @@ int NBS_RESTORE_DEFINITION ( RW_CHARACTER(name), RW_CHARACTER(save_name),
                  ( global_base != ((item_id) -1) ) ) {
 	       bid = global_base->board;
 	       bid = (board_id) NBS_RELOCATE_ADDRESS
-	      			(bid, (int) global_base - ITEM_BASE, YES);
+	      			((char *) bid, (intptr_t) global_base - ITEM_BASE, YES);
 	       bid->pid = getpid ();
 	       bid->world_write = world_write;
 	       bid->increment_modify = increment_modify;
@@ -2277,7 +2305,7 @@ int NBS_RESTORE_NOTICEBOARD ( RW_CHARACTER(name), RW_CHARACTER(save_name),
               ( global_base != ((item_id) -1) ) ) {
 	    bid = global_base->board;
 	    bid = (board_id) NBS_RELOCATE_ADDRESS
-				(bid, (int) global_base - ITEM_BASE, YES);
+				((char *) bid, (intptr_t) global_base - ITEM_BASE, YES);
 	    bid->pid = getpid ();
 	    bid->world_write = world_write;
 	    bid->increment_modify = increment_modify;
@@ -2392,9 +2420,9 @@ int NBS_RESTORE_NOTICEBOARD ( RW_CHARACTER(name), RW_CHARACTER(save_name),
 
 *-
 */
-int NBS_SAVE_NOTICEBOARD ( R_INTEGER(id), W_INTEGER(status) )
+int NBS_SAVE_NOTICEBOARD ( R_ITEM_ID(id), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -2409,7 +2437,7 @@ int NBS_SAVE_NOTICEBOARD ( R_INTEGER(id), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that the caller owns the noticeboard.*/
 
@@ -2449,7 +2477,7 @@ int NBS_SAVE_NOTICEBOARD ( R_INTEGER(id), W_INTEGER(status) )
 	 if (OK (*status)) {
 	    tid->board->global_base->vp.valid = NO;
 	    NBS_UPDATE_FILE (tid->board->chan,
-			     tid->board->global_base,
+			     (char *) tid->board->global_base,
 			     tid->board->section_size,
 			     status);
 	    tid->board->global_base->vp.valid = YES;
@@ -2579,7 +2607,7 @@ int NBS_SAVE_NOTICEBOARD ( R_INTEGER(id), W_INTEGER(status) )
 
 *-
 */
-int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), item_id *id,
+int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), W_ITEM_ID(id),
                            W_INTEGER(status) TRAIL(name) )
 {
   GENPTR_CHARACTER(name)
@@ -2632,9 +2660,9 @@ int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), item_id *id,
                }
 	    else {
 	       *locid = *global_base;
-	       NBS_RELOCATE_ITEM (locid,(int) global_base - ITEM_BASE,
-				      (int) global_base - ITEM_BASE,
-	    		     	      (int) global_base - DATA_BASE, YES);
+	       NBS_RELOCATE_ITEM (locid,(intptr_t) global_base - ITEM_BASE,
+				      (intptr_t) global_base - ITEM_BASE,
+	    		     	      (intptr_t) global_base - DATA_BASE, YES);
 
 /* Check that the version number held in the noticeboard (which is the version
    of the software that created the noticeboard) matches the software version.*/
@@ -2670,9 +2698,9 @@ int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), item_id *id,
 
 	          else {
 		     _chmove (defn_size,(char *) global_base,(char *) locid);
-		     NBS_RELOCATE_POINTERS (locid,(int) locid -ITEM_BASE,
-					        (int)global_base-ITEM_BASE,
-				    	        (int)global_base-DATA_BASE,YES);
+		     NBS_RELOCATE_POINTERS (locid,(intptr_t) locid - ITEM_BASE,
+					        (intptr_t) global_base - ITEM_BASE,
+				    	        (intptr_t) global_base - DATA_BASE,YES);
 
 /* The noticeboard VALID flag (which is in union with the PARENT pointer) will
    have been relocated. Explicitly set it to NIL - in the private copy it is
@@ -2724,7 +2752,7 @@ int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), item_id *id,
       }
 
 /*   Export the pointer */
-      EXPORT_POINTER(locid,id);
+      EXPORT_POINTER(locid,id,status)
    }
    return (*status);
 }
@@ -2816,10 +2844,10 @@ int NBS_FIND_NOTICEBOARD ( RW_CHARACTER(name), item_id *id,
 
 *-
 */
-int NBS_FIND_ITEM ( R_INTEGER(envid), RW_CHARACTER(name), item_id *id,
+int NBS_FIND_ITEM ( R_ITEM_ID(envid), RW_CHARACTER(name), W_ITEM_ID(id),
                     W_INTEGER(status) TRAIL(name) )
 {
-  GENPTR_INTEGER(envid)
+  GENPTR_POINTER(envid)
   GENPTR_CHARACTER(name)
   GENPTR_INTEGER(status)
 
@@ -2846,7 +2874,7 @@ int NBS_FIND_ITEM ( R_INTEGER(envid), RW_CHARACTER(name), item_id *id,
 
 /* Import the parent ID.	*/
 
-      NBS_PTRIMP (int,tenvid,envid);
+      NBS_IDIMP (tenvid,envid);
 
 /* Check that the parent ID is not NIL and that the parent is not primitive. */
 
@@ -2898,7 +2926,7 @@ int NBS_FIND_ITEM ( R_INTEGER(envid), RW_CHARACTER(name), item_id *id,
       }
 
 /*   Export the pointer */
-      EXPORT_POINTER(locid,id);
+      EXPORT_POINTER(locid,id,status)
 
    }
    return (*status);
@@ -2981,10 +3009,10 @@ int NBS_FIND_ITEM ( R_INTEGER(envid), RW_CHARACTER(name), item_id *id,
 
 *-
 */
-int NBS_FIND_NTH_ITEM ( R_INTEGER(envid), R_INTEGER(posn),
-                        item_id *id, W_INTEGER(status) )
+int NBS_FIND_NTH_ITEM ( R_ITEM_ID(envid), R_INTEGER(posn),
+                        W_ITEM_ID(id), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(envid)
+  GENPTR_POINTER(envid)
   GENPTR_INTEGER(posn)
   GENPTR_INTEGER(status)
 
@@ -3004,7 +3032,7 @@ int NBS_FIND_NTH_ITEM ( R_INTEGER(envid), R_INTEGER(posn),
 
 /* Import the parent ID and item position.	*/
 
-      NBS_PTRIMP (int,tenvid,envid);
+      NBS_IDIMP (tenvid,envid);
       NBS_INTIMP (&tposn,posn);
 
 /* Check that the parent ID is not NIL and that the parent is not primitive. */
@@ -3040,7 +3068,7 @@ int NBS_FIND_NTH_ITEM ( R_INTEGER(envid), R_INTEGER(posn),
       }
 
 /*   Export the pointer */
-      EXPORT_POINTER(locid,id);
+      EXPORT_POINTER(locid,id,status)
 
    }
    return (*status);
@@ -3163,10 +3191,10 @@ int NBS_FIND_NTH_ITEM ( R_INTEGER(envid), R_INTEGER(posn),
 
 *-
 */
-int NBS_LOSE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(option),
+int NBS_LOSE_NOTICEBOARD ( R_ITEM_ID(id), RW_CHARACTER(option),
                            W_INTEGER(status) TRAIL(option) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(option)
   GENPTR_INTEGER(status)
 
@@ -3183,7 +3211,7 @@ int NBS_LOSE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(option),
 
 /* Import the item ID and the option. */
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_STRIMP (&toption,option,1);
 
 /* Check that the item ID is not NIL, that it is not primitive, has no IDs
@@ -3313,10 +3341,10 @@ int NBS_LOSE_NOTICEBOARD ( R_INTEGER(id), RW_CHARACTER(option),
 
 *-
 */
-int NBS_LOSE_ITEM ( R_INTEGER(id), RW_CHARACTER(option),
+int NBS_LOSE_ITEM ( R_ITEM_ID(id), RW_CHARACTER(option),
                     W_INTEGER(status) TRAIL(option) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(option)
   GENPTR_INTEGER(status)
 
@@ -3335,7 +3363,7 @@ int NBS_LOSE_ITEM ( R_INTEGER(id), RW_CHARACTER(option),
 
 /* Import the item ID and the option. */
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_STRIMP (&toption,option,1);
 
 /* Check that the item ID is not NIL, that it has no IDs derived from it (or
@@ -3542,10 +3570,10 @@ int NBS_LOSE_ITEM ( R_INTEGER(id), RW_CHARACTER(option),
 
 *-
 */
-int NBS_PUT_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(nbytes),
+int NBS_PUT_VALUE ( R_ITEM_ID(id), R_INTEGER(offset), R_INTEGER(nbytes),
                     RW_BYTE_ARRAY(byte_array), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(offset)
   GENPTR_INTEGER(nbytes)
   GENPTR_BYTE_ARRAY(byte_array)
@@ -3564,7 +3592,7 @@ int NBS_PUT_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(nbytes),
    IF_OK {
 
 /* Import the item ID, the offset and the number of bytes to copy.	*/
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_INTIMP (&toffset,offset);
       NBS_INTIMP (&tnbytes,nbytes);
 
@@ -3711,24 +3739,23 @@ int NBS_PUT_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(nbytes),
 
 *-
 */
-int NBS_PUT_CVALUE ( R_INTEGER(id), R_INTEGER(offset), RW_CHARACTER(string),
+int NBS_PUT_CVALUE ( R_ITEM_ID(id), R_INTEGER(offset), RW_CHARACTER(string),
                      W_INTEGER(status) TRAIL(string) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(offset)
   GENPTR_CHARACTER(string)
   GENPTR_INTEGER(status)
 
-#ifdef c_string
   int len;
-#endif
 
 IF_OK {
 #ifdef c_string
   len = strlen(string);
   NBS_PUT_VALUE( id, offset, len, string, status );
 #else
-  NBS_PUT_VALUE( id, offset, &string_length, (F77_BYTE_TYPE *) string, status );
+  len = (int) string_length;
+  NBS_PUT_VALUE( id, offset, &len, (F77_BYTE_TYPE *) string, status );
 #endif
   }
 
@@ -3818,10 +3845,10 @@ return (*status);
 
 *-
 */
-int NBS_PUT_SHAPE ( R_INTEGER(id), R_INTEGER(ndims), RW_INTEGER_ARRAY(dims),
+int NBS_PUT_SHAPE ( R_ITEM_ID(id), R_INTEGER(ndims), RW_INTEGER_ARRAY(dims),
                     W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(ndims)
   GENPTR_INTEGER_ARRAY(dims)
   GENPTR_INTEGER(status)
@@ -3840,7 +3867,7 @@ int NBS_PUT_SHAPE ( R_INTEGER(id), R_INTEGER(ndims), RW_INTEGER_ARRAY(dims),
 
 /* Import the item ID and the number of dimensions to copy.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_INTIMP (&tndims,ndims);
 
 /* Check that the item ID is not NIL, that the item is primitive, that the
@@ -3981,9 +4008,9 @@ int NBS_PUT_SHAPE ( R_INTEGER(id), R_INTEGER(ndims), RW_INTEGER_ARRAY(dims),
 
 *-
 */
-int NBS_PUT_SIZE ( R_INTEGER(id), R_INTEGER(nbytes), W_INTEGER(status) )
+int NBS_PUT_SIZE ( R_ITEM_ID(id), R_INTEGER(nbytes), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(nbytes)
   GENPTR_INTEGER(status)
 
@@ -4000,7 +4027,7 @@ int NBS_PUT_SIZE ( R_INTEGER(id), R_INTEGER(nbytes), W_INTEGER(status) )
 
 /* Import the item ID and the new size.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_INTIMP (&tnbytes,nbytes);
 
 /* Check that the item ID is not NIL, that the item is primitive, that the
@@ -4132,9 +4159,9 @@ int NBS_PUT_SIZE ( R_INTEGER(id), R_INTEGER(nbytes), W_INTEGER(status) )
 
 *-
 */
-int NBS_INC_MODIFIED ( R_INTEGER(id), W_INTEGER(status) )
+int NBS_INC_MODIFIED ( R_ITEM_ID(id), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -4149,7 +4176,7 @@ int NBS_INC_MODIFIED ( R_INTEGER(id), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that the caller owns the noticeboard
    (or WORLD_WRITE is TRUE).	*/
@@ -4267,9 +4294,10 @@ int NBS_INC_MODIFIED ( R_INTEGER(id), W_INTEGER(status) )
 
 *-
 */
-int NBS_PUT_TRIGGER ( R_INTEGER(id), int (*trigger)(), W_INTEGER(status) )
+int NBS_PUT_TRIGGER ( R_ITEM_ID(id), int (*trigger)( item_arg, int * ),
+                      W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -4284,7 +4312,7 @@ int NBS_PUT_TRIGGER ( R_INTEGER(id), int (*trigger)(), W_INTEGER(status) )
 
 /* Import the item ID. */
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL, that the item is primitive and that the
    caller owns the noticeboard (or WORLD_WRITE is TRUE). */
@@ -4480,11 +4508,11 @@ int NBS_PUT_TRIGGER ( R_INTEGER(id), int (*trigger)(), W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(maxbytes),
+int NBS_GET_VALUE ( R_ITEM_ID(id), R_INTEGER(offset), R_INTEGER(maxbytes),
                     RW_BYTE_ARRAY(byte_array), W_INTEGER(actbytes),
                     W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(offset)
   GENPTR_INTEGER(maxbytes)
   GENPTR_BYTE_ARRAY(byte_array)
@@ -4508,7 +4536,7 @@ int NBS_GET_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(maxbytes),
 
 /* Import the item ID, the offset and the maximum number of bytes to get. */
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
       NBS_INTIMP (&toffset,offset);
       NBS_INTIMP (&tmaxbytes,maxbytes);
 
@@ -4657,18 +4685,19 @@ int NBS_GET_VALUE ( R_INTEGER(id), R_INTEGER(offset), R_INTEGER(maxbytes),
 *-
 */
 #ifndef c_string
-int NBS_GET_CVALUE ( R_INTEGER(id), R_INTEGER(offset),
+int NBS_GET_CVALUE ( R_ITEM_ID(id), R_INTEGER(offset),
                      RW_CHARACTER(string), W_INTEGER(actbytes),
                      W_INTEGER(status) TRAIL(string) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(offset)
   GENPTR_CHARACTER(string)
   GENPTR_INTEGER(actbytes)
   GENPTR_INTEGER(status)
+  int len = (int) string_length;
 
 IF_OK {
-  return NBS_GET_VALUE( id, offset, &string_length, (F77_BYTE_TYPE *) string,
+  return NBS_GET_VALUE( id, offset, &len, (F77_BYTE_TYPE *) string,
                  actbytes, status );
   }
 
@@ -4779,10 +4808,10 @@ IF_OK {
 
 *-
 */
-int NBS_GET_SHAPE ( R_INTEGER(id), W_INTEGER(maxdims), RW_INTEGER_ARRAY(dims),
+int NBS_GET_SHAPE ( R_ITEM_ID(id), W_INTEGER(maxdims), RW_INTEGER_ARRAY(dims),
                     W_INTEGER(actdims), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(maxdims)
   GENPTR_INTEGER_ARRAY(dims)
   GENPTR_INTEGER(actdims)
@@ -4804,7 +4833,7 @@ int NBS_GET_SHAPE ( R_INTEGER(id), W_INTEGER(maxdims), RW_INTEGER_ARRAY(dims),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that the item is primitive.	*/
 
@@ -4942,9 +4971,9 @@ int NBS_GET_SHAPE ( R_INTEGER(id), W_INTEGER(maxdims), RW_INTEGER_ARRAY(dims),
 
 *-
 */
-int NBS_GET_MODIFIED ( R_INTEGER(id), W_INTEGER(modified), W_INTEGER(status) )
+int NBS_GET_MODIFIED ( R_ITEM_ID(id), W_INTEGER(modified), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(modified)
   GENPTR_INTEGER(status)
 
@@ -4960,7 +4989,7 @@ int NBS_GET_MODIFIED ( R_INTEGER(id), W_INTEGER(modified), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL. */
 
@@ -5069,10 +5098,10 @@ int NBS_GET_MODIFIED ( R_INTEGER(id), W_INTEGER(modified), W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_MODIFIED_POINTER ( R_INTEGER(id), data_id *pointer,
+int NBS_GET_MODIFIED_POINTER ( R_ITEM_ID(id), W_DATA_ID(pointer),
                                W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -5087,7 +5116,7 @@ int NBS_GET_MODIFIED_POINTER ( R_INTEGER(id), data_id *pointer,
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 
@@ -5100,12 +5129,16 @@ int NBS_GET_MODIFIED_POINTER ( R_INTEGER(id), data_id *pointer,
 /* If primitive, return a pointer to the item's modified count.	*/
 
       else if (tid->fixed->primitive)
-         *pointer = (data_id) &tid->fixed->modified;
+         {
+         EXPORT_POINTER((data_id) &tid->fixed->modified,pointer,status)
+         }
 
 /* If structured, return a pointer to the noiceboard modified count. */
 
       else
-         *pointer = (data_id) &tid->board->modified;
+         {
+         EXPORT_POINTER((data_id) &tid->board->modified,pointer,status)
+         }
    }
    return (*status);
 }
@@ -5188,9 +5221,9 @@ int NBS_GET_MODIFIED_POINTER ( R_INTEGER(id), data_id *pointer,
 
 *-
 */
-int NBS_GET_UPDATED ( R_INTEGER(id), W_INTEGER(updated), W_INTEGER(status) )
+int NBS_GET_UPDATED ( R_ITEM_ID(id), W_INTEGER(updated), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(updated)
   GENPTR_INTEGER(status)
 
@@ -5206,7 +5239,7 @@ int NBS_GET_UPDATED ( R_INTEGER(id), W_INTEGER(updated), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL. */
 
@@ -5304,9 +5337,9 @@ int NBS_GET_UPDATED ( R_INTEGER(id), W_INTEGER(updated), W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_POINTER ( R_INTEGER(id), data_id *pointer, W_INTEGER(status) )
+int NBS_GET_POINTER ( R_ITEM_ID(id), W_DATA_ID(pointer), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -5321,7 +5354,7 @@ int NBS_GET_POINTER ( R_INTEGER(id), data_id *pointer, W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that the item is primitive.	*/
 
@@ -5339,7 +5372,7 @@ int NBS_GET_POINTER ( R_INTEGER(id), data_id *pointer, W_INTEGER(status) )
 /* Return the address of the first byte of the item's noticeboard data.	*/
 
       else
-        EXPORT_POINTER(tid->da.data,pointer);
+        EXPORT_POINTER(tid->da.data,pointer,status)
    }
    return (*status);
 }
@@ -5413,10 +5446,10 @@ int NBS_GET_POINTER ( R_INTEGER(id), data_id *pointer, W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_NAME ( R_INTEGER(id), RW_CHARACTER(name),
+int NBS_GET_NAME ( R_ITEM_ID(id), RW_CHARACTER(name),
                    W_INTEGER(status) TRAIL(name) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(name)
   GENPTR_INTEGER(status)
 
@@ -5432,7 +5465,7 @@ int NBS_GET_NAME ( R_INTEGER(id), RW_CHARACTER(name),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 
@@ -5519,10 +5552,10 @@ int NBS_GET_NAME ( R_INTEGER(id), RW_CHARACTER(name),
 
 *-
 */
-int NBS_GET_TYPE ( R_INTEGER(id), RW_CHARACTER(type),
+int NBS_GET_TYPE ( R_ITEM_ID(id), RW_CHARACTER(type),
                    W_INTEGER(status) TRAIL(type) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(type)
   GENPTR_INTEGER(status)
 
@@ -5538,7 +5571,7 @@ int NBS_GET_TYPE ( R_INTEGER(id), RW_CHARACTER(type),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 
@@ -5628,10 +5661,10 @@ int NBS_GET_TYPE ( R_INTEGER(id), RW_CHARACTER(type),
 
 *-
 */
-int NBS_GET_SIZE ( R_INTEGER(id), W_INTEGER(maxbytes),
+int NBS_GET_SIZE ( R_ITEM_ID(id), W_INTEGER(maxbytes),
                    W_INTEGER(actbytes), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(maxbytes)
   GENPTR_INTEGER(actbytes)
   GENPTR_INTEGER(status)
@@ -5648,7 +5681,7 @@ int NBS_GET_SIZE ( R_INTEGER(id), W_INTEGER(maxbytes),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that the item is primitive.	*/
 
@@ -5742,9 +5775,9 @@ int NBS_GET_SIZE ( R_INTEGER(id), W_INTEGER(maxbytes),
 
 *-
 */
-int NBS_GET_PRIMITIVE ( R_INTEGER(id), W_INTEGER(primitive), W_INTEGER(status) )
+int NBS_GET_PRIMITIVE ( R_ITEM_ID(id), W_INTEGER(primitive), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(primitive)
   GENPTR_INTEGER(status)
 
@@ -5760,7 +5793,7 @@ int NBS_GET_PRIMITIVE ( R_INTEGER(id), W_INTEGER(primitive), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 
@@ -5850,9 +5883,9 @@ int NBS_GET_PRIMITIVE ( R_INTEGER(id), W_INTEGER(primitive), W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_PARENT ( R_INTEGER(id), item_id *envid, W_INTEGER(status) )
+int NBS_GET_PARENT ( R_ITEM_ID(id), W_ITEM_ID(envid), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(status)
 
 /* Local variable declarations */
@@ -5867,11 +5900,11 @@ int NBS_GET_PARENT ( R_INTEGER(id), item_id *envid, W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Ensure that a NIL value will be returned for the ID if the routine fails. */
 
-      *envid = NIL;
+      EXPORT_POINTER(NIL,envid,status)
 
 /* Check that the item ID is not NIL.	*/
 
@@ -5884,7 +5917,7 @@ int NBS_GET_PARENT ( R_INTEGER(id), item_id *envid, W_INTEGER(status) )
 /* Return the ID of the item's parent.	*/
 
       else
-         *envid = tid->vp.parent;
+         EXPORT_POINTER(tid->vp.parent,envid,status)
    }
    return (*status);
 }
@@ -5958,9 +5991,9 @@ int NBS_GET_PARENT ( R_INTEGER(id), item_id *envid, W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_CHILDREN ( R_INTEGER(id), W_INTEGER(children), W_INTEGER(status) )
+int NBS_GET_CHILDREN ( R_ITEM_ID(id), W_INTEGER(children), W_INTEGER(status) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_INTEGER(children)
   GENPTR_INTEGER(status)
 
@@ -5976,7 +6009,7 @@ int NBS_GET_CHILDREN ( R_INTEGER(id), W_INTEGER(children), W_INTEGER(status) )
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL and that it pertains to a structured
    item.	*/
@@ -6089,10 +6122,10 @@ int NBS_GET_CHILDREN ( R_INTEGER(id), W_INTEGER(children), W_INTEGER(status) )
 
 *-
 */
-int NBS_GET_INFO ( R_INTEGER(id), RW_CHARACTER(name), W_INTEGER(value),
+int NBS_GET_INFO ( R_ITEM_ID(id), RW_CHARACTER(name), W_INTEGER(value),
                    W_INTEGER(status) TRAIL(name) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(name)
   GENPTR_INTEGER(value)
   GENPTR_INTEGER(status)
@@ -6111,7 +6144,7 @@ int NBS_GET_INFO ( R_INTEGER(id), RW_CHARACTER(name), W_INTEGER(value),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 
@@ -6129,7 +6162,13 @@ int NBS_GET_INFO ( R_INTEGER(id), RW_CHARACTER(name), W_INTEGER(value),
 /* Values from the common area. */
 
          if (strncmp (tname,"CHAN",2) == 0)		/* Channel number */
-	    *ivalue = (int) tid->board->chan;
+            {
+	    *status = NBS__BADOPTION;
+            emsSetnc( "OPT", tname, MAXNAME );
+            emsRep( "NBS_GET_INFO_PTROPT",
+               "Info option /^OPT/ is a pointer and cannot be returned as an integer",
+               status );
+            }
          else if (strncmp (tname,"DEFN_SIZE",2) == 0)	/* Definition size */
 	    *ivalue = tid->board->defn_size;
          else if (strncmp (tname,"FILE_SIZE",2) == 0)	/* File size */
@@ -6154,7 +6193,13 @@ int NBS_GET_INFO ( R_INTEGER(id), RW_CHARACTER(name), W_INTEGER(value),
 /* Process-specific values. */
 
          else if (strncmp (tname,"GLOBAL_BASE",2) == 0)	/* Base address */
-	    *ivalue = (int) tid->gs.global_base;
+            {
+	    *status = NBS__BADOPTION;
+            emsSetnc( "OPT", tname, MAXNAME );
+            emsRep( "NBS_GET_INFO_PTROPT",
+               "Info option /^OPT/ is a pointer and cannot be returned as an integer",
+               status );
+            }
 	 else
             {
 	    *status = NBS__BADOPTION;
@@ -6243,10 +6288,10 @@ int NBS_GET_INFO ( R_INTEGER(id), RW_CHARACTER(name), W_INTEGER(value),
 
 *-
 */
-int NBS_GET_CINFO ( R_INTEGER(id), RW_CHARACTER(name), RW_CHARACTER(value),
+int NBS_GET_CINFO ( R_ITEM_ID(id), RW_CHARACTER(name), RW_CHARACTER(value),
                     W_INTEGER(status) TRAIL(name) TRAIL(value) )
 {
-  GENPTR_INTEGER(id)
+  GENPTR_POINTER(id)
   GENPTR_CHARACTER(name)
   GENPTR_CHARACTER(value)
   GENPTR_INTEGER(status)
@@ -6264,7 +6309,7 @@ int NBS_GET_CINFO ( R_INTEGER(id), RW_CHARACTER(name), RW_CHARACTER(value),
 
 /* Import the item ID.	*/
 
-      NBS_PTRIMP (int,tid,id);
+      NBS_IDIMP (tid,id);
 
 /* Check that the item ID is not NIL.	*/
 

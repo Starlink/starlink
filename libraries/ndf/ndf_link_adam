@@ -52,14 +52,9 @@
 
 #.
 
-#  Echo the NDF library reference, followed by the list of options for
-#  packages on which the NDF library depends. Pass the result through an
-#  awk script to remove duplicate library references.
-      echo -lndf_adam `ary_link_adam` `hds_link_adam` \
-           `err_link_adam` `ems_link_adam` `prm_link_adam` \
-           `ast_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {if($1)f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+#  The ADAM NDF library adds the ADAM routines to the standalone library,
+#  so programs link against both. Their other dependencies are recorded
+#  in the libraries themselves.
+      echo -lndf_adam -lndf
 
 #  End of script.

@@ -114,7 +114,7 @@
       Tcl_Obj *result;              /* Result returned to Tcl caller */
       char *grpex;                  /* Input group expression */
       char *pc;                     /* Pointer to character */
-      char const *ffields[ NFIELD ];/* Pointers to supplementary data */
+      char *ffields[ NFIELD ];      /* Pointers to supplementary data */
       char *pname;                  /* Pointer to GRP element buffer */
       char name[ GRP__SZNAM + 1 ];  /* Name of an expanded item */
       char supdat[ NFIELD ][ GRP__SZNAM + 1 ]; /* Supplementary data */

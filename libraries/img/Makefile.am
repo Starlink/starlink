@@ -18,6 +18,8 @@ libimg_adam_la_SOURCES = \
  $(G_ROUTINES:.gen=.f) \
  $(GNP_ROUTINES:.gnp=.f) \
  $(GCP_ROUTINES:.gcp=.f)
+libimg_adam_la_LIBADD = `ndf_link_adam` `err_link_adam` `chr_link_adam` \
+	`hdspar_link_adam`
 
 ##  Distribute the original sources, in case these are needed for further
 ##  development.

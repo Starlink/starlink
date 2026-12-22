@@ -1,0 +1,12 @@
+Fortran: add AC_FC_CHECK_INTRINSICS
+
+Check which of a list of intrinsic functions the Fortran compiler
+supports, defining HAVE_INTRINSIC_<NAME> for each.
+
+* lib/autoconf/fortran.m4 (AC_FC_CHECK_INTRINSICS): New macro.
+* doc/autoconf.texi: Document it.
+* tests/fortran.at: Test it, and run the AC_FC_FREEFORM check last.
+
+Starlink topic ac-check-intrinsics (generic).
+Original authors: Norman Gray.
+Starlink autoconf fork commits: 49b81ceb.

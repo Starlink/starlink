@@ -55,19 +55,17 @@ static int bmx,bmy;			/* bitmap graphics cursor location */
 /* Return Values: */
 /* Whatever getcurs returns */
 
-int pggcurs(buf)
-short *buf;
+int pggcurs( short *buf )
 {
-	int getcurs ();
+	int getcurs( short *buf, struct curpos **curlist, struct curpos **listend );
 
 	return(getcurs(buf,&lgcurses,&lastlg));
 }
 
 #ifndef PGDISP
-int bmgcurs(buf)
-short *buf;
+int bmgcurs( short *buf )
 {
-	int getcurs ();
+	int getcurs( short *buf, struct curpos **curlist, struct curpos **listend );
 
 	return(getcurs(buf,&bmcurses,&lastbm));
 }
@@ -79,10 +77,7 @@ short *buf;
 /* 0	There are no cursor positions to return */
 /* 1	The buffer was set properly */
 
-int getcurs(buf,curlist,listend)
-short *buf;
-struct curpos **curlist;
-struct curpos **listend;
+int getcurs( short *buf, struct curpos **curlist, struct curpos **listend )
 {
 	struct curpos *tmpptr;
 
@@ -106,16 +101,14 @@ struct curpos **listend;
 /* on the line graphics window. */
 /* Return Value: 1 (no matter what) */
 
-int pgcursor(event)
-XEvent event;
+int pgcursor( XEvent event )
 {
 	short val;	/* the "value" of the event" */
 
-	void getbuttonval();
-	int getkeyval();
+	void getbuttonval( unsigned int button, short *val );
+	int getkeyval( XEvent event, short *val );
 
 	/*
-        char *malloc();
         */
 
 	if (event.type == ButtonPress) getbuttonval(event.xbutton.button, &val);
@@ -162,15 +155,13 @@ XEvent event;
 /* on the bitmap graphics window. */
 /* Return Value: 1 (no matter what) */
 
-int bmcursor(event)
-XEvent event;
+int bmcursor( XEvent event )
 {
 	short val;	/* The value associated with the cursor event */
 
-	void getbuttonval();
-	int getkeyval();
+	void getbuttonval( unsigned int button, short *val );
+	int getkeyval( XEvent event, short *val );
 
-	char *malloc();
 
 	if (event.type == ButtonPress) getbuttonval(event.xbutton.button, &val);
 	else if (!getkeyval(event, &val)) return(1);
@@ -215,9 +206,7 @@ XEvent event;
 /* The getbuttonval routine updates val to correspond to the appropriate */
 /* keypress. */
 
-void getbuttonval(button,val)
-unsigned int button;
-short *val;
+void getbuttonval( unsigned int button, short *val )
 {
 	switch(button)
 	{
@@ -248,9 +237,7 @@ short *val;
 /* 0	A modifier key was pressed */
 /* 1	A regular key was pressed */
 
-int getkeyval(event,val)
-XEvent event;
-short *val;
+int getkeyval( XEvent event, short *val )
 {
 	char tmpchr;
 	KeySym keysym;
@@ -268,8 +255,7 @@ short *val;
 /* cursor events and does not do anything visible unless this position is */
 /* different than the previousrecorded line graphics cursor location. */
 
-void pgscurs(x,y)
-int x,y;
+void pgscurs( int x, int y )
 {
 	if (lgcurses != NULL) return;
 
@@ -289,8 +275,7 @@ int x,y;
 /* position is different than the previous recorded line graphics cursor */
 /* location. */
 
-void bmscurs(x,y)
-int x,y;
+void bmscurs( int x, int y )
 {
 	if (bmcurses != NULL) return;
 

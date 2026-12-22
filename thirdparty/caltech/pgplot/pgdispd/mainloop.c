@@ -58,7 +58,6 @@
 #include "figdisp.h"
 #include "globals.h"
 
-int waitevent();
 int handlexevent(XEvent, int*);
 
 int mainloop()

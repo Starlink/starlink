@@ -111,7 +111,7 @@ class RegionStats
   inline T arrayVal( const T *arrayPtr, const int& span, \
                      const int &ix, const int& iy ) \
      { return arrayPtr[iy*span + ix]; }
-    GENERATE_ARRAYVAL(char);
+    GENERATE_ARRAYVAL(signed char);
     GENERATE_ARRAYVAL(unsigned char);
     GENERATE_ARRAYVAL(short);
     GENERATE_ARRAYVAL(unsigned short);
@@ -123,7 +123,7 @@ class RegionStats
     //  Get byte swapped pixel value from 2D array, "span" is second
     //  dimension. Cannot use a macro as need to be aware of the data
     //  size in bytes.
-    inline char swapArrayVal( const char *arrayPtr, const int& span,
+    inline signed char swapArrayVal( const signed char *arrayPtr, const int& span,
                               const int &ix, const int& iy )
         {
             return arrayPtr[iy*span + ix];
@@ -198,7 +198,7 @@ class RegionStats
    inline int badpix( const T *image, const int& span, \
                       const int& i, const int& j ) \
       { return ( arrayVal( image, span, i    , j     ) == BADVAL ); }
-    GENERATE_BADPIXA(char, VAL__BADB);
+    GENERATE_BADPIXA(signed char, VAL__BADB);
     GENERATE_BADPIXA(unsigned char, VAL__BADUB);
     GENERATE_BADPIXA(short, VAL__BADS);
     GENERATE_BADPIXA(unsigned short, VAL__BADUS);
@@ -212,7 +212,7 @@ class RegionStats
    inline int swapBadpix( const T *image, const int& span, \
                       const int& i, const int& j ) \
       { return ( swapArrayVal( image, span, i    , j     ) == BADVAL ); }
-    GENERATE_SWAPBADPIXA(char, VAL__BADB);
+    GENERATE_SWAPBADPIXA(signed char, VAL__BADB);
     GENERATE_SWAPBADPIXA(unsigned char, VAL__BADUB);
     GENERATE_SWAPBADPIXA(short, VAL__BADS);
     GENERATE_SWAPBADPIXA(unsigned short, VAL__BADUS);
@@ -222,7 +222,7 @@ class RegionStats
     GENERATE_SWAPBADPIXA(double, VAL__BADD);
 
     //  Data type dependent definitions, use overloaded members.
-#define DATA_TYPE char
+#define DATA_TYPE signed char
 #include "RegionStatsTemplate.h"
 #undef DATA_TYPE
 

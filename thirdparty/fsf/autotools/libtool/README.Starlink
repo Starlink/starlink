@@ -1,8 +1,7 @@
+This is GNU libtool 2.6.2, without any patches.
 
-This is libtool 2.4.2, without any patches.
-
-The "libtool" directory contains the vendor source. It should be updated as
-appropriate and files regenerated with an unmodified autoconf/automake (as
-same version as from the original distribution) as there are no Starlink
-configuration requirements, they should only be found in this directory. The
-intention is to keep patches against vendor as simple as possible.
+The "libtool" directory is a submodule holding the Starlink libtool
+repository. Its "vendor" branch has one commit for each GNU release, the
+unpacked release tarball, tagged with the release version, and "master"
+merges each vendor tag. To import a new release, add the release tarball
+to the vendor branch, tag it, and merge the tag into master.

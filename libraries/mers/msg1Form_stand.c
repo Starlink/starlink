@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msg1Form( const char *param, const char *text, int clean,
+*     msg1FormStand( const char *param, const char *text, int clean,
 *               int useformat, size_t msglen, char *msgstr, int * status );
 
 *  Description:
@@ -114,7 +114,7 @@
 
 #include "mers1.h"
 
-void msg1Form ( const char * param __attribute__((unused)),
+void msg1FormStand ( const char * param __attribute__((unused)),
                 const char * text, int clean,
                 int useformat, size_t msglen, char * msgstr,
                 int * status __attribute__((unused)) ) {

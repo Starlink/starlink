@@ -8,6 +8,7 @@ libref_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(F_ROUTINES)
+libref_la_LIBADD = `hds_link` `ems_link`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = REF_ERR
@@ -37,7 +38,6 @@ dist_pkgdata_DATA = LICENCE
 EXTRA_DIST = ref_err.msg
 
 CLEANFIES = REF_ERR
-
 
 
 

@@ -209,6 +209,9 @@ if (!_ADAWI(1,(unsigned short *)(dptr))) (*(dptr))+=0x10000
 #define RW_BYTE_ARRAY(x)    char x []
 #define RW_INTEGER_ARRAY(x) int x []
 #define RW_POINTER(x)       char * x
+#define R_ITEM_ID(x)        item_id x
+#define W_ITEM_ID(x)        item_id *x
+#define W_DATA_ID(x)        data_id *x
 
 /* Make sure these macros do nothing on the pure C interface */
 
@@ -237,7 +240,7 @@ if (!_ADAWI(1,(unsigned short *)(dptr))) (*(dptr))+=0x10000
 #define CF_C_ARG(x)     x
 #define CF_TRAIL(x)
 
-#define EXPORT_POINTER(sptr,dptr_addr) (*(dptr_addr)) = (sptr);
+#define EXPORT_POINTER(sptr,dptr_addr,status) (*(dptr_addr)) = (sptr);
 
 #else
 
@@ -247,12 +250,14 @@ if (!_ADAWI(1,(unsigned short *)(dptr))) (*(dptr))+=0x10000
 #define RW_BYTE_ARRAY(x)    BYTE_ARRAY(x)
 #define RW_INTEGER_ARRAY(x) INTEGER_ARRAY(x)
 #define RW_POINTER(x)       POINTER(x)
+#define R_ITEM_ID(x)        POINTER(x)
+#define W_ITEM_ID(x)        POINTER(x)
+#define W_DATA_ID(x)        POINTER(x)
 
 #define CF_C_ARG(x)     CHARACTER_ARG(x)
 #define CF_TRAIL(x)     TRAIL_ARG(x)
 
-#define EXPORT_POINTER(sptr,dptr_addr) \
-{F77_POINTER_TYPE _pnt = (F77_POINTER_TYPE) sptr; \
-*((F77_POINTER_TYPE *) dptr_addr) = _pnt;}
+#define EXPORT_POINTER(sptr,dptr_addr,status) \
+(*(dptr_addr)) = nbs1_export_pointer( (void *) (sptr), status );
 
 #endif

@@ -5,6 +5,8 @@ AM_FCFLAGS = -I../include
 
 lib_LTLIBRARIES = libfiggen.la
 
+libfiggen_la_LIBADD = `psx_link` `ems_link` `cnf_link`
+
 libfiggen_la_SOURCES = $(C_ROUTINES) $(F_ROUTINES) $(FPP_ROUTINES)
 
 C_ROUTINES = \

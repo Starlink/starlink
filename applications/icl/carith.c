@@ -562,7 +562,7 @@ do_reloperator(value val1, int op, value val2)
  ******************************************************************************
  */
 value
-call_unary_integer_func(value val, int (*fn) ())
+call_unary_integer_func(value val, int (*fn) (int))
 {
     return (value_integer((*fn) (integer_part(val))));
 }

@@ -17,7 +17,7 @@ STAR_DEFAULTS
 
 #   Checks for programs
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 
 #   Need to disable shared libraries as the common blocks are publically
 #   available.

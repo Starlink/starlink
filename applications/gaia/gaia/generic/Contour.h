@@ -164,6 +164,7 @@ public:
                      const int &ix, const int& iy ) \
      { return arrayPtr[iy*span + ix]; }
   GENERATE_ARRAYVAL(char);
+  GENERATE_ARRAYVAL(signed char);
   GENERATE_ARRAYVAL(unsigned char);
   GENERATE_ARRAYVAL(short);
   GENERATE_ARRAYVAL(unsigned short);
@@ -175,7 +176,7 @@ public:
   //  Get byte swapped pixel value from 2D array, "span" is first
   //  dimension. Cannot use a macro as need to be aware of the data
   //  size in bytes.
-  inline char swapArrayVal( const char *arrayPtr, const int& span,
+  inline signed char swapArrayVal( const signed char *arrayPtr, const int& span,
                             const int &ix, const int& iy )
      {
         return arrayPtr[iy*span + ix];
@@ -250,6 +251,7 @@ public:
                            const int &ix, const int& iy, const T& value ) \
      { arrayPtr[iy*span + ix] = value; }
   GENERATE_SETARRAYVAL(char);
+  GENERATE_SETARRAYVAL(signed char);
   GENERATE_SETARRAYVAL(unsigned char);
   GENERATE_SETARRAYVAL(short);
   GENERATE_SETARRAYVAL(unsigned short);
@@ -262,7 +264,7 @@ public:
 #define GENERATE_MAX( T ) \
   inline const T& max( const T& a, const T &b ) \
      { return a > b ? a : b; }
-  GENERATE_MAX(char);
+  GENERATE_MAX(signed char);
   GENERATE_MAX(unsigned char);
   GENERATE_MAX(short);
   GENERATE_MAX(unsigned short);
@@ -275,7 +277,7 @@ public:
 #define GENERATE_MIN( T ) \
   inline const T& min( const T& a, const T& b ) \
      { return a < b ? a : b; }
-  GENERATE_MIN(char);
+  GENERATE_MIN(signed char);
   GENERATE_MIN(unsigned char);
   GENERATE_MIN(short);
   GENERATE_MIN(unsigned short);
@@ -292,7 +294,7 @@ public:
                ( arrayVal( image, span, i + 1, j     ) == BADVAL ) || \
                ( arrayVal( image, span, i + 1, j + 1 ) == BADVAL ) || \
                ( arrayVal( image, span, i    , j + 1 ) == BADVAL ); }
-  GENERATE_BADPIXNDF(char, VAL__BADB);
+  GENERATE_BADPIXNDF(signed char, VAL__BADB);
   GENERATE_BADPIXNDF(unsigned char, VAL__BADUB);
   GENERATE_BADPIXNDF(short, VAL__BADS);
   GENERATE_BADPIXNDF(unsigned short, VAL__BADUS);
@@ -309,7 +311,7 @@ public:
                ( swapArrayVal( image, span, i + 1, j     ) == BADVAL ) || \
                ( swapArrayVal( image, span, i + 1, j + 1 ) == BADVAL ) || \
                ( swapArrayVal( image, span, i    , j + 1 ) == BADVAL ); }
-  GENERATE_SWAPBADPIXNDF(char, VAL__BADB);
+  GENERATE_SWAPBADPIXNDF(signed char, VAL__BADB);
   GENERATE_SWAPBADPIXNDF(unsigned char, VAL__BADUB);
   GENERATE_SWAPBADPIXNDF(short, VAL__BADS);
   GENERATE_SWAPBADPIXNDF(unsigned short, VAL__BADUS);
@@ -366,7 +368,7 @@ public:
                  const double x[], const double y[] );
 
   //  Data type dependent definitions, use overloaded members.
-#define DATA_TYPE char
+#define DATA_TYPE signed char
 #define DATA_FORMAT NDF
 #include "ContourTemplates.h"
 #undef DATA_TYPE

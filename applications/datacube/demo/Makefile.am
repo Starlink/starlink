@@ -12,8 +12,7 @@ DATA_FILES = smirfsdc.sdf  smirfsrs.sdf  smirfswl.sdf
 
 # testing
 edit = sed \
-	-e 's,@bindir\@,$(bindir),g' \
-	-e 's,@datadir\@,$(datadir),g'
+	-e 's,@prefix\@,$(prefix),g'
 
 TESTS = datacube_demo.csh
 

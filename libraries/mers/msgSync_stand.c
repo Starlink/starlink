@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msgSync( int * status );
+*     msgSyncStand( int * status );
 
 *  Description:
 *     This performs a synchronisation handshake with the user interface.
@@ -71,9 +71,10 @@
 */
 
 #include "merswrap.h"
+#include "mers1.h"
 #include "sae_par.h"
 
-void msgSync( int * status ) {
+void msgSyncStand( int * status ) {
   /*  Standalone version does nothing. */
   if (*status != SAI__OK) return;
   return;

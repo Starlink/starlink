@@ -10,10 +10,12 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     err1Prerr( const char * text, int * status );
+*     err1PrerrStand( const char * text, int * status );
 
 *  Description:
-*     The given error message text is delivered to the user.
+*     The given error message text is delivered to the user on STDERR.
+*     If that fails, the text is written to STDOUT and the status is
+*     set to ERR__OPTER.
 
 *  Arguments:
 *     text = const char * (Given)
@@ -72,12 +74,11 @@
 #include "err_par.h"
 #include "ems.h"
 
-#include <unistd.h>
 #include <stdio.h>
 
-void err1Prerr( const char * text, int * status ) {
+void err1PrerrStand( const char * text, int * status ) {
 
-  int errstat = 0;          /* status from printf */
+  int errstat = 0;          /* status from fprintf and fflush */
 
   /* Fortran version stripped trailing space. We assume that the
      fortran interface to this routine has already done that */
@@ -85,10 +86,10 @@ void err1Prerr( const char * text, int * status ) {
   /* Write the message to STDERR */
   /* Note that this routine must include the new line character */
   errstat = fprintf( stderr, "%s\n", text );
-  fflush(stderr);
+  if (errstat >= 0) errstat = fflush(stderr);
 
-  /* If that failed or STDERR was not a TTY, try STDOUT */
-  if (errstat < 0 || !isatty( STDERR_FILENO ) ) {
+  /* If that failed, try STDOUT */
+  if (errstat < 0) {
 
     *status = ERR__OPTER;
     emsRep( "ERR1_PRERR", "Unable to deliver error message to STDERR",

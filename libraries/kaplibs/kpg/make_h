@@ -1,3 +1,4 @@
+#!/bin/sh
 
 cat <<EOF > temp.h
 #include "cgeneric.h"
@@ -48,5 +49,27 @@ cat > kpg_cgen.h <<EOF2
 #include "star/thr.h"
 EOF2
 
-gcc -E -P temp.h -I. -I$STARLINK_DIR/include | grep 'kpg' >> kpg_cgen.h
-rm temp.h
+# Prefer STARLINK_DIR, but fall back to STARLINK or STARCONF_DEFAULT_PREFIX.
+if test -z "$STARLINK_DIR"; then
+   for d in "$STARLINK" "$STARCONF_DEFAULT_PREFIX"; do
+      if test -n "$d" && test -f "$d/include/cgeneric.h"; then
+         STARLINK_DIR="$d"
+         break
+      fi
+   done
+fi
+
+if test ! -f "$STARLINK_DIR/include/cgeneric.h"; then
+   echo "make_h: cannot locate cgeneric.h (set STARLINK_DIR or STARCONF_DEFAULT_PREFIX)" >&2
+   rm -f temp.h kpg_cgen.h
+   exit 1
+fi
+
+# Fail if preprocessing fails (do not mask errors in a pipeline).
+if ! gcc -E -P temp.h -I. -I"$STARLINK_DIR/include" > temp.pp; then
+   rm -f temp.h temp.pp kpg_cgen.h
+   exit 1
+fi
+
+grep 'kpg' temp.pp >> kpg_cgen.h
+rm -f temp.h temp.pp

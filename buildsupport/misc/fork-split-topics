@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Split a fork's net changes into topic commits.
+
+A vendored package fork usually has a long, noisy history.  To carry its
+local changes onto a new upstream release it is easier to describe the
+net difference between the upstream import (BASE) and the fork (TIP) as
+a set of topics, and replay those topics as one commit each on top of
+the matching upstream revision.
+
+The topics are described in a spec file::
+
+    # comment
+    topic ID CLASS Subject line of the commit
+    range ID PATH SIDE START[-END]
+    file  ID PATH
+    align PATH OLDSTART-OLDEND NEWSTART-NEWEND
+
+``topic`` lines define topics in the order they will be committed.
+``range`` assigns changed lines of PATH to topic ID: SIDE ``+`` counts
+lines in the TIP version of the file, SIDE ``-`` counts lines in the
+BASE version.  ``file`` assigns every change in PATH to topic ID.  Line
+numbers are those shown by ``git diff BASE TIP`` hunk headers.  Ranges
+may include unchanged lines; only changed lines are assigned.  Every
+changed line in every path named in the spec must be assigned to exactly
+one topic, otherwise the spec is rejected.
+
+``align`` forces lines OLDSTART-OLDEND of the BASE file to be compared
+with lines NEWSTART-NEWEND of the TIP file, and the parts before and after
+to be compared separately.  Use it when the fork copied a block of code
+and the diff pairs the original with the copy, which would otherwise make
+the intermediate commits incoherent.  Line numbers for ``range`` then
+follow the aligned diff, which ``show`` prints.
+
+Commands::
+
+    fork-split-topics show  REPO BASE TIP SPEC [PATH...]
+    fork-split-topics check REPO BASE TIP SPEC [--paths-from FILE]
+    fork-split-topics apply REPO BASE TIP SPEC --onto REV --branch NAME
+                      [--class CLASS]... [--base-class CLASS]...
+                      [--messages DIR]
+
+``show`` prints the changed lines of each PATH (default: every path in
+the spec) with their line numbers and assigned topic, ``?`` if none.
+
+``check`` validates the spec.  With ``--paths-from``, every path listed in
+FILE (one per line, e.g. from ``fork-netdiff --name-only``) must be named
+in the spec.
+
+``apply`` creates branch NAME at REV and commits each topic whose class is
+selected by ``--class`` (default: all), in spec order.  The content of each
+file is BASE with the changes of every committed topic, plus those of
+topics whose class is given by ``--base-class`` (topics already present on
+REV, such as generic topics under a local branch).  Commits are made with
+git plumbing; the working tree and index are not touched.  The commit
+message is DIR/ID.txt if it exists, otherwise the topic's subject line.
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+@dataclass
+class Topic:
+    ident: str
+    klass: str
+    subject: str
+
+
+@dataclass
+class Hunk:
+    old_start: int
+    old_lines: list[str]
+    new_start: int
+    new_lines: list[str]
+
+
+@dataclass
+class FileDiff:
+    path: str
+    base: list[str] | None
+    tip: list[str] | None
+    mode: str
+    hunks: list[Hunk] = field(default_factory=list)
+
+
+@dataclass
+class Spec:
+    topics: list[Topic]
+    ranges: dict[str, list[tuple[str, str, int, int]]]
+    whole_files: dict[str, str]
+    aligns: dict[str, list[tuple[int, int, int, int]]]
+
+
+def git(repo: str, *args: str, input: bytes | None = None,
+        env: dict[str, str] | None = None) -> bytes:
+    full_env = dict(os.environ)
+    if env:
+        full_env.update(env)
+    result = subprocess.run(["git", "-C", repo, *args], input=input,
+                            capture_output=True, env=full_env)
+    if result.returncode != 0:
+        sys.exit(f"fork-split-topics: git {' '.join(args)} failed:\n"
+                 f"{result.stderr.decode(errors='replace')}")
+    return result.stdout
+
+
+def split_lines(text: str) -> list[str]:
+    """Split on newlines only (str.splitlines also splits on form feeds)."""
+    lines = text.split("\n")
+    out = [line + "\n" for line in lines[:-1]]
+    if lines[-1]:
+        out.append(lines[-1])
+    return out
+
+
+def read_blob(repo: str, rev: str, path: str) -> list[str] | None:
+    result = subprocess.run(["git", "-C", repo, "cat-file", "-p", f"{rev}:{path}"],
+                            capture_output=True)
+    if result.returncode != 0:
+        return None
+    return split_lines(result.stdout.decode("utf-8", errors="surrogateescape"))
+
+
+def file_mode(repo: str, rev: str, path: str) -> str | None:
+    out = git(repo, "ls-tree", rev, "--", path).decode()
+    return out.split()[0] if out else None
+
+
+def parse_spec(path: str) -> Spec:
+    topics: list[Topic] = []
+    ranges: dict[str, list[tuple[str, str, int, int]]] = {}
+    whole: dict[str, str] = {}
+    aligns: dict[str, list[tuple[int, int, int, int]]] = {}
+    known: set[str] = set()
+    with open(path) as fh:
+        for lineno, raw in enumerate(fh, 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            words = line.split()
+            where = f"{path}:{lineno}"
+            if words[0] == "topic" and len(words) >= 4:
+                if words[1] in known:
+                    sys.exit(f"{where}: duplicate topic {words[1]}")
+                known.add(words[1])
+                topics.append(Topic(words[1], words[2], " ".join(words[3:])))
+            elif words[0] == "range" and len(words) == 5:
+                ident, fpath, side, span = words[1:]
+                if side not in "+-" or len(side) != 1:
+                    sys.exit(f"{where}: side must be + or -")
+                lo, _, hi = span.partition("-")
+                ranges.setdefault(fpath, []).append((ident, side, int(lo), int(hi or lo)))
+            elif words[0] == "file" and len(words) == 3:
+                whole[words[2]] = words[1]
+            elif words[0] == "align" and len(words) == 4:
+                (a, _, b), (c, _, d) = words[2].partition("-"), words[3].partition("-")
+                aligns.setdefault(words[1], []).append((int(a), int(b), int(c), int(d)))
+            else:
+                sys.exit(f"{where}: cannot parse: {raw.rstrip()}")
+    for fpath, items in ranges.items():
+        for ident, *_ in items:
+            if ident not in known:
+                sys.exit(f"{path}: range for unknown topic {ident} in {fpath}")
+    for fpath, ident in whole.items():
+        if ident not in known:
+            sys.exit(f"{path}: file entry for unknown topic {ident} ({fpath})")
+    for items in aligns.values():
+        items.sort()
+    return Spec(topics, ranges, whole, aligns)
+
+
+def diff_hunks(old: list[str], new: list[str], old_offset: int,
+               new_offset: int) -> list[Hunk]:
+    """Diff two line lists with git's default algorithm; offset the numbers."""
+    with tempfile.TemporaryDirectory() as tmp:
+        a, b = os.path.join(tmp, "a"), os.path.join(tmp, "b")
+        for name, lines in ((a, old), (b, new)):
+            with open(name, "wb") as fh:
+                fh.write("".join(lines).encode("utf-8", errors="surrogateescape"))
+        result = subprocess.run(["git", "diff", "--no-index", "--no-color",
+                                 "--no-ext-diff", "-U0", a, b], capture_output=True)
+        if result.returncode not in (0, 1):
+            sys.exit(f"fork-split-topics: git diff --no-index failed:\n"
+                     f"{result.stderr.decode(errors='replace')}")
+    hunks: list[Hunk] = []
+    current: Hunk | None = None
+    last: list[str] | None = None
+    for raw in split_lines(result.stdout.decode("utf-8", errors="surrogateescape")):
+        m = HUNK_RE.match(raw)
+        if m:
+            current = Hunk(int(m.group(1)) + old_offset, [], int(m.group(3)) + new_offset, [])
+            hunks.append(current)
+        elif current is not None and raw.startswith("-") and not raw.startswith("--- "):
+            current.old_lines.append(raw[1:])
+            last = current.old_lines
+        elif current is not None and raw.startswith("+") and not raw.startswith("+++ "):
+            current.new_lines.append(raw[1:])
+            last = current.new_lines
+        elif raw.startswith("\\") and last:
+            # "\ No newline at end of file" applies to the previous line.
+            last[-1] = last[-1].rstrip("\n")
+    return hunks
+
+
+def load_diff(repo: str, base: str, tip: str, path: str,
+              aligns: list[tuple[int, int, int, int]]) -> FileDiff:
+    base_lines = read_blob(repo, base, path)
+    tip_lines = read_blob(repo, tip, path)
+    mode = file_mode(repo, tip, path) or file_mode(repo, base, path) or "100644"
+    fd = FileDiff(path, base_lines, tip_lines, mode)
+    old, new = base_lines or [], tip_lines or []
+    # Segment boundaries: (old_from, old_to, new_from, new_to), 1-based inclusive.
+    segments = []
+    o, n = 1, 1
+    for a, b, c, d in aligns:
+        if a < o or c < n:
+            sys.exit(f"fork-split-topics: overlapping align for {path}")
+        segments.append((o, a - 1, n, c - 1))
+        segments.append((a, b, c, d))
+        o, n = b + 1, d + 1
+    segments.append((o, len(old), n, len(new)))
+    for a, b, c, d in segments:
+        fd.hunks.extend(diff_hunks(old[a - 1:b], new[c - 1:d], a - 1, c - 1))
+    return fd
+
+
+def assign(fd: FileDiff, spec: Spec) -> tuple[dict[int, str], dict[int, str], list[str]]:
+    """Map changed old/new line numbers to topics; return unassigned errors."""
+    old_tag: dict[int, str] = {}
+    new_tag: dict[int, str] = {}
+    errors: list[str] = []
+    whole = spec.whole_files.get(fd.path)
+    items = spec.ranges.get(fd.path, [])
+
+    def lookup(side: str, n: int) -> str | None:
+        found = [ident for ident, s, lo, hi in items if s == side and lo <= n <= hi]
+        if len(set(found)) > 1:
+            errors.append(f"{fd.path}: line {side}{n} assigned to several topics {sorted(set(found))}")
+        if found:
+            return found[0]
+        return whole
+
+    for h in fd.hunks:
+        start = h.old_start if h.old_lines else None
+        for i in range(len(h.old_lines)):
+            n = (start or 0) + i
+            tag = lookup("-", n)
+            if tag is None:
+                errors.append(f"{fd.path}: removed line -{n} not assigned: {h.old_lines[i].rstrip()}")
+            else:
+                old_tag[n] = tag
+        for i in range(len(h.new_lines)):
+            n = h.new_start + i
+            tag = lookup("+", n)
+            if tag is None:
+                errors.append(f"{fd.path}: added line +{n} not assigned: {h.new_lines[i].rstrip()}")
+            else:
+                new_tag[n] = tag
+    return old_tag, new_tag, errors
+
+
+def compose(fd: FileDiff, old_tag: dict[int, str], new_tag: dict[int, str],
+            applied: set[str]) -> list[str] | None:
+    """Return the file content with the changes of the applied topics."""
+    base = fd.base or []
+    out: list[str] = []
+    pos = 1  # next base line to copy
+    for h in fd.hunks:
+        first_old = h.old_start if h.old_lines else h.old_start + 1
+        while pos < first_old:
+            out.append(base[pos - 1])
+            pos += 1
+        for i, line in enumerate(h.old_lines):
+            if old_tag[first_old + i] not in applied:
+                out.append(line)
+        pos = first_old + len(h.old_lines)
+        for i, line in enumerate(h.new_lines):
+            if new_tag[h.new_start + i] in applied:
+                out.append(line)
+    while pos <= len(base):
+        out.append(base[pos - 1])
+        pos += 1
+    if fd.base is None and not out:
+        return None
+    if fd.tip is None and not out and all(t in applied for t in old_tag.values()):
+        return None
+    return out
+
+
+def load_all(repo: str, base: str, tip: str, spec: Spec):
+    paths = sorted(set(spec.ranges) | set(spec.whole_files) | set(spec.aligns))
+    diffs = []
+    errors: list[str] = []
+    for p in paths:
+        fd = load_diff(repo, base, tip, p, spec.aligns.get(p, []))
+        if not fd.hunks:
+            errors.append(f"{p}: named in spec but unchanged between BASE and TIP")
+        old_tag, new_tag, errs = assign(fd, spec)
+        errors.extend(errs)
+        diffs.append((fd, old_tag, new_tag))
+    return diffs, errors
+
+
+def cmd_check(args) -> int:
+    spec = parse_spec(args.spec)
+    diffs, errors = load_all(args.repo, args.base, args.tip, spec)
+    if args.paths_from:
+        named = {fd.path for fd, _, _ in diffs}
+        with open(args.paths_from) as fh:
+            for p in (line.strip() for line in fh):
+                if p and p not in named:
+                    errors.append(f"{p}: changed but not named in spec")
+    used = {t for _, o, n in diffs for t in (*o.values(), *n.values())}
+    for t in spec.topics:
+        if t.ident not in used:
+            errors.append(f"topic {t.ident} has no changed lines")
+    # Composing every topic must reproduce TIP exactly.
+    everything = {t.ident for t in spec.topics}
+    for fd, o, n in diffs:
+        if fd.path in {e.split(":")[0] for e in errors}:
+            continue
+        if compose(fd, o, n, everything) != fd.tip:
+            errors.append(f"{fd.path}: composing all topics does not reproduce TIP")
+    for e in errors:
+        print(e, file=sys.stderr)
+    if not errors:
+        counts: dict[str, int] = {}
+        for _, o, n in diffs:
+            for t in (*o.values(), *n.values()):
+                counts[t] = counts.get(t, 0) + 1
+        for t in spec.topics:
+            print(f"{t.ident:12s} {t.klass:10s} {counts.get(t.ident, 0):6d} lines  {t.subject}")
+    return 1 if errors else 0
+
+
+def cmd_show(args) -> int:
+    spec = parse_spec(args.spec)
+    paths = args.paths or sorted(set(spec.ranges) | set(spec.whole_files) | set(spec.aligns))
+    for p in paths:
+        fd = load_diff(args.repo, args.base, args.tip, p, spec.aligns.get(p, []))
+        old_tag, new_tag, _ = assign(fd, spec)
+        print(f"=== {p}")
+        for h in fd.hunks:
+            first_old = h.old_start if h.old_lines else h.old_start + 1
+            print(f"@@ -{h.old_start} +{h.new_start}")
+            for i, line in enumerate(h.old_lines):
+                n = first_old + i
+                print(f"-{n} [{old_tag.get(n, '?')}] {line.rstrip()[:110]}")
+            for i, line in enumerate(h.new_lines):
+                n = h.new_start + i
+                print(f"+{n} [{new_tag.get(n, '?')}] {line.rstrip()[:110]}")
+    return 0
+
+
+def cmd_apply(args) -> int:
+    spec = parse_spec(args.spec)
+    diffs, errors = load_all(args.repo, args.base, args.tip, spec)
+    if errors:
+        for e in errors:
+            print(e, file=sys.stderr)
+        return 1
+    repo = args.repo
+    if subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify",
+                       f"refs/heads/{args.branch}"], capture_output=True).returncode == 0:
+        sys.exit(f"fork-split-topics: branch {args.branch} already exists")
+    selected = [t for t in spec.topics if not args.klass or t.klass in args.klass]
+    applied = {t.ident for t in spec.topics if t.klass in (args.base_class or [])}
+    parent = git(repo, "rev-parse", f"{args.onto}^{{commit}}").decode().strip()
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {"GIT_INDEX_FILE": os.path.join(tmp, "index")}
+        git(repo, "read-tree", parent, env=env)
+        for topic in selected:
+            applied.add(topic.ident)
+            for fd, o, n in diffs:
+                touched = topic.ident in o.values() or topic.ident in n.values()
+                if not touched:
+                    continue
+                content = compose(fd, o, n, applied)
+                if content is None:
+                    git(repo, "update-index", "--force-remove", "--", fd.path, env=env)
+                    continue
+                data = "".join(content).encode("utf-8", errors="surrogateescape")
+                blob = git(repo, "hash-object", "-w", "--stdin", input=data).decode().strip()
+                git(repo, "update-index", "--add", "--cacheinfo",
+                    f"{fd.mode},{blob},{fd.path}", env=env)
+            tree = git(repo, "write-tree", env=env).decode().strip()
+            msg_path = os.path.join(args.messages, f"{topic.ident}.txt") if args.messages else None
+            if msg_path and os.path.exists(msg_path):
+                with open(msg_path, "rb") as fh:
+                    message = fh.read()
+            else:
+                message = (topic.subject + "\n").encode()
+            parent = git(repo, "commit-tree", tree, "-p", parent, input=message).decode().strip()
+            print(f"{parent[:10]} {topic.ident} {topic.subject}")
+    git(repo, "branch", args.branch, parent)
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    show = sub.add_parser("show")
+    for name in ("repo", "base", "tip", "spec"):
+        show.add_argument(name)
+    show.add_argument("paths", nargs="*")
+    for name in ("check", "apply"):
+        p = sub.add_parser(name)
+        p.add_argument("repo")
+        p.add_argument("base")
+        p.add_argument("tip")
+        p.add_argument("spec")
+        if name == "check":
+            p.add_argument("--paths-from")
+        else:
+            p.add_argument("--onto", required=True)
+            p.add_argument("--branch", required=True)
+            p.add_argument("--class", dest="klass", action="append")
+            p.add_argument("--base-class", action="append")
+            p.add_argument("--messages")
+    args = parser.parse_args()
+    return {"show": cmd_show, "check": cmd_check, "apply": cmd_apply}[args.command](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

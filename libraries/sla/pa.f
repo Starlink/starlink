@@ -50,13 +50,17 @@
 
       DOUBLE PRECISION HA,DEC,PHI
 
-      DOUBLE PRECISION CP,SQSZ,CQSZ
+      DOUBLE PRECISION CP,SQSZ,CQSZ,SHH
 
 
 
       CP=COS(PHI)
       SQSZ=CP*SIN(HA)
-      CQSZ=SIN(PHI)*COS(DEC)-CP*SIN(DEC)*COS(HA)
+*  SIN(PHI)*COS(DEC)-COS(PHI)*SIN(DEC)*COS(HA), using
+*  COS(HA) = 1-2*SIN(HA/2)**2, so that both terms are exactly
+*  zero at the zenith however the arithmetic is rounded.
+      SHH=SIN(0.5D0*HA)
+      CQSZ=SIN(PHI-DEC)+2D0*CP*SIN(DEC)*SHH*SHH
       IF (SQSZ.EQ.0D0.AND.CQSZ.EQ.0D0) CQSZ=1D0
       sla_PA=ATAN2(SQSZ,CQSZ)
 

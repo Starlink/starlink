@@ -60,10 +60,6 @@
 
 #-
 
-      echo -lgns `psx_link_adam` `ems_link_adam` `chr_link_adam` \
-                                 `gks1_link_adam` `gwm_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lgns
 
 #  End of script.

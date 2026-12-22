@@ -11,13 +11,16 @@
 /* 10-Apr-1992	SNS/CIT	Can now deal with lg.winxoff and lg.winyoff */
 /*  4-Oct-1992	SNS/CIT	No longer needs #ifdef KECK */
 
+#include <stdio.h>
 #include "figdisp.h"
 #include "globals.h"
 #include <X11/Xlib.h>
 #include <string.h>
 
-void updatelgtitle(x,y)
-int x,y;	/* cursor position */
+void updatelgtitle(
+   int x,
+   int y                                 /* cursor position */
+)
 {
 	char newtitle[80];
 	char tempstr[80];
@@ -28,7 +31,6 @@ int x,y;	/* cursor position */
 	int i;
 
 #ifndef _AIX
-	char *sprintf();
 #endif
 
 	/* make sure we don't confuse anything. */

@@ -69,9 +69,6 @@
 
 #-
 
-      echo -lmisc_adam \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lmisc_adam
 
 #  End of script.
