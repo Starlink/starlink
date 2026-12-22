@@ -186,22 +186,15 @@ CAT1_NUL: CAT1_NUL.F
 ## Standalone local test, requires that other components are installed.
 ## Note this doesn't test the ADAM libraries.
 
-TESTS = cat_test
+TESTS = cat_test.sh
 check_PROGRAMS = cat_test
+check_SCRIPTS = cat_test.sh
 
 cat_test_SOURCES = cat_test.f
 cat_test_LDADD = libcat.la `cfitsio_link` `sla_link` `chr_link` `fio_link` \
                  `err_link` `psx_link` `ast_link`
 
-##  Make sure output file is removed before running next test, also see if it
-##  differs.
-check-local:
-	@if cmp -s testcat.TXT testcat.TXT.out; then :; else \
-	   echo "*** TEST files DIFFER";\
-	fi
-	@rm -f testcat.TXT
-
-EXTRA_DIST = $(PRIVATE_INCLUDES) CAT1_NUL.F
+EXTRA_DIST = $(PRIVATE_INCLUDES) CAT1_NUL.F cat_test.sh testcat.TXT.out
 
 dist_starnews_DATA = cat.news
 dist_pkgdata_DATA = LICENCE $(EXAMPLE_FILES)

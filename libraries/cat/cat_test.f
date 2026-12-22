@@ -190,9 +190,10 @@
             PRINT2000
  2000       FORMAT(1X, 'Catalogue created successfully.')
          ELSE
-            PRINT2000, STATUS
+            PRINT2001, STATUS
  2001       FORMAT(1X, 'Failed to create catalogue; CAT status: ',
      :        I10 )
+            STOP 1
          END IF
 
       END
