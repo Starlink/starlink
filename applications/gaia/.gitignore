@@ -14,6 +14,7 @@ gaiavo_tcl
 /gaia/gaia_wish
 /gaia/library/tclIndex
 /gaia/pkgIndex.tcl
+/gaia3d/install-sh
 /gaia3d/library/tclIndex
 /gaia3d/pkgIndex.tcl
 /scripts/gaia.sh
