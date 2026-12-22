@@ -28,11 +28,18 @@ amsmaster_SOURCES = amsmaster.c
 amsslave_SOURCES = amsslave.c
 amsmaster_LDADD = libams_adam.la ../msp/libmsp.la ../sock/libsock.la ../atimer/libatimer.la `cnf_link_adam`
 amsslave_LDADD = libams_adam.la ../msp/libmsp.la ../sock/libsock.la ../atimer/libatimer.la `cnf_link_adam`
+## The slave waits for more messages than the master sends, so it is
+## stopped once the master has finished; otherwise it would run forever,
+## holding open any file descriptors it inherited from make.
 amsmastertest: amsmaster amsslave
 	rm -f $@
 	echo "#! /bin/sh -" >$@
-	echo "./amsslave&" >>$@
+	echo "./amsslave &" >>$@
+	echo "slave=\$$!" >>$@
 	echo "./amsmaster" >>$@
+	echo "status=\$$?" >>$@
+	echo "kill \$$slave 2>/dev/null" >>$@
+	echo "exit \$$status" >>$@
 	chmod 755 amsmastertest
 
 CLEANFILES = amsmastertest
