@@ -114,8 +114,10 @@ proc fetch {url {query {}} {redirects 0}} {
    return $body
 }
 
-#  Construct a query suitable for POSTing to the service.
-set query [::http::formatQuery REQUEST doQuery LANG ADQL QUERY "$adql"]
+#  Construct a query suitable for POSTing to the service. GAIA only reads
+#  VOTables with TABLEDATA serialization, so ask for that.
+set query [::http::formatQuery REQUEST doQuery LANG ADQL QUERY "$adql" \
+              RESPONSEFORMAT "application/x-votable+xml;serialization=TABLEDATA"]
 
 #  Do the query. On failure remove the output file, so that GAIA knows
 #  there is no result, and report why.
