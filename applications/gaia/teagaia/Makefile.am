@@ -16,6 +16,9 @@ STARLINK=@STARLINK@
 ## Configure arguments, usually "--disable-shared", if set.
 CONFIGURE_ARGS=@CONFIGURE_ARGS@
 
+## LDFLAGS for the Tcl packages, setting their run-time search path on macOS.
+TEA_LDFLAGS=@TEA_LDFLAGS@
+
 ## Fake dependency to make things happen.
 noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
                      ../gaiavo/Makefile ../gaia/Makefile
@@ -26,7 +29,7 @@ noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
 	   cp ../build-aux/config.sub ./config.sub && \
 	   cp ../build-aux/config.guess ./config.guess && \
 	   chmod +x ./config.sub ./config.guess && \
-	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	               --with-starlink=$(STARLINK) \
 	               --cache-file=../config.cache
 
@@ -40,7 +43,7 @@ noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
 	   test ! -f ./config.guess || cp ../build-aux/config.guess ./config.guess; \
 	   test ! -f ./config.sub || chmod +x ./config.sub; \
 	   test ! -f ./config.guess || chmod +x ./config.guess; \
-	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	   ./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	               --with-starlink=$(STARLINK) \
 	               --cache-file=../config.cache
 
@@ -52,7 +55,7 @@ noinst_SCRIPTS = ../gaia/Makefile ../gaia3d/Makefile \
 	test ! -f ./config.guess || cp ../build-aux/config.guess ./config.guess; \
 	test ! -f ./config.sub || chmod +x ./config.sub; \
 	test ! -f ./config.guess || chmod +x ./config.guess; \
-	./configure --prefix=$(prefix) $(CONFIGURE_ARGS) \
+	./configure --prefix=$(prefix) $(CONFIGURE_ARGS) $(TEA_LDFLAGS) \
 	            --with-starlink=$(STARLINK) \
 	            --cache-file=../config.cache
 
