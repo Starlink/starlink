@@ -19,6 +19,20 @@ else
 
 endif
 
+##  On macOS the libraries are named by their run-time search path, and the
+##  libraries, installed in lib, and the programs, installed in bin, search
+##  the lib directory relative to their own location.
+if DARWIN_RPATH
+
+  RPATH_INFO = -D CMAKE_MACOSX_RPATH:BOOL=ON \
+               -D "CMAKE_INSTALL_RPATH:STRING=@loader_path;@loader_path/../lib"
+
+else
+
+  RPATH_INFO =
+
+endif
+
 all-local: $(MAIN_TARGET)
 
 ##  First build CMake, then use that to configure VTK and finall build it.
@@ -72,7 +86,7 @@ vtk-src:
                 -D Module_vtkexpat:BOOL=ON \
 		-D VTK_Group_StandAlone:BOOL=False \
 	        -D VTK_OPENGL_HAS_OSMESA:BOOL=OFF \
-                -D CMAKE_FIND_FRAMEWORK=NEVER $(GLPATH_INFO) \
+                -D CMAKE_FIND_FRAMEWORK=NEVER $(GLPATH_INFO) $(RPATH_INFO) \
 	        -D VTK_USE_CARBON:BOOL=OFF \
 	        -D VTK_USE_COCOA:BOOL=OFF  \
 	        -D VTK_USE_GEOVIS:BOOL=OFF \
