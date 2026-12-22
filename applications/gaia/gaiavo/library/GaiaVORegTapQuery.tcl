@@ -172,7 +172,7 @@ itcl::class gaiavo::GaiaVORegTapQuery {
 
    #  Get the "default" registry.
    public method default_registry {} {
-      return [list GAVO_AIP $registries_(GAVO_AIP)]
+      return [list GAVO $registries_(GAVO)]
    }
 
    #  Get the standard id for a service type shortname.
@@ -230,11 +230,11 @@ itcl::class gaiavo::GaiaVORegTapQuery {
    #  Known RegTAP servers. Needed to boot this process.
    protected common registries_
 
-   #  TAP endpoint for GAVO registry hosted at AIP.
-   set registries_(GAVO_AIP) "http://gavo.aip.de/__system__/tap/run/tap"
+   #  TAP endpoint for the GAVO registry.
+   set registries_(GAVO) "http://reg.g-vo.org/tap"
 
-   #  TAP endpoint for GAVO registry currently hosted at ARI Heidelberg
-   set registries_(GAVO_ARI) "http://dc.zah.uni-heidelberg.de/__system__/tap/run/tap"
+   #  TAP endpoint for the Paris Observatory registry.
+   set registries_(Paris) "http://voparis-rr.obspm.fr/tap"
 
    #  Mapping of short service names to their standard ids. Yes these differ
    #  in case from RI1.0...
