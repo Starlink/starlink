@@ -71,8 +71,24 @@ else
    AC_MSG_WARN([unable to find a modern config.sub/config.guess for wizeblt])
 fi
 
+dnl    On macOS the BLT libraries are named by their run-time search path
+dnl    (@rpath), and the programs, installed in bin, search the lib
+dnl    directory relative to their own location, so the installation can
+dnl    be moved.
+AC_CANONICAL_HOST
+star_blt_rpath=""
+case "$host_os" in
+   darwin*)
+      star_blt_rpath="-Wl,-rpath,@loader_path/../lib"
+      ;;
+esac
+
 (
    cd wizeblt; \
+   if test -n "$star_blt_rpath"; then \
+      LDFLAGS="$LDFLAGS $star_blt_rpath"; \
+      export LDFLAGS; \
+   fi; \
    cmd="./configure --prefix=$prefix \
                     --srcdir=. \
                     $star_extra_items \
