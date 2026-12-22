@@ -1,6 +1,8 @@
 ## Process this file with automake to produce Makefile.in
 
-SUBDIRS = examples data
+# The examples link the libraries built here, so build this directory
+# first.
+SUBDIRS = . examples data
 
 LN_S=@LN_S@
 
