@@ -116,6 +116,60 @@ These packages also list `x_mon.ifl` in their own `IFL_FILES` rule, which runs `
 The original Starlink automake fork wrote the same rule, so the warnings predate the rebase and the build behaves as before.
 Fix each package by dropping `x_mon.ifl` from `IFL_FILES` if `ifd2star` output for the tasks is enough, or have automake skip its rule when the Makefile.am already defines one.
 
+### Moving off the Starlink automake fork
+
+If FSF accepts the Fortran macros on autoconf's `starlink/fsf` branch, Starlink can use stock autoconf.
+Automake is different: the 11 commits on its `starlink/local` branch add Starlink-only features, and automake has no extension mechanism, so its primaries, languages and strictness levels can only be changed by patching it.
+Carrying those commits on a current GNU base is the present arrangement.
+There are two ways to stop carrying them, both large enough to be projects of their own.
+
+The scale: outside `thirdparty` there are 458 `Makefile.am` and 230 `configure.ac` files in 177 components.
+Of the `Makefile.am` files, 138 use link scripts (`` `X_link` ``), 118 stardocs rules, 54 `MONOLITHS` and 51 `MESSAGES`.
+
+#### Stock automake
+
+Some of the automake commits could be replaced with features stock automake already has:
+
+- The `star*` installation directories: any `xxxdir` variable works with the existing primaries (`stardocsdir` with `stardocs_DATA`), and starconf can `AC_SUBST` the directories.
+- The `startree` strictness: `foreign` strictness and warning options.
+- `STAR_CPPFLAGS`, `STAR_FFLAGS`, `STAR_FCFLAGS` and `STAR_LDFLAGS`: each `Makefile.am`, or a shared fragment it includes, sets the `AM_*FLAGS` variables from them.
+- Compiling `.f` files with `FC`: stock automake compiles `.f` as Fortran 77, so configure would set `F77` and `FFLAGS` to the same compiler and flags as `FC`.
+- Link scripts in `LDADD`: an explicit `prog_DEPENDENCIES` keeps them out of the dependencies.
+- Component manifests: the install already stages into a temporary directory, and the manifest can be listed from that tree.
+
+`MONOLITHS`, `MESSAGES` and the link variables for each mix of languages have no stock equivalent.
+They would become hand-written rules in a starconf-supplied `star.mk`, using `-local` and `-hook` targets, `BUILT_SOURCES`, `EXTRA_DIST` and `AM_EXTRA_RECURSIVE_TARGETS`.
+That loses automake's own install, clean and dist handling for them, which the fragment would have to rebuild, and every `Makefile.am` would need editing.
+
+#### CMake
+
+If every `Makefile.am` has to change anyway, moving the Starlink components to CMake is the alternative to weigh.
+CMake functions are its extension mechanism, so the Starlink rules become functions in a module shipped with starconf (for example `starlink_add_monolith`, `starlink_messgen`, `starlink_stardocs`) instead of patches to the build tool.
+It would also address several items in this document:
+
+- `target_link_libraries` records each library's dependencies and propagates them, which is the "every library links what it calls" rule.
+- Installed CMake package files would replace the link scripts for components built with CMake.
+- CMake sets `$ORIGIN` and `@rpath` run-time search paths itself (see Relocatable installation, and GitHub issue #61).
+- It scans Fortran module dependencies, which automake does not, and supports gfortran and flang.
+- `install_manifest.txt` gives the component manifest.
+- Ninja builds are much faster than recursive make.
+
+The top-level build already treats each component as a unit that is built, installed into the prefix and recorded in a manifest (`Makefile.dependencies`).
+Components could therefore move one at a time, with autotools and CMake components side by side.
+A CMake component that is used by autotools components would still need its link script during the transition; the script could be generated from the CMake package files.
+
+The work:
+
+- The Fortran and C configure checks that CNF and other libraries depend on, such as BOZ constants, `%VAL` and `%LOC`, the `RECL` unit and the name of the Fortran `main`, would need CMake equivalents of the `AC_FC_*` macros.
+- The generated and compiled files: generic routine expansion, interface files (`.ifl` compiled to `.ifc` by `compifl`), help libraries (`.hlp` compiled to `.shl` by `hlib`), message files from `messgen`, and stardocs (LaTeX and HTML).
+- Tcl, Perl and Java applications, and the bootstrap of the build tools themselves.
+- Third-party packages keep their own build systems; the top level would continue to coordinate them.
+- Agreement from EAO and others who build Starlink from source.
+
+The proposed first step is a short design and a prototype of three or four representative components: a C library (EMS or CNF), a Fortran library with generic routines, a small ADAM monolith with message and interface files, and one stardocs document.
+That would show whether the CMake functions stay small and give an estimate for the rest of the tree.
+Until then, the automake fork on its 1.20 base remains the build.
+
 ### Other
 
 - The copy of `starconf.m4` in `gaiavo`.
