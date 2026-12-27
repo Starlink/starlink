@@ -60,6 +60,8 @@
 *  Local Constants:
       INTEGER NGONE              ! Number of devices without a driver
       PARAMETER ( NGONE = 20 )
+      INTEGER NWIND              ! Number of windows
+      PARAMETER ( NWIND = 9 )
       INTEGER NOPAGE             ! Lines before the page in MKEPS
       PARAMETER ( NOPAGE = 5 )
       INTEGER ALLPAG             ! All lines in MKEPS
@@ -68,6 +70,7 @@
 *  Local Variables:
       CHARACTER GONE( NGONE )*8  ! Devices without a driver
       CHARACTER LONG*(AGP__SZUSP)! A file name with directories
+      CHARACTER WINDOW( NWIND )*13!Windows
       INTEGER DIFF               ! Exit status of a comparison
       INTEGER I                  ! Loop count
       INTEGER IOS                ! Fortran I/O status
@@ -79,6 +82,9 @@
      :            'xterm', 'wd_l', 'wd_p', 'tek_4010', 'tek_4107',
      :            '/GIF', '/VGIF', '/HPGL', '/VHPGL', '/HPGL2', '/WD',
      :            '/VWD', '/XTERM', '/TEK4010', '/TEK4100' /
+      DATA WINDOW / 'xwindows', 'x2windows', 'x3windows', 'x4windows',
+     :              'xserve', 'xwindows2/GWM', '/gwm', '/XSERVE',
+     :              'x2windows_1' /
 *.
 
       NFAIL = 0
@@ -108,6 +114,13 @@
       CALL BADNAM( 'x.gif/GIF', '''png''', '''pdf_l''', NFAIL )
       CALL BADNAM( 'gif_l;sub/x.gif', '''png''', '''pdf_l''', NFAIL )
       CALL BADNAM( 'Gif', '''png''', '''pdf_l''', NFAIL )
+
+*  It has no windows either. The message says so, and what to use.
+      DO I = 1, NWIND
+         CALL BADNAM( WINDOW( I ), 'draws in files only. Use ''png''',
+     :                '''pdf_l''', NFAIL )
+      END DO
+
       CALL BADNAM( 'nosuch', 'Unknown graphics device', 'nosuch',
      :             NFAIL )
       CALL BADNAM( 'hpg', 'Unknown graphics device', 'hpg', NFAIL )
@@ -196,7 +209,6 @@
       CALL OKNAME( 'EPSFCOL_LANDSCAPE', '/CPS', 'AGI_2723_0', NFAIL )
       CALL OKNAME( 'epsfcol_portrait;sub/o.ps', 'sub/o.ps/VCPS',
      :             'AGI_2722_0', NFAIL )
-      CALL OKNAME( 'x2windows_1', 'xwindows2/GWM', 'AGI_3801_2', NFAIL )
       CALL BADNAM( 'pscol_portrait', 'Unknown graphics device',
      :             'pscol_portrait', NFAIL )
       CALL BADNAM( 'epsfcolour_p', 'Unknown graphics device',
