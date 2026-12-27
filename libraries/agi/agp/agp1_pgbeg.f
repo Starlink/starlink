@@ -42,6 +42,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     1-NOV-2001 (DSB):
@@ -50,6 +51,9 @@
 *        Release the error context.
 *     20-MAR-2013 (DSB):
 *        Added merging of EPS output files.
+*     27-DEC-2026 (TIMJ):
+*        Allow the longest device name that AGP1_TRANS returns, and do
+*        not open the device if its name is not usable.
 *-
 
 *  Type Definitions :
@@ -59,6 +63,7 @@
       INCLUDE 'SAE_PAR'
       INCLUDE 'AGP_CONST'
       INCLUDE 'AGI_ERR'
+      INCLUDE 'AGI_PAR'
 
 *  Global Variables :
       INCLUDE 'AGP_COM'
@@ -70,10 +75,14 @@
 *  Status :
       INTEGER STATUS
 
+*  Local Constants :
+      CHARACTER APPOPT*7
+      PARAMETER ( APPOPT = '/APPEND' )
+
 *  Local variables :
       INTEGER PGBEG
       INTEGER CF, CL, LENSTR, ISTAT
-      CHARACTER DEVNAM*64
+      CHARACTER DEVNAM*(AGP__SZUSP+LEN(AGI__APSPX)+LEN(APPOPT))
       CHARACTER STRING*40
       CHARACTER AGINAM*(AGP__SZANM)
 *.
@@ -89,23 +98,27 @@
          AGP_CRAWN = ' '
 
 *  Find the native PGPLOT device specification for the supplied
-*  workstation name.
-         CALL AGP1_TRANS( PARAM, WKNAME, DEVNAM, AGINAM, STATUS )
+*  workstation name. Leave room for the prefix that AGP1_EPSCH adds to
+*  the file name and for the option that is added below.
+         DEVNAM = ' '
+         CALL AGP1_TRANS( PARAM, WKNAME, DEVNAM( : AGP__SZUSP ),
+     :                    AGINAM, STATUS )
 
 *  Set flags in common to indicate if postscript files need to
 *  be merged when the device is closed.
          CALL AGP1_EPSCH( DEVNAM, STATUS )
+         IF( STATUS .NE. SAI__OK ) GO TO 999
 
 *   Mark a new error context to trap errors from PGBEG
          CALL ERR_MARK
 
 *   Append the /APPEND option to the device name
          CALL CHR_FANDL( DEVNAM, CF, CL )
-         CALL CHR_APPND( '/APPEND', DEVNAM, CL )
+         CALL CHR_APPND( APPOPT, DEVNAM, CL )
 
 *   Now open the device for PGPLOT, using the /APPEND option to
 *   prevent the screen clearing
-         ISTAT = PGBEG( 0, DEVNAM, 1, 1 )
+         ISTAT = PGBEG( 0, DEVNAM( : CL ), 1, 1 )
 
 *   Annul any errors caused by the /APPEND option in PGBEG.
 *   Devices that cannot support /APPEND report an error but continue.
@@ -126,5 +139,7 @@
          CALL ERR_RLSE
 
       END IF
+
+ 999  CONTINUE
 
       END

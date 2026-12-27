@@ -89,12 +89,15 @@ BUILT_SOURCES = AGI_ERR
 
 # Testing
 
-TESTS = agitest.sh
-check_PROGRAMS = agi_test
+TESTS = agitest.sh agpdevices_test
+check_PROGRAMS = agi_test agpdevices_test
 check_SCRIPTS = agitest.sh
 
 agi_test_SOURCES = agi_test.F
 agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link` `idi_link`
+
+agpdevices_test_SOURCES = agpdevices_test.f
+agpdevices_test_LDADD = libagp.la `psx_link` `chr_link` `err_link`
 
 
 CLEANFILES = AGI_ERR fac_1501_err

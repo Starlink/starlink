@@ -41,6 +41,7 @@ $(AGP_DYNBLT):  $(AGP_DYNSRC)
 
 # Force dependencies on dynamic files since autoconf can not work
 # this out itself
+agi1_gwnam.lo: AGP_CONST
 agp1_chkdv.lo: AGP_CONST AGP_COM
 agp1_fndty.lo: AGP_CONST AGP_COM
 agp1_pgbeg.lo: AGP_CONST AGP_COM

@@ -71,6 +71,7 @@
 
 *  Authors:
 *     NE: Nick Eaton (Durham University)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     Aug 1988 (NE):
@@ -83,6 +84,8 @@
 *        Added clear flag.
 *     Mar 1991 (NE):
 *        Added call to AGI_1FETCU
+*     27-DEC-2026 (TIMJ):
+*        Leave out blanks before the workstation name.
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -116,7 +119,7 @@
 *  Local variables :
       LOGICAL FIRST, GOTIT
 
-      INTEGER CURPIC, I, ISTAT
+      INTEGER CURPIC, F, I, ISTAT, L
 
       CHARACTER * ( DAT__SZNAM ) AGINAM
       CHARACTER LACMOD * 64
@@ -180,8 +183,10 @@
          CALL CHR_LDBLK( LACMOD )
          CALL CHR_UCASE( LACMOD )
 
-*   Put the workstation names and the current picture in the common block
-         CGRAWK( PICID ) = WKNAME
+*   Put the workstation names and the current picture in the common block.
+*   Leave out blanks before the name, which might not fit with them
+         CALL CHR_FANDL( WKNAME, F, L )
+         CGRAWK( PICID ) = WKNAME( F : L )
          CAGIWK( PICID ) = AGINAM
          CPICNM( PICID ) = CURPIC
          PICACS( PICID ) = LACMOD

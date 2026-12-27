@@ -51,6 +51,7 @@
 *     NE: Nick Eaton (Durham University)
 *     BKM: Brian McIlwrath (Starlink,RAL)
 *     DSB: David Berry (Starlink)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     Aug 1988 (NE):
@@ -65,6 +66,8 @@
 *        confine AGI name matching to the /GWM device type.
 *     2-NOV-2001 (DSB):
 *        Re-written to use AGP1_TRANS to find the AGI name.
+*     27-DEC-2026 (TIMJ):
+*        Make room for the PGPLOT device, which AGP1_TRANS requires.
 *-
 
 *  Type Definitions :
@@ -74,6 +77,7 @@
       INCLUDE 'SAE_PAR'
       INCLUDE 'DAT_PAR'
       INCLUDE 'AGI_ERR'
+      INCLUDE 'AGP_CONST'
 
 *  Arguments Given :
       CHARACTER * ( * ) INAME
@@ -87,7 +91,7 @@
 
 *  Local variables :
       CHARACTER LPACK*64
-      CHARACTER PSPEC*1
+      CHARACTER PSPEC*(AGP__SZUSP)
 *.
 
 *  Initialize

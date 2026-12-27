@@ -14,7 +14,9 @@
 *  Arguments:
 *     DEVNAM = CHARACTER * ( * ) (Given and Returned)
 *        The native PGPLOT device specification. If it is an EPS device,
-*        it may be modified on exit to specify a different output file.
+*        it may be modified on exit to specify a different output file,
+*        in the same directory. The variable should have room for the
+*        prefix AGI__APSPX in addition to the specification.
 *     STATUS = INTEGER (Given and Returned)
 *        The global status
 
@@ -40,10 +42,13 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     20-MAR-2013 (DSB):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Allow the file name to include directories.
 *-
 
 *  Type Definitions:
@@ -63,11 +68,16 @@
 *  Status:
       INTEGER STATUS
 
+*  External References:
+      INTEGER CHR_LEN
+
 *  Local Variables:
       CHARACTER PFILE*(AGP__SZUSP)
       CHARACTER PTYPE*(AGP__SZPTY)
       INTEGER IAT
+      INTEGER IDIR
       INTEGER ISEP
+      INTEGER L
 *.
 
 *  Check status on entry
@@ -78,10 +88,10 @@
       NEWEPS = ' '
       CLREPS = .FALSE.
 
-*  Split the pgplot device name into file and type. Use a default file
-*  name of "pgplot.ps" if no file is specified. Only proceed if the
-*  device name looks like a pgplot device name.
-      ISEP = INDEX( DEVNAM, '/' )
+*  Split the pgplot device name into file and type, at the last "/". Use
+*  a default file name of "pgplot.ps" if no file is specified. Only
+*  proceed if the device name looks like a pgplot device name.
+      CALL CHR_LASTO( DEVNAM, '/', ISEP )
       IF( ISEP .NE. 0 ) THEN
          PTYPE = DEVNAM( ISEP + 1: )
          IF( ISEP .GT. 1 ) THEN
@@ -100,15 +110,43 @@
             PTYPE( 1 : 1 ) = ' '
             CALL CHR_LDBLK( PTYPE )
 
+*  PGPLOT allows the file name to be in quotes. Remove them, since the
+*  files are also opened by name when they are merged.
+            L = CHR_LEN( PFILE )
+            IF( L .GT. 2 .AND. PFILE( 1 : 1 ) .EQ. '"' .AND.
+     :          PFILE( L : L ) .EQ. '"' ) THEN
+               PFILE( L : L ) = ' '
+               PFILE( 1 : 1 ) = ' '
+               CALL CHR_LDBLK( PFILE )
+            END IF
+
+*  Report an error if there is no room for the prefix that is added
+*  below.
+            IF( CHR_LEN( PFILE ) + LEN( AGI__APSPX ) .GT.
+     :          AGP__SZUSP ) THEN
+               STATUS = SAI__ERROR
+               CALL MSG_SETI( 'N', AGP__SZUSP - LEN( AGI__APSPX ) )
+               CALL MSG_SETC( 'F', PFILE )
+               CALL ERR_REP( 'AGP1_EPSCH_ERR1', 'File name is too '//
+     :                       'long for an accumulating PostScript '//
+     :                       'device (the limit is ^N characters): '//
+     :                       '''^F''.', STATUS )
+               GO TO 999
+            END IF
+
 *  Yes. So we record the name of the old file in common, and choose a new
 *  temporary file name to include in the PGPLOT device name. This
-*  prevents the old file being over-written by PGPLOT.
+*  prevents the old file being over-written by PGPLOT. The temporary
+*  file is in the same directory, so its prefix follows the last "/".
             OLDEPS = PFILE
 
+            CALL CHR_LASTO( PFILE, '/', IDIR )
             NEWEPS = ' '
             IAT = 0
+            IF( IDIR .GT. 0 ) CALL CHR_APPND( PFILE( : IDIR ), NEWEPS,
+     :                                        IAT )
             CALL CHR_APPND( AGI__APSPX, NEWEPS, IAT )
-            CALL CHR_APPND( PFILE, NEWEPS, IAT )
+            CALL CHR_APPND( PFILE( IDIR + 1 : ), NEWEPS, IAT )
 
             DEVNAM = ' '
 
@@ -119,5 +157,7 @@
 
          END IF
       END IF
+
+ 999  CONTINUE
 
       END

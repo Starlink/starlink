@@ -17,7 +17,10 @@
 *  Arguments:
 *     TYPE = CHARACTER*(*) (Given)
 *        GNS or PGPLOT device type. Case insensitive. Unambiguous
-*        abbreviations may be supplied. White space is ignored.
+*        abbreviations may be supplied. White space is ignored. A GNS
+*        type that matches nothing is compared again without the
+*        characters after the first AGP__SZGTY, so "epsfcol_portrait"
+*        is the same as "epsfcol_p".
 *     PFILE = CHARACTER*(*) (Given)
 *        The PGPLOT file name associated with the device (ignored if GNS
 *        is .TRUE.). If this is blank the index of the first entry with
@@ -57,10 +60,13 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     31-OCT-2001 (DSB):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Compare the whole of the supplied type.
 *-
 
 *  Type Definitions:
@@ -89,7 +95,7 @@
       INTEGER CHR_LEN             ! Used length of a string
 
 *  Local Variables:
-      CHARACTER LTYPE*(AGP__SZGTY)! Local copy of device type
+      CHARACTER LTYPE*(AGP__SZUSP)! Local copy of device type
       CHARACTER CTYPE*(AGP__SZUSP)! Current device type
       CHARACTER CFILE*(AGP__SZPFN)! Current PGPLOT file name
       INTEGER F                   ! Index of first non-blank character
@@ -159,6 +165,19 @@
          END IF
       END DO
  10   CONTINUE
+
+*  If a GNS type is longer than any in the table, compare only as many
+*  characters as the longest of those has.
+      IF( NMATCH .EQ. 0 .AND. GNS .AND. UL .GT. AGP__SZGTY ) THEN
+         DO I = 1, AGP__NDEV
+            CTYPE = AGP_GTY( I )
+            CALL CHR_UCASE( CTYPE )
+            IF( CTYPE .EQ. LTYPE( : AGP__SZGTY ) ) THEN
+               ITYPE = I
+               NMATCH = 1
+            END IF
+         END DO
+      END IF
 
 *  If there were no matches taking into account both device and file name,
 *  try again ignoring the file name.

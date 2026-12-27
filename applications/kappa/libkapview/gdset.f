@@ -59,6 +59,7 @@
 *  Authors:
 *     MJC: Malcolm J. Currie  (STARLINK)
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -73,6 +74,8 @@
 *        Use CNF_PVAL
 *     21-MAR-2013 (DSB):
 *        Report output file when using PS devices.
+*     27-DEC-2026 (TIMJ):
+*        Report the whole name of an output file in another directory.
 *     {enter_further_changes_here}
 
 *-
@@ -88,7 +91,9 @@
       INTEGER STATUS
 
 *  Local Variables:
-      CHARACTER STRING*80     ! PGPLOT information
+      CHARACTER FILE*300      ! Name of the file without its prefix
+      CHARACTER STRING*300    ! PGPLOT information
+      INTEGER IDIR            ! Index of last "/" in the file name
       INTEGER LENSTR          ! Used length of STRING
       INTEGER LPX             ! Length of AGI__APSPX string
       INTEGER PICID           ! AGI input picture identifier
@@ -103,9 +108,9 @@
 *  If a postscript device has been opened, tell the user the name of the
 *  output file, and tell them whether this file will be over-writen or
 *  appended to by each subsequent graphics command (if the PGPLOT file
-*  name starts with the string given by AGI__APSPX, then it is an
-*  "accumulating" PS device and so output will be appended to the file
-*  *without* the AGI__APSPX prefix).
+*  name, after any directory, starts with the string given by
+*  AGI__APSPX, then it is an "accumulating" PS device and so output will
+*  be appended to the file *without* the AGI__APSPX prefix).
       CALL PGQINF( 'STATE', STRING, LENSTR )
       IF( STRING .EQ. 'OPEN' ) THEN
 
@@ -120,11 +125,12 @@
                   CALL MSG_BLANK( STATUS )
 
                   LPX = LEN( AGI__APSPX )
-                  IF( STRING( : LPX ) .EQ. AGI__APSPX ) THEN
+                  CALL CHR_LASTO( STRING, '/', IDIR )
+                  FILE = STRING( IDIR + 1 : )
+                  IF( FILE( : LPX ) .EQ. AGI__APSPX ) THEN
 
 *  Remove the prefix added by AGI.
-                     STRING( : LPX ) = ' '
-                     CALL CHR_LDBLK( STRING )
+                     STRING( IDIR + 1 : ) = FILE( LPX + 1 : )
 
                      CALL MSG_SETC( 'X', 'Each subsequent graphics '//
      :                              'command will append output to '//
