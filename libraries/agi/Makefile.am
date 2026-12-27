@@ -8,8 +8,8 @@ dist_bin_SCRIPTS = agi_link agi_link_adam
 include_HEADERS = AGI_PAR
 include_MESSAGES = AGI_ERR
 
-noinst_HEADERS = agi_cache agi_cref agi_idips agi_locs agi_nam \
-agi_nest agi_pfree ags_wkids
+noinst_HEADERS = AGI1_PAR agi_cache agi_cref agi_eps agi_idips agi_locs \
+agi_nam agi_nest agi_pfree ags_wkids
 
 ## List libraries which are to be built, and installed in `lib'.  Note
 ## that the file extension is .la, not .a or .so.  This is the
