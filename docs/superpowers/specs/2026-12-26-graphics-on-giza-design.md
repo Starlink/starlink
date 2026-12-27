@@ -36,10 +36,20 @@ Project 3 goes in this order, decided by how the programs are used:
 
 1. ESP and PHOTOM, which are often used together with KAPPA.
 2. The programs that mostly need relinking: Figaro, ECHOMOP, CURSA, PERIOD and PONGO, with DAOPHOT's plotting tools.
-   Many Figaro, ECHOMOP and CURSA programs open PGPLOT directly, as PAMELA does, and relinking does not make them use AGI.
-   Whether they should is to be decided in project 3.
 3. DIPSO, which is a standalone interactive program and is rarely scripted with others.
 4. TSP, which is not widely used.
+
+**Drawing code that has to be rewritten goes straight to KAPLIBS and AST**, and not to plain PGPLOT calls, so that it is rewritten once.
+`KPG1_PLOT` opens the device, stores the picture in AGI and can align it with an existing plot, and `KPG1_GTWCS` and `KPG1_ASGET` take the coordinates from an NDF, whichever of its WCS and AXIS components it has.
+After `KPG1_PLOT` the PGPLOT window is in millimeters, so code that draws in pixels or data values has to draw through the AST Plot.
+
+- This applies to ESP, PHOTOM, DAOPHOT's plotting tools, DIPSO and TSP in project 3, and to PAMELA in project 1.
+- Figaro is relinked with Giza, which retiring GKS and PGP needs, and is not converted to AST in this work.
+  That is later work, as its support status is close to that of SPECX.
+- SPECX is not converted at all.
+- PISA, POLMAP, ECHOMOP and CURSA also draw their own axes with PGPLOT.
+  They can be converted later, one at a time, as nothing here makes their code change.
+- PERIOD, PONGO and OBSERVE do not read NDFs, so they would gain little.
 
 ### One branch until the changeover is complete
 
@@ -387,17 +397,21 @@ Opening a device without `/APPEND` clears it, as in PGPLOT.
   It needs an ordinary PGPLOT window that stays responsive while the program waits for typed commands, and its list of devices (`graphcap.txt`) needs PDF and SVG entries.
 - **POLMAP** is a standalone interactive program, and **OBSERVE** is an ADAM task that makes one plot.
 
-#### PAMELA moves to AGI
+#### PAMELA moves to KAPLIBS and AST
 
 PAMELA is scripted like KAPPA, but its tasks open PGPLOT directly, so they ignore AGI pictures and always take the whole window.
-Project 1 changes them to open their device through AGI, so that a PAMELA plot can go in a panel beside KAPPA's, and KAPPA's picture and cursor commands work on it.
+Project 1 changes them to draw with the KAPLIBS routines that use AGI and AST, so that a PAMELA plot can go in a panel beside KAPPA's, and KAPPA's picture and cursor commands work on it.
 
 - Ten of its 18 tasks plot: `extopt`, `noise`, `optext`, `picstat`, `polfit`, `pplot`, `profit`, `regpic`, `splfit` and `track`.
   They open a device in 13 places.
-- They use the KAPLIBS routines `KPG1_PGOPN` and `KPG1_PGCLS`, as KAPPA does, so that they also get the user's palette.
+- They open and close their device with KAPLIBS, as KAPPA does, so that they also get the user's palette, and draw their axes with AST, so that KAPPA's plot styles apply.
 - **`PGENV` cannot stay**, and is called 13 times in these tasks.
   It clears the whole window and draws its axes over all of it, whatever the current AGI picture is.
-  One small PAMELA routine replaces it, with the same axis options, drawing inside the current picture.
+  `KPG1_PLOT` or `KPG1_GRAPH` replaces it.
+  Which one, for each task, is settled in the plan for that stage.
+- `noise` has logarithmic axes: it takes the logarithms itself and lets `PGENV` label them.
+  It will plot the values themselves and set AST's `LogPlot` attribute for both axes, as `linplot` does, with its present limits, 0.1 to 100,000 and 1 to 1000.
+  `KPG1_GRAPH` honors `LogPlot` in a style too, but chooses its default limits without regard to it, and AST ignores `LogPlot` without a message when an axis includes zero.
 - `track` also sets viewports as fractions of the window, and these have to become fractions of the picture.
 - Each plot is saved in AGI as a `FRAME` picture and a `DATA` picture with its axis limits.
 - A task clears the current picture before it plots, where it now clears the window.
@@ -407,6 +421,7 @@ Project 1 changes them to open their device through AGI, so that a PAMELA plot c
 - `plotfit.f` and `pgstart.f`, which ask for a device at the terminal, appear to have no live callers and are removed if that is confirmed.
 
 This works with the present graphics as well as with Giza, so it can be done and tested by itself.
+The plots will not look the same as now, because AST draws the axes, so they are compared for their values and not for their appearance.
 Whether `extopt` and `track`, which open the device more than once, should open it only once is left to the builder.
 
 #### Starting an accumulating file again
@@ -517,7 +532,7 @@ Each stage ends with something that can be shown.
    The accumulating devices work, with holes in PDF and SVG, and exact colors.
 3. **Window program**, on macOS, Linux X11 and Linux Wayland.
    Linux has had no testing at all, so a minimal window there comes first in this stage.
-4. **Everything else that uses native PGPLOT**, PAMELA's move to AGI, and the bundled Cairo and SDL3 builds.
+4. **Everything else that uses native PGPLOT**, PAMELA's move to KAPLIBS and AST, and the bundled Cairo and SDL3 builds.
 5. **Documentation:** SUN/95's sections on devices and combining plots, and the notes on fonts and removed devices.
 
 ## Testing
