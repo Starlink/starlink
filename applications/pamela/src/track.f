@@ -640,8 +640,12 @@ C
          CALL PGSCI(5)
          CALL PGBOX('BCNST', 0., 0, 'BCNST', 0., 0)
          CALL PGSCI(7)
-         CALL PGLAB('Column number, \\fi i',
-     &        'Row number, \\fi j',TITLE)              
+C
+C     PGPLOT changes to its italic font at \fi. CHAR(92) is a backslash,
+C     which some compilers take as an escape.
+C
+         CALL PGLAB('Column number, '//CHAR(92)//'fi i',
+     &        'Row number, '//CHAR(92)//'fi j',TITLE)
          CALL PGIDEN
 C     
 C     Now pick a point on the spectrum
