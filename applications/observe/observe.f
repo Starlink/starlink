@@ -54,6 +54,7 @@
 *     JKA: ?
 *     GJP: Grant Privett (Starlink, CAR)
 *     BLY: Martin Bly (Starlink, RAL)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     ??-JUN-1988 (MG):
@@ -87,6 +88,8 @@
 *           display moon results for every two days.
 *     26-SEP-2000 (BLY): Version 2.3
 *        Added new observatory data to obsinfo() to match SLA_OBS.
+*     27-DEC-2026 (TIMJ):
+*        Draw the symbols in the text of the plot with every compiler.
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -301,15 +304,19 @@ C
 	ialt=30
         calt = '30'
 C
+C  PGPLOT draws the symbol with the number nnnn for \(nnnn), and 0718 is a
+C  degree sign. The backslash is written as CHAR(92), since it is an
+C  escape in strings for some compilers.
+C
 	alt=ialt*pir
         ARG2=(dsin(alt)-DSIN(ALAT)*DSIN(DEC))/(DCOS(ALAT)*DCOS(DEC))
         IF (ARG2.LT.1.0.AND.ARG2.GT.-1.0) GO TO 602
         IF (ARG2.GE.1.0) GO TO 600
         IF (ARG2.LE.-1.0) GO TO 601
-  600   TEXT7='The star never gets above '//calt//'\\(0718)'
+  600   TEXT7='The star never gets above '//calt//CHAR(92)//'(0718)'
         ITXT7=1
         GO TO 603
-  601   TEXT8='The star never gets below '//calt//'\\(0718)'
+  601   TEXT8='The star never gets below '//calt//CHAR(92)//'(0718)'
         ITXT8=1
         GO TO 603
   602   CONTINUE
@@ -611,12 +618,12 @@ C  WRITE HEADER
         CALL PGTEXT(320.0,25.0,'polar circle')
       ENDIF
       CALL PGSCH(0.8)
-      CALL PGPTEXT(415.0,0.0,90.0,0.0,'\\(2262) star rises')
-      CALL PGPTEXT(415.0,5.0,90.0,0.0,'\\(2264) star sets')
-      CALL PGPTEXT(415.0,10.0,90.0,0.0,'\\(0901) star gets above '
-     *//calt//'\\(0718)')
-      CALL PGPTEXT(415.0,18.0,90.0,0.0,'\\(0850) star gets below '
-     *//calt//'\\(0718)')
+      CALL PGPTEXT(415.0,0.0,90.0,0.0,CHAR(92)//'(2262) star rises')
+      CALL PGPTEXT(415.0,5.0,90.0,0.0,CHAR(92)//'(2264) star sets')
+      CALL PGPTEXT(415.0,10.0,90.0,0.0,CHAR(92)//
+     *'(0901) star gets above '//calt//CHAR(92)//'(0718)')
+      CALL PGPTEXT(415.0,18.0,90.0,0.0,CHAR(92)//
+     *'(0850) star gets below '//calt//CHAR(92)//'(0718)')
       CALL PGSCF(1)
       CALL PGSLS(2)
       CALL PGSCH(0.65)
