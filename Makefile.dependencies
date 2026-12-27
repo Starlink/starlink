@@ -2286,6 +2286,7 @@ $(MANIFESTS)/pamela: \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
+		$(MANIFESTS)/giza \
 		$(MANIFESTS)/hdf5 \
 		$(MANIFESTS)/hds \
 		$(MANIFESTS)/hds-v4 \
@@ -2296,6 +2297,7 @@ $(MANIFESTS)/pamela: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pda \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
