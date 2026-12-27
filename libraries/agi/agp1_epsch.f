@@ -49,6 +49,8 @@
 *        Original version.
 *     27-DEC-2026 (TIMJ):
 *        Allow the file name to include directories.
+*     27-DEC-2026 (TIMJ):
+*        Reject a directory given in place of a file name.
 *-
 
 *  Type Definitions:
@@ -120,6 +122,17 @@
                CALL CHR_LDBLK( PFILE )
             END IF
 
+*  Report an error if there is a directory but no file name.
+            CALL CHR_LASTO( PFILE, '/', IDIR )
+            IF( IDIR .GT. 0 .AND. IDIR .EQ. CHR_LEN( PFILE ) ) THEN
+               STATUS = SAI__ERROR
+               CALL MSG_SETC( 'F', PFILE )
+               CALL ERR_REP( 'AGP1_EPSCH_ERR2', 'An accumulating '//
+     :                       'PostScript device needs a file name, '//
+     :                       'not a directory: ''^F''.', STATUS )
+               GO TO 999
+            END IF
+
 *  Report an error if there is no room for the prefix that is added
 *  below.
             IF( CHR_LEN( PFILE ) + LEN( AGI__APSPX ) .GT.
@@ -140,7 +153,6 @@
 *  file is in the same directory, so its prefix follows the last "/".
             OLDEPS = PFILE
 
-            CALL CHR_LASTO( PFILE, '/', IDIR )
             NEWEPS = ' '
             IAT = 0
             IF( IDIR .GT. 0 ) CALL CHR_APPND( PFILE( : IDIR ), NEWEPS,

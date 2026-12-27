@@ -96,7 +96,7 @@ check_SCRIPTS = agitest.sh
 agi_test_SOURCES = agi_test.F
 agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link` `idi_link`
 
-agpdevices_test_SOURCES = agpdevices_test.f
+agpdevices_test_SOURCES = agpdevices_test.f agpdevices_limit.c
 agpdevices_test_LDADD = libagp.la `psx_link` `chr_link` `err_link`
 
 
@@ -105,7 +105,7 @@ CLEANFILES = AGI_ERR fac_1501_err
 EXTRA_DIST = agi_err.msg agitest.sh
 
 clean-local:
-	-rm -rf agitest.dir
+	-rm -rf agitest.dir agpdevices.dir
 
 dist_starnews_DATA = agi.news
 dist_pkgdata_DATA = LICENCE

@@ -60,11 +60,17 @@
 *  Local Constants:
       INTEGER NGONE              ! Number of devices without a driver
       PARAMETER ( NGONE = 20 )
+      INTEGER NOPAGE             ! Lines before the page in MKEPS
+      PARAMETER ( NOPAGE = 5 )
+      INTEGER ALLPAG             ! All lines in MKEPS
+      PARAMETER ( ALLPAG = 11 )
 
 *  Local Variables:
       CHARACTER GONE( NGONE )*8  ! Devices without a driver
       CHARACTER LONG*(AGP__SZUSP)! A file name with directories
+      INTEGER DIFF               ! Exit status of a comparison
       INTEGER I                  ! Loop count
+      INTEGER IOS                ! Fortran I/O status
       INTEGER NFAIL              ! Number of failures
       INTEGER STATUS             ! Global status
 
@@ -215,6 +221,162 @@
       CALL OKACC( 'sub/fig.ps/PS', 'sub/fig.ps/PS', ' ', ' ', NFAIL )
       CALL BADACC( LONG( : AGP__SZUSP - 5 )//'/APS', 'too long',
      :             NFAIL )
+      CALL BADACC( 'sub/plots//APS', '''sub/plots/''', NFAIL )
+      CALL BADACC( '"sub/plots/"/ACPS', '''sub/plots/''', NFAIL )
+
+*  The temporary file is added to the real one and removed. If the real
+*  one cannot be written, because it is a directory or is read only, the
+*  temporary file is renamed, and later plots do not change it. A
+*  privileged user can write a read-only file.
+      CALL EXECUTE_COMMAND_LINE( 'rm -rf agpdevices.dir; '//
+     :                           'mkdir -p agpdevices.dir/plots' )
+      CALL OKMRG( 'agpdevices.dir/fig.ps',
+     :            'agpdevices.dir/AGIPS_fig.ps', 0, NFAIL )
+      CALL OKMRG( 'agpdevices.dir/fig.ps',
+     :            'agpdevices.dir/AGIPS_fig.ps', 2, NFAIL )
+      CALL BADMRG( 'agpdevices.dir/plots', 'agpdevices.dir/AGIPS_plots',
+     :             NFAIL )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'echo % First >> AGIPS1_plots; '//
+     :                           'cp AGIPS1_plots first' )
+      CALL BADMRG( 'agpdevices.dir/plots', 'agpdevices.dir/AGIPS_plots',
+     :             NFAIL )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; rmdir plots; '//
+     :                           'cp AGIPS2_plots second' )
+      CALL OKMRG( 'agpdevices.dir/plots', 'agpdevices.dir/AGIPS_plots',
+     :            0, NFAIL )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'cmp AGIPS1_plots first && '//
+     :                           'cmp AGIPS2_plots second',
+     :                           EXITSTAT = DIFF )
+      IF( DIFF .NE. 0 ) THEN
+         PRINT *, 'FAIL: a later plot changes the ones that are kept'
+         NFAIL = NFAIL + 1
+      END IF
+      CALL EXECUTE_COMMAND_LINE( 'chmod 444 agpdevices.dir/fig.ps' )
+      OPEN( UNIT = 10, FILE = 'agpdevices.dir/fig.ps', STATUS = 'OLD',
+     :      ACTION = 'WRITE', IOSTAT = IOS )
+      IF( IOS .EQ. 0 ) THEN
+         CLOSE( 10 )
+         PRINT *, 'A read-only file is not tested'
+      ELSE
+         CALL BADMRG( 'agpdevices.dir/fig.ps',
+     :                'agpdevices.dir/AGIPS_fig.ps', NFAIL )
+      END IF
+
+*  If the new contents cannot be written completely, those that were there
+*  stay, and there is no other file but the temporary one with its new
+*  name. The limit is more than the size of the temporary file.
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; mkdir -p full; '//
+     :                           'cat fig.ps > full/fig.ps' )
+      DO I = 1, 2
+         CALL LIMFIL( 600 )
+         CALL BADMRG( 'agpdevices.dir/full/fig.ps',
+     :                'agpdevices.dir/full/AGIPS_fig.ps', NFAIL )
+         CALL LIMFIL( 0 )
+      END DO
+      CALL SHELL( 'cmp fig.ps full/fig.ps && '//
+     :            'test "`echo full/*`" = "full/AGIPS1_fig.ps '//
+     :            'full/AGIPS2_fig.ps full/fig.ps"',
+     :            'a plot that cannot be written has an effect', NFAIL )
+
+*  A file that is there keeps its mode, and is changed in its own place if
+*  there are symbolic links to it. The mode is one that a new file does not
+*  have with any usual umask.
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'mkdir -p links/a links/b; '//
+     :                           'cat fig.ps > links/a/fig.ps; '//
+     :                           'chmod 604 links/a/fig.ps; '//
+     :                           'ln -s ../a/fig.ps links/b/one.ps; '//
+     :                           'ln -s b/one.ps links/two.ps; '//
+     :                           'ln -s new.ps links/a/none.ps' )
+      CALL OKMRG( 'agpdevices.dir/links/two.ps',
+     :            'agpdevices.dir/links/AGIPS_two.ps', 3, NFAIL )
+      CALL OKMRG( 'agpdevices.dir/links/a/none.ps',
+     :            'agpdevices.dir/links/a/AGIPS_none.ps', 0, NFAIL )
+      CALL SHELL( 'cd links; test -h two.ps && test -h b/one.ps && '//
+     :            'test -h a/none.ps && test -f a/new.ps && '//
+     :            'test "`find . -type f -perm 604`" = ./a/fig.ps && '//
+     :            'test "`echo * a/* b/*`" = '//
+     :            '"a b two.ps a/fig.ps a/new.ps a/none.ps b/one.ps"',
+     :            'a link or the mode of a file has changed', NFAIL )
+
+*  A new file has the mode that other new files have.
+      CALL SHELL( 'touch other; '//
+     :            'test "`ls -l other | cut -c 1-10`" = '//
+     :            '"`ls -l links/a/new.ps | cut -c 1-10`"',
+     :            'a new file has another mode than usual', NFAIL )
+
+*  Nothing changes if there is no temporary file, which is so if nothing
+*  was drawn.
+      CALL NONEW( 'agpdevices.dir/fig.ps',
+     :            'agpdevices.dir/AGIPS_fig.ps', NFAIL )
+      CALL NONEW( 'agpdevices.dir/none.ps',
+     :            'agpdevices.dir/AGIPS_none.ps', NFAIL )
+
+*  A temporary file with nothing in it is what is left of a plot that could
+*  not be written.
+      CALL LOST( 'agpdevices.dir/fig.ps',
+     :           'agpdevices.dir/AGIPS_fig.ps', NFAIL )
+      CALL LOST( 'agpdevices.dir/none.ps',
+     :           'agpdevices.dir/AGIPS_none.ps', NFAIL )
+
+*  An empty file, and a picture that ends before its first page, are
+*  replaced. PGPLOT's own driver leaves the second if nothing is drawn.
+      CALL MKEPS( 'agpdevices.dir/empty.ps', 0 )
+      CALL OKMRG( 'agpdevices.dir/empty.ps',
+     :            'agpdevices.dir/AGIPS_empty.ps', 0, NFAIL )
+      CALL MKEPS( 'agpdevices.dir/nopage.ps', NOPAGE )
+      CALL OKMRG( 'agpdevices.dir/nopage.ps',
+     :            'agpdevices.dir/AGIPS_nopage.ps', 0, NFAIL )
+
+*  A file that is not EPS, or that has been cut short, is not changed.
+*  The temporary file is renamed. Giza writes nothing before its first
+*  page, so "giza.ps" has been cut. "parts.ps" is cut in the first of its
+*  parts, and "lastpart.ps" after the last.
+      OPEN( UNIT = 10, FILE = 'agpdevices.dir/text.ps' )
+      WRITE( 10, '(A)' ) 'Notes about a plot', 'that is not here'
+      CLOSE( 10 )
+      CALL DAMAGD( 'agpdevices.dir/text.ps',
+     :             'agpdevices.dir/AGIPS_text.ps', NFAIL )
+      OPEN( UNIT = 10, FILE = 'agpdevices.dir/header.ps' )
+      WRITE( 10, '(A)' ) '%!PS-Adobe-'
+      CLOSE( 10 )
+      CALL DAMAGD( 'agpdevices.dir/header.ps',
+     :             'agpdevices.dir/AGIPS_header.ps', NFAIL )
+      CALL MKEPS( 'agpdevices.dir/cut.ps', NOPAGE + 2 )
+      CALL DAMAGD( 'agpdevices.dir/cut.ps',
+     :             'agpdevices.dir/AGIPS_cut.ps', NFAIL )
+      CALL MKEPS( 'agpdevices.dir/tmp.ps', NOPAGE )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'sed s/PGPLOT/cairo/ tmp.ps '//
+     :                           '> giza.ps' )
+      CALL DAMAGD( 'agpdevices.dir/giza.ps',
+     :             'agpdevices.dir/AGIPS_giza.ps', NFAIL )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'sed "\$d" fig.ps > lastpart.ps; '//
+     :                           'sed "/^ENDAGIFILE/,\$d" fig.ps '//
+     :                           '> parts.ps' )
+      CALL DAMAGD( 'agpdevices.dir/lastpart.ps',
+     :             'agpdevices.dir/AGIPS_lastpart.ps', NFAIL )
+      CALL DAMAGD( 'agpdevices.dir/parts.ps',
+     :             'agpdevices.dir/AGIPS_parts.ps', NFAIL )
+
+*  The last line of a file may be without its newline.
+      CALL MKEPS( 'agpdevices.dir/tmp.ps', ALLPAG )
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; printf "%s" '//
+     :                           '"`cat tmp.ps`" > noeol.ps' )
+      CALL OKMRG( 'agpdevices.dir/noeol.ps',
+     :            'agpdevices.dir/AGIPS_noeol.ps', 2, NFAIL )
+
+*  Lines may end with a carriage return and a line feed.
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'awk ''{printf "%s\r\n", $0}'' '//
+     :                           'fig.ps > crlf.ps' )
+      CALL OKMRG( 'agpdevices.dir/crlf.ps',
+     :            'agpdevices.dir/AGIPS_crlf.ps', 3, NFAIL )
+      CALL OKMRG( 'agpdevices.dir/crlf.ps',
+     :            'agpdevices.dir/AGIPS_crlf.ps', 4, NFAIL )
 
       IF( STATUS .NE. SAI__OK ) THEN
          CALL ERR_FLUSH( STATUS )
@@ -226,6 +388,29 @@
          CALL EXIT( 1 )
       END IF
       PRINT *, 'All device names are translated as expected'
+
+      END
+
+
+      SUBROUTINE SHELL( COMAND, TEXT, NFAIL )
+
+*  Check that a command succeeds in the directory of the test files. TEXT
+*  says what is wrong if it does not.
+
+      IMPLICIT NONE
+
+      CHARACTER COMAND*(*)
+      CHARACTER TEXT*(*)
+      INTEGER NFAIL
+
+      INTEGER ISTAT
+
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir && '//COMAND,
+     :                           EXITSTAT = ISTAT )
+      IF( ISTAT .NE. 0 ) THEN
+         PRINT *, 'FAIL: ', TEXT
+         NFAIL = NFAIL + 1
+      END IF
 
       END
 
@@ -374,10 +559,244 @@
       END
 
 
+      SUBROUTINE MKEPS( FILE, NLINE )
+
+*  Write the first NLINE lines of an EPS file with one picture. It has
+*  the structure of those that PGPLOT writes.
+
+      IMPLICIT NONE
+
+      CHARACTER FILE*(*)
+      INTEGER NLINE
+
+      CHARACTER LINES( 11 )*30
+      INTEGER CHR_LEN
+      INTEGER I
+
+      DATA LINES / '%!PS-Adobe-3.0 EPSF-3.0',
+     :             '%%Creator: PGPLOT',
+     :             '%%BoundingBox: (atend)',
+     :             '%%Orientation: Portrait',
+     :             '%%EndComments',
+     :             '%%Page: 1 1',
+     :             '100 100 moveto 99 99 rlineto',
+     :             'stroke showpage',
+     :             '%%Trailer',
+     :             '%%BoundingBox: 100 100 200 200',
+     :             '%%EOF' /
+
+      OPEN( UNIT = 10, FILE = FILE, STATUS = 'REPLACE' )
+      DO I = 1, NLINE
+         WRITE( 10, '(A)' ) LINES( I )( : CHR_LEN( LINES( I ) ) )
+      END DO
+      CLOSE( 10 )
+
+      END
+
+
+      SUBROUTINE OKMRG( OLD, NEW, NPIC, NFAIL )
+
+*  Check that AGP1_MERGE adds the picture in one EPS file to another and
+*  removes the first. NPIC is the number of pictures that are marked as
+*  parts of the resulting file, which is zero if it has only one.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER OLD*(*)
+      CHARACTER NEW*(*)
+      INTEGER NPIC
+      INTEGER NFAIL
+
+      CHARACTER LINE*80
+      INTEGER IOS
+      INTEGER N
+      INTEGER STATUS
+      LOGICAL THERE
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL MKEPS( NEW, 11 )
+      CALL AGP1_MERGE( OLD, NEW, .FALSE., STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', OLD, ''' is not written:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      INQUIRE( FILE = NEW, EXIST = THERE )
+      IF( THERE ) THEN
+         PRINT *, 'FAIL: ''', NEW, ''' is not removed'
+         NFAIL = NFAIL + 1
+      END IF
+
+      N = 0
+      OPEN( UNIT = 10, FILE = OLD, STATUS = 'OLD', IOSTAT = IOS )
+      IF( IOS .NE. 0 ) N = -1
+      DO WHILE( IOS .EQ. 0 )
+         READ( 10, '(A)', IOSTAT = IOS ) LINE
+         IF( IOS .EQ. 0 .AND. LINE .EQ. 'BEGINAGIFILE' ) N = N + 1
+      END DO
+      CLOSE( 10 )
+      IF( N .NE. NPIC ) THEN
+         PRINT *, 'FAIL: ''', OLD, ''' has ', N, ' parts, not ', NPIC
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
+      SUBROUTINE NONEW( OLD, NEW, NFAIL )
+
+*  Check that AGP1_MERGE does not change any file, and makes none, if the
+*  second file does not exist. The first may be missing too.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER OLD*(*)
+      CHARACTER NEW*(*)
+      INTEGER NFAIL
+
+      INTEGER DIFF
+      INTEGER STATUS
+
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'cksum *.ps > sums' )
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP1_MERGE( OLD, NEW, .FALSE., STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', NEW, ''' is missed:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      CALL EXECUTE_COMMAND_LINE( 'cd agpdevices.dir; '//
+     :                           'cksum *.ps | cmp - sums',
+     :                           EXITSTAT = DIFF )
+      IF( DIFF .NE. 0 ) THEN
+         PRINT *, 'FAIL: a file changes without ''', NEW, ''''
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
+      SUBROUTINE LOST( OLD, NEW, NFAIL )
+
+*  Check that AGP1_MERGE gives messages that name both files if the second
+*  is empty, that it removes the second, and that it does not change any
+*  other file. The first may be missing.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER OLD*(*)
+      CHARACTER NEW*(*)
+      INTEGER NFAIL
+
+      INTEGER STATUS
+
+      CALL SHELL( 'cksum *.ps > sums', 'the files cannot be read',
+     :            NFAIL )
+      CALL MKEPS( NEW, 0 )
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP1_MERGE( OLD, NEW, .FALSE., STATUS )
+      CALL CHKERR( NEW, ''''//OLD//'''', ''''//NEW//'''', STATUS,
+     :             NFAIL )
+      CALL ERR_RLSE
+      CALL SHELL( 'cksum *.ps | cmp - sums',
+     :            'an empty '''//NEW//''' has an effect', NFAIL )
+
+      END
+
+
+      SUBROUTINE BADMRG( OLD, NEW, NFAIL )
+
+*  Check that AGP1_MERGE gives messages that name both files if it cannot
+*  write the first, and that it gives the second a name that was not in
+*  use. That name has a number after "AGIPS".
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER OLD*(*)
+      CHARACTER NEW*(*)
+      INTEGER NFAIL
+
+      INTEGER CHR_LEN
+
+      CHARACTER KEPT*80
+      INTEGER I
+      INTEGER N
+      INTEGER STATUS
+      LOGICAL THERE
+
+      I = INDEX( NEW, 'AGIPS_' )
+      N = 0
+      THERE = .TRUE.
+      DO WHILE( THERE )
+         N = N + 1
+         WRITE( KEPT, '(A,I0,A)' ) NEW( : I + 4 ), N, NEW( I + 5 : )
+         INQUIRE( FILE = KEPT, EXIST = THERE )
+      END DO
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL MKEPS( NEW, 11 )
+      CALL AGP1_MERGE( OLD, NEW, .FALSE., STATUS )
+      CALL CHKERR( OLD, ''''//OLD//'''',
+     :             ''''//KEPT( : CHR_LEN( KEPT ) )//'''', STATUS,
+     :             NFAIL )
+      CALL ERR_RLSE
+
+      INQUIRE( FILE = NEW, EXIST = THERE )
+      IF( THERE ) THEN
+         PRINT *, 'FAIL: ''', NEW, ''' is not renamed'
+         NFAIL = NFAIL + 1
+      END IF
+      INQUIRE( FILE = KEPT, EXIST = THERE )
+      IF( .NOT. THERE ) THEN
+         PRINT *, 'FAIL: ''', KEPT( : CHR_LEN( KEPT ) ), ''' is missing'
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
+      SUBROUTINE DAMAGD( OLD, NEW, NFAIL )
+
+*  Check that AGP1_MERGE gives messages that name both files, and does
+*  not change either of them, if the first cannot be read.
+
+      IMPLICIT NONE
+
+      CHARACTER OLD*(*)
+      CHARACTER NEW*(*)
+      INTEGER NFAIL
+
+      INTEGER DIFF
+
+      CALL EXECUTE_COMMAND_LINE( 'cp '//OLD//' '//OLD//'.copy' )
+      CALL BADMRG( OLD, NEW, NFAIL )
+      CALL EXECUTE_COMMAND_LINE( 'cmp '//OLD//' '//OLD//'.copy',
+     :                           EXITSTAT = DIFF )
+      IF( DIFF .NE. 0 ) THEN
+         PRINT *, 'FAIL: ''', OLD, ''' is changed'
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
       SUBROUTINE CHKERR( NAME, TEXT1, TEXT2, STATUS, NFAIL )
 
-*  Check that STATUS is SAI__ERROR and that one of the pending messages
-*  contains both of the given texts, then annul the error.
+*  Check that STATUS is SAI__ERROR and that each of the given texts is in
+*  one of the pending messages, then annul the error.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
@@ -394,7 +813,8 @@
       INTEGER LSTAT
       INTEGER OPLEN
       INTEGER PARLEN
-      LOGICAL FOUND
+      LOGICAL FOUND1
+      LOGICAL FOUND2
 
       IF( STATUS .NE. SAI__ERROR ) THEN
          PRINT *, 'FAIL: ''', NAME, ''' gives status', STATUS
@@ -403,24 +823,25 @@
          RETURN
       END IF
 
-      FOUND = .FALSE.
+      FOUND1 = .FALSE.
+      FOUND2 = .FALSE.
       LSTAT = STATUS
       DO WHILE( LSTAT .NE. SAI__OK )
          CALL ERR_LOAD( PARAM, PARLEN, OPSTR, OPLEN, LSTAT )
          IF( LSTAT .NE. SAI__OK ) THEN
-            IF( INDEX( OPSTR, TEXT1 ) .GT. 0 .AND.
-     :          INDEX( OPSTR, TEXT2 ) .GT. 0 ) THEN
-               FOUND = .TRUE.
-            ELSE
+            IF( INDEX( OPSTR, TEXT1 ) .GT. 0 ) FOUND1 = .TRUE.
+            IF( INDEX( OPSTR, TEXT2 ) .GT. 0 ) FOUND2 = .TRUE.
+            IF( INDEX( OPSTR, TEXT1 ) .EQ. 0 .AND.
+     :          INDEX( OPSTR, TEXT2 ) .EQ. 0 ) THEN
                PRINT *, '''', NAME, ''' gives the message: ',
      :                  OPSTR( : OPLEN )
             END IF
          END IF
       END DO
 
-      IF( .NOT. FOUND ) THEN
+      IF( .NOT. FOUND1 .OR. .NOT. FOUND2 ) THEN
          PRINT *, 'FAIL: ''', NAME, ''' gives no message with ''',
-     :            TEXT1, ''' and ''', TEXT2, ''''
+     :            TEXT1, ''' or none with ''', TEXT2, ''''
          NFAIL = NFAIL + 1
       END IF
       STATUS = SAI__OK
