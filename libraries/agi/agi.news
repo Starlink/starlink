@@ -18,3 +18,8 @@
   o This version of AGP draws in files only. The devices that are windows,
   such as xwindows and xserve, are not available yet.
 
+  o AGP_DEACT and AGP_DEASS return an error if a plot could not be written
+  to its file, for example because the disk is full. AGP_DEASS also returns
+  the error of a plot that cannot be added to a Postscript file, which it
+  did not report before.
+

@@ -3594,7 +3594,10 @@ command line. Thus to compile and link a standalone application called
 }{
    \sstdescription{
       Close down PGPLOT whatever the value of status. This should be
-      called after all AGP and PGPLOT routines.
+      called after all AGP and PGPLOT routines. An error is returned if
+      the plot could not be written to its file, for example because the
+      disk is full. If the device adds to the plots in a file, those that
+      are there already are kept.
    }
    \sstinvocation{
       CALL AGP\_DEACT( STATUS )
@@ -3620,6 +3623,11 @@ command line. Thus to compile and link a standalone application called
       \htmlref{AGI\_END}{AGI_END} and either \htmlref{AGI\_CANCL}{AGI_CANCL}
       or \htmlref{AGI\_ANNUL}{AGI_ANNUL}. This routine is
       executed regardless of the given value of status.
+
+      It is not an error if PGPLOT is not active, or if there is no
+      context to end, as may be so if \htmlref{AGP\_ASSOC}{AGP_ASSOC}
+      failed. Any other error, such as that of a plot that could not be
+      written, is returned if the given status is good.
    }
    \sstinvocation{
       CALL AGP\_DEASS( PARAM, PARCAN, STATUS )

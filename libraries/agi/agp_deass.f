@@ -19,6 +19,11 @@
 *     AGI_END and either AGI_CANCL or AGI_ANNUL. This routine is
 *     executed regardless of the given value of status.
 *
+*     It is not an error if PGPLOT is not active, or if there is no
+*     context to end, as may be so if AGP_ASSOC failed. Any other error,
+*     such as that of a plot that could not be written, is returned if
+*     the given status is good.
+*
 *  Arguments:
 *     PARAM = CHARACTER*(*) (Given)
 *        The name of the ADAM parameter associated with the device.
@@ -29,16 +34,17 @@
 *        The global status.
 *
 *  Algorithm:
-*     Record the input status and begin an error context.
+*     Do each of these steps in an error environment of its own, so that
+*     all are done and the first error is returned.
 *     Deactivate the PGPLOT interface.
+*     Annul the error if it was not active.
 *     End the AGI context.
-*     Annul any errors from the last two steps.
+*     Annul the error if there was none.
 *     If PARCAN is true then
 *        Cancel the AGI device parameter.
 *     Else
 *        Annul the current picture identifier.
 *     Endif
-*     Reinstate the input status.
 *
 *  Copyright:
 *     Copyright (C) 1992 Science & Engineering Research Council.
@@ -62,10 +68,14 @@
 
 *  Authors:
 *     NE: Nick Eaton (Durham University)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *      7-JUL-1992 (NE):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Return the errors of AGP_DEACT and AGI_END, apart from those that
+*        mean that there was nothing to close.
 *-
 
 *  Type Definitions :
@@ -74,6 +84,7 @@
 *  Global constants :
       INCLUDE 'SAE_PAR'
       INCLUDE 'DAT_PAR'
+      INCLUDE 'AGI_ERR'
 
 *  Arguments Given :
       CHARACTER * ( * ) PARAM
@@ -83,34 +94,28 @@
       INTEGER STATUS
 
 *  Local variables :
-      INTEGER ISTAT, PICID
+      INTEGER PICID
 *.
 
-*  Record the input status and set the internal status to OK.
-      ISTAT = STATUS
-      STATUS = SAI__OK
-
-*  Start a new error context to prevent error reports if there is no
-*  active workstation or no current picture.
-      CALL ERR_MARK
-
-*  Deactivate PGPLOT and close the workstation. If the workstation was
-*  not activated an error results.
+*  Deactivate PGPLOT and close the workstation. An error results if the
+*  workstation was not activated, which is of no interest here. Others
+*  say that the plot could not be written.
+      CALL ERR_BEGIN( STATUS )
       CALL AGP_DEACT( STATUS )
+      IF ( STATUS .EQ. AGI__GRPNA ) CALL ERR_ANNUL( STATUS )
+      CALL ERR_END( STATUS )
 
-*  Close the AGI context and reinstate the input current picture.  If
-*  there is no current picture an error results.
+*  Close the AGI context and reinstate the input current picture. An
+*  error results if AGP_ASSOC did not start a context, which is of no
+*  interest either.
+      CALL ERR_BEGIN( STATUS )
       CALL AGI_END( -1, STATUS )
-
-*  We do not want either error message, but want to retain the
-*  original error status, if there is one.
-      IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
-
-*  Release the new error context.
-      CALL ERR_RLSE
+      IF ( STATUS .EQ. AGI__BDNST ) CALL ERR_ANNUL( STATUS )
+      CALL ERR_END( STATUS )
 
 *  Close the AGI database.  Record the name of the workstation only
 *  if it was used successfully.
+      CALL ERR_BEGIN( STATUS )
       IF ( PARCAN ) THEN
          CALL AGI_CANCL( PARAM, STATUS )
 
@@ -120,9 +125,7 @@
          CALL AGI_ICURP( PICID, STATUS )
          CALL AGI_ANNUL( PICID, STATUS )
       END IF
-
-*  Restore the input status if nothing went wrong.
-      IF ( STATUS .EQ. SAI__OK ) STATUS = ISTAT
+      CALL ERR_END( STATUS )
 
       END
 

@@ -14,7 +14,8 @@
 *     device and the AGI workstation name with those expected, or the
 *     error message when the name should be rejected. It also checks the
 *     names of the two files that an accumulating PostScript device
-*     uses. No device is opened.
+*     uses, how they are merged, and what AGP_DEACT does if a plot cannot
+*     be written.
 
 *  Exit Value:
 *     Zero for success, otherwise 1.
@@ -55,6 +56,7 @@
 
 *  Global Constants:
       INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
       INCLUDE 'agp/AGP_CONST'
 
 *  Local Constants:
@@ -74,6 +76,7 @@
       INTEGER DIFF               ! Exit status of a comparison
       INTEGER I                  ! Loop count
       INTEGER IOS                ! Fortran I/O status
+      INTEGER NBYTE              ! Size of a file
       INTEGER NFAIL              ! Number of failures
       INTEGER STATUS             ! Global status
 
@@ -389,6 +392,39 @@
      :            'agpdevices.dir/AGIPS_crlf.ps', 3, NFAIL )
       CALL OKMRG( 'agpdevices.dir/crlf.ps',
      :            'agpdevices.dir/AGIPS_crlf.ps', 4, NFAIL )
+
+*  Closing a device gives an error if the plot could not be written. The old
+*  plot of an accumulating device stays, and there is no other file. The
+*  limit there is one that the plot reaches at its end, so that there is a
+*  temporary file with most of it.
+      CALL SHELL( 'mkdir plot', 'the directory is not made', NFAIL )
+      CALL CLOSED( 'agpdevices.dir/plot/a.pdf/PDF', 0, SAI__OK, NFAIL )
+      CALL CLOSED( 'agpdevices.dir/plot/b.pdf/PDF', 1000, SAI__OK,
+     :             NFAIL )
+      CALL CLOSED( 'agpdevices.dir/plot/a.ps/APS', 0, SAI__OK, NFAIL )
+      CALL SHELL( 'cp plot/a.ps plot/copy',
+     :            'an accumulating device gives no plot', NFAIL )
+      INQUIRE( FILE = 'agpdevices.dir/plot/a.ps', SIZE = NBYTE )
+      CALL CLOSED( 'agpdevices.dir/plot/a.ps/APS', NBYTE - 100,
+     :             SAI__OK, NFAIL )
+      CALL CLOSED( 'agpdevices.dir/plot/b.ps/APS', NBYTE - 100,
+     :             SAI__OK, NFAIL )
+      CALL SHELL( 'cmp plot/a.ps plot/copy && rm -f plot/b.pdf && '//
+     :            'test "`echo plot/*`" = '//
+     :            '"plot/a.pdf plot/a.ps plot/copy"',
+     :            'a plot that is not written has an effect', NFAIL )
+
+*  An error that there is already stays the only one.
+      CALL CLOSED( 'agpdevices.dir/plot/a.ps/APS', NBYTE - 100,
+     :             AGI__NOCUP, NFAIL )
+      CALL SHELL( 'test "`echo plot/*`" = '//
+     :            '"plot/a.pdf plot/a.ps plot/copy"',
+     :            'part of a plot is left after an error', NFAIL )
+
+*  The next plot is added to the old one.
+      CALL CLOSED( 'agpdevices.dir/plot/a.ps/APS', 0, SAI__OK, NFAIL )
+      CALL SHELL( 'test `grep -c ^BEGINAGIFILE plot/a.ps` = 2',
+     :            'no plot is added after one that failed', NFAIL )
 
       IF( STATUS .NE. SAI__OK ) THEN
          CALL ERR_FLUSH( STATUS )
@@ -801,6 +837,67 @@
          PRINT *, 'FAIL: ''', OLD, ''' is changed'
          NFAIL = NFAIL + 1
       END IF
+
+      END
+
+
+      SUBROUTINE CLOSED( DEVICE, LIMIT, GIVEN, NFAIL )
+
+*  Draw a plot of more than 1000 bytes, and call AGP_DEACT with the status
+*  GIVEN and files limited to LIMIT bytes, or not limited if that is zero.
+*  Check that it reports a plot that could not be written, if there was no
+*  error before.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER LIMIT
+      INTEGER GIVEN
+      INTEGER NFAIL
+
+      INTEGER I
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not opened:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL PGMOVE( 0.0, 0.0 )
+      DO I = 1, 1000
+         CALL PGDRAW( MOD( I*0.377, 1.0 ), MOD( I*0.619, 1.0 ) )
+      END DO
+
+      STATUS = GIVEN
+      IF( GIVEN .NE. SAI__OK ) CALL ERR_REP( ' ', 'An earlier error',
+     :                                       STATUS )
+      CALL LIMFIL( LIMIT )
+      CALL AGP_DEACT( STATUS )
+      CALL LIMFIL( 0 )
+
+      IF( GIVEN .NE. SAI__OK ) THEN
+         IF( STATUS .NE. GIVEN ) THEN
+            PRINT *, 'FAIL: ''', DEVICE, ''' changes the status to',
+     :               STATUS
+            NFAIL = NFAIL + 1
+         END IF
+         STATUS = SAI__ERROR
+         CALL CHKERR( DEVICE, 'An earlier error', 'An earlier error',
+     :                STATUS, NFAIL )
+      ELSE IF( LIMIT .GT. 0 ) THEN
+         CALL CHKERR( DEVICE, 'The plot could not be written: agpdev',
+     :                'File too large', STATUS, NFAIL )
+      ELSE IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not closed:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
 
       END
 

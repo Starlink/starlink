@@ -75,7 +75,7 @@ AGI_F_ROUTINES = agd1_iidip.f agd1_iinit.f agd1_sidip.f agd_activ.f \
 AGI_ADAM_F_ROUTINES =  agd_assoc.f agd_deass.f agi_assoc.f agi_cancl.f \
                agp_assoc.f agp_deass.f ags_assoc.f ags_deass.f
 
-COMMON_C_ROUTINES = agp1_merge.c
+COMMON_C_ROUTINES = agp1_merge.c agp1_epsrm.c
 
 # These are not duplicated so are in the main directory
 AGP_ADAM_F_ROUTINES = agi_assoc.f agi_cancl.f agp_assoc.f agp_deass.f
