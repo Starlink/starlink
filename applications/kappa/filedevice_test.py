@@ -757,6 +757,27 @@ class FileDeviceTest(unittest.TestCase):
         self.assertNotIn("Unknown graphics device", text)
         self.assertEqual(session.files(), set())
 
+    @needs("gs")
+    def test_damaged_target(self) -> None:
+        """If a plot cannot be added to a file, the only error says so."""
+        session = self.session()
+        target = session.plots / "pgplot.ps"
+        contour = ("contour", f"ndf={session.m31()}", "mode=pe", "percentiles=[95]")
+        for number, command in enumerate((contour, ("gdclear",)), start=1):
+            with self.subTest(command=command[0]):
+                target.write_text("Not a plot\n")
+                text = session.kappa_error(*command, "device=aps_l")
+                self.assertIn("'pgplot.ps' is not a complete EPS file", text)
+                self.assertIn(f"The new plot is in 'AGIPS{number}_pgplot.ps'", text)
+                self.assertNotIn("Invalid picture identifier", text)
+                self.assertNotIn("programming error", text)
+                self.assertEqual(target.read_text(), "Not a plot\n")
+                # The next plot can be drawn once the file is out of the way.
+                target.unlink()
+                session.contour("aps_l")
+                self.assertFalse(session.page("pgplot.ps").is_blank())
+                target.unlink()
+
     def test_removed_device(self) -> None:
         """The error for a removed device names others to use."""
         session = self.session()

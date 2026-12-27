@@ -56,6 +56,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -68,6 +69,9 @@
 *     15-OCT-2012 (DSB):
 *        If this routine reports an error because PGPLOT is not active,
 *        then just annull the error and return.
+*     27-DEC-2026 (TIMJ):
+*        Close the AGI contexts properly if the plot could not be written,
+*        without a second error about a picture identifier.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -114,6 +118,11 @@
 *  Otherwise....
       ELSE
 
+*  Any other error is about the output file of the device, and the state of
+*  the AGI database is good. Start a new error reporting environment so
+*  that the contexts are closed in the same way as without an error.
+         CALL ERR_BEGIN( STATUS )
+
 *  Close the current AGI context. If required, reinstate the input current
 *  picture.  Otherwise, retain the current picture.
          IF( .NOT. SAVCUR ) THEN
@@ -148,6 +157,10 @@
 *  returned by the corresponding call to AGI_ASSOC (in KPG1_PGOPN)
 *  and the IPIC identifier returned by the above call to AGI_ICURP.
          CALL AGI_END( IPIC, STATUS )
+
+*  End the error reporting environment. An error from AGP_DEACT takes
+*  precedence over one from the above.
+         CALL ERR_END( STATUS )
 
 *  Cancel the parameter association if there has been an error.
          IF ( STATUS .NE. SAI__OK .OR. ISTAT .NE. SAI__OK ) THEN
