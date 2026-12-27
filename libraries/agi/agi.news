@@ -10,3 +10,11 @@
   o A new routine AGI_TRUNC has been added which will reduce the AGI
   database file size by removing unused space.
 
+  o AGP now uses Giza in place of PGPLOT. There are new devices for PDF
+  files, pdf_l and pdf_p, and for SVG files, svg_l and svg_p. The
+  devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
+  wd_p and xterm have been removed.
+
+  o This version of AGP draws in files only. The devices that are windows,
+  such as xwindows and xserve, are not available yet.
+

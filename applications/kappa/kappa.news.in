@@ -25,6 +25,15 @@
      NDFCOPY, NDFTRACE, NUMB, PERMAXES, STATS, and SUB.  Huge means
      more than 2,147,483,647 elements in an array component.
 
+     Graphics are now drawn by Giza, in place of PGPLOT.  There are new
+     devices for PDF files, pdf_l and pdf_p, and for SVG files, svg_l
+     and svg_p.  The gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010,
+     tek_4107, wd_l, wd_p, and xterm devices have been removed.
+
+     This version draws in files only.  The window devices, such as
+     xwindows, are not available yet, so commands that need a graphics
+     cursor cannot be used.
+
 2 Modified_applications
 
    o  ARDMASK
