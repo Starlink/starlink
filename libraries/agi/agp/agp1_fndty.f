@@ -12,7 +12,8 @@
 *  Description:
 *     Returns the index within the AGP common block arrays of the
 *     specified GNS or PGPLOT device type. Reports an error if the
-*     device is not known.
+*     device is not known. The error says what to use instead if the
+*     device is one of those that only other versions of PGPLOT have.
 
 *  Arguments:
 *     TYPE = CHARACTER*(*) (Given)
@@ -66,7 +67,8 @@
 *     31-OCT-2001 (DSB):
 *        Original version.
 *     27-DEC-2026 (TIMJ):
-*        Compare the whole of the supplied type.
+*        Compare the whole of the supplied type, and say what to use in
+*        place of a device that this version does not have.
 *-
 
 *  Type Definitions:
@@ -94,7 +96,12 @@
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
       INTEGER CHR_LEN             ! Used length of a string
 
+*  Local Constants:
+      INTEGER NGONE               ! Number of unavailable devices
+      PARAMETER ( NGONE = 18 )
+
 *  Local Variables:
+      CHARACTER GONE( NGONE )*8   ! Names of unavailable devices
       CHARACTER LTYPE*(AGP__SZUSP)! Local copy of device type
       CHARACTER CTYPE*(AGP__SZUSP)! Current device type
       CHARACTER CFILE*(AGP__SZPFN)! Current PGPLOT file name
@@ -103,6 +110,14 @@
       INTEGER L                   ! Index of last non-blank character
       INTEGER NMATCH              ! Number of matching devices
       INTEGER UL                  ! Used length of string
+
+*  Local Data:
+*  The GNS and then the PGPLOT names of devices that PGPLOT can have but
+*  this version does not. HPGL2 and XTERM are both.
+      DATA GONE / 'GIF_L', 'GIF_P', 'HPGL_L', 'HPGL_P', 'HPGL2',
+     :            'XTERM', 'WD_L', 'WD_P', 'TEK_4010', 'TEK_4107',
+     :            'GIF', 'VGIF', 'HPGL', 'VHPGL', 'WD', 'VWD',
+     :            'TEK4010', 'TEK4100' /
 *.
 
 *  Initialise the index
@@ -207,12 +222,25 @@
 
       END IF
 
-*  If no matches, report an error.
+*  If no matches, report an error. Say what to use if the supplied type
+*  is the whole name of a device that this version does not have.
       IF( NMATCH .EQ. 0 ) THEN
          STATUS = SAI__ERROR
+         DO I = 1, NGONE
+            IF( LTYPE .EQ. GONE( I ) ) THEN
+               CALL MSG_SETC( 'TYPE', TYPE )
+               CALL ERR_REP( 'AGP1_FNDTY_ERR3', 'Graphics device '//
+     :                       '''^TYPE'' is no longer available. Use '//
+     :                       '''png'', or a PDF device such as '//
+     :                       '''pdf_l''.', STATUS )
+               GO TO 30
+            END IF
+         END DO
+
          CALL MSG_SETC( 'TYPE', TYPE )
          CALL ERR_REP( 'AGP1_FNDTY_ERR1', 'Unknown graphics device '//
      :                 '''^TYPE'' specified.', STATUS )
+ 30      CONTINUE
 
 *  If more than one match, report an error.
       ELSE IF( NMATCH .GT. 1 ) THEN

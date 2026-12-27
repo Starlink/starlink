@@ -7,14 +7,10 @@
 #  PGPLOT device which are not supported by GKS.
 png/          PNG/         -/    AGI_PNG/ Portable Network Graphics file/
 tpng/        TPNG/         -/   AGI_TPNG/ Portable Network Graphics file, transparent background/
-gif_l/        GIF/         -/    AGI_GIF/ GIF-format file, landscape/
-gif_p/       VGIF/         -/   AGI_VGIF/ GIF-format file, portrait/
-hpgl_l/      HPGL/         -/   AGI_HPGL/ Hewlett-Packard HP-GL plotters, landscape/
-hpgl_p/     VHPGL/         -/   AGI_HPGL/ Hewlett-Packard HP-GL plotters, portrait/
-hpgl2/      HPGL2/         -/  AGI_HPGL2/ Hewlett-Packard graphics language/
-xterm/      XTERM/         -/  AGI_XTERM/ Tektronix terminal emulator/
-wd_l/          WD/         -/     AGI_WD/ X Window dump file, landscape/
-wd_p/         VWD/         -/    AGI_VWD/ X Window dump file, portrait/
+pdf_l/        PDF/         -/    AGI_PDF/ PDF file, landscape/
+pdf_p/       VPDF/         -/   AGI_VPDF/ PDF file, portrait/
+svg_l/        SVG/         -/    AGI_SVG/ SVG file, landscape/
+svg_p/       VSVG/         -/   AGI_VSVG/ SVG file, portrait/
 xserve/    XSERVE/         -/ AGI_XSERVE/ PGPLOT X window server/
 
 #  These are synonyms for PGPLOT encapculated Postscript devices that automatically
@@ -25,8 +21,6 @@ apscol_p/   AVCPS/         -/ AGI_2722_0/ Accumulating EPS, color, portrait/
 apscol_l/    ACPS/         -/ AGI_2723_0/ Accumulating EPS, color, landscape/
 
 #  PGPLOT device which are supported by GKS.
-tek_4010/ TEK4010/         -/  AGI_201_0/ Tektronix 4006-4010 storage-tube terminal/
-tek_4107/ TEK4100/         -/  AGI_221_0/ Tektronix 4100-series terminals/
 ps_p/         VPS/         -/ AGI_2700_0/ Postscript printers, monochrome, portrait/
 ps_l/          PS/         -/ AGI_2701_0/ Postscript printers, monochrome, landscape/
 epsf_p/       VPS/         -/ AGI_2702_0/ Encapsulated postscript, portrait/

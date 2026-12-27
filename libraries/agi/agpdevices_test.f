@@ -57,11 +57,22 @@
       INCLUDE 'SAE_PAR'
       INCLUDE 'agp/AGP_CONST'
 
+*  Local Constants:
+      INTEGER NGONE              ! Number of devices without a driver
+      PARAMETER ( NGONE = 20 )
+
 *  Local Variables:
+      CHARACTER GONE( NGONE )*8  ! Devices without a driver
       CHARACTER LONG*(AGP__SZUSP)! A file name with directories
       INTEGER I                  ! Loop count
       INTEGER NFAIL              ! Number of failures
       INTEGER STATUS             ! Global status
+
+*  Local Data:
+      DATA GONE / 'gif_l', 'gif_p', 'hpgl_l', 'hpgl_p', 'hpgl2',
+     :            'xterm', 'wd_l', 'wd_p', 'tek_4010', 'tek_4107',
+     :            '/GIF', '/VGIF', '/HPGL', '/VHPGL', '/HPGL2', '/WD',
+     :            '/VWD', '/XTERM', '/TEK4010', '/TEK4100' /
 *.
 
       NFAIL = 0
@@ -73,7 +84,34 @@
          IF( MOD( I, 10 ) .EQ. 5 ) LONG( I : I ) = '/'
       END DO
 
+*  The devices that write files.
+      CALL OKNAME( 'pdf_l', '/PDF', 'AGI_PDF', NFAIL )
+      CALL OKNAME( 'pdf_p', '/VPDF', 'AGI_VPDF', NFAIL )
+      CALL OKNAME( 'svg_l', '/SVG', 'AGI_SVG', NFAIL )
+      CALL OKNAME( 'svg_p', '/VSVG', 'AGI_VSVG', NFAIL )
+      CALL OKNAME( 'fig.svg/svg', 'fig.svg/SVG', 'AGI_SVG', NFAIL )
+      CALL OKNAME( 'ps_l', '/PS', 'AGI_2701_0', NFAIL )
+      CALL OKNAME( 'epsfcol_p', '/VCPS', 'AGI_2722_0', NFAIL )
+      CALL OKNAME( 'tpng', '/TPNG', 'AGI_TPNG', NFAIL )
+
+*  This version does not have some of the devices of other versions of
+*  PGPLOT. The message for the whole name of one says what to use.
+      DO I = 1, NGONE
+         CALL BADNAM( GONE( I ), '''png''', '''pdf_l''', NFAIL )
+      END DO
+      CALL BADNAM( 'x.gif/GIF', '''png''', '''pdf_l''', NFAIL )
+      CALL BADNAM( 'gif_l;sub/x.gif', '''png''', '''pdf_l''', NFAIL )
+      CALL BADNAM( 'Gif', '''png''', '''pdf_l''', NFAIL )
+      CALL BADNAM( 'nosuch', 'Unknown graphics device', 'nosuch',
+     :             NFAIL )
+      CALL BADNAM( 'hpg', 'Unknown graphics device', 'hpg', NFAIL )
+      CALL BADNAM( '/tek40100', 'Unknown graphics device', 'tek40100',
+     :             NFAIL )
+
 *  Names without a directory.
+      CALL OKNAME( 'pdf_l;fig.pdf', 'fig.pdf/PDF', 'AGI_PDF', NFAIL )
+      CALL OKNAME( 'fig.pdf/pdf', 'fig.pdf/PDF', 'AGI_PDF', NFAIL )
+      CALL OKNAME( '/pdf', '/PDF', 'AGI_PDF', NFAIL )
       CALL OKNAME( 'pscol_l', '/CPS', 'AGI_2721_0', NFAIL )
       CALL OKNAME( '/cps', '/CPS', 'AGI_2721_0', NFAIL )
       CALL OKNAME( 'pscol_l;fig.ps', 'fig.ps/CPS', 'AGI_2721_0', NFAIL )
@@ -81,6 +119,10 @@
 
 *  Names with a directory. A ";" that comes after a "/" is part of the
 *  file name.
+      CALL OKNAME( 'pdf_l;sub/fig.pdf', 'sub/fig.pdf/PDF', 'AGI_PDF',
+     :             NFAIL )
+      CALL OKNAME( '/a/b.c/fig.v2.pdf/pdf', '/a/b.c/fig.v2.pdf/PDF',
+     :             'AGI_PDF', NFAIL )
       CALL OKNAME( 'pscol_l;sub/fig.ps', 'sub/fig.ps/CPS',
      :             'AGI_2721_0', NFAIL )
       CALL OKNAME( 'ps_p;/a/b.c/fig;2.ps', '/a/b.c/fig;2.ps/VPS',

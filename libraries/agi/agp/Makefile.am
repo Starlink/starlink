@@ -48,7 +48,7 @@ agp1_pgbeg.lo: AGP_CONST AGP_COM
 agp1_trans.lo: AGP_CONST AGP_COM
 agp_aspec.lo: AGP_CONST AGP_COM
 agp_curag.lo: AGP_CONST AGP_COM
-agp1_gdlst.lo: AGP_CONST AGP_COM
+agp_gdlst.lo: AGP_CONST AGP_COM
 
 
 EXTRA_DIST = make_agp_files pgnames.txt
