@@ -2237,10 +2237,7 @@ $(MANIFESTS)/observe: \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
-		$(MANIFESTS)/gks \
-		$(MANIFESTS)/gns \
-		$(MANIFESTS)/graphpar \
-		$(MANIFESTS)/gwm \
+		$(MANIFESTS)/giza \
 		$(MANIFESTS)/hdf5 \
 		$(MANIFESTS)/hds \
 		$(MANIFESTS)/hds-v4 \
@@ -2250,15 +2247,13 @@ $(MANIFESTS)/observe: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
-		$(MANIFESTS)/pgp \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
-		$(MANIFESTS)/starutil \
-		$(MANIFESTS)/starx
+		$(MANIFESTS)/starutil
 	cd applications/observe \
 	  && $(MAKE_CPT)
 
