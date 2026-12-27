@@ -15,13 +15,15 @@ AC_CONFIG_SRCDIR([polmap.news])
 
 dnl    Include defaults for Starlink configurations
 STAR_DEFAULTS(per-package-dirs)
-STAR_MONOLITHS
 
 dnl    Find required versions of the programs we need for configuration
+AC_PROG_CC
 AC_PROG_FC
 
 dnl    Use libtool for linking since it will try to use the -rpath option
 LT_INIT
+
+STAR_MONOLITHS
 
 STAR_CNF_COMPATIBLE_SYMBOLS
 
