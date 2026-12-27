@@ -2,9 +2,9 @@
 <!DOCTYPE component SYSTEM "componentinfo.dtd">
 <!-- @configure_input@ -->
 
-<component id="@PACKAGE@" support="S">
+<component id="@PACKAGE@" status="obsolete" support="U">
   <version>@PACKAGE_VERSION@</version>
-  <path>thirdparty/caltech/pgplot</path>
+  <path>libraries/obsolete/pgplot</path>
   <description>Native PGPLOT</description>
   <!-- <abstract><p></p></abstract> -->
   <dependencies @STAR_DEPENDENCIES_ATTRIBUTES@>

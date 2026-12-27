@@ -80,7 +80,7 @@ AC_CHECK_FUNCS([readline add_history])
 
 
 dnl    Build dependencies
-STAR_DECLARE_DEPENDENCIES([build], [shl gsd pgplot fio psx chr ndf figaro])
+STAR_DECLARE_DEPENDENCIES([build], [shl gsd giza fio psx chr ndf figaro])
 
 dnl    Documentation
 STAR_LATEX_DOCUMENTATION( sun17/ sc8/ )

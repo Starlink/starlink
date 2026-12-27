@@ -2,9 +2,9 @@
 <!DOCTYPE component SYSTEM "componentinfo.dtd">
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
-<component id="pgplot" support="S">
+<component id="pgplot" status="obsolete" support="U">
   <version>5.2.2-2</version>
-  <path>thirdparty/caltech/pgplot</path>
+  <path>libraries/obsolete/pgplot</path>
   <description>Native PGPLOT</description>
   <!-- <abstract><p></p></abstract> -->
   <dependencies >

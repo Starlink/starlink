@@ -41,9 +41,8 @@ AC_SEARCH_LIBS(inet_pton, nsl,[
 AC_CHECK_FUNCS([memset bzero])
 
 dnl    Build dependencies for this package.
-STAR_DECLARE_DEPENDENCIES([build], [sae cat fio par pda ndf pgplot startcl], [link])
-dnl    cursa_link_adam depends on pgplot_link_adam which is, oddly
-dnl    enough, in graphpar rather than pgplot.
+STAR_DECLARE_DEPENDENCIES([build], [sae cat fio par pda ndf pgp startcl], [link])
+dnl    cursa_link_adam uses pgp_link_adam, which is in graphpar.
 STAR_DECLARE_DEPENDENCIES([build], [graphpar])
 STAR_DECLARE_DEPENDENCIES([sourceset], [star2html])
 

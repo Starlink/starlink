@@ -38,8 +38,8 @@ STAR_CHECK_PROGS( hlib )
 dnl    Build dependencies for this package.
 dnl    Includes: fio, par, sae; 
 dnl    links to: chr, mers, fio, psx, task.
-STAR_DECLARE_DEPENDENCIES([build], [sae prm pcs kaplibs mers ndf gsl ref pgplot pgp graphpar])
-STAR_DECLARE_DEPENDENCIES([link], [ndf fio sla hlp pda prm agi pgplot grp ndg gsl ref pgp graphpar])
+STAR_DECLARE_DEPENDENCIES([build], [sae prm pcs kaplibs mers ndf gsl ref giza pgp graphpar])
+STAR_DECLARE_DEPENDENCIES([link], [ndf fio sla hlp pda prm agi giza grp ndg gsl ref pgp graphpar])
 dnl    No use dependencies
 
 dnl Documentation

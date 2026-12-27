@@ -26,7 +26,7 @@ LT_INIT
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES([build],[psx ndf pgplot],[link])
+STAR_DECLARE_DEPENDENCIES([build],[psx ndf giza],[link])
 STAR_DECLARE_DEPENDENCIES([use], [tsp])
 
 dnl    List the sun/ssn/... numbers which document this package and
