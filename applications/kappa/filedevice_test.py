@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import argparse
 import base64
+import functools
 import json
 import os
 import re
+import resource
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -191,8 +194,17 @@ class Session:
             PGPLOT_DIR=str(starlink / "bin"),
         )
 
-    def execute(self, *command: str) -> subprocess.CompletedProcess[bytes]:
-        """Run a command in the directory of the plots, whatever its result."""
+    def execute(
+        self, *command: str, size_limit: int | None = None
+    ) -> subprocess.CompletedProcess[bytes]:
+        """Run a command in the directory of the plots, whatever its result.
+
+        It cannot write more than size_limit bytes to any file, as on a disk
+        that has no more room.
+        """
+        prepare = None
+        if size_limit is not None:
+            prepare = functools.partial(limit_files, size_limit)
         try:
             return subprocess.run(
                 command,
@@ -202,6 +214,7 @@ class Session:
                 capture_output=True,
                 timeout=TIME_LIMIT,
                 check=False,
+                preexec_fn=prepare,
             )
         except subprocess.TimeoutExpired:
             raise CommandFailure(
@@ -221,9 +234,11 @@ class Session:
         """Run a KAPPA task that must succeed, and return what it prints."""
         return self.run(self.kappa_path(task), *parameters).decode()
 
-    def kappa_error(self, task: str, *parameters: str) -> str:
+    def kappa_error(
+        self, task: str, *parameters: str, size_limit: int | None = None
+    ) -> str:
         """Run a KAPPA task that must fail, and return its messages."""
-        result = self.execute(self.kappa_path(task), *parameters)
+        result = self.execute(self.kappa_path(task), *parameters, size_limit=size_limit)
         # The status is 1 after an error.  After a crash it is the number of the
         # signal, as a task handles the signal itself, or the number negated.
         if result.returncode != 1:
@@ -269,6 +284,20 @@ class Session:
         if not copy.exists():
             shutil.copyfile(self.kappa_path("m31.sdf"), copy)
         return "../m31"
+
+    def noise(self) -> str:
+        """Return the name of an image of random numbers from 0 to 1000."""
+        if not (self.root / "noise.sdf").exists():
+            self.kappa(
+                "creframe",
+                "out=../noise",
+                "mode=rl",
+                "low=0",
+                "high=1000",
+                "lbound=[1,1]",
+                "ubound=[1000,1000]",
+            )
+        return "../noise"
 
     def display_large(self, device: str, *parameters: str) -> None:
         """Draw an image of LARGE by LARGE pixels."""
@@ -359,6 +388,18 @@ def library_path(starlink: Path) -> str:
         name for name in directories if name and not list(Path(name).glob("libems.*"))
     ]
     return ":".join([str(starlink / "lib"), *kept])
+
+
+def limit_files(size: int) -> None:
+    """Limit the size of the files that this process can write.
+
+    A write beyond the limit is an error, and also sends a signal that ends the
+    process.  The signal is blocked, as the run-time library of gfortran sets a
+    handler for it even if it is ignored.
+    """
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGXFSZ})
+    hard_limit = resource.getrlimit(resource.RLIMIT_FSIZE)[1]
+    resource.setrlimit(resource.RLIMIT_FSIZE, (size, hard_limit))
 
 
 def messages(result: subprocess.CompletedProcess[bytes]) -> str:
@@ -756,6 +797,36 @@ class FileDeviceTest(unittest.TestCase):
         self.assertIn('Cannot open output file "no/such/dir/x.ps"', text)
         self.assertNotIn("Unknown graphics device", text)
         self.assertEqual(session.files(), set())
+
+    def test_full_disk(self) -> None:
+        """A plot that cannot be written whole is an error that names the file."""
+        for device in ("ps_l", "pdf_l", "svg_l", "png", "aps_l"):
+            with self.subTest(device=device):
+                session = self.session(device)
+                # Noise makes a plot that is larger than the files that KAPPA
+                # keeps for a user.
+                display = (
+                    "display",
+                    f"in={session.noise()}",
+                    "mode=scale",
+                    "low=0",
+                    "high=1000",
+                    f"device={device}",
+                )
+                session.kappa(*display)
+                (name,) = session.files()
+                path = session.plots / name
+                plot = path.read_bytes()
+                # There also is room for Cairo's temporary file, which has all of
+                # a PostScript plot but its header.
+                text = session.kappa_error(*display, size_limit=len(plot) - 1000)
+                accumulates = device in ACCUMULATING_DEVICES
+                new = f"AGIPS_{name}" if accumulates else name
+                self.assertIn(f"The plot could not be written: {new}: ", text)
+                self.assertNotIn("HDF5", text)
+                self.assertEqual(session.files(), {name})
+                if accumulates:
+                    self.assertTrue(path.read_bytes() == plot, "the file has changed")
 
     @needs("gs")
     def test_damaged_target(self) -> None:
