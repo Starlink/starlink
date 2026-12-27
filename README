@@ -492,6 +492,10 @@ Ubuntu:
    libssl-dev
    libexpat1-dev
    libjpeg-turbo8-dev
+   libcairo2-dev
+   libfreetype6-dev
+   libfontconfig1-dev
+   pkg-config
 
 Fedora:
    Mainly as for Ubuntu, but note that package names are usually changed
@@ -500,6 +504,10 @@ Fedora:
    libXt-devel
    ncurses-devel
    makedepend
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   pkgconf-pkg-config
 
    For the new documentation build, it may be necessary to install the
    following (at least on Fedora 20 and 21):
@@ -525,6 +533,10 @@ Fedora 31:
    libpng-devel
    openssl-devel
    expat-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   pkgconf-pkg-config
    texi2html
    texinfo
    texlive-scheme-full (a subset may be sufficient)
@@ -548,10 +560,12 @@ Debian 10:
    git
    gfortran
    libc6-dev
+   libcairo2-dev
    libcurl4-openssl-dev
    libexpat1-dev
    libxext-dev
    libffi-dev
+   libfontconfig1-dev
    libfreetype6-dev
    libgfortran5
    libice-dev
@@ -566,6 +580,7 @@ Debian 10:
    libxdmcp-dev
    libxt-dev
    make
+   pkg-config
    texinfo
    texlive-full
    uuid-dev
@@ -574,13 +589,17 @@ Debian 10:
 
 Arch Linux:
    base-devel
+   cairo
    ed
+   fontconfig
+   freetype2
    gcc-fortran
    ghostscript
    git
    libx11
    libxt
    netpbm
+   pkgconf
    tcsh
    texlive-most
 
@@ -591,6 +610,10 @@ CentOS 7:
    libXt-devel
    libxml2-devel
    ncurses-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   pkgconfig
    texlive-multirow
 
 Rocky Linux 8:
@@ -608,6 +631,10 @@ Rocky Linux 8:
    openssl-devel
    expat-devel
    libjpeg-turbo-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   pkgconf-pkg-config
 
 macOS:
     XCode
@@ -618,3 +645,7 @@ macOS:
         jpeg-turbo
         openssl
         libyaml
+        cairo
+        freetype
+        fontconfig
+        pkgconf

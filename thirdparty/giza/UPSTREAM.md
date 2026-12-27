@@ -1,0 +1,170 @@
+# Changes to Giza
+
+Giza is developed at <https://github.com/danieljprice/giza>.
+The submodule `giza` records a commit on the branch `starlink`, which is Giza's `main` at `d16fb02` followed by the commits below, oldest first.
+The commit named `build: regenerate` is not listed: it brings `configure` and the `Makefile.in` files up to date with a newer version of the build tools.
+Later commits have their changes to these files in them.
+
+## In pull request 138
+
+| Commit | What it does |
+|---|---|
+| `92420a5` | Includes descenders and subscripts in the box that `giza_qtext` returns. |
+| `c9705ad` | Fits that box to text that does not touch the baseline. |
+| `840b4a0` | Returns PGPLOT's string lengths from `PGLEN` and `giza_qtextlen`. |
+| `620c154` | Draws a marker at the start of a string wherever the string is placed. |
+| `2aef0f5` | Pins gcc 15 in the Ubuntu test, so that `sudo make install` finds the compiler. |
+
+## Not offered yet, meant for pull request 138
+
+| Commit | What it does |
+|---|---|
+| `c09dc01` | Measures `giza_get_viewport` from the bottom left in all units. |
+
+## Not offered yet
+
+"PGPLOT's pages" are those of the page style that `0255aaa` adds.
+A line that does not mention them applies to Giza's own style too.
+
+| Commit | What it does |
+|---|---|
+| `6cb2f00` | Adds `--without-x` and `--disable-cocoa` to `configure`. |
+| `b4aa5a0` | Draws each contour as one line, dashes negative ones as PGPLOT does, and copes with large arrays. |
+| `d1fc10f` | Accepts PGPLOT's device names, abbreviations and `/APPEND`. |
+| `0255aaa` | Adds PGPLOT's page layout for PostScript, PDF and SVG files, chosen with `giza_set_page_style` or `--enable-pgplot-pages`. |
+| `a794c8a` | Does not leave the outline of the viewport in the path, where the next line drew it. |
+| `e6db64f` | Keeps a color index for each device. |
+| `c2d8990` | Adds PGPLOT's page size for PNG files, and its transparent device `/TPNG`. |
+| `47f7b40` | Makes each test select the page style that it expects. |
+| `322407f` | Keeps a color table for each device. |
+| `db25a32` | Uses PGPLOT's sizes for text, markers and dashes on its pages. |
+| `ca7f85f` | Uses PGPLOT's width for `PGSLW` on its pages. |
+| `8c8c029` | Reads text by PGPLOT's rules on its pages, where only a backslash is special. |
+| `f916b84` | Limits the components of a color to 0 to 1 in Giza's own style. |
+| `ae8f7ad` | Uses PGPLOT's first colors on its print pages, and gray on `/PS` and `/VPS`. |
+| `6ba9cc3` | Sets the first colors from `PGPLOT_BACKGROUND` and `PGPLOT_FOREGROUND` on PGPLOT's pages, and finds color names in PGPLOT's `rgb.txt` there. |
+| `56c8da4` | Refuses a color with components outside 0 to 1 on PGPLOT's pages. |
+| `5129aba` | Chooses the font of print files with `PGPLOT_PS_FONT` on PGPLOT's pages, and draws characters that a font lacks in another font there. |
+| `2d40f95` | Gives the size of an SVG file in points on PGPLOT's pages, whatever the version of Cairo. |
+| `969f15b` | Gives the box that `PGQTXT` returns, and the background of `PGSTBG`, PGPLOT's margin on its pages. |
+| `d559cb2` | Places the numbers of `PGBOX` on an axis that goes from a larger to a smaller value. |
+| `b272284` | Draws the ticks, grid lines and numbers of `PGBOX` at the ends of an axis, for ends in single and in double precision. |
+| `23c43df` | Draws `PGBIN` as a line along the tops of the bins. |
+| `573823f` | Gives the first text its right size and place on Giza's own pages, also after a change of panels or paper. |
+| `023cc15` | Chooses the same interval of `PGBOX` for axes of the same length, such as 0 to 1 and 0.1 to 1.1. |
+| `383902e` | Uses the size of the panel and not of the page on Giza's own pages, for the standard margins of a viewport, the width of a color bar and the intervals that `PGBOX` and `PGAXIS` choose, and lets the panels of a Cairo device follow its size. |
+| `340747a` | Measures `PGVSIZ`, `PGQVP` and `PGQVSZ` in the current panel in all units. |
+| `1c586e7` | Writes a file when it is complete, and not when the device is opened: PostScript and PDF when the device is closed, and the types with one file for each page at the end of the page. |
+| `494da25` | Does not fill contours for a range of `PGCONF` that is outside the array. |
+| `9d75928` | Stops asking for a device when the input has ended. |
+| `5f25dc0` | Does not count values below the range of `PGHIST`. |
+| `72aeaff` | Draws no axis with `PGAXIS` if both ends have the same value. |
+| `2539bc0` | Keeps all settings over a new page when all levels of `PGSAVE` are in use, and gives each level its own font in Giza's own style. |
+| `ffe5350` | Keeps the settings of `PGSAVE` when another device is opened. |
+| `8736069` | Returns an empty name from `PGQINF` for `USER` if the system has none. |
+| `dc11b46` | Does not trim beyond the end of a device name that starts with a blank. |
+| `69e55dd` | Gives `PGSHLS` the hues of PGPLOT. |
+| `bb476e9` | Ends the default name for files that has the largest length. |
+| `7824e5a` | Reads `PGPLOT_DEV`, `PGPLOT_TYPE` and `PGPLOT_ENVOPT`. |
+
+## Differences from PGPLOT that remain
+
+PGPLOT here is Tim Pearson's library, version 5.2.
+Starlink's build of Giza turns PGPLOT's page style on, which applies to PostScript, PDF, SVG and PNG files.
+
+### On PGPLOT's pages
+
+Text:
+
+- Text is drawn in the fonts of the computer and not with PGPLOT's lines, so most of it is narrower.
+  The line width that `PGSLW` sets does not make it bolder.
+- The box that `PGQTXT` returns has PGPLOT's margin around the letters of another font, so its sides are in slightly different places.
+  For the default size of text those of a capital differ by up to 0.03 inch.
+- `PGLEN` returns the length of what is drawn.
+  PGPLOT's differs from that for superscripts and subscripts, which it measures at 0.6 of the size and draws at 0.75, and for `\b`, which it ignores.
+- Capitals are equally high in all the fonts that `PGPLOT_PS_FONT` names.
+  PGPLOT's are 10% higher in Times and Helvetica and 20% higher in New Century, and 14% lower in Courier.
+- `\(nnnn)` with the number of a letter draws that letter in the current font.
+  PGPLOT draws it in the font that the number belongs to, so `\(0001)` is a small A.
+- 31 of PGPLOT's symbols, such as `\(0236)` and `\(2296)`, have no character and are left out with a warning.
+- The sun `\(2281)` is 6% wider and higher.
+- The arrows are longer, `\(2261)` and `\(2263)` by 48% and `\(2262)` and `\(2264)` by 39%.
+  `PGLEN` returns 13% more than PGPLOT's for the first two and 9% less for the others.
+- Marker characters in strings have the sizes of PGPLOT's PostScript markers in PostScript, PDF and SVG files.
+  PGPLOT uses those of its font, so Giza's `\m8` and `\m9` are 30% smaller there, and `\m12`, `\m13` and `\m18` are 16 to 46% larger.
+- The boxes that `PGQTXT` returns for `\m8` to `\m10`, `\m19` and `\m28` to `\m31` are 0.024 to 0.048 inch wider than PGPLOT's, at the default size of text, and most of them are higher too.
+  That of `\m11` is 0.048 inch less high, so the marker reaches out of it.
+- On a PostScript page of the default size `PGIDEN` writes 0.115 inch above the bottom and ends 0.12 inch from the right edge.
+  PGPLOT's text is 0.06 inch above the bottom in landscape and 0.08 inch in portrait, and ends 0.01 inch from the edge.
+  Giza writes in the current font and color, and PGPLOT always in font 1 and color 1.
+
+Markers and lines:
+
+- Markers 10, 12, 18 and 28 to 31 have the right size and slightly different shapes.
+  Marker 10 has smooth sides, the lower points of the stars are a little lower, and the arrow heads have two lines and not four.
+- Large filled markers on PNG are solid, where PGPLOT leaves gaps between its lines.
+- A pattern of dashes starts again with each separate line.
+  PGPLOT carries it on until `PGSLS` is called.
+- A line on the edge of the viewport has half its width in PostScript, as Giza cuts it there.
+- Lines and text are smoothed on PNG.
+
+Contours:
+
+- `PGCONL` draws the contour itself, with a gap at each label that is as wide as the text, without PGPLOT's margin.
+  PGPLOT draws only the labels, each on a box in color 0 that hides the line of an earlier `PGCONT`.
+  In Giza that line stays visible below the label.
+- `PGCONL` counts its intervals along the line from its start, so the labels are in other places, and their baseline and not their middle is on the contour.
+- `PGCONX` calls the user's routine for each piece of a contour by itself, so a pattern of dashes looks solid.
+  It does not dash negative contours, and it leaves a short gap where a contour goes exactly through a point of the grid.
+  It has a copy of the code that `PGCONT` used before `b4aa5a0`.
+
+Colors:
+
+- The highest color number is 271 and not 255, so `PGQCIR` returns 16 and 271 and images have 256 colors and not 240.
+- A color number that is changed after something was drawn in it does not change the drawing on PNG.
+  Color 0 is the exception.
+- Color numbers from 16 up are a ramp of grays until they are set.
+  In PGPLOT they are black in PostScript and one gray on PNG.
+- Giza has transparent colors, and PGPLOT does not.
+  One transparent item makes the whole page of a PostScript file a bitmap.
+
+Files:
+
+- A file that is there is only replaced if something is drawn or the page is erased.
+  PGPLOT replaces a PostScript file as soon as the device is opened.
+- If there is no such file and nothing is drawn, `PGPAGE` leaves a file with one empty page, and without it there is no file.
+  PGPLOT leaves a PostScript file without pages.
+- If a program ends without closing the device, there is no new PostScript or PDF file, and an older one stays.
+  PGPLOT leaves the part of a PostScript file that it has written.
+- A PNG file is one pixel smaller each way than PGPLOT's when `PGPAP` sets its size.
+
+### In both page styles
+
+- `PGBOX` calculates in double precision, and PGPLOT in single precision.
+  So it draws some numbers, ticks and grid lines at the end of an axis that PGPLOT leaves out, for example -1.4 on an axis from -1.4 to -1.7.
+  A narrow window at large values, such as a day of a Julian date, has its numbers and ticks in the right places, where PGPLOT writes `*` or wrong numbers.
+- `PGBOX` can choose another interval where the best one is on the limit between two.
+  With large numbers it has 0.2 on an axis from 1.9 to 2.9 and 0.02 on one from 0 to 0.1, where PGPLOT has 0.5 and 0.05.
+  PGPLOT's rounding decides there, so it can have different intervals on two axes of the same length.
+- `PGRND` can return the next larger number for one that is round already, for example 0.5 and not 0.2 for 0.2.
+  `PGAXIS` chooses its interval in the same way, for example 0.5 and not 0.2 on an axis from 0.1 to 1.1.
+- `PGBOX` draws the grid of option `G` only when option `T` is also given, and with option `A` it leaves out the tick at 0.
+- `PGAXIS` with a given step can leave out the tick and the number at the end of an axis, for example at 1 on an axis from 0 to 1 with a step of 0.2.
+  From a larger to a smaller value it draws none at all.
+- On a page with panels `PGERAS` erases the whole page, where PGPLOT erases the current panel.
+  `PGIDEN` writes in the lower right corner of the page, where PGPLOT writes in that of the first column of panels.
+- `PGHIST` draws a line at zero under all the bins, and with options 4 and 5 it draws the sides between the bins too.
+  With options 2 and 3 it always fills the bins, where PGPLOT uses the current fill style.
+- The file name `-` makes a file with that name, where PGPLOT writes to standard output.
+- A file name that ends in `.png`, `.svg`, `.pdf`, `.ps`, `.eps` or `.mp4` needs no type, and PGPLOT takes the one in `PGPLOT_TYPE`.
+- Without `PGPLOT_DEV` a blank device name is an error, and an empty answer to the question for a device opens a window if Giza has one.
+  PGPLOT opens the null device for both.
+- `PGPLOT_BUFFER` and `PGPLOT_IDENT` are not read.
+  With them PGPLOT starts to buffer its output when a device is opened, and writes the user's name and the date on the pages of a PostScript file.
+
+### Where Giza's own page style is used
+
+- `PGSCR` takes a value outside 0 to 1 as the nearer of the two, where PGPLOT refuses the color with a warning.
+- `/EPS`, `/NULL` and the devices that show a window always have Giza's own page, with its size, text and line widths.
+  The box that `PGQTXT` returns has no margin there.
+- When that style is chosen for the other devices, the Fortran `PGOPEN` starts with white on black for PostScript, PDF and SVG files, and `cpgopen` with black on white.

@@ -1,0 +1,82 @@
+
+#  N.B. the previous line should be blank.
+#+
+#  Name:
+#     pgplot_link
+
+#  Purpose:
+#     Generate linker (ld) arguments for linking against the PGPLOT library.
+
+#  Type of Module:
+#     Shell script.
+
+#  Description:
+#     This script should be invoked by those building standalone
+#     applications which use PGPLOT in order to generate the correct
+#     arguments for the compiler (or ld) command. The arguments
+#     generated are written to the standard output.
+
+#     PGPLOT's Fortran and C interfaces are supplied by Giza, which draws
+#     with Cairo. The libraries that Giza uses are included, so that a
+#     program can be linked with static libraries.
+
+#     Use pgplot_link_adam in an ADAM context.
+
+#  Invocation:
+#     The script is normally invoked as part of a compiler command line,
+#     such as:
+#
+#        f77 -o program -L/star/lib `pgplot_link` program.f
+
+#  Arguments:
+#     -star
+#        Accepted, and has no effect.
+
+#  Copyright:
+#     Copyright (C) 1998-1999,2004 CCLRC
+
+#  Authors:
+#     RFWS: R.F. Warren-Smith (STARLINK, RAL)
+#     BLY:  M.J. Bly (Starlink, RAL)
+#     BKM:  B.K. McIlwrath (Starlink, RAL)
+#     TIMJ: Tim Jenness
+#     PWD: Peter W. Draper (STARLINK, Durham University)
+#     {enter_new_authors_here}
+
+#  History:
+#     27-DEC-2026 (TIMJ):
+#        Original version, from the script of the same name for Tim
+#        Pearson's PGPLOT.
+#     {enter_further_changes_here}
+
+#  Bugs:
+#     {note_any_bugs_here}
+
+#-
+
+#  Interpret command line switches.
+#  --------------------------------
+      while :; do
+         case "${1}" in
+
+#  -star - There is only one version of the library.
+         -star)
+            shift;;
+
+#  Once all switches have been read, continue with the rest of the script.
+         '') break;;
+
+#  Catch unrecognised arguments and report an error.
+         *)
+            echo >&2 "pgplot_link: unknown argument \""${1}"\" given"
+            exit 1;;
+         esac
+      done
+
+
+      echo -lpgplot -lcpgplot -lgiza @GIZA_DEPLIBS@ -lm \
+           | awk 'BEGIN{RS=" ";FS="\n"}
+                  {f[i++]=$1}
+                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+
+#  End of script.

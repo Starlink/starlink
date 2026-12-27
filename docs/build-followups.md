@@ -52,6 +52,13 @@ AST deliberately does not link `libpal`; it bundles `ast_pal`, which duplicates 
 `liberr_adam` and `libndf_adam` select their ADAM routines from load-time constructors.
 A program linked against the static archives does not pull in those objects unless something references them.
 
+### Giza's link options name versioned directories
+
+`pgplot_link`, `pgplot_link_adam` and the `.la` files of Giza, such as `libgiza.la`, hold the directories that `pkg-config` gave for Cairo, FreeType and Fontconfig when Giza was configured.
+With Homebrew the ones for Cairo and Fontconfig have the version in them, for example `/opt/homebrew/Cellar/cairo/1.18.6/lib`.
+After an upgrade of either, Giza has to be configured and installed again before anything else is linked.
+Programs that are linked already are not affected, because they load the libraries through `/opt/homebrew/opt`.
+
 ### `hdsWild` is not implemented
 
 In the HDS library that chooses between v4 and v5, `hdsWild` and `hdsEwild` print "Special code required" and abort, and HDS v5 reports them as not implemented.
