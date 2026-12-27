@@ -197,10 +197,15 @@ C
       TMIN = 0.
       PMIN = 0.
       PMAX = 100.
-      XLAB='Wavelength (\\A)'
+C
+C PGPLOT draws an Angstrom sign for \A, and a theta for \gh. The backslash
+C is written as CHAR(92), since it is an escape in strings for some
+C compilers.
+C
+      XLAB='Wavelength ('//CHAR(92)//'A)'
       ILAB='Stokes I'
       PFLAB='Polarized Flux'
-      TLAB='\\gh (degrees)'
+      TLAB=CHAR(92)//'gh (degrees)'
       PLAB='Polarization (%)'
       CMD=' '
       TEMPSTR=' '

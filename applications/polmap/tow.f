@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   December 2026 Write the Angstrom sign for every compiler (TIMJ)
 C
 C
 C
@@ -36,7 +37,10 @@ C-
       CHARACTER*(*) XLAB
       LOGICAL OK
 C
-      XLAB='Wavelength (\\A)'
+C CHAR(92) is a backslash, which some compilers take as an escape. PGPLOT
+C draws an Angstrom sign for \A.
+C
+      XLAB='Wavelength ('//CHAR(92)//'A)'
 C
       C_SPEED = 2.99792458E5
       IF (NPARAMS.GT.1) THEN
