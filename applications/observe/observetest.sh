@@ -27,12 +27,6 @@ ADAM_EXIT=1
 ADAM_USER=`pwd`/adam
 export ADAM_EXIT ADAM_USER
 
-#  PGPLOT needs its font file, which is installed with PGPLOT.
-if test -z "$PGPLOT_FONT" && test -z "$PGPLOT_DIR" && test -n "$STARLINK_DIR"; then
-   PGPLOT_DIR=$STARLINK_DIR/bin/
-   export PGPLOT_DIR
-fi
-
 echo "Running OBSERVE test"
 ../observe < $srcdir/observe_test.dat
 status=$?
