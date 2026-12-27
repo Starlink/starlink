@@ -2,8 +2,8 @@
 
 Giza is developed at <https://github.com/danieljprice/giza>.
 The submodule `giza` records a commit on the branch `starlink`, which is Giza's `main` at `d16fb02` followed by the commits below, oldest first.
-The commit named `build: regenerate` is not listed: it brings `configure` and the `Makefile.in` files up to date with a newer version of the build tools.
-Later commits have their changes to these files in them.
+The commits named `build: regenerate` are not listed: they bring `configure` and the `Makefile.in` files up to date.
+The first of them is for a newer version of the build tools.
 
 ## In pull request 138
 
@@ -66,6 +66,10 @@ A line that does not mention them applies to Giza's own style too.
 | `69e55dd` | Gives `PGSHLS` the hues of PGPLOT. |
 | `bb476e9` | Ends the default name for files that has the largest length. |
 | `7824e5a` | Reads `PGPLOT_DEV`, `PGPLOT_TYPE` and `PGPLOT_ENVOPT`. |
+| `df48bab` | Updates the web pages in `docs/documentation`, and was made by a workflow of the fork. |
+| `0294482` | Returns the first file that could not be written, and the reason, from `PGQINF` for `WRITE ERROR`, which PGPLOT does not have. |
+| `941ccf7` | Keeps an older PostScript file if Cairo cannot create its temporary file. |
+| `4f78e87` | Draws no image with `PGGRAY`, `PGIMAG` and `PGWEDG` if both levels are equal, and nothing with `PGCONF` if the first is not below the second. |
 
 ## Differences from PGPLOT that remain
 
