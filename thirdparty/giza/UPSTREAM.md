@@ -71,6 +71,8 @@ A line that does not mention them applies to Giza's own style too.
 | `941ccf7` | Keeps an older PostScript file if Cairo cannot create its temporary file. |
 | `4f78e87` | Draws no image with `PGGRAY`, `PGIMAG` and `PGWEDG` if both levels are equal, and nothing with `PGCONF` if the first is not below the second. |
 | `799e352` | Keeps what is drawn on a page of a PDF or SVG file as a list of steps until the page is complete, and reports an image that Cairo refuses. |
+| `0a83da3` | Carries the pattern of dashes on from one line to the next on PGPLOT's pages, until PGPLOT starts it again. |
+| `399668d` | Joins connected lines on PostScript, PDF and SVG pages into one, up to 1000 pieces, and keeps a list of steps for PostScript pages too. |
 
 ## Differences from PGPLOT that remain
 
@@ -108,8 +110,11 @@ Markers and lines:
 - Markers 10, 12, 18 and 28 to 31 have the right size and slightly different shapes.
   Marker 10 has smooth sides, the lower points of the stars are a little lower, and the arrow heads have two lines and not four.
 - Large filled markers on PNG are solid, where PGPLOT leaves gaps between its lines.
-- A pattern of dashes starts again with each separate line.
-  PGPLOT carries it on until `PGSLS` is called.
+- The dashes of `PGRECT` and `PGARRO` are in other places, as Giza draws the sides of a rectangle and the shaft of an arrow in another direction.
+- The lines of a hatched area all start at the same place in the pattern of dashes, and the next line starts there too.
+  PGPLOT carries the pattern on through them.
+- After a change to a thinner line the pattern goes on where PGPLOT's does.
+  PGPLOT also draws a short piece backward from the start of the line there, which Giza does not.
 - A line on the edge of the viewport has half its width in PostScript, as Giza cuts it there.
 - Lines and text are smoothed on PNG.
 
@@ -119,7 +124,7 @@ Contours:
   PGPLOT draws only the labels, each on a box in color 0 that hides the line of an earlier `PGCONT`.
   In Giza that line stays visible below the label.
 - `PGCONL` counts its intervals along the line from its start, so the labels are in other places, and their baseline and not their middle is on the contour.
-- `PGCONX` calls the user's routine for each piece of a contour by itself, so a pattern of dashes looks solid.
+- `PGCONX` calls the user's routine for each piece of a contour by itself, in the order of the grid, so a pattern of dashes does not run along the contour.
   It does not dash negative contours, and it leaves a short gap where a contour goes exactly through a point of the grid.
   It has a copy of the code that `PGCONT` used before `b4aa5a0`.
 
@@ -145,6 +150,8 @@ Files:
 
 ### In both page styles
 
+- `PGDRAW` draws nothing if it comes after a `PGLINE` or a change of the viewport without a `PGMOVE` between.
+  PGPLOT draws from where the last line ended.
 - `PGBOX` calculates in double precision, and PGPLOT in single precision.
   So it draws some numbers, ticks and grid lines at the end of an axis that PGPLOT leaves out, for example -1.4 on an axis from -1.4 to -1.7.
   A narrow window at large values, such as a day of a Julian date, has its numbers and ticks in the right places, where PGPLOT writes `*` or wrong numbers.
