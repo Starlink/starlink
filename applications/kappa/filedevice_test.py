@@ -449,14 +449,12 @@ def png_is_blank(data: bytes) -> bool:
 
 
 def svg_is_blank(path: Path) -> bool:
-    """Say whether nothing is drawn on the page in an SVG file but white.
+    """Say whether nothing is drawn on the page in an SVG file, not even white.
 
-    Paper is painted white, so a file without any color is not a blank page.
-    Whether there are spaces in a color depends on the version of Cairo.
+    The page has no background, so that what is behind it shows.
+    Everything that Cairo draws has a color or is an image.
     """
-    colors = re.findall(r"rgb\(([^)]*)\)", path.read_text())
-    white = {"".join(color.split()) for color in colors} == {"100%,100%,100%"}
-    return white and not svg_image_sizes(path)
+    return "rgb(" not in path.read_text() and not svg_image_sizes(path)
 
 
 def svg_page_size(path: Path) -> Size:

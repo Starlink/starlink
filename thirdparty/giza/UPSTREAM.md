@@ -73,6 +73,7 @@ A line that does not mention them applies to Giza's own style too.
 | `799e352` | Keeps what is drawn on a page of a PDF or SVG file as a list of steps until the page is complete, and reports an image that Cairo refuses. |
 | `0a83da3` | Carries the pattern of dashes on from one line to the next on PGPLOT's pages, until PGPLOT starts it again. |
 | `399668d` | Joins connected lines on PostScript, PDF and SVG pages into one, up to 1000 pieces, and keeps a list of steps for PostScript pages too. |
+| `6af75f3` | Leaves a hole in PDF and SVG pages where an area is filled in color 0 while that is white, and removes what cannot be seen before a page is written. |
 
 ## Differences from PGPLOT that remain
 
@@ -135,6 +136,9 @@ Colors:
   Color 0 is the exception.
 - Color numbers from 16 up are a ramp of grays until they are set.
   In PGPLOT they are black in PostScript and one gray on PNG.
+- A PDF or SVG page has no background, and an area that is filled in color 0 while that is white is a hole in it.
+  Lines, text and other marks in color 0 are painted, and so are an area whose outline crosses itself and every area if color 0 is not white.
+  PGPLOT has neither type of file.
 - Giza has transparent colors, and PGPLOT does not.
   One transparent item makes the whole page of a PostScript file a bitmap.
 
