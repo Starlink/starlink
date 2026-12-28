@@ -70,6 +70,7 @@ A line that does not mention them applies to Giza's own style too.
 | `0294482` | Returns the first file that could not be written, and the reason, from `PGQINF` for `WRITE ERROR`, which PGPLOT does not have. |
 | `941ccf7` | Keeps an older PostScript file if Cairo cannot create its temporary file. |
 | `4f78e87` | Draws no image with `PGGRAY`, `PGIMAG` and `PGWEDG` if both levels are equal, and nothing with `PGCONF` if the first is not below the second. |
+| `799e352` | Keeps what is drawn on a page of a PDF or SVG file as a list of steps until the page is complete, and reports an image that Cairo refuses. |
 
 ## Differences from PGPLOT that remain
 
