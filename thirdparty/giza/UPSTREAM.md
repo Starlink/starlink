@@ -76,6 +76,7 @@ A line that does not mention them applies to Giza's own style too.
 | `6af75f3` | Leaves a hole in PDF and SVG pages where an area is filled in color 0 while that is white, and removes what cannot be seen before a page is written. |
 | `5b04b73` | Draws bytes that are not UTF-8 as Latin-1 in Giza's own style, where they ended the page. |
 | `6d468fd` | Gives bitmaps in SVG files 300 pixels to the inch on PGPLOT's pages, as in Giza's own style. |
+| `fd0a566` | Stores the list of what is drawn in PDF and SVG files with PGPLOT's pages, and does not read one that could take too much to draw. |
 
 ## Differences from PGPLOT that remain
 
@@ -140,6 +141,7 @@ Colors:
   In PGPLOT they are black in PostScript and one gray on PNG.
 - A PDF or SVG page has no background, and an area that is filled in color 0 while that is white is a hole in it.
   Lines, text and other marks in color 0 are painted, and so are an area whose outline crosses itself and every area if color 0 is not white.
+  On a page with thousands of such areas over thousands of lines the last ones can be painted too.
   PGPLOT has neither type of file.
 - Giza has transparent colors, and PGPLOT does not.
   One transparent item makes the whole page of a PostScript file a bitmap.
@@ -153,6 +155,12 @@ Files:
 - If a program ends without closing the device, there is no new PostScript or PDF file, and an older one stays.
   PGPLOT leaves the part of a PostScript file that it has written.
 - A PNG file is one pixel smaller each way than PGPLOT's when `PGPAP` sets its size.
+- A PDF or SVG file has the list of what is drawn in it, which no viewer shows.
+  Giza writes a file without one, and gives a warning, if something in it is of a kind that a list cannot have: letters that are larger than 8 inches, or a font in several colors or from a file.
+  That is also so if drawing it again could take many seconds or too much memory, of which a small file can have 700 MB and a large one up to 2 GB.
+  About 700,000 dots, 600,000 small circles, 450,000 markers, 500,000 separate lines or one line through 1.9 million points are within that.
+  So are at least 5 images of 3000 by 3000 pixels in an SVG file and 11 in a PDF file, and more of them if their pixels differ.
+  In an SVG file it is also so if the images that `giza_render` continues beyond their sides cover more than about 900 square inches, and in both types if the area that one of them is padded to has more than 32,760 of its pixels along a side.
 
 ### In both page styles
 
