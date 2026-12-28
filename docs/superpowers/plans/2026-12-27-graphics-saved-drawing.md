@@ -169,6 +169,46 @@ Expected: no page has a pixel that differs. If one does, find the cause; the rep
 
 ---
 
+### Task 2b: Dashes that carry on, and connected lines in one piece
+
+KAPPA's `linplot`, and every other program that draws with `PGMOVE` and `PGDRAW` or `PGBIN`, draws a line as many short ones.
+Giza strokes each on its own, which has two results:
+the dash pattern starts again at each piece, so a dashed line with many points is solid;
+and the files are large (40 000 points in `linplot`: 0.35 MB with the old PGPLOT on `ps_l`, 2.5 MB now).
+
+**Files:**
+- Modify in Giza: `src/giza-stroke.c`, `src/giza-line-style.c`, `src/giza-line-style-private.h`, `src/giza-private.h`, `src/giza-drawing.c`, `src/giza-page.c`, and the text and marker functions that restart the pattern
+- Create in Giza: `test/C/test-line-pieces.c`
+- Modify: `$S/compare.py` (dashed and solid `linplot`)
+
+**Interfaces:**
+- Consumes: the list of Task 2.
+- Produces: `_giza_restart_dashes (void)`, in `giza-line-style-private.h`; and `page->holes`, which is true for PDF, VPDF, SVG and VSVG only. Task 3 leaves holes, and Task 4 stores the list, where `page->holes` is true.
+
+**Rules, all for PGPLOT's pages only. Giza's own style does not change:**
+- The place in the dash pattern belongs to the device, and is kept as `grlin1.f` keeps it (`GRIPAT`, `GRPOFF`): which dash or gap, and how far into it. The next line goes on from there, over `PGMOVE`, a change of color or width, and a new page.
+- Only what is inside the viewport moves the place on, as in `grlin0.f`, where each piece is clipped before `grlin1.f` sees it.
+- If a change of width has made the dash or gap shorter than the place in it, the next one starts.
+- The pattern starts again where PGPLOT calls `GRSLS`: in `PGSLS`, also with the style that is already set, in `PGUNSA`, `PGOPEN`, `PGCONX`, text and markers. Read the sources to see when: `grfa.f`, `grrec0.f` and `grmker.f` get there only on devices that cannot fill or mark by themselves.
+- This holds on every device: files, `/PNG` and windows.
+- In a list, a line that starts exactly where the last step ends becomes part of that step if the two have the same pen, which must be opaque with round ends and corners, and neither is hatching. The offset of the dashes is the same if the new one is where the old line ends. A move of the pen, or anything else drawn in between, starts a new step.
+- PostScript pages get a list too, for the same smaller files. They do not get holes, and their list is not stored.
+
+- [ ] **Step 1: Write the failing test** `test-line-pieces.c`:
+  - A smooth curve of 1000 points in line style 2, once with `PGLINE` and once with `PGMOVE` and `PGDRAW`, on `/PNG`, `/PDF`, `/SVG` and `/PS`: the dashes are in the same places, and there are as many gaps as the length of the curve gives. The same for `PGBIN`.
+  - Two halves of the curve with a `PGMOVE` to another place between them: the pattern goes on. With `PGSLS (2)` or `PGTEXT` between them: it starts again.
+  - A curve that leaves the viewport and comes back: the first dash inside goes on from the place where the line left.
+  - Two devices open at once, drawn on in turn: neither moves the other's pattern.
+  - 1000 `PGDRAW` calls make one step. A change of color, width, style or viewport, a `PGMOVE` to another place, and text each start another.
+  - A line in a color with alpha 0.5 is not joined.
+  - 200 000 `PGDRAW` calls, and closing the device, take less than 5 s on `/PDF`.
+- [ ] **Step 2: Run it to see it fail, then implement in two commits:** `lines: carry the dashes on from one line to the next`, then `pages: join connected lines, also in PostScript`. Run Giza's suite in both configurations after each.
+- [ ] **Step 3: Compare with the old PGPLOT.** Install in `P`. With `linplot` from `/Users/timj/star-gnu` and from `P`, plot `sin(xa/150)` with 1000 points in style 2 and width 3 and in styles 3, 4 and 5, in line and in histogram mode, on `ps_l`. Turn both into pixels at 300 dots to the inch. Expected: the same dashes in the same places inside the frame, to within the width of the line. Add these plots to `compare.py`.
+- [ ] **Step 4: Compare with the last version.** `same_pixels.py draw`, now also with `ps_l`, and `compare`. PostScript has no pages in `$S/before`: draw them with the Giza of the commit before this task. Expected: pages with solid lines differ only in the smoothing where pieces meet; look at each kind of page that differs more.
+- [ ] **Step 5: Measure.** `linplot` with 40 000 and 200 000 points, in line and histogram mode, on `ps_l`, `pdf_l` and `svg_l`: size, time, and the time that `pdftoppm` or `gs` needs to show it, before and after. Expected: `ps_l` in line mode with 40 000 points is smaller than 1 MB.
+
+---
+
 ### Task 3: Holes
 
 **Files:**
@@ -176,7 +216,7 @@ Expected: no page has a pixel that differs. If one does, find the cause; the rep
 - Modify in Giza: `src/giza-drawing.c`, `src/giza-drawing-private.h`, `src/Makefile.am`, `test/C/Makefile.am`
 
 **Interfaces:**
-- Consumes: `giza_drawing_t` and `_giza_drawing_replay` from Task 2.
+- Consumes: `giza_drawing_t` and `_giza_drawing_replay` from Task 2, and `page->holes` from Task 2b. A PostScript page has a list but no holes: its fills in color 0 are painted, as now.
 - Produces: `int _giza_drawing_prune (giza_drawing_t *drawing)`, which removes hidden steps and returns how many. `_giza_drawing_replay` leaves the holes.
 
 **Rules:**
