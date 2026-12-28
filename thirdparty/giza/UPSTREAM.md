@@ -80,6 +80,7 @@ A line that does not mention them applies to Giza's own style too.
 | `07dc1a9` | Draws the color bar of `PGWEDG` on PGPLOT's pages with sharp steps, and not blended with what is beside it. |
 | `b18d03a` | Writes an SVG page with many scattered marks on PGPLOT's pages in a time that goes with their number, by painting a page with more than 1000 marks in parts. |
 | `8f5ec2e` | Finds the bounding box of a PostScript page on PGPLOT's pages in a time that goes with the number of marks. |
+| `3479de4` | Draws `PGGRAY` on PGPLOT's pages in shades from color 1 at the foreground level to color 0 at the background level, and reverses `PGIMAG` and `PGWEDG` there if the first level is the larger one. |
 
 ## Differences from PGPLOT that remain
 
@@ -142,6 +143,8 @@ Colors:
   Color 0 is the exception.
 - Color numbers from 16 up are a ramp of grays until they are set.
   In PGPLOT they are black in PostScript and one gray on PNG.
+- `PGGRAY` draws in the shades that there are if `PGSCIR` leaves 16 color numbers or fewer, and sets their colors.
+  PGPLOT then draws random dots in color 1, between which what was drawn before is seen, and sets no colors.
 - A PDF or SVG page has no background, and an area that is filled in color 0 while that is white is a hole in it.
   Lines, text and other marks in color 0 are painted, and so are an area whose outline crosses itself and every area if color 0 is not white.
   On a page with thousands of such areas over thousands of lines the last ones can be painted too.
@@ -194,6 +197,8 @@ Files:
 ### Where Giza's own page style is used
 
 - `PGSCR` takes a value outside 0 to 1 as the nearer of the two, where PGPLOT refuses the color with a warning.
+- `PGGRAY` draws the foreground level white and the background level black, whatever the colors 1 and 0 are, and a gray bar of `PGWEDG` is always black at the lower level.
+  `PGIMAG` draws the same image if its two levels are exchanged.
 - `/EPS`, `/NULL` and the devices that show a window always have Giza's own page, with its size, text and line widths.
   The box that `PGQTXT` returns has no margin there.
 - When that style is chosen for the other devices, the Fortran `PGOPEN` starts with white on black for PostScript, PDF and SVG files, and `cpgopen` with black on white.
