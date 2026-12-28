@@ -75,6 +75,7 @@ A line that does not mention them applies to Giza's own style too.
 | `399668d` | Joins connected lines on PostScript, PDF and SVG pages into one, up to 1000 pieces, and keeps a list of steps for PostScript pages too. |
 | `6af75f3` | Leaves a hole in PDF and SVG pages where an area is filled in color 0 while that is white, and removes what cannot be seen before a page is written. |
 | `5b04b73` | Draws bytes that are not UTF-8 as Latin-1 in Giza's own style, where they ended the page. |
+| `6d468fd` | Gives bitmaps in SVG files 300 pixels to the inch on PGPLOT's pages, as in Giza's own style. |
 
 ## Differences from PGPLOT that remain
 
