@@ -79,6 +79,7 @@ A line that does not mention them applies to Giza's own style too.
 | `fd0a566` | Stores the list of what is drawn in PDF and SVG files with PGPLOT's pages, and does not read one that could take too much to draw. |
 | `07dc1a9` | Draws the color bar of `PGWEDG` on PGPLOT's pages with sharp steps, and not blended with what is beside it. |
 | `b18d03a` | Writes an SVG page with many scattered marks on PGPLOT's pages in a time that goes with their number, by painting a page with more than 1000 marks in parts. |
+| `8f5ec2e` | Finds the bounding box of a PostScript page on PGPLOT's pages in a time that goes with the number of marks. |
 
 ## Differences from PGPLOT that remain
 
