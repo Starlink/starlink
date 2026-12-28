@@ -74,6 +74,7 @@ A line that does not mention them applies to Giza's own style too.
 | `0a83da3` | Carries the pattern of dashes on from one line to the next on PGPLOT's pages, until PGPLOT starts it again. |
 | `399668d` | Joins connected lines on PostScript, PDF and SVG pages into one, up to 1000 pieces, and keeps a list of steps for PostScript pages too. |
 | `6af75f3` | Leaves a hole in PDF and SVG pages where an area is filled in color 0 while that is white, and removes what cannot be seen before a page is written. |
+| `5b04b73` | Draws bytes that are not UTF-8 as Latin-1 in Giza's own style, where they ended the page. |
 
 ## Differences from PGPLOT that remain
 
