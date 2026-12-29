@@ -84,6 +84,7 @@ A line that does not mention them applies to Giza's own style too.
 | `a49124c` | Draws part of an array in its place with `PGGRAY` and `PGIMAG` from Fortran, which put its first element where element (1,1) belongs. |
 | `5ea6e98` | Places the contours and arrows of `PGCONT`, `PGCONS`, `PGCONB`, `PGCONL`, `PGCONF` and `PGVECT` as PGPLOT does if the transformation rotates or shears them. |
 | `61dbdd2` | Follows PGPLOT's rules for images on its pages: `PGSITF` with an unknown number sets the linear function, `PGSCIR` can set an empty range, there is no image for one, `PGIMAG` and `PGGRAY` refuse elements that the array does not have, and `PGWEDG` draws a gray bar if it is given only an edge. |
+| `9482439` | Adds to the last page of a PDF or SVG file on PGPLOT's pages with `/APPEND`, and replaces the file only when there is a complete new one. Several programs can add to one file at the same time, also if it is new. |
 
 ## Differences from PGPLOT that remain
 
@@ -165,6 +166,11 @@ Files:
 - If a program ends without closing the device, there is no new PostScript or PDF file, and an older one stays.
   PGPLOT leaves the part of a PostScript file that it has written.
 - A PNG file is one pixel smaller each way than PGPLOT's when `PGPAP` sets its size.
+- With `/APPEND` a PDF or SVG file is added to, and the page keeps the size that it has in the file.
+  The first `PGPAGE` does not clear the page, and later ones do.
+  The file is replaced when the device is closed, and stays as it is if nothing is drawn or if the new one cannot be written.
+  PGPLOT has neither type of file, and ignores `/APPEND` for PostScript and PNG files, as Giza does.
+- `/APPEND` is an error for a PDF or SVG file without a list of what is drawn, such as one of another program.
 - A PDF or SVG file has the list of what is drawn in it, which no viewer shows.
   Giza writes a file without one, and gives a warning, if something in it is of a kind that a list cannot have: letters that are larger than 8 inches, or a font in several colors or from a file.
   That is also so if drawing it again could take many seconds or too much memory, of which a small file can have 700 MB and a large one up to 2 GB.
