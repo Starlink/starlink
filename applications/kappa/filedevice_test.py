@@ -1360,6 +1360,21 @@ class FileDeviceTest(unittest.TestCase):
                     self.assertFalse(pages[0] == plain.page(name))
                     self.assertTrue(pages[0] == pages[1], "the colors differ")
 
+        # They are not for another file, even if there is no other table.
+        plain, session = self.session("plain pdf"), self.session("ps and pdf")
+        session.kappa(
+            "lutable",
+            "mapping=linear",
+            "coltab=external",
+            f"lut={session.kappa_path('heat_lut')}",
+            "device=apscol_l;table",
+        )
+        plain.display("pdf_l")
+        session.display("pdf_l")
+        self.assertTrue(
+            session.page("pgplot.pdf") == plain.page("pgplot.pdf"), "the colors differ"
+        )
+
     def assert_exact(self, device: str, name: str, parameter: str) -> None:
         """Check a parameter of DISPLAY that gives something a color.
 

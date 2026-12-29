@@ -81,7 +81,8 @@
 *        Allow multiple synonyms to be used for a single PGPLOT device.
 *     28-DEC-2026 (TIMJ):
 *        Let a PDF or SVG device and the accumulating device that writes
-*        the same file use the components of each other.
+*        the same file use the components of each other. Do not return
+*        a component whose name is not that of one device.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -172,13 +173,15 @@
             CALL DAT_INDEX( LOC1, I, LOC2, STATUS )
             CALL DAT_NAME( LOC2, AGINAM, STATUS )
 
-*  Convert the AGI name into a GNS device specification. Anull any error
+*  Convert the AGI name into a GNS device specification. Annul any error
 *  caused by the AGI name not being recognized (some old versions of
-*  KAPLIBS produced non-standard names).
+*  KAPLIBS produced non-standard names), or by several devices having
+*  it, and go on with the next component.
             CALL ERR_BEGIN( STATUS )
             CALL AGP_ASPEC( AGINAM, .TRUE., SPEC, STATUS )
             IF( STATUS .NE. SAI__OK ) THEN
                CALL ERR_ANNUL( STATUS )
+               CALL DAT_ANNUL( LOC2, STATUS )
 
 *  If the AGI name was recognized...
             ELSE
