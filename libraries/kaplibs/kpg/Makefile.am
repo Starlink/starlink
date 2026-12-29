@@ -376,12 +376,15 @@ kpg1_gpcol.f \
 kpg1_grlm1.f \
 kpg1_grlm2.f \
 kpg1_grlm3.f \
+kpg1_grpcl.f \
 kpg1_gtaxi.f \
 kpg1_gtaxm.f \
 kpg1_gtaxv.f \
 kpg1_gtchv.f \
+kpg1_gtgcl.f \
 kpg1_gtgpt.f \
 kpg1_gtgrp.f \
+kpg1_gtxcl.f \
 kpg1_gtmor.f \
 kpg1_gtndf.f \
 kpg1_gtobj.f \

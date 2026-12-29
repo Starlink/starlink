@@ -55,6 +55,10 @@
 *     however).  If a null value is supplied on a subsequent access to
 *     the parameter, then the PAR__NULL status is annulled, and the
 *     group is returned containing any values obtained earlier.
+*
+*     The HTML code of a colour, such as "#ffbb12", can be part of a
+*     string in the group expression. Any other "#" starts a comment, as
+*     does each "#" in a file that the expression names. See KPG1_GRPCL.
 
 *  Arguments:
 *     PARAM = CHARACTER * ( * ) (Given)
@@ -125,6 +129,7 @@
 
 *  Authors:
 *     MJC: Malcolm J. Currie  (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -145,6 +150,8 @@
 *        Allow for the case where the first value for the parameter
 *        comprises only temporary attributes, by setting the parameter
 *        value to null.
+*     28-DEC-2026 (TIMJ):
+*        Accept the HTML code of a colour.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -334,8 +341,8 @@
       DO WHILE ( CFLAG .AND. STATUS .EQ. SAI__OK )
 
 *  Get the group of strings from the environment.
-         CALL GRP_GROUP( PARAM( : PARLEN ), GRP__NOID, IGRP, SIZE,
-     :                   ADDED, CFLAG, STATUS )
+         CALL KPG1_GTXCL( PARAM( : PARLEN ), IGRP, SIZE, ADDED, CFLAG,
+     :                    STATUS )
 
 *  If successful, increment the number of group expressions obtained,
 *  and get the group expression supplied for the parameter as an
@@ -508,8 +515,8 @@
 *  additional syntax will confuse GRP's counting and list of members,
 *  flush the group and add the full list of attributes to the group.
       CALL GRP_SETSZ( IGRP, 0, STATUS )
-      CALL GRP_GRPEX( GRPEXP( : NC ), GRP__NOID, IGRP, SIZE,
-     :                ADDED, CFLAG, STATUS )
+      CALL KPG1_GRPCL( GRPEXP( : NC ), IGRP, SIZE, ADDED, CFLAG,
+     :                 STATUS )
 
 *  Register the returned group with NDG so that its contents will be
 *  appended to the end of any default history records written out by the
@@ -533,7 +540,7 @@
 *  Since the routine may be called more than once in an application,
 *  a second invocation needs to access the original concatenated total
 *  group expression, including the temporary value.  Here it is stored
-*  to the parameter value and hence returned by GRP_GROUP in the loop
+*  to the parameter value and hence returned by KPG1_GTXCL in the loop
 *  above for the subsequent invocation.  For the final invocation,
 *  only the persistent value should be stored.  Note this division
 *  does not affect the group attributes stored in IGRP.

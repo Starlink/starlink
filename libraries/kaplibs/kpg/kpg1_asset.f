@@ -103,8 +103,12 @@
 
 *  Notes:
 *     -  Colour attribute values may be supplied in any form recognised
-*     by KPG1_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
-*     nearest colour in the current KAPPA palette is used.
+*     by KPG1_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
+*     index).
+*     -  The HTML code of a colour can start with "#" or "@" in the
+*     value of the parameter. In a defaults file, or another file that
+*     the value names, "#" starts a comment, so the code has to start
+*     with "@" there.
 *     -  If a null value is supplied for the parameter, the error is
 *     annulled and the Object is returned unchanged (except for any
 *     defaults obtained using the usual search path).
@@ -134,6 +138,7 @@
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
 *     MJC: Malcolm J. Currie  (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -163,6 +168,8 @@
 *        parameter file.
 *     2010 October 12 (MJC):
 *        Adapt for revised API of KPG1_GTGPT.
+*     28-DEC-2026 (TIMJ):
+*        Accept a colour that starts with "#" in the parameter value.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -284,7 +291,8 @@
          CALL KPG1_GTGPT( PARAM( IS : IE ), PARAM( 1 : IS - 1 ), LAST,
      :                    IGRP1, SIZE, STATUS )
       ELSE
-         CALL KPG1_GTGRP( PARAM( IS : IE ), IGRP1, SIZE, STATUS )
+         CALL KPG1_GTGCL( PARAM( IS : IE ), .TRUE., IGRP1, SIZE,
+     :                    STATUS )
       END IF
 
 *  Assume defaults are to be used.

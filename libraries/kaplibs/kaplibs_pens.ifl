@@ -11,4 +11,10 @@ interface kaplibs_pens
       prompt 'Name of a device with shades of grey'
       default 'ps_l'
    endparameter
+   parameter STYLE
+      type 'LITERAL'
+      vpath 'DEFAULT'
+      prompt 'Attributes of a Plot'
+      default ''
+   endparameter
 endinterface
