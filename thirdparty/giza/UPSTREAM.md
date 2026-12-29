@@ -86,6 +86,18 @@ A line that does not mention them applies to Giza's own style too.
 | `61dbdd2` | Follows PGPLOT's rules for images on its pages: `PGSITF` with an unknown number sets the linear function, `PGSCIR` can set an empty range, there is no image for one, `PGIMAG` and `PGGRAY` refuse elements that the array does not have, and `PGWEDG` draws a gray bar if it is given only an edge. |
 | `9482439` | Adds to the last page of a PDF or SVG file on PGPLOT's pages with `/APPEND`, and replaces the file only when there is a complete new one. Several programs can add to one file at the same time, also if it is new. |
 | `a637627` | Adds the color numbers 272 to 335, which images by value do not use, and returns the first and last of them and the next that is free from `PGQINF` for `SPARE COLORS`, which PGPLOT does not have. |
+| `317d3c1` | Draws text in gray where fontconfig asks for the colored parts of the pixels of a screen, as Ubuntu does. |
+| `56fbadc` | Keeps the ending of a file name as it is given, so that `Upper.PDF` is not written as `Upper.pdf`. |
+| `4be0023` | Gives the files of two tests other names than those of their programs. |
+| `78c6c9f` | Compares the places of the numbers of an axis in a test, and not the pixels, which depend on the order in which they are drawn. |
+| `2d14ef3` | Makes the tests of ticks independent of the font. |
+| `cc3510a` | Gives the number of a symbol room for every `int`, which gcc warned about. |
+| `9f31565` | Leaves out the test of the box of a nabla if no font has one. |
+| `b1d9b59` | Leaves out the test of the colored font of a Mac if fontconfig does not find it. |
+| `a254dee` | Makes the test of mirrored windows independent of the font. |
+| `3dd1a53` | Makes the test of the size of text pass with a font whose blanks are as wide as its letters. |
+| `c0ca91d` | Makes four tests read the SVG files of Cairo before 1.17.6. |
+| `12c5c25` | Makes the test of the box of text find a dot that lies between two pixels, as with Cairo before 1.17.4. |
 
 ## Differences from PGPLOT that remain
 
