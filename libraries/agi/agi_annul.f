@@ -14,8 +14,11 @@
 *
 *  Description:
 *     Annul the picture identifier. If this is the last active
-*     identifier then the database is closed. This routine is
-*     executed regardless of the given value of status.
+*     identifier then the database is closed. A PGPLOT device that AGP
+*     has opened is closed too, if AGP_DEACT has not done so already,
+*     and an error is returned if its plot could not be written to the
+*     file. This routine is executed regardless of the given value of
+*     status.
 *
 *  Arguments:
 *     PICID = INTEGER (Given)
@@ -31,6 +34,7 @@
 *     If the number of allocated id's is zero then
 *        Release any deferred pictures.
 *        Close the database.
+*        Close the PGPLOT device if AGP has opened it.
 *     Endif
 *
 *  Copyright:
@@ -75,6 +79,8 @@
 *        Correct use of local status
 *     Jul 2004 (TIMJ):
 *        Replace GNS_STOP call with AGI1_ENDGNS
+*     28-DEC-2026 (TIMJ):
+*        Close the PGPLOT device if AGP has opened it
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -219,9 +225,9 @@
             CLOSEF = .TRUE.
          ENDIF
 
-*  Close an accumulating PGPLOT device, so that its file has the plot,
-*  and the next application does not draw on it.
-         CALL AGP1_EPSMG( STATUS )
+*   Close the PGPLOT device if AGP has opened it, so that its file has
+*   the plot, and the next application does not draw on it
+         CALL AGP1_CLOSE( STATUS )
 
       ENDIF
 

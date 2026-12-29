@@ -89,6 +89,8 @@
 *     27-DEC-2026 (TIMJ):
 *        Report a device name that is too long for the parameter system
 *        to keep, and do not keep a name that is rejected
+*     28-DEC-2026 (TIMJ):
+*        Do not remember to clear a device that cannot be opened
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -266,8 +268,10 @@
                      CLEVEL( PICID ) = CNEST
                      CURPID = PICID
 
-*   If the access mode is 'WRITE' then remember this
-                     IF ( LACMOD .EQ. 'WRITE' ) THEN
+*   If the access mode is 'WRITE' then remember this, unless the device
+*   could not be opened. It would clear the next one otherwise
+                     IF ( LACMOD .EQ. 'WRITE' .AND.
+     :                    STATUS .EQ. SAI__OK ) THEN
 
 *   Look for an empty slot in the common blocks
                         GOTIT = .FALSE.

@@ -1984,8 +1984,11 @@ command line. Thus to compile and link a standalone application called
 }{
    \sstdescription{
       Annul the picture identifier. If this is the last active
-      identifier then the database is closed. This routine is
-      executed regardless of the given value of status.
+      identifier then the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
+      This routine is executed regardless of the given value of status.
    }
    \sstinvocation{
       CALL AGI\_ANNUL( PICID, STATUS )
@@ -2068,6 +2071,10 @@ command line. Thus to compile and link a standalone application called
    \sstdescription{
       Cancel the association of the ADAM device parameter with AGI. Any
       picture identifiers associated with this parameter are annulled.
+      If the last active identifier is annulled the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
       This routine is executed regardless of the given value of status.
    }
    \sstinvocation{
@@ -2117,6 +2124,9 @@ command line. Thus to compile and link a standalone application called
       was called is made current.
       All identifiers allocated within this begin-end block are annulled.
       If the last active identifier is annulled the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
    }
    \sstinvocation{
       CALL AGI\_END( PICID, STATUS )
@@ -3553,6 +3563,9 @@ command line. Thus to compile and link a standalone application called
       Initialise PGPLOT. This has to be called before any other AGP or
       PGPLOT routines. An error is returned if this or any other
       graphics interface, other than AGS\_, is active.
+      PGPLOT is not active any more when its device has been closed
+      because the last picture identifier was released, even if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not been called.
    }
    \sstinvocation{
       CALL AGP\_ACTIV( STATUS )

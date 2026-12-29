@@ -15,7 +15,9 @@
 *  Description:
 *     Initialise PGPLOT. This has to be called before any other AGP or
 *     PGPLOT routines. An error is returned if this or any other
-*     graphics interface is active.
+*     graphics interface is active. PGPLOT is not active any more when
+*     its device has been closed because the last picture identifier was
+*     released, even if AGP_DEACT has not been called.
 *
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -48,6 +50,7 @@
 *  Authors:
 *     NE:  Nick Eaton (Durham University)
 *     BKM: Brian McIlwrath (Starlink, RAL)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     Aug 1988 (NE):
@@ -58,6 +61,8 @@
 *        See if this package is already open
 *     Dec 1999 (BKM):
 *        Revise logic for native PGPLOT
+*     28-DEC-2026 (TIMJ):
+*        Do not give an error if AGI has closed the device
 
 *-
 *  Type Definitions :
@@ -69,6 +74,7 @@
 
 *  Global variables :
       INCLUDE 'agi_idips'
+      INCLUDE 'agi_eps'
 
 *  Status :
       INTEGER STATUS
@@ -77,8 +83,10 @@
 *   Check status on entry
       IF ( STATUS .EQ. SAI__OK ) THEN
 
-*   Check graphics package flags
-         IF ( CPGPON .OR. CIDION .OR. CGKSON ) THEN
+*   Check graphics package flags. That of PGPLOT stays set if a program
+*   releases its last picture without a call of AGP_DEACT
+         IF ( ( CPGPON .AND. .NOT. AGPCLS ) .OR. CIDION .OR.
+     :        CGKSON ) THEN
             STATUS = AGI__GRPON
             CALL ERR_REP( 'AGP_ACTIV_GRPON', 'Graphics package in use',
      :                    STATUS )
@@ -86,6 +94,7 @@
 
 *   Indicate that PGPLOT is now active
             CPGPON = .TRUE.
+            AGPCLS = .FALSE.
          ENDIF
 
       ENDIF

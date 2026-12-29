@@ -4,26 +4,17 @@
 *     AGP1_EPSMG
 
 *  Purpose:
-*     Close an accumulating device, so that its file has the new plot.
+*     Do any required merging of EPS files.
 
 *  Invocation:
 *     CALL AGP1_EPSMG( STATUS )
 
 *  Description:
-*     This routine closes PGPLOT if the device that is in use, or was in
-*     use until PGPLOT was closed, is an accumulating one. It does
-*     nothing for any other device.
-*
-*     PGPLOT itself adds the new plot to a PDF or SVG file when it is
-*     closed. This is done whatever the value of status, so that the
-*     next application in the same process cannot draw on this file.
-*
-*     For an accumulating postscript device, the file holding the new
-*     postscript output is then appended to any existing file holding
-*     postscript output from a previous command. This is not done if
-*     there is an error on entry.
-*
-*     An error is reported if the plot could not be written.
+*     This function should be called once PGPLOT has been closed down. If
+*     the device that was in use is an accumulating postscript device, then
+*     the file holding the new postscript output is appended to any
+*     existing file holding postscript output from a previous command.
+*     This is not done if there is an error on entry.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -57,8 +48,7 @@
 *     20-MAR-2013 (DSB):
 *        Original version.
 *     28-DEC-2026 (TIMJ):
-*        Close devices that add to a PDF or SVG file, and report a plot
-*        that could not be written.
+*        Leave it to the callers to close PGPLOT.
 *-
 
 *  Type Definitions:
@@ -76,20 +66,13 @@
 *  Local Variables:
 *.
 
-*  Close a device that adds to a PDF or SVG file, whatever the status.
-      IF( ADDPLT ) CALL AGP1_PGEND( STATUS )
-
-*  Check status
+*  Check status on entry
       IF( STATUS .NE. SAI__OK ) RETURN
 
 *  If both old and new EPS files have been recorded in common, then
-*  merge them. First ensure PGPLOT is closed down so that any remaining
-*  postscript output is written to the output file.
+*  merge them.
       IF( OLDEPS .NE. ' ' .AND. NEWEPS .NE. ' ' ) THEN
-         CALL AGP1_PGEND( STATUS )
-         IF( STATUS .EQ. SAI__OK ) THEN
-            CALL AGP1_MERGE( OLDEPS, NEWEPS, CLREPS, STATUS )
-         END IF
+         CALL AGP1_MERGE( OLDEPS, NEWEPS, CLREPS, STATUS )
       END IF
 
 *  Ensure the names are clear in common.

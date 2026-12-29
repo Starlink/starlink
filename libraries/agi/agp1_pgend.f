@@ -12,12 +12,11 @@
 *  Description:
 *     Close PGPLOT whatever the value of status. If its plot could not
 *     be written to the file, for example because the disk is full, an
-*     error is reported, unless there is one already. What there is of a
-*     plot for an accumulating PostScript device is removed then, as it
-*     cannot be merged with the old file.
+*     error is reported, unless there is one already (see AGP1_WRERR).
 *
-*     Nothing is reported if PGPLOT is closed already, so that there is
-*     one report for each plot.
+*     Nothing is reported if PGPLOT is closed already, unless the
+*     application has closed the device of AGP itself. So there is one
+*     report for each plot.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -56,7 +55,6 @@
 
 *  Global Constants:
       INCLUDE 'SAE_PAR'
-      INCLUDE 'ERR_PAR'
 
 *  Global Variables:
       INCLUDE 'agi_eps'
@@ -65,35 +63,22 @@
       INTEGER STATUS
 
 *  Local Variables:
-      CHARACTER REASON*(ERR__SZMSG)
       CHARACTER STATE*6
       INTEGER LENGTH
+      LOGICAL CLOSES
 *.
 
-*  Close PGPLOT without checking the status. No device adds to a PDF or
-*  SVG file from now on.
+*  Close PGPLOT without checking the status. No device is open from now
+*  on, and none adds to a PDF or SVG file. AGPOPN is still true if the
+*  application has closed the device that AGP opened. PGPLOT had no
+*  error of an earlier plot when that was opened.
       CALL PGQINF( 'STATE', STATE, LENGTH )
+      CLOSES = AGPOPN .OR. STATE .NE. 'CLOSED'
       CALL PGEND
+      AGPOPN = .FALSE.
       ADDPLT = .FALSE.
 
-*  Ask Giza for the first file that could not be written, and the
-*  reason. PGPLOT does not know this item and returns a question mark.
-      IF( STATE .NE. 'CLOSED' ) THEN
-         CALL PGQINF( 'WRITE ERROR', REASON, LENGTH )
-         IF( LENGTH .GT. 0 .AND. REASON .NE. '?' ) THEN
-
-*  Part of a plot cannot be merged with an old EPS file.
-            IF( NEWEPS .NE. ' ' ) CALL AGP1_EPSRM( NEWEPS )
-            OLDEPS = ' '
-            NEWEPS = ' '
-
-            IF( STATUS .EQ. SAI__OK ) THEN
-               STATUS = SAI__ERROR
-               CALL MSG_SETC( 'REASON', REASON )
-               CALL ERR_REP( 'AGP1_PGEND_WRITE', 'The plot could not '//
-     :                       'be written: ^REASON', STATUS )
-            END IF
-         END IF
-      END IF
+*  See if the plot could be written.
+      IF( CLOSES ) CALL AGP1_WRERR( STATUS )
 
       END

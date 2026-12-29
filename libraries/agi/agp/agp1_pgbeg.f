@@ -56,7 +56,7 @@
 *        not open the device if its name is not usable.
 *     28-DEC-2026 (TIMJ):
 *        Add accumulating PDF and SVG devices, and let the others
-*        replace their file.
+*        replace their file. Remember which device was opened.
 *-
 
 *  Type Definitions :
@@ -102,6 +102,7 @@
 
 *  Indicate no device is currently opened.
          AGP_CRAWN = ' '
+         AGPOPN = .FALSE.
          ADDPLT = .FALSE.
 
 *  Find the native PGPLOT device specification for the supplied
@@ -142,11 +143,19 @@
             CALL ERR_STAT( STATUS )
             IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
 
-*  Success... save the AGI name of the currently opened PGPLOT device.
+*  Success... save the AGI name of the currently opened PGPLOT device,
+*  and note in common which device AGP1_CLOSE has to close.
             AGP_CRAWN = AGINAM
+            AGPOPN = .TRUE.
+            CALL PGQID( AGPID )
+            CALL PGQINF( 'DEV/TYPE', AGPDEV, LENSTR )
 
          ELSE
+
+*  There is no plot to add to an old file.
             ADDPLT = .FALSE.
+            OLDEPS = ' '
+            NEWEPS = ' '
             STATUS = AGI__WKNOP
             CALL ERR_REP( 'AGP1_PGBEG_WKNOP',
      :                    'Problems opening workstation', STATUS )

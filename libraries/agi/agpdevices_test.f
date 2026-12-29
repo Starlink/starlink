@@ -15,7 +15,7 @@
 *     error message when the name should be rejected. It also checks the
 *     names of the two files that an accumulating PostScript device
 *     uses, how they are merged, which devices add plots to a PDF or SVG
-*     file, when they are closed, and what AGP_DEACT does if a plot
+*     file, when a device is closed, and what happens then if a plot
 *     cannot be written.
 
 *  Exit Value:
@@ -522,33 +522,45 @@
       CALL SHELL( 'cmp add/text.pdf add/old',
      :            'the file of another program is changed', NFAIL )
 
-*  AGI_ANNUL closes an accumulating device, since AGP_DEACT is not used
-*  by an application that draws nothing. The next one in the same
-*  process can use another file or device, and the first file stays as
-*  it is.
+*  AGI_ANNUL closes a device that AGP has opened, since AGP_DEACT is not
+*  used by an application that draws nothing. The next one in the same
+*  process can use another file or device.
       CALL PSX_PUTENV( 'AGI_USER', 'agpdevices.dir', STATUS )
-      CALL SHELL( 'mkdir life', 'the directory is not made', NFAIL )
-      CALL LIVES( 'aps_l', 'ps', NFAIL )
-      CALL LIVES( 'apdf_l', 'pdf', NFAIL )
-      CALL LIVES( 'asvg_l', 'svg', NFAIL )
+      CALL ANNULS( NFAIL )
 
-*  It closes a PDF or SVG device after an error as well.
-      CALL LOOK( 'apdf_l;agpdevices.dir/life/a.pdf', AGI__NOCUP, NFAIL )
-      CALL LOOK( 'asvg_l;agpdevices.dir/life/a.svg', AGI__NOCUP, NFAIL )
+*  AGI does not close a device that the program has opened itself.
+      CALL OWNDVS( NFAIL )
 
-*  A plot that cannot be written then is reported once, and has no
-*  effect on the file.
-      CALL MERGED( 'agpdevices.dir/life/a.ps/APS', NFAIL )
-      CALL MERGED( 'agpdevices.dir/life/a.pdf/APDF', NFAIL )
-      CALL MERGED( 'agpdevices.dir/life/a.svg/ASVG', NFAIL )
-      CALL SHELL( 'cmp life/a.ps life/copy.ps && '//
-     :            'cmp life/a.pdf life/copy.pdf && '//
-     :            'cmp life/a.svg life/copy.svg && '//
-     :            'test `ls life | wc -l` = 10',
-     :            'a plot that AGI_ANNUL cannot write has an effect',
+*  A program can close the device of AGP itself. A plot that could not
+*  be written is an error then too, and is not one of the next plot.
+      CALL OWNCLS( 'aps_l', 'ps', NFAIL )
+      CALL OWNCLS( 'apdf_l', 'pdf', NFAIL )
+      CALL OWNCLS( 'svg_l', 'svg', NFAIL )
+      CALL OWNCLS( 'png', 'png', NFAIL )
+
+*  A device that cannot be opened has no effect on the next one.
+      CALL SHELL( 'rm -rf life; mkdir life',
+     :            'the directory is not made', NFAIL )
+      CALL VIEWS( 'asvg_l;agpdevices.dir/life/a.svg', NFAIL )
+      CALL NOFILE( 'asvg_l;agpdevices.dir/life/none/a.svg', NFAIL )
+      CALL VIEWS( 'asvg_l;agpdevices.dir/life/b.svg', NFAIL )
+
+*  Compare them without the numbers that Cairo gives to parts of a plot,
+*  which it counts from the start of the process.
+      CALL SHELL( 'cd life; for i in a b; do sed '//
+     :            '"s/source-[0-9]*//g; s/checksum=.*//" '//
+     :            '$i.svg > $i; done; cmp a b',
+     :            'a device that is not opened changes the next plot',
      :            NFAIL )
 
 *  AGP_NVIEW does not draw on a device that is not that of the picture.
+      CALL SHELL( 'rm -rf life; mkdir life',
+     :            'the directory is not made', NFAIL )
+      CALL AGILIN( 'aps_l;agpdevices.dir/life/a.ps', 0.2, NFAIL )
+      CALL AGILIN( 'apdf_l;agpdevices.dir/life/a.pdf', 0.2, NFAIL )
+      CALL AGILIN( 'asvg_l;agpdevices.dir/life/a.svg', 0.2, NFAIL )
+      CALL SHELL( 'cd life; for i in ps pdf svg; do '//
+     :            'cp a.$i copy.$i; done', 'there is no plot', NFAIL )
       CALL MIXED( 'aps_l;agpdevices.dir/life/a.ps', NFAIL )
       CALL MIXED( 'apdf_l;agpdevices.dir/life/a.pdf', NFAIL )
       CALL MIXED( 'asvg_l;agpdevices.dir/life/a.svg', NFAIL )
@@ -1285,38 +1297,115 @@
       END
 
 
-      SUBROUTINE LOOK( DEVICE, GIVEN, NFAIL )
+      SUBROUTINE ANNULS( NFAIL )
 
-*  Open an accumulating device as GDSET does, with a call of AGI_OPEN
-*  and one of AGI_ANNUL, which has the status GIVEN. Check that it is
-*  closed then, and that the status does not change.
+*  Check for every device in the table that draws in a file that AGI
+*  closes it, with and without an error, and what is in the files then.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+      INCLUDE 'agp/AGP_CONST'
+      INCLUDE 'agp/AGP_COM'
+
+      INTEGER NFAIL
+
+      EXTERNAL AGP1_INIT
+      INTEGER CHR_LEN
+      LOGICAL AGP1_WINDW
+
+      CHARACTER EXT*3
+      CHARACTER TYPE*(AGP__SZGTY)
+      INTEGER I
+      INTEGER J
+      INTEGER L
+      INTEGER LE
+      INTEGER GIVEN( 2 )
+      LOGICAL ADDS
+
+      DATA GIVEN / SAI__OK, AGI__NOCUP /
+
+      DO I = 1, AGP__NDEV
+         IF( .NOT. AGP1_WINDW( I ) ) THEN
+            TYPE = AGP_GTY( I )
+            L = CHR_LEN( TYPE )
+
+*  The types of the devices that add plots start with an "A", and the
+*  type of each device ends with that of its file.
+            ADDS = AGP_PTY( I )( 1 : 1 ) .EQ. 'A'
+            EXT = 'ps'
+            IF( INDEX( AGP_PTY( I ), 'PDF' ) .GT. 0 ) EXT = 'pdf'
+            IF( INDEX( AGP_PTY( I ), 'SVG' ) .GT. 0 ) EXT = 'svg'
+            IF( INDEX( AGP_PTY( I ), 'PNG' ) .GT. 0 ) EXT = 'png'
+            LE = CHR_LEN( EXT )
+
+            DO J = 1, 2
+               CALL SHELL( 'rm -rf life; mkdir life',
+     :                     'the directory is not made', NFAIL )
+               CALL LIVES( TYPE( : L ), EXT( : LE ), ADDS, GIVEN( J ),
+     :                     NFAIL )
+            END DO
+            CALL FAILED( TYPE( : L ), EXT( : LE ), ADDS, NFAIL )
+
+*  A plot that cannot be written then is reported, but not twice and not
+*  after another error. If plots are added, it has no effect on the
+*  file.
+            DO J = 1, 2
+               CALL MERGED( TYPE( : L )//';agpdevices.dir/life/a.'//
+     :                      EXT( : LE ), GIVEN( J ), NFAIL )
+            END DO
+            IF( ADDS ) THEN
+               CALL SHELL( 'cd life && cmp a.'//EXT( : LE )//
+     :                     ' copy && test "`echo *`" = "a.'//
+     :                     EXT( : LE )//' copy"',
+     :                     TYPE( : L )//' has an effect on the file '//
+     :                     'if the plot cannot be written', NFAIL )
+            END IF
+         END IF
+      END DO
+
+      END
+
+
+      SUBROUTINE LOOK( DEVICE, ADDS, SCOPE, GIVEN, NFAIL )
+
+*  Open a device as GDSET does, with a call of AGI_OPEN and one of
+*  AGI_ANNUL, which has the status GIVEN. If SCOPE is true, AGI_BEGIN
+*  and AGI_END enclose this instead of the call of AGI_ANNUL. Check that
+*  AGP says rightly whether the device adds plots, that it is closed at
+*  the end, and that the status does not change.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
 
       CHARACTER DEVICE*(*)
+      LOGICAL ADDS
+      LOGICAL SCOPE
       INTEGER GIVEN
       INTEGER NFAIL
 
-      CHARACTER STATE*6
       INTEGER ID
-      INTEGER L
       INTEGER STATUS
-      LOGICAL ADDS
+      LOGICAL ACCUM
 
       STATUS = SAI__OK
       CALL ERR_MARK
+      IF( SCOPE ) CALL AGI_BEGIN
       CALL AGI_OPEN( DEVICE, 'READ', ID, STATUS )
-      CALL AGP_ACCUM( ADDS, STATUS )
-      IF( .NOT. ADDS ) THEN
-         PRINT *, 'FAIL: ''', DEVICE, ''' does not add plots'
+      CALL AGP_ACCUM( ACCUM, STATUS )
+      IF( ACCUM .NEQV. ADDS ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' adds plots: ', ACCUM
          NFAIL = NFAIL + 1
       END IF
       IF( GIVEN .NE. SAI__OK ) THEN
          STATUS = GIVEN
          CALL ERR_REP( ' ', 'An earlier error', STATUS )
       END IF
-      CALL AGI_ANNUL( ID, STATUS )
+      IF( SCOPE ) THEN
+         CALL AGI_END( -1, STATUS )
+      ELSE
+         CALL AGI_ANNUL( ID, STATUS )
+      END IF
       IF( STATUS .NE. GIVEN ) THEN
          PRINT *, 'FAIL: ''', DEVICE, ''' gives status', STATUS
          CALL ERR_FLUSH( STATUS )
@@ -1324,12 +1413,183 @@
       ELSE IF( STATUS .NE. SAI__OK ) THEN
          CALL ERR_ANNUL( STATUS )
       END IF
+      CALL ERR_RLSE
+      CALL CHKSTA( DEVICE, 'CLOSED', NFAIL )
 
+      END
+
+
+      SUBROUTINE CHKSTA( DEVICE, WANT, NFAIL )
+
+*  Check that PGPLOT is in a given state, "OPEN" or "CLOSED", after AGI
+*  has released the only picture of a device, and that AGP does not say
+*  then that plots are added.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      CHARACTER WANT*(*)
+      INTEGER NFAIL
+
+      CHARACTER STATE*6
+      INTEGER L
+      INTEGER STATUS
+      LOGICAL ACCUM
+
+      STATUS = SAI__OK
       CALL PGQINF( 'STATE', STATE, L )
-      CALL AGP_ACCUM( ADDS, STATUS )
-      IF( STATE( : L ) .NE. 'CLOSED' .OR. ADDS ) THEN
+      CALL AGP_ACCUM( ACCUM, STATUS )
+      IF( STATE( : L ) .NE. WANT .OR. ACCUM ) THEN
          PRINT *, 'FAIL: ''', DEVICE, ''' is ', STATE( : L ),
-     :            ' after AGI_ANNUL, and adds plots: ', ADDS
+     :            ' after its picture, and adds plots: ', ACCUM
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
+      SUBROUTINE LIVES( TYPE, EXT, ADDS, GIVEN, NFAIL )
+
+*  Draw on a device, open and close it again without a plot, and draw on
+*  another file or another device. Check that the first file does not
+*  change, and that the others have a plot. The status is GIVEN when the
+*  device is closed without a plot.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER TYPE*(*)
+      CHARACTER EXT*(*)
+      LOGICAL ADDS
+      INTEGER GIVEN
+      INTEGER NFAIL
+
+      CHARACTER*(*) DIR
+      PARAMETER ( DIR = ';agpdevices.dir/life/' )
+
+      CHARACTER OTHER*5
+      INTEGER LO
+
+      OTHER = 'png'
+      LO = 3
+      IF( EXT .EQ. 'png' ) THEN
+         OTHER = 'svg_l'
+         LO = 5
+      END IF
+
+      CALL AGILIN( TYPE//DIR//'a.'//EXT, 0.2, NFAIL )
+      CALL SHELL( 'cp life/a.'//EXT//' life/copy',
+     :            TYPE//' gives no plot', NFAIL )
+      CALL LOOK( TYPE//DIR//'a.'//EXT, ADDS, .FALSE., GIVEN, NFAIL )
+      CALL AGILIN( TYPE//DIR//'b.'//EXT, 0.4, NFAIL )
+      CALL SHELL( 'cmp life/a.'//EXT//' life/copy',
+     :            TYPE//' draws on the wrong file', NFAIL )
+      CALL SHELL( 'test -s life/b.'//EXT//' && rm life/b.'//EXT,
+     :            TYPE//' gives no plot in the second file', NFAIL )
+
+      CALL SHELL( 'cp life/copy life/a.'//EXT, 'there is no file',
+     :            NFAIL )
+      CALL LOOK( TYPE//DIR//'a.'//EXT, ADDS, .TRUE., GIVEN, NFAIL )
+      CALL AGILIN( OTHER( : LO )//DIR//'other', 0.6, NFAIL )
+      CALL SHELL( 'cmp life/a.'//EXT//' life/copy',
+     :            OTHER( : LO )//' draws on the file of '//TYPE, NFAIL )
+      CALL SHELL( 'test -s life/other && rm life/other',
+     :            OTHER( : LO )//' gives no plot after '//TYPE, NFAIL )
+
+      END
+
+
+      SUBROUTINE FAILED( TYPE, EXT, ADDS, NFAIL )
+
+*  Check what follows a program that draws on a device, has an error, and
+*  releases its picture without calling AGP_DEACT. LIVES has made the
+*  file "a" and its copy.
+
+      IMPLICIT NONE
+
+      CHARACTER TYPE*(*)
+      CHARACTER EXT*(*)
+      LOGICAL ADDS
+      INTEGER NFAIL
+
+      CHARACTER*(*) DIR
+      PARAMETER ( DIR = ';agpdevices.dir/life/' )
+
+*  The next program in the process can draw, on the same device or on
+*  another one.
+      CALL BROKEN( TYPE//DIR//'a.'//EXT, .FALSE., NFAIL )
+      CALL AGILIN( TYPE//DIR//'b.'//EXT, 0.4, NFAIL )
+      CALL SHELL( 'test -s life/b.'//EXT//' && rm life/b.'//EXT,
+     :            TYPE//' gives no plot after an error', NFAIL )
+      CALL BROKEN( TYPE//DIR//'a.'//EXT, .FALSE., NFAIL )
+      CALL AGILIN( 'png'//DIR//'other', 0.6, NFAIL )
+      CALL SHELL( 'test -s life/other && rm life/other',
+     :            'png gives no plot after an error with '//TYPE,
+     :            NFAIL )
+
+*  AGP_ACTIV still says that a device which is open is in use.
+      CALL BROKEN( TYPE//DIR//'a.'//EXT, .FALSE., NFAIL )
+      CALL TWICE( TYPE//DIR//'a.'//EXT, NFAIL )
+
+*  The program can also call AGP_DEACT later.
+      CALL SHELL( 'cp life/copy life/a.'//EXT, 'there is no file',
+     :            NFAIL )
+      CALL BROKEN( TYPE//DIR//'a.'//EXT, .TRUE., NFAIL )
+      CALL BROKEN( TYPE//DIR//'b.'//EXT, .TRUE., NFAIL )
+
+*  A PostScript file to which plots are added stays as it is, and there
+*  is no temporary file.
+      IF( ADDS .AND. EXT .EQ. 'ps' ) THEN
+         CALL SHELL( 'cd life && cmp a.ps copy && '//
+     :               'test "`echo *`" = "a.ps copy"',
+     :               TYPE//' leaves a part of a plot', NFAIL )
+      END IF
+      CALL SHELL( 'cp life/copy life/a.'//EXT//' && rm -f life/b.*',
+     :            'there is no file', NFAIL )
+
+      END
+
+
+      SUBROUTINE BROKEN( DEVICE, LATE, NFAIL )
+
+*  Draw a line in the current AGI picture of a device, and release the
+*  picture after an error. Check that the device is closed then. If LATE
+*  is true, call AGP_DEACT after that, and check that it gives no error.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      CHARACTER DEVICE*(*)
+      LOGICAL LATE
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'UPDATE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .EQ. SAI__OK ) THEN
+         CALL PGMOVE( 0.1, 0.1 )
+         CALL PGDRAW( 0.8, 0.8 )
+         STATUS = AGI__NOCUP
+         CALL ERR_REP( ' ', 'An earlier error', STATUS )
+      END IF
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. AGI__NOCUP ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives status', STATUS
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      CALL CHKSTA( DEVICE, 'CLOSED', NFAIL )
+      IF( LATE ) CALL AGP_DEACT( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives an error at the end:'
+         CALL ERR_FLUSH( STATUS )
          NFAIL = NFAIL + 1
       END IF
       CALL ERR_RLSE
@@ -1337,11 +1597,224 @@
       END
 
 
-      SUBROUTINE LIVES( TYPE, EXT, NFAIL )
+      SUBROUTINE TWICE( DEVICE, NFAIL )
 
-*  Draw on an accumulating device, open and close it again without a
-*  plot, and draw on another file or another device. Check that the
-*  first file does not change, and that the others have a plot.
+*  Check that AGP_ACTIV can be called once for a device, and gives an
+*  error if it is called again while the device is open.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'READ', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' cannot be used:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL AGP_ACTIV( STATUS )
+      IF( STATUS .NE. AGI__GRPON ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not in use'
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not closed:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE OWNDVS( NFAIL )
+
+*  Check what AGI does with a device that the program opens itself, for
+*  each order in which it can do so, a device of AGP that adds plots and
+*  one that does not, each routine that releases a picture, and with and
+*  without an error.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      INTEGER NFAIL
+
+      CHARACTER ORDER( 3 )*6
+      CHARACTER ROUTE( 3 )*9
+      INTEGER GIVEN( 2 )
+      INTEGER I
+      INTEGER J
+      INTEGER K
+
+      DATA ORDER / 'FIRST', 'PGBEG', 'PGOPEN' /
+      DATA ROUTE / 'AGI_ANNUL', 'AGI_END', 'AGI_CANCL' /
+      DATA GIVEN / SAI__OK, AGI__NOCUP /
+
+      DO I = 1, 3
+         DO J = 1, 3
+            DO K = 1, 2
+               CALL OWNDEV( ORDER( I ), 'aps_l', 'ps', ROUTE( J ),
+     :                      GIVEN( K ), NFAIL )
+               CALL OWNDEV( ORDER( I ), 'pdf_l', 'pdf', ROUTE( J ),
+     :                      GIVEN( K ), NFAIL )
+            END DO
+         END DO
+      END DO
+
+      END
+
+
+      SUBROUTINE OWNDEV( ORDER, TYPE, EXT, ROUTE, GIVEN, NFAIL )
+
+*  Open a device without AGP, and draw on it before and after ROUTE, with
+*  the status GIVEN, releases the only AGI picture. ORDER is one of
+*     FIRST    the device is open before AGI is used, so AGP opens none
+*     PGBEG    PGBEG opens it after AGP has opened one, and closes that
+*     PGOPEN   PGOPEN opens it beside that of AGP
+*  Check that the device stays open and selected and has the whole plot,
+*  and that the file of AGP has what the program has drawn there.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'DAT_PAR'
+      INCLUDE 'AGI_PAR'
+      INCLUDE 'agi_pfree'
+
+      CHARACTER ORDER*(*)
+      CHARACTER TYPE*(*)
+      CHARACTER EXT*(*)
+      CHARACTER ROUTE*(*)
+      INTEGER GIVEN
+      INTEGER NFAIL
+
+      INTEGER PGBEG
+      INTEGER PGOPEN
+
+      CHARACTER*(*) DIR
+      PARAMETER ( DIR = 'agpdevices.dir/life/' )
+
+      CHARACTER NAME*60
+      INTEGER ID
+      INTEGER ISTAT
+      INTEGER L
+      INTEGER NEWID
+      INTEGER OWNID
+      INTEGER STATUS
+
+      NAME = TYPE//', '//ORDER//', '//ROUTE
+      IF( GIVEN .NE. SAI__OK ) NAME = TYPE//', '//ORDER//', '//ROUTE//
+     :                                ', error'
+      L = LEN_TRIM( NAME )
+
+*  Make an old file, and the plot that the program should get.
+      CALL SHELL( 'rm -rf life; mkdir life',
+     :            'the directory is not made', NFAIL )
+      CALL AGILIN( TYPE//';'//DIR//'a.'//EXT, 0.2, NFAIL )
+      CALL SHELL( 'cp life/a.'//EXT//' life/copy', 'there is no plot',
+     :            NFAIL )
+      ISTAT = PGBEG( 0, DIR//'want/PNG', 1, 1 )
+      CALL LINE( 0.3 )
+      CALL LINE( 0.7 )
+      CALL PGEND
+
+*  Open the devices.
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      IF( ORDER .EQ. 'FIRST' ) ISTAT = PGBEG( 0, DIR//'own/PNG', 1, 1 )
+      IF( ROUTE .EQ. 'AGI_END' ) CALL AGI_BEGIN
+      CALL AGI_OPEN( TYPE//';'//DIR//'a.'//EXT, 'UPDATE', ID, STATUS )
+      IF( ORDER .NE. 'FIRST' ) THEN
+         CALL AGP_ACTIV( STATUS )
+         CALL AGP_NVIEW( .FALSE., STATUS )
+         CALL LINE( 0.5 )
+      END IF
+      IF( ORDER .EQ. 'PGBEG' ) ISTAT = PGBEG( 0, DIR//'own/PNG', 1, 1 )
+      IF( ORDER .EQ. 'PGOPEN' ) ISTAT = PGOPEN( DIR//'own/PNG' )
+      IF( ISTAT .LE. 0 .OR. STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: the devices are not opened: ', NAME( : L )
+         NFAIL = NFAIL + 1
+      END IF
+
+*  Draw on the own device before and after the picture is released.
+*  AGI_CANCL releases the pictures of a parameter.
+      CALL PGQID( OWNID )
+      CALL LINE( 0.3 )
+      IF( GIVEN .NE. SAI__OK ) THEN
+         STATUS = GIVEN
+         CALL ERR_REP( ' ', 'An earlier error', STATUS )
+      END IF
+      IF( ROUTE .EQ. 'AGI_ANNUL' ) THEN
+         CALL AGI_ANNUL( ID, STATUS )
+      ELSE IF( ROUTE .EQ. 'AGI_END' ) THEN
+         CALL AGI_END( -1, STATUS )
+      ELSE
+         PTNAME( ID ) = 'DEVICE'
+         CALL AGI_CANCL( 'DEVICE', STATUS )
+      END IF
+      IF( STATUS .NE. GIVEN ) THEN
+         PRINT *, 'FAIL: status', STATUS, ' for ', NAME( : L )
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      CALL CHKSTA( NAME( : L ), 'OPEN', NFAIL )
+      CALL PGQID( NEWID )
+      IF( NEWID .NE. OWNID ) THEN
+         PRINT *, 'FAIL: another device is selected: ', NAME( : L )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL LINE( 0.7 )
+      CALL PGEND
+      CALL SHELL( 'cmp life/own life/want',
+     :            'the own plot is not complete: '//NAME( : L ), NFAIL )
+
+*  AGP_DEACT gives no error at the end.
+      IF( ORDER .NE. 'FIRST' ) CALL AGP_DEACT( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: error at the end: ', NAME( : L )
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+*  Look at the file of AGP. AGI_END and AGI_CANCL add the plot to a
+*  PostScript file after an error as well.
+      IF( ORDER .EQ. 'FIRST' .OR. ( EXT .EQ. 'ps' .AND.
+     :    ROUTE .EQ. 'AGI_ANNUL' .AND. GIVEN .NE. SAI__OK ) ) THEN
+         CALL SHELL( 'cmp life/a.'//EXT//' life/copy',
+     :               'the old file has changed: '//NAME( : L ), NFAIL )
+      ELSE
+         CALL SHELL( 'test -s life/a.'//EXT//' && '//
+     :               '! cmp -s life/a.'//EXT//' life/copy',
+     :               'the plot of AGP is missing: '//NAME( : L ),
+     :               NFAIL )
+      END IF
+      CALL SHELL( 'cd life && test "`echo *`" = "a.'//EXT//
+     :            ' copy own want"',
+     :            'there is another file: '//NAME( : L ), NFAIL )
+
+      END
+
+
+      SUBROUTINE OWNCLS( TYPE, EXT, NFAIL )
+
+*  Close the device of AGP without AGP, with and without room for the
+*  plot, and after a plot that the program could not write without AGP.
+*  Check that only a plot of AGP that could not be written is reported,
+*  once, by AGP_DEACT or if that is not called by AGI_ANNUL.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
@@ -1350,38 +1823,137 @@
       CHARACTER EXT*(*)
       INTEGER NFAIL
 
+      INTEGER PGBEG
+
       CHARACTER*(*) DIR
-      PARAMETER ( DIR = ';agpdevices.dir/life/' )
+      PARAMETER ( DIR = 'agpdevices.dir/life/' )
 
-      CALL AGILIN( TYPE//DIR//'a.'//EXT, 0.2, NFAIL )
-      CALL SHELL( 'cp life/a.'//EXT//' life/copy.'//EXT,
-     :            TYPE//' gives no plot', NFAIL )
-      CALL LOOK( TYPE//DIR//'a.'//EXT, SAI__OK, NFAIL )
-      CALL AGILIN( TYPE//DIR//'b.'//EXT, 0.4, NFAIL )
-      CALL SHELL( 'cmp life/a.'//EXT//' life/copy.'//EXT,
-     :            TYPE//' draws on the wrong file', NFAIL )
-      CALL SHELL( 'test -s life/b.'//EXT,
-     :            TYPE//' gives no plot in the second file', NFAIL )
+      CHARACTER NAME*60
+      INTEGER I
+      INTEGER ID
+      INTEGER ISTAT
+      INTEGER J
+      INTEGER L
+      INTEGER STATUS
+      LOGICAL LOST
 
-      CALL SHELL( 'cp life/copy.'//EXT//' life/a.'//EXT//
-     :            ' && rm -f life/c.png',
-     :            'the files are not made', NFAIL )
-      CALL LOOK( TYPE//DIR//'a.'//EXT, SAI__OK, NFAIL )
-      CALL AGILIN( 'png'//DIR//'c.png', 0.6, NFAIL )
-      CALL SHELL( 'cmp life/a.'//EXT//' life/copy.'//EXT,
-     :            'png draws on the file of '//TYPE, NFAIL )
-      CALL SHELL( 'test -s life/c.png',
-     :            'png gives no plot after '//TYPE, NFAIL )
+*  The odd numbers have no room for the plot, and AGP_DEACT is called
+*  for the first four.
+      CALL SHELL( 'rm -rf life; mkdir life',
+     :            'the directory is not made', NFAIL )
+      CALL AGILIN( TYPE//';'//DIR//'a.'//EXT, 0.2, NFAIL )
+      CALL SHELL( 'cp life/a.'//EXT//' life/copy', 'there is no plot',
+     :            NFAIL )
+      DO I = 1, 8
+         LOST = MOD( I, 2 ) .EQ. 1
+         WRITE( NAME, '(2A,I2)' ) TYPE, ', closed by the program', I
+         L = LEN_TRIM( NAME )
+         IF( .NOT. LOST ) THEN
+            ISTAT = PGBEG( 0, 'agpdevices.dir/own/PS', 1, 1 )
+            CALL MANY( 0.377 )
+            CALL LIMFIL( 1000 )
+            CALL PGEND
+            CALL LIMFIL( 0 )
+            CALL SHELL( 'rm -f own', 'there is a file', NFAIL )
+         END IF
+
+         STATUS = SAI__OK
+         CALL ERR_MARK
+         CALL AGI_OPEN( TYPE//';'//DIR//'a.'//EXT, 'UPDATE', ID,
+     :                  STATUS )
+         CALL AGP_ACTIV( STATUS )
+         CALL AGP_NVIEW( .FALSE., STATUS )
+         CALL MANY( 0.377 + 0.01*REAL( I ) )
+         IF( LOST ) CALL LIMFIL( 1000 )
+         CALL PGCLOS
+         CALL LIMFIL( 0 )
+
+         DO J = 1, 2
+            IF( J .EQ. 1 .AND. I .LE. 4 ) CALL AGP_DEACT( STATUS )
+            IF( J .EQ. 2 ) CALL AGI_ANNUL( ID, STATUS )
+            IF( LOST .AND. ( J .EQ. 2 .NEQV. I .LE. 4 ) ) THEN
+               CALL CHKERR( NAME( : L ),
+     :                      'The plot could not be written: ',
+     :                      DIR, STATUS, NFAIL )
+            ELSE IF( STATUS .NE. SAI__OK ) THEN
+               PRINT *, 'FAIL: ''', NAME( : L ), ''' gives an error:'
+               CALL ERR_FLUSH( STATUS )
+               NFAIL = NFAIL + 1
+            END IF
+         END DO
+         CALL ERR_RLSE
+
+*  The old file of a device that adds plots stays, and the next plot is
+*  added to it.
+         IF( LOST .AND. TYPE( 1 : 1 ) .EQ. 'a' ) THEN
+            CALL SHELL( 'cd life && cmp a.'//EXT//' copy && '//
+     :                  'test "`echo *`" = "a.'//EXT//' copy"',
+     :                  NAME( : L )//' and leaves a part of the plot',
+     :                  NFAIL )
+         ELSE IF( .NOT. LOST ) THEN
+            CALL SHELL( 'cd life && test -s a.'//EXT//' && '//
+     :                  '! cmp -s a.'//EXT//' copy && '//
+     :                  'cp a.'//EXT//' copy',
+     :                  NAME( : L )//' and gives no plot', NFAIL )
+         END IF
+      END DO
 
       END
 
 
-      SUBROUTINE MERGED( DEVICE, NFAIL )
+      SUBROUTINE MANY( STEP )
 
-*  Draw a plot of more than 1000 bytes on an accumulating device, and
-*  call AGP1_EPSMG, as AGI_ANNUL does, with files limited to that size.
-*  Check that it reports a plot that could not be written, and that
-*  AGP_DEACT does not report it again.
+*  Draw lines that take more than 1000 bytes in any file, and are others
+*  for each STEP.
+
+      IMPLICIT NONE
+
+      REAL STEP
+
+      INTEGER I
+
+      CALL PGMOVE( 0.0, 0.0 )
+      DO I = 1, 1000
+         CALL PGDRAW( MOD( I*STEP, 1.0 ), MOD( I*0.619, 1.0 ) )
+      END DO
+
+      END
+
+
+      SUBROUTINE NOFILE( DEVICE, NFAIL )
+
+*  Check that a device that should be cleared cannot be opened, and
+*  release its picture.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_BEGIN
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      IF( STATUS .NE. AGI__WKNOP ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives status', STATUS
+         NFAIL = NFAIL + 1
+      END IF
+      CALL AGI_END( -1, STATUS )
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE VIEWS( DEVICE, NFAIL )
+
+*  Clear a device, and draw in its picture, which is selected again
+*  between two lines.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
@@ -1389,7 +1961,67 @@
       CHARACTER DEVICE*(*)
       INTEGER NFAIL
 
+      INTEGER ID
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .EQ. SAI__OK ) CALL LINE( 0.3 )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .EQ. SAI__OK ) CALL LINE( 0.7 )
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' cannot be used:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE LINE( X )
+
+*  Draw a vertical line at the position X, from 0 to 1, on the whole page
+*  of the selected device.
+
+      IMPLICIT NONE
+
+      REAL X
+
+      CALL PGSVP( 0.0, 1.0, 0.0, 1.0 )
+      CALL PGSWIN( 0.0, 1.0, 0.0, 1.0 )
+      CALL PGMOVE( X, 0.0 )
+      CALL PGDRAW( X, 1.0 )
+
+      END
+
+
+      SUBROUTINE MERGED( DEVICE, GIVEN, NFAIL )
+
+*  Draw a plot of more than 1000 bytes on a device, and call AGP1_CLOSE,
+*  as AGI_ANNUL does, with the status GIVEN and files limited to that
+*  size. Check that it reports a plot that could not be written, if
+*  there was no error before, and that AGP_DEACT does not report it
+*  again.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'ERR_PAR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER GIVEN
+      INTEGER NFAIL
+
+      CHARACTER OPSTR*(ERR__SZMSG)
+      CHARACTER PARAM*(ERR__SZPAR)
       INTEGER I
+      INTEGER L
+      INTEGER N
       INTEGER STATUS
 
       STATUS = SAI__OK
@@ -1406,11 +2038,31 @@
          CALL PGDRAW( MOD( I*0.377, 1.0 ), MOD( I*0.619, 1.0 ) )
       END DO
 
+      STATUS = GIVEN
+      IF( GIVEN .NE. SAI__OK ) CALL ERR_REP( ' ', 'An earlier error',
+     :                                       STATUS )
       CALL LIMFIL( 1000 )
-      CALL AGP1_EPSMG( STATUS )
+      CALL AGP1_CLOSE( STATUS )
       CALL LIMFIL( 0 )
-      CALL CHKERR( DEVICE, 'The plot could not be written: ',
-     :             'agpdevices.dir/life', STATUS, NFAIL )
+      IF( GIVEN .EQ. SAI__OK ) THEN
+         CALL CHKERR( DEVICE, 'The plot could not be written: ',
+     :                'agpdevices.dir/life', STATUS, NFAIL )
+      ELSE
+         IF( STATUS .NE. GIVEN ) THEN
+            PRINT *, 'FAIL: ''', DEVICE, ''' changes the status to',
+     :               STATUS
+            NFAIL = NFAIL + 1
+         END IF
+         N = 0
+         DO WHILE( STATUS .NE. SAI__OK )
+            CALL ERR_LOAD( PARAM, L, OPSTR, L, STATUS )
+            IF( STATUS .NE. SAI__OK ) N = N + 1
+         END DO
+         IF( N .NE. 1 ) THEN
+            PRINT *, 'FAIL: ''', DEVICE, ''' adds to an earlier error'
+            NFAIL = NFAIL + 1
+         END IF
+      END IF
 
       STATUS = SAI__OK
       CALL AGP_DEACT( STATUS )
@@ -1617,5 +2269,21 @@
          NFAIL = NFAIL + 1
       END IF
       STATUS = SAI__OK
+
+      END
+
+
+*  AGI_CANCL is in the libraries for ADAM tasks, and this is not one.
+      INCLUDE 'agi_cancl.f'
+
+
+      SUBROUTINE PAR_CANCL( PARAM, STATUS )
+
+*  Stands for the routine that cancels an ADAM parameter.
+
+      IMPLICIT NONE
+
+      CHARACTER PARAM*(*)
+      INTEGER STATUS
 
       END

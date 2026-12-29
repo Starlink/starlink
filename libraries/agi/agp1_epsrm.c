@@ -17,9 +17,10 @@ F77_SUBROUTINE(agp1_epsrm)( CHARACTER(NEWEPS) TRAIL(NEWEPS) ){
 
 *  Description:
 *     This routine removes a temporary file whose plot could not be
-*     written. It holds only a part of the plot, and would otherwise be
-*     taken for the plot of the next command that uses the same device.
-*     Nothing happens if there is no such file.
+*     written, or is not added to the old file because of another error.
+*     It holds only a part of the plot, and would otherwise be taken for
+*     the plot of the next command that uses the same device. Nothing
+*     happens if there is no such file.
 
 *  Parameters:
 *     NEWEPS = CHARACTER * ( * ) (Given)

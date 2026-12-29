@@ -65,7 +65,8 @@ COMMON_F_ROUTINES = agi1_cinit.f  agi1_fdb.f agi1_fetcu.f \
               agi_sroot.f agi_tcopy.f agi_tddtw.f agi_tdtow.f \
               agi_tnew.f agi_trunc.f agi_twtdd.f agi_twtod.f \
               agp_deact.f agp_accum.f agp1_epsmg.f agp1_epsch.f \
-              agp1_accum.f agp1_actyp.f agp1_pgend.f
+              agp1_accum.f agp1_actyp.f agp1_pgend.f agp1_close.f \
+              agp1_wrerr.f
 
 AGI_F_ROUTINES = agd1_iidip.f agd1_iinit.f agd1_sidip.f agd_activ.f \
               agd_deact.f agd_nwind.f agd_swind.f agd_updat.f \

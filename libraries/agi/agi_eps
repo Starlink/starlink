@@ -12,6 +12,16 @@
 *   ADDPLT is .TRUE. while a device is open that adds to the plot in a
 *   PDF or SVG file. PGPLOT does this itself, so there is no other file.
 *
+*   AGPOPN is .TRUE. after AGP has opened a device, until AGP closes it.
+*   The program can have closed it before, and opened another one, so
+*   AGPID and AGPDEV hold the PGPLOT identifier and the name with which
+*   the device can be recognized. The version of AGP that works on GKS
+*   does not set them.
+*
+*   AGPCLS is .TRUE. if AGP has closed the device since AGP_ACTIV was
+*   called, because the last picture was released. AGP_ACTIV can then be
+*   called again, although AGP_DEACT has not been called.
+*
 *   David Berry March 2013
 *-
 
@@ -19,11 +29,15 @@
 
       CHARACTER OLDEPS * ( AGI1__MAXPATH )
       CHARACTER NEWEPS * ( AGI1__MAXPATH )
-      COMMON / AGI_EPSC / OLDEPS, NEWEPS
+      CHARACTER AGPDEV * ( AGI1__MAXPATH + 16 )
+      COMMON / AGI_EPSC / OLDEPS, NEWEPS, AGPDEV
       SAVE / AGI_EPSC /
 
       LOGICAL CLREPS
       LOGICAL ADDPLT
-      COMMON / AGI_EPS / CLREPS, ADDPLT
+      LOGICAL AGPOPN
+      LOGICAL AGPCLS
+      INTEGER AGPID
+      COMMON / AGI_EPS / CLREPS, ADDPLT, AGPOPN, AGPCLS, AGPID
       SAVE / AGI_EPS /
 
