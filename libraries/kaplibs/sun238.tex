@@ -208,6 +208,25 @@ related items to be removed.
 \newpage
 \appendix
 
+\section{Changes in Version 3.6}
+\begin{itemize}
+\item New routine KPG1\_ALIGN aligns a two-dimensional NDF with a reference NDF using an affine transformation.
+\item KPG1\_PLCIP returns a pen that has exactly the requested color, also if the palette does not have it.
+      It sets one of 64 pens above those that images use, which exist when PGPLOT is provided by the Giza library.
+      The nearest color in the palette is still returned if they are all in use, if the device cannot have the color, and with other versions of PGPLOT.
+      KPG1\_PACOL, KPG1\_PGCOL, KPG1\_ASSET and KPG1\_ASSTS use it, so they can return or set pens above the highest one that PGQCOL returns.
+      Such a pen has its color only until the device is closed, so do not write its number to a file.
+\item New routine KPG1\_PLNEA finds the pen of the palette whose color is nearest to a given one.
+\item New routine KPG1\_ASLPN clears the colors of a Plot whose pens are above a limit.
+      KPG1\_GDPUT calls it for the copy of the Plot that it saves in the graphics database.
+\item KPG1\_ASSET and KPG1\_GTGPT accept the HTML code of a color, such as \texttt{\#ffbb12}, in the value of the parameter.
+      In a file, \texttt{\#} still starts a comment.
+\item If an accumulating PDF or SVG device, such as \texttt{apdf\_l}, has no palette or color table of its own, KPG1\_PGLOC finds that of \texttt{pdf\_l}, and the other way round.
+\item New routine KPG1\_GTGCL is KPG1\_GTGRP with an argument that says if HTML codes are accepted.
+      KPG1\_GTXCL and KPG1\_GRPCL are the versions of \xref{GRP\_GROUP}{sun150}{GRP_GROUP} and \xref{GRP\_GRPEX}{sun150}{GRP_GRPEX} that it uses.
+\end{itemize}
+
+
 \section{Changes in Version 3.5}
 \begin{itemize}
 \item New generic KPG\_STOCx calculates clipped ordered statistics,
@@ -15013,6 +15032,43 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
    }
 }
 \sstroutine{
+   KPG1\_ASLPN
+}{
+   Clears the colours of an AST Plot whose pens are above a limit
+}{
+   \sstdescription{
+      This routine clears the Colour attribute of each graphical element
+      of the supplied AST Plot (see SUN/210) that has a PGPLOT colour
+      index above a limit.
+
+      KPG1\_PLCIP sets the pens above those of images to colours that are
+      not in the palette. They only have these colours in the program
+      that set them, and so must not be in a Plot that is saved for
+      others.
+   }
+   \sstinvocation{
+      CALL KPG1\_ASLPN( HIPEN, IPLOT, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         HIPEN = INTEGER (Given)
+      }{
+         The highest PGPLOT colour index to keep. PGQCOL returns that of
+         images.
+      }
+      \sstsubsection{
+         IPLOT = INTEGER (Given)
+      }{
+         An AST pointer to the Plot. It is changed.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+}
+\sstroutine{
    KPG1\_ASMRG
 }{
    Merges two FrameSets by aligning them in a common Frame
@@ -15861,8 +15917,14 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 
          \sstitem
           Colour attribute values may be supplied in any form recognised
-         by KPG1\_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
-         nearest colour in the current KAPPA palette is used.
+         by KPG1\_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
+         index).
+
+         \sstitem
+          The HTML code of a colour can start with \texttt{"} \#\texttt{"}  or \texttt{"} @\texttt{"}  in the
+         value of the parameter. In a defaults file, or another file that
+         the value names, \texttt{"} \#\texttt{"}  starts a comment, so the code has to start
+         with \texttt{"} @\texttt{"}  there.
 
          \sstitem
           If a null value is supplied for the parameter, the error is
@@ -16268,8 +16330,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 
          \sstitem
           Colour attribute values may be supplied in any form recognised
-         by KPG1\_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
-         nearest colour in the current KAPPA pallette is used.
+         by KPG1\_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
+         index).
       }
    }
 }
@@ -22842,6 +22904,11 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       are deleted from the Plot before saving it. Also, any Frames that
       have an Ident value beginning with \texttt{"} ROI\texttt{"}  are also deleted from the
       Frame (these may be added by KPG1\_ASGET).
+
+      The Colour of a graphical element is not saved if its pen is one
+      that KPG1\_PLCIP set to a colour outside the palette, as the pen
+      only has that colour in this program. The supplied Plot does not
+      change.
    }
    \sstinvocation{
       CALL KPG1\_GDPUT( IPIC, WDOM, DDOM, IPLOT, STATUS )
@@ -24114,6 +24181,61 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
    }
 }
 \sstroutine{
+   KPG1\_GRPCL
+}{
+   Expands a group expression in which \texttt{"} \#\texttt{"}  can start a colour
+}{
+   \sstdescription{
+      This routine appends the strings that a GRP group expression gives
+      to a group, as GRP\_GRPEX does (see SUN/150). The only difference
+      is that a \texttt{"} \#\texttt{"}  in the expression does not start a comment if it is
+      followed by exactly six hexadecimal digits, and then by the end or
+      by a character that is neither a letter nor a digit. Such text is
+      the HTML code of a colour, and becomes part of the string.
+
+      In a file that the expression names, each \texttt{"} \#\texttt{"}  starts a comment.
+   }
+   \sstinvocation{
+      CALL KPG1\_GRPCL( GRPEXP, IGRP, SIZE, ADDED, FLAG, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         GRPEXP = CHARACTER $*$ ( $*$ ) (Given)
+      }{
+         The group expression. An error is reported if its length with
+         one more character for each colour is above GRP\_\_SZGEX.
+      }
+      \sstsubsection{
+         IGRP = INTEGER (Given)
+      }{
+         The group to which the strings are appended. If there is a
+         colour in the expression, its ESCAPE control character is set
+         to one that cannot be typed.
+      }
+      \sstsubsection{
+         SIZE = INTEGER (Returned)
+      }{
+         The number of strings in the group, and 1 if an error occurs
+         while it is empty.
+      }
+      \sstsubsection{
+         ADDED = INTEGER (Returned)
+      }{
+         The number of strings added to the group.
+      }
+      \sstsubsection{
+         FLAG = LOGICAL (Returned)
+      }{
+         Whether the last character is the flag character of the group.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+}
+\sstroutine{
    KPG1\_GRPHW
 }{
    Draws a line graph, using supplied work arrays
@@ -24780,6 +24902,83 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
    }
 }
 \sstroutine{
+   KPG1\_GTGCL
+}{
+   Obtains a group of strings, which can have colours in them, from
+   the environment
+}{
+   \sstdescription{
+      This routine obtains a group of strings using the specified
+      parameter, and returns them in a GRP group (see SUN/150). It is
+      KPG1\_GTGRP with a choice for \texttt{"} \#\texttt{"} , which starts a comment in a
+      group expression: the HTML code of a colour can be part of a
+      string instead. This is for strings that set the attributes of a
+      plot.
+
+      The user specifies the strings by supplying a GRP group expression
+      for the parameter value. If the final character in the supplied
+      string is the group \texttt{"} flag character\texttt{"}  (a minus sign by default),
+      then the user is re-prompted for another group expression, and the
+      strings specified by the second group expression are appended to
+      the returned group. This continues until a group expression is
+      supplied which does not end with the continuation character, or a
+      null value is supplied (which is annulled).
+
+      Normally, the \texttt{"} current value\texttt{"}  for the parameter on exit would be
+      the final group expression. If more than one group expression was
+      supplied, then this will not represent the entire group. For this
+      reason, this routine concatenates all the group expressions
+      supplied, and stores the total group expression as the parameter
+      value before exiting. Since a new value is stored for the
+      parameter, the parameter should not be given an access mode of
+      READ in the interface file.
+
+      If a null value is supplied the first time the parameter value is
+      obtained, then the PAR\_\_NULL status is returned, and SIZE is
+      returned as zero (a valid GRP identifier is still returned
+      however). If a null value is supplied on a subsequent access to
+      the parameter, then the PAR\_\_NULL status is annulled, and the
+      group is returned containing any values obtained earlier.
+   }
+   \sstinvocation{
+      CALL KPG1\_GTGCL( PARAM, COLOUR, IGRP, SIZE, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         PARAM = CHARACTER $*$ ( $*$ ) (Given)
+      }{
+         The name of the parameter to use.
+      }
+      \sstsubsection{
+         COLOUR = LOGICAL (Given)
+      }{
+         If .TRUE., a \texttt{"} \#\texttt{"}  that is followed by exactly six hexadecimal
+         digits, and then by the end or by a character that is neither
+         a letter nor a digit, does not start a comment in the value of
+         the parameter. It still does in a file that the value names.
+      }
+      \sstsubsection{
+         IGRP = INTEGER (Given and Returned)
+      }{
+         The group to use. If this is GRP\_\_NOID then a new group is
+         created with default control characters and its identifier is
+         returned. If the group already exists, its contents are
+         discarded before adding new strings.
+      }
+      \sstsubsection{
+         SIZE = INTEGER (Returned)
+      }{
+         The total size of the returned group. Returned equal to zero if
+         an error occurs.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+}
+\sstroutine{
    KPG1\_GTGPT
 }{
    Obtains a group of strings from the environment including some
@@ -24827,6 +25026,10 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       however).  If a null value is supplied on a subsequent access to
       the parameter, then the PAR\_\_NULL status is annulled, and the
       group is returned containing any values obtained earlier.
+
+      The HTML code of a colour, such as \texttt{"} \#ffbb12\texttt{"} , can be part of a
+      string in the group expression. Any other \texttt{"} \#\texttt{"}  starts a comment, as
+      does each \texttt{"} \#\texttt{"}  in a file that the expression names. See KPG1\_GRPCL.
    }
    \sstinvocation{
       CALL KPG1\_GTGPT( PARAM, DELIM, LAST, IGRP, SIZE, STATUS )
@@ -24939,6 +25142,9 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       value is supplied on a subsequent access to the parameter, then the
       PAR\_\_NULL status is annulled, and the group is returned containing
       any values obtained earlier.
+
+      Each \texttt{"} \#\texttt{"}  in the group expression starts a comment. KPG1\_GTGCL can
+      accept the HTML code of a colour.
    }
    \sstinvocation{
       CALL KPG1\_GTGRP( PARAM, IGRP, SIZE, STATUS )
@@ -25412,6 +25618,67 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
          can be specified as a comma-delimited string using environment
          variable KAPPA\_ENCODINGS. If this variable is not defined, then the
          normal default encodings are used (see FITSDIN).
+      }
+   }
+}
+\sstroutine{
+   KPG1\_GTXCL
+}{
+   Obtains a group expression in which \texttt{"} \#\texttt{"}  can start a colour
+}{
+   \sstdescription{
+      This routine obtains a GRP group expression from the environment
+      and appends the strings that it gives to a group, as GRP\_GROUP
+      does (see SUN/150). The only difference is that the HTML code of a
+      colour does not start a comment in it. See KPG1\_GRPCL, which
+      expands the expression.
+
+      The value of the parameter is what the user supplied. If an error
+      occurs while the expression is expanded, the user is asked for
+      another one.
+   }
+   \sstinvocation{
+      CALL KPG1\_GTXCL( PARAM, IGRP, SIZE, ADDED, FLAG, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         PARAM = CHARACTER $*$ ( $*$ ) (Given)
+      }{
+         The name of the parameter to use.
+      }
+      \sstsubsection{
+         IGRP = INTEGER (Given)
+      }{
+         The group to which the strings are appended.
+      }
+      \sstsubsection{
+         SIZE = INTEGER (Returned)
+      }{
+         The number of strings in the group, and 1 if an error occurs
+         while it is empty.
+      }
+      \sstsubsection{
+         ADDED = INTEGER (Returned)
+      }{
+         The number of strings added to the group.
+      }
+      \sstsubsection{
+         FLAG = LOGICAL (Returned)
+      }{
+         Whether the last character is the flag character of the group.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+   \sstnotes{
+      \sstitemlist{
+
+         \sstitem
+          STATUS is PAR\_\_NULL if a null value (!) is given for the
+         parameter.
       }
    }
 }
@@ -30647,9 +30914,11 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              between 0 and the highest colour index.
 
          \sstitem
-          A named colour -- Uses the named colour from the palette, and if
-                             it is not present, the nearest colour from the
-                             palette is selected.
+          A named colour -- Uses the named colour from the palette. If it
+                             is not present, a pen outside the palette is
+                             set to the colour, or if there is none left,
+                             the nearest colour from the palette is
+                             selected. See KPG1\_PLCIP.
 
          \sstitem
           An HTML code   -- Has the form \texttt{"} \#aabbcc\texttt{"}  (or \texttt{"} @aabbcc\texttt{"}  - for use
@@ -30657,7 +30926,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              e.g. KAPPA style files) where a, b and c are
                              hexadecimal digits, and \texttt{"} aa\texttt{"} , \texttt{"} bb\texttt{"}  and \texttt{"} cc\texttt{"}
                              give red, blue, and green intensities
-                             normalised to a maximum of \texttt{"} ff\texttt{"}  (256).
+                             normalised to a maximum of \texttt{"} ff\texttt{"}  (256). The
+                             colour index is found as for a named colour.
       }
    }
    \sstinvocation{
@@ -30683,7 +30953,9 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       \sstsubsection{
          COLIND = INTEGER (Returned)
       }{
-         The colour index of the selected colour.
+         The colour index of the selected colour. It can be above UP for
+         a named colour or an HTML code. Such a pen only has the colour
+         in this program, so its index should not be written to a file.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)
@@ -30892,9 +31164,11 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              between 0 and the highest colour index.
 
          \sstitem
-          A named colour -- Uses the named colour from the palette, and if
-                             it is not present, the nearest colour from the
-                             palette is selected.
+          A named colour -- Uses the named colour from the palette. If it
+                             is not present, a pen outside the palette is
+                             set to the colour, or if there is none left,
+                             the nearest colour from the palette is
+                             selected. See KPG1\_PLCIP.
 
          \sstitem
           An HTML code   -- Has the form \texttt{"} \#aabbcc\texttt{"}  (or \texttt{"} @aabbcc\texttt{"}  - for use
@@ -30902,7 +31176,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              e.g. KAPPA style files) where a, b and c are
                              hexadecimal digits, and \texttt{"} aa\texttt{"} , \texttt{"} bb\texttt{"}  and \texttt{"} cc\texttt{"}
                              give red, blue, and green intensities
-                             normalised to a maximum of \texttt{"} ff\texttt{"}  (256).
+                             normalised to a maximum of \texttt{"} ff\texttt{"}  (256). The
+                             colour index is found as for a named colour.
 
       }
       An error is reported if the string does not conform to any of
@@ -30930,7 +31205,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       \sstsubsection{
          COLIND = INTEGER (Returned)
       }{
-         The colour index of the selected colour.
+         The colour index of the selected colour. It can be above UP for
+         a named colour or an HTML code.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)
@@ -31276,14 +31552,18 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       device, and returns a locator for it if found. If not found, and
       if the currently opened PGPLOT device is a GWM window, a search is
       made for a component relating to a GWM window with a different name.
-      If no such device is found, (or if an error occurs) DAT\_\_NOLOC is
-      returned.
+      In the same way, a component for a PDF or SVG device is used with
+      the accumulating device that writes the same file, and the other
+      way round. If no such device is found, (or if an error occurs)
+      DAT\_\_NOLOC is returned.
 
       For instance, if the currently opened graphics device is \texttt{"} x2windows\texttt{"}
       (i.e. \texttt{"} xwindows2/GWM\texttt{"} ), a search is made first for a component called
       AGI\_3801\_2. If this is not found, a search is made for a component
       with a name corresponding to any /GWM device (e.g. AGI\_3800\_1 which
       corresponds to \texttt{"} xwindows/GWM\texttt{"} , or one of the other xwindows sevices).
+      If it is \texttt{"} apdf\_l\texttt{"} , the component AGI\_APDF is searched for first,
+      and then AGI\_PDF, which corresponds to \texttt{"} pdf\_l\texttt{"} .
 
       The component names used are the same as the names uses for the device
       within the AGI database (e.g. \texttt{"} AGI\_3801\_2\texttt{"} ).
@@ -31941,18 +32221,27 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 \sstroutine{
    KPG1\_PLCIP
 }{
-   Finds the nearest colour in the palette to a named colour
-   (PGPLOT version of KPG1\_PALCI)
+   Finds the pen for a named colour (PGPLOT version of KPG1\_PALCI)
 }{
    \sstdescription{
-      This routine finds the PGPLOT colour index within the palette of a
-      named colour.  The required colour must be in the standard colour
-      set, and SAI\_\_ERROR status is returned if it is not.  If the
-      named colour is not present the index of the colour nearest to
-      the requested colour is returned.  A city-block metric is used.
+      This routine finds the PGPLOT colour index of a named colour.  The
+      required colour must be in the standard colour set, and SAI\_\_ERROR
+      status is returned if it is not.
 
-      A close colour is only accepted if the close colour is not equal
-      to the background colour.  This avoids pens becoming invisible.
+      If the named colour is not in the palette, a pen outside of the
+      palette and of those used for images is set to it.  Giza has 64 of
+      these spare pens, and the same colour always gets the same one.
+      They are set for the device that is open, and only until it is
+      closed.  So the index means nothing to another program, and must
+      not be saved for one (see KPG1\_ASLPN).
+
+      The index of the colour in the palette that is nearest to the
+      requested one is returned if there is no spare pen left, if the
+      device cannot have the colour (because it only has shades of
+      grey, for instance), and with a PGPLOT that has no spare pens.  A
+      city-block metric is used.  A close colour is only accepted then
+      if it is not equal to the background colour.  This avoids pens
+      becoming invisible.
    }
    \sstinvocation{
       CALL KPG1\_PLCIP( COLOUR, COLIND, STATUS )
@@ -31965,12 +32254,13 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
          Note at least eighteen characters are required to avoid
          truncation.  The name may be abbreviated.  If there is any
          ambiguity, the first match (in alphabetical order) is selected.
+         It can also be an HTML code (see KPG1\_NMCOL).
       }
       \sstsubsection{
          COLIND = INTEGER (Returned)
       }{
-         The colour index within the palette of the colour or its
-         nearest equivalent.
+         The colour index of the colour, or of its nearest equivalent
+         in the palette.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)
@@ -32066,6 +32356,65 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 
          \sstitem
           A graphics device must previously have been opened using PGPLOT.
+      }
+   }
+}
+\sstroutine{
+   KPG1\_PLNEA
+}{
+   Finds the pen of the palette whose colour is nearest to another
+}{
+   \sstdescription{
+      This routine finds the PGPLOT colour index within the palette
+      whose colour is nearest to a given one. A city-block metric is
+      used.
+
+      A close colour is only accepted if the close colour is not equal
+      to the background colour.  This avoids pens becoming invisible.
+   }
+   \sstinvocation{
+      CALL KPG1\_PLNEA( R, G, B, COLIND, EXACT, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         R = REAL (Given)
+      }{
+         The red intensity, in the range 0.0 to 1.0.
+      }
+      \sstsubsection{
+         G = REAL (Given)
+      }{
+         The green intensity, in the range 0.0 to 1.0.
+      }
+      \sstsubsection{
+         B = REAL (Given)
+      }{
+         The blue intensity, in the range 0.0 to 1.0.
+      }
+      \sstsubsection{
+         COLIND = INTEGER (Returned)
+      }{
+         The colour index within the palette of the colour or its
+         nearest equivalent.
+      }
+      \sstsubsection{
+         EXACT = LOGICAL (Returned)
+      }{
+         Whether that index has the colour itself.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+   \sstdiytopic{
+      Prior Requirements
+   }{
+      \sstitemlist{
+
+         \sstitem
+          A PGPLOT image-display workstation must be open and active.
       }
    }
 }

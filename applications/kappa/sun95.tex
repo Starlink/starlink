@@ -2270,7 +2270,8 @@ sending to a PostScript printer in portrait mode, and
 \verb+xwindows2/GWM+ sends graphical output to the GWM X-window with name
 \verb+xwindows2+.  If the \verb+<file>+ string is omitted, a default
 device-dependent value is used (for instance, \verb+pgplot.ps+ for
-postscipt files and \verb+xwindows+ for X-windows).
+PostScript files, \verb+pgplot.pdf+ for PDF files, \verb+pgplot.svg+ for
+SVG files, and \verb+xwindows+ for X-windows).
 
 \item [GNS] For compatibility with previous versions of \KAPPA\
 graphics devices may also be specified using a scheme that approximates
@@ -2394,22 +2395,22 @@ issue this command that often.
 \end{terminalv}
 \bigskip
 
-\subsection{Composite Hardcopy Plots}
+\subsection{\xlabel{se_composite}Composite Hardcopy Plots\label{se:composite}}
 
 \KAPPA\ applications are modular so that you can build up
 more-complicated plots, and possibly add annotations with other packages
 especially \PONGOref\@.  This is fine if the device is some sort of
 screen.  However, care needs to be taken when using other types of
-device. For instance, some \PGPLOTref\ PostScript devices put the
+device. For instance, most devices for PostScript, PDF, and SVG files put the
 output from each command into a separate disk file.  So how do you get the
 composite plot out on paper?  There are two solutions:
 
 \begin{enumerate}
-\item the easy way---use an ``accumulating'' PostScript device instead.
+\item the easy way---use an ``accumulating'' device instead.
 If you look at the list of device names produced by
 \htmlref{GDNAMES}{GDNAMES} you will see that some of the encapsulated
-PostScript (EPS) devices are described as ``accumulating'' such as the
-following.
+PostScript (EPS), PDF, and SVG devices are described as ``accumulating'',
+as follows.
 
 \begin{terminalv}
     % gdnames
@@ -2418,16 +2419,17 @@ following.
     aps_l     (/APS)           Accumulating EPS, monochrome, landscape
     apscol_p  (/AVCPS)         Accumulating EPS, color, portrait
     apscol_l  (/ACPS)          Accumulating EPS, color, landscape
+    apdf_l    (/APDF)          Accumulating PDF, landscape
+    apdf_p    (/AVPDF)         Accumulating PDF, portrait
+    asvg_l    (/ASVG)          Accumulating SVG, landscape
+    asvg_p    (/AVSVG)         Accumulating SVG, portrait
     ...
 \end{terminalv}
 
-If you use one of these devices, each subsequent graphics application
-will merge its PostScript output automatically into any existing
-\file{pgplot.ps} file. If you display \file{pgplot.ps} using a
-modern PDF/PostScript viewer such \OKULARref\ or \EVINCEref, the
-display will update automatically as each subsequent graphics application modifies
-the file. Once the final graphics application has been run, you can rename
-the \file{pgplot.ps} file to something more covenenient\footnote{You
+If you use one of these devices, each subsequent graphics application will add its output automatically to the plot in any existing file.
+The file is \file{pgplot.ps}, \file{pgplot.pdf}, or \file{pgplot.svg}.
+If you display it using a modern viewer such as \OKULARref\ or \EVINCEref, the display will update automatically as each subsequent graphics application modifies the file.
+Once the final graphics application has been run, you can rename the file to something more convenient\footnote{You
 could alternatively include the required final file name in the device
 name before running the graphics applications.}.
 
@@ -2442,14 +2444,29 @@ on an image.
 
 \end{terminalv}
 
+For a PDF file, select \texttt{apdf\_l} instead, and rename \file{pgplot.pdf}.
+
+An accumulating device keeps the plot that is in its file.
+So if you run a script a second time, its plots are added to those from the first time.
+Where a new plot clears its picture, what was there disappears, but the rest of the old page stays.
+To start with an empty page, make \htmlref{GDCLEAR}{GDCLEAR} the first graphics command of the script.
+It clears the page, and removes the old pictures from the graphics database.
+
+An accumulating PDF or SVG device can only add to a file that was written by a \KAPPA\ graphics command, or by another Starlink application, and has not been changed since.
+If another program, such as an editor, has saved the file again, the next graphics command reports an error and leaves the file as it is.
+So finish the plot first, or edit a copy of the file.
+A plot with hundreds of thousands of points can be too large to be added, or to have something added to it.
+The command that draws it says so.
+
 \item The hard way---use \PSMERGEref\ to merge separate PostScript files.
 If you use one of the non-accumulating PostScript devices, the output
 from each graphics application goes into a separate file which must then
 be merged.  Here is what you must do.
 
 \begin{itemize}
-\item  Select one of the non-acculumlating encapsulated PostScript device, be
+\item  Select one of the non-accumulating encapsulated PostScript devices, be
 it colour or monochrome.
+PSMERGE cannot merge PDF or SVG files.
 \item  Produce your graphics, being careful to rename the output file
 (usually \verb+pgplot.ps+) created by each command to avoid it being
 over-written by the output from the next command.  Alternatively, you can
@@ -2910,15 +2927,19 @@ hexadecimal digits giving red, green, and blue intensity in the range
 0 to 255, \emph{e.g.} \texttt{"Colour(border)=\#ffa700"}.  Within style
 files, the \texttt{"\#"} character is used to introduce a comment, and so the
 colour code would be ignored.  To avoid this, the \texttt{"@"} character can
-be used in place of \texttt{"\#"}.
+be used in place of \texttt{"\#"}, \emph{e.g.}
+\texttt{Colour(border)=@ffa700}.
 
 \end{itemize}
 
-If no pen is currently available in the palette with the requested
-colour, then the `nearest' colour will be used instead---sometimes
-this may not be very near at all!  If you specifically want the requested
-colour, then you should use PALENTRY first to set one of the available
-pens to the required colour.
+On the command line, or at a prompt, a \texttt{"\#"} that is followed by exactly six hexadecimal digits is part of the value wherever it appears in a style.
+For instance, \texttt{"Title=Field \#123456"} keeps its number.
+Any other \texttt{"\#"} starts a comment there too, so do not start a comment with six such digits.
+
+The colour does not have to be in the \htmlref{palette}{se:palette}.
+Each application can draw in up to 64 colours that are not in the palette, exactly as you specify them.
+If you ask for more, the `nearest' colour in the palette is used for the others---sometimes this may not be very near at all!
+Devices that have only shades of grey, such as \texttt{ps\_l}, also use the nearest colour in the palette in place of a colour that is not in it, but they draw any grey exactly.
 
 Note, if you produce a plot on an X-window and then change the representation
 of pens using PALENTRY, then any components of the existing plot that were
@@ -4664,6 +4685,34 @@ parameter set using GDSET).  For instance, \emph{\texttt{DEVICE="epsf\_l;contour
 would cause the command to write its output to file \file{contour.ps}.}
 \end{quote}
 
+\subsubsection{\xlabel{se_pdfsvg}PDF and SVG Files\label{se:pdfsvg}}
+
+You can produce a PDF or SVG file in the same way as a PostScript file, by choosing one of the following devices.
+
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline
+File & Accumulating & Not accumulating & Default file name \\
+\hline
+PDF & \texttt{apdf\_l}, \texttt{apdf\_p} & \texttt{pdf\_l}, \texttt{pdf\_p} & \texttt{pgplot.pdf} \\
+SVG & \texttt{asvg\_l}, \texttt{asvg\_p} & \texttt{svg\_l}, \texttt{svg\_p} & \texttt{pgplot.svg} \\
+\hline
+\end{tabular}
+\end{center}
+
+The names that end with \texttt{\_l} are for landscape pages, and those that end with \texttt{\_p} are for portrait pages.
+A landscape page is upright in these files, so it does not have to be rotated when it is included in a document.
+All these devices have colors.
+
+Choose an accumulating device if you use more than one application to produce a plot.
+The others write a new file for each application, which replaces an older one of the same name, and PSMERGE cannot merge PDF or SVG files.
+\latexhtml{Section~\ref{se:composite}}{\htmlref{Composite Hardcopy Plots}{se:composite}} describes when a plot is added to what is in the file, and how to start again.
+
+The page has no background, and an area that is erased is transparent.
+Examples are the area behind a label on an image, and a picture that was cleared.
+So if you put the plot on a colored slide, the color of the slide shows there.
+In a PostScript file such areas are white.
+
 \subsubsection{Combining the Files into a Single File}
 
 \emph{This section is only relevant if you are using a non-accumulating device.}
@@ -4801,6 +4850,8 @@ portrait, encapsulated PostScript device:
    % gdclear
    % okular pgplot.ps &
 \end{terminalv}
+
+An accumulating device adds to the plot that is already in \file{pgplot.ps}, if there is one, and so GDCLEAR has to be run to start with an empty page.
 
 Since we are using an accumulating PostScript device, we have chosen to use
 \OKULARref\ above to display the contents of \file{pgplot.ps}.  We have
@@ -6220,6 +6271,8 @@ For example,
 would make palette index 1 sky blue and index 14 a pale yellow.  Once
 you have a palette you like, save it in an NDF with
 \htmlref{PALSAVE}{PALSAVE}.
+
+You do not need to change the palette just to draw something in a color that it does not contain (see \latexhtml{Section~\ref{se:colattr}}{\htmlref{Colour Attributes}{se:colattr}}).
 
 Palette entry 0 is the background colour.  By choosing a palette colour
 equal to the background colour, features may be `erased'.
@@ -14830,17 +14883,24 @@ KAPPA: \htmlref{ADD}{ADD},
             0 and the maximum colour index available on the device.
 
             \sstitem
-            A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
-            is not present, the nearest colour from the palette is selected.
+            A named colour --- Uses the \htmlref{named colour}{ap:colset}, which need not be in
+            the \htmlref{palette}{se:palette}.
 
             \sstitem
-            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
+            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}, which need not be
+            in the palette either.
 
          }
          If the colour is to remain unaltered as the lookup table is
          manipulated choose an integer between 0 and 15, or a named
          colour.  Note, if only the PPM output is to be created (see
          Parameter PPM), then a named colour must be given for BADCOL.
+
+         The PPM output has the color that you give.  In the NDF output,
+         bad pixels have the nearest color from the palette.  If an
+         output NDF is also created and the device given by Parameter
+         DEVICE has only shades of gray, the bad pixels in the PPM output
+         are gray too.
          \texttt{[}current value\texttt{{]}}
       }
       \sstsubsection{
@@ -18315,16 +18375,23 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
             0 and the maximum colour index available on the device.
 
             \sstitem
-            A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
-            is not present, the nearest colour from the palette is selected.
+            A named colour --- Uses the \htmlref{named colour}{ap:colset}, which need not be in
+            the \htmlref{palette}{se:palette}.
 
             \sstitem
-            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
+            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}, which need not be
+            in the palette either.
 
          }
          If the colour is to remain unaltered as the lookup table is
          manipulated choose an integer between 0 and 15, or a named
-         colour.  The suggested default is the current value.  \texttt{{[}}current value\texttt{{]}}
+         colour.
+
+         A device that has only shades of gray draws the nearest color
+         from the palette, unless the color that you give is a gray.  The
+         bad pixels in the NDF given by Parameter OUT always have the
+         nearest color from the palette.
+         The suggested default is the current value.  \texttt{{[}}current value\texttt{{]}}
       }
       \sstsubsection{
          BORDER = \_LOGICAL (Read)
@@ -52424,8 +52491,8 @@ It is often useful to specify values for some of the attributes of the current
       \htmlref{HTML colour codes}{htmlcolour}
       (optionally using a \texttt{"@"} inplace of a \texttt{"\#"} to avoid the code
       being interpreted as a comment within a style file) can also be
-      specified, and the nearest available colour will be used if
-      the requested colour is not currently in the palette.
+      specified.  The colour does not have to be in the current palette
+      (see \slhyperref{here}{Section~}{}{se:colattr}).
 
       The default behaviour is for all graphical elements to be drawn
       using Pen~1.
@@ -53081,9 +53148,9 @@ It is often useful to specify values for some of the attributes of the current
    \sstdescription{
       This attribute determines the background colour index to use when
       drawing textual strings---the foreground colour is determined by
-      the \htmlattref{Colour(strings)}{Colour(element)}~ attribute.  Standard
-      X colour names can also be specified, and the nearest colour will be used
-      if the requested colour is not currently in the palette.
+      the \htmlattref{Colour(strings)}{Colour(element)}~ attribute.  The
+      colour can also be specified in the other ways that the Colour
+      attribute allows, and does not have to be in the current palette.
 
       If the value \texttt{"-1"} or \texttt{"clear"} is given, the background
       will be transparent.
@@ -54550,6 +54617,20 @@ The following applications now support huge NDFs:
 \htmlref{SUB}{SUB}.  Huge means more than 2,147,483,647 elements in an
 array component.
 
+Graphics are now drawn by Giza, a library that takes the place of PGPLOT.
+This has the following effects.
+\begin{itemize}
+   \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
+   Those with names that start with \texttt{a} are \htmlref{accumulating}{se:composite}: several commands can build up one page, without PSMERGE.
+   \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2}, \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010}, \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm} have been removed.
+   \item This version draws in files only.
+   The window devices, such as \texttt{xwindows}, are not available yet, so commands that need a graphics cursor cannot be used.
+   \item \htmlref{Colors}{se:colattr} that are not in the palette are drawn exactly, where the nearest color in the palette was used before.
+   \item HTML color codes that start with \texttt{\#} can be used in styles on the command line and at prompts, and in Parameter PENS of \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
+   \item A command ends with an error if its plot could not be written to the file, for instance because the disk is full.
+   \item A command that is run in ICL now leaves the same files as it does when it is run from the shell.
+\end{itemize}
+
 
 \subsection{Modified Commands}
 The following applications have been modified:
@@ -54568,6 +54649,17 @@ The following applications have been modified:
         for MODE preserves the historic interactive behaviour.
       \end{itemize}
 
+   \item [\htmlref{CLINPLOT}{CLINPLOT}]\mbox{}
+      \begin{itemize}
+        \item The axes and grids of the spectra are a slightly lighter gray by default, 75\% in place of 67\%, as the color \texttt{grey} is now drawn exactly.
+      \end{itemize}
+
+   \item [\htmlref{COLCOMP}{COLCOMP}]\mbox{}
+      \begin{itemize}
+        \item The PPM output has exactly the color given by Parameter BADCOL.
+        In the NDF output, bad pixels have the nearest color in the palette, as before.
+      \end{itemize}
+
    \item [\htmlref{DISPLAY}{DISPLAY}]\mbox{}
       \begin{itemize}
         \item Parameter KEYPOS(2) accepts negative values to instruct DISPLAY
@@ -54575,6 +54667,8 @@ The following applications have been modified:
         and KEYPOS=\texttt{[0,-1]} will draw the colour-table ramp so that it
         abuts the image with its vertical extent matching the image,
         as commonly needed for journal graphics.
+        \item Bad pixels are drawn in exactly the color given by Parameter BADCOL.
+        In the output NDF they have the nearest color in the palette, as before.
       \end{itemize}
 
    \item [\htmlref{LINPLOT}{LINPLOT}]\mbox{}

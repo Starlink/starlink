@@ -25,10 +25,46 @@
      NDFCOPY, NDFTRACE, NUMB, PERMAXES, STATS, and SUB.  Huge means
      more than 2,147,483,647 elements in an array component.
 
-     Graphics are now drawn by Giza, in place of PGPLOT.  There are new
-     devices for PDF files, pdf_l and pdf_p, and for SVG files, svg_l
-     and svg_p.  The gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010,
-     tek_4107, wd_l, wd_p, and xterm devices have been removed.
+     Graphics are now drawn by Giza, a library that takes the place of
+     PGPLOT.  There are new devices for PDF files, pdf_l and pdf_p, and
+     for SVG files, svg_l and svg_p.  Each command writes a new file on
+     these devices, and overwrites an old one of the same name.  The
+     gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
+     wd_p, and xterm devices have been removed.
+
+     Four more devices build up one page from several commands, as
+     aps_l does for PostScript: apdf_l and apdf_p write a PDF file, and
+     asvg_l and asvg_p an SVG file.  They keep the plot that is in the
+     file.  So a script that you run a second time adds to the plot
+     from the first time, as it does with aps_l, unless it starts with
+     GDCLEAR.  These devices cannot add to a PDF or SVG file that
+     another program, such as an editor, has written or changed.  The
+     command then ends with an error, and leaves the file as it is.
+
+     Areas that are erased in a PDF or SVG file are transparent, not
+     white.  Examples are the area behind a label on an image, and a
+     picture that was cleared.
+
+     Colors that are not in the palette, such as skyblue, are now drawn
+     exactly, where the nearest color in the palette was used before.
+     Each command can use 64 of them, and then uses the nearest color in
+     the palette for any others.  Devices that have only grays, such as
+     ps_l, still use the nearest color in the palette, but draw any gray
+     exactly.
+
+     An HTML color code such as #ffbb12 can now be used in a style on
+     the command line and at a prompt, and in the PENS Parameter of
+     CONTOUR and MLINPLOT.  In a style file, "#" still starts a
+     comment, so use @ffbb12 there.  On the command line, "#" followed
+     by six hexadecimal digits is now part of the value wherever it is
+     in a style.  So "title=Field #123456" keeps its number, and a
+     comment must not start with six such digits.
+
+     A plot that cannot be written to its file, for example because
+     the disk is full, is now an error, and the command ends with it.
+
+     A command that is run in ICL now leaves the same files as it does
+     when it is run from the shell.
 
      This version draws in files only.  The window devices, such as
      xwindows, are not available yet, so commands that need a graphics
@@ -47,6 +83,18 @@
       new parameters called MODE and FILE.  The default for MODE
       preserves the historic interactive behaviour.
 
+   o  CLINPLOT
+
+      -  The axes and grids of the spectra are a slightly lighter gray
+      by default, 75% in place of 67%, because the color "grey" is now
+      drawn exactly.
+
+   o  COLCOMP
+
+      -  The PPM output has exactly the color given by Parameter
+      BADCOL.  In the NDF output, bad pixels have the nearest color in
+      the palette, as before.
+
    o  DISPLAY
 
       -  Parameter KEYPOS(2) accepts negative values to instruct
@@ -54,6 +102,10 @@
       KEY=TRUE and KEYPOS=[0,-1] will draw the colour-table ramp so
       that it  abuts the image with its vertical extent matching the
       image, as commonly needed for journal graphics.
+
+      -  Bad pixels are drawn in exactly the color given by Parameter
+      BADCOL.  In the output NDF they have the nearest color in the
+      palette, as before.
 
    o  LINPLOT
 

@@ -74,16 +74,21 @@
 *        - An integer -- The actual colour index.  It is constrained
 *        between 0 and the maximum colour index available on the device.
 *
-*        - A named colour -- Uses the named colour from the palette, and
-*        if it is not present, the nearest colour from the palette is
-*        selected.
+*        - A named colour -- Uses the named colour, which need not be in
+*        the palette.
 *
-*        -  An HTML colour code such as \#ff002d.
+*        -  An HTML colour code such as \#ff002d, which need not be in
+*        the palette either.
 *
 *        If the colour is to remain unaltered as the lookup table is
 *        manipulated choose an integer between 0 and 15, or a named
-*        colour.  The suggested default is the current value.
-*        [current value]
+*        colour.
+*
+*        A device that has only shades of gray draws the nearest color
+*        from the palette, unless the color that you give is a gray.
+*        The bad pixels in the NDF given by Parameter OUT always have
+*        the nearest color from the palette.  The suggested default is
+*        the current value.  [current value]
 *     BORDER = _LOGICAL (Read)
 *        TRUE if a border is to be drawn around the regions of the
 *        displayed image containing valid co-ordinates in the current

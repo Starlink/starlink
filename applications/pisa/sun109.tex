@@ -371,6 +371,9 @@ OVERLAY parameter
 # pisaplot overlay
 \end{terminalv}
 
+If the plot goes into a file, use an accumulating device both for the image and for \iref{PISAPLOT}, for example \verb+apdf_l+ or \verb+plot.pdf/APDF+.
+Other devices, such as \verb+pdf_l+ and \verb+plot.pdf/PDF+, write a new file for each command, so the image is lost.
+
 If the plotting device has an overlay plane then the present contents of
 it may be cleared using the CLEAR parameter
 \begin{terminalv}

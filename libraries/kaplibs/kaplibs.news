@@ -10,6 +10,29 @@ Version 3.6
    - New routine KPG1_ALIGN aligns an input 2-d NDF with a reference 2-d
    NDF using an affine transformation which minimises the residuals between
    the reference NDF and the transformed input NDF.
+   - KPG1_PLCIP returns a pen that has exactly the requested color, also
+     if the palette does not have it.  It sets one of 64 pens above those
+     that images use, which exist when PGPLOT is provided by the Giza
+     library.  The nearest color in the palette is returned if they are
+     all in use, if the device cannot have the color, and with other
+     versions of PGPLOT.  KPG1_PACOL, KPG1_PGCOL, KPG1_ASSET and
+     KPG1_ASSTS use KPG1_PLCIP, so they can return or set pens above the
+     highest one that PGQCOL returns.  Such a pen has its color only
+     until the device is closed, so do not write its number to a file.
+   - New routine KPG1_PLNEA finds the pen of the palette whose color is
+     nearest to a given one.
+   - New routine KPG1_ASLPN clears the colors of a Plot whose pens are
+     above a limit.  KPG1_GDPUT calls it for the copy of the Plot that it
+     saves in the graphics database.
+   - KPG1_ASSET and KPG1_GTGPT accept the HTML code of a color, such as
+     #ffbb12, in the value of the parameter.  In a file, "#" still starts
+     a comment.
+   - New routine KPG1_GTGCL is KPG1_GTGRP with an argument that says if
+     HTML codes are accepted.  KPG1_GTXCL and KPG1_GRPCL are the versions
+     of GRP_GROUP and GRP_GRPEX that it uses.
+   - If an accumulating PDF or SVG device, such as apdf_l, has no palette
+     or color table of its own, KPG1_PGLOC finds that of pdf_l, and the
+     other way round.
 
 Version 3.5
    - New generic KPG_STOCx calculates clipped ordered statistics,
