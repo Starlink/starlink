@@ -14,8 +14,9 @@
 *     device and the AGI workstation name with those expected, or the
 *     error message when the name should be rejected. It also checks the
 *     names of the two files that an accumulating PostScript device
-*     uses, how they are merged, and what AGP_DEACT does if a plot cannot
-*     be written.
+*     uses, how they are merged, which devices add plots to a PDF or SVG
+*     file, when they are closed, and what AGP_DEACT does if a plot
+*     cannot be written.
 
 *  Exit Value:
 *     Zero for success, otherwise 1.
@@ -105,6 +106,10 @@
       CALL OKNAME( 'svg_l', '/SVG', 'AGI_SVG', NFAIL )
       CALL OKNAME( 'svg_p', '/VSVG', 'AGI_VSVG', NFAIL )
       CALL OKNAME( 'fig.svg/svg', 'fig.svg/SVG', 'AGI_SVG', NFAIL )
+      CALL OKNAME( 'apdf_l', '/APDF', 'AGI_APDF', NFAIL )
+      CALL OKNAME( 'apdf_p', '/AVPDF', 'AGI_AVPDF', NFAIL )
+      CALL OKNAME( 'asvg_l', '/ASVG', 'AGI_ASVG', NFAIL )
+      CALL OKNAME( 'asvg_p', '/AVSVG', 'AGI_AVSVG', NFAIL )
       CALL OKNAME( 'ps_l', '/PS', 'AGI_2701_0', NFAIL )
       CALL OKNAME( 'epsfcol_p', '/VCPS', 'AGI_2722_0', NFAIL )
       CALL OKNAME( 'tpng', '/TPNG', 'AGI_TPNG', NFAIL )
@@ -138,6 +143,18 @@
       CALL OKNAME( '/cps', '/CPS', 'AGI_2721_0', NFAIL )
       CALL OKNAME( 'pscol_l;fig.ps', 'fig.ps/CPS', 'AGI_2721_0', NFAIL )
       CALL OKNAME( 'fig.ps/cps', 'fig.ps/CPS', 'AGI_2721_0', NFAIL )
+      CALL OKNAME( 'apdf_l;fig.pdf', 'fig.pdf/APDF', 'AGI_APDF', NFAIL )
+      CALL OKNAME( 'apdf_p;fig.pdf', 'fig.pdf/AVPDF', 'AGI_AVPDF',
+     :             NFAIL )
+      CALL OKNAME( 'asvg_l;fig.svg', 'fig.svg/ASVG', 'AGI_ASVG', NFAIL )
+      CALL OKNAME( 'asvg_p;fig.svg', 'fig.svg/AVSVG', 'AGI_AVSVG',
+     :             NFAIL )
+      CALL OKNAME( 'fig.pdf/apdf', 'fig.pdf/APDF', 'AGI_APDF', NFAIL )
+      CALL OKNAME( 'fig.pdf/avpdf', 'fig.pdf/AVPDF', 'AGI_AVPDF',
+     :             NFAIL )
+      CALL OKNAME( 'fig.svg/asvg', 'fig.svg/ASVG', 'AGI_ASVG', NFAIL )
+      CALL OKNAME( 'fig.svg/avsvg', 'fig.svg/AVSVG', 'AGI_AVSVG',
+     :             NFAIL )
 
 *  Names with a directory. A ";" that comes after a "/" is part of the
 *  file name.
@@ -219,6 +236,18 @@
       CALL BADNAM( '/xserver', 'Unknown graphics device', 'xserver',
      :             NFAIL )
 
+*  A name can be abbreviated. An abbreviation that fits an accumulating
+*  PDF or SVG device and one other means the other.
+      CALL ABBREV( NFAIL )
+      CALL OKNAME( '/ap', '/APS', 'AGI_2703_0', NFAIL )
+      CALL OKNAME( '/avp', '/AVPS', 'AGI_2702_0', NFAIL )
+      CALL OKNAME( '/apd', '/APDF', 'AGI_APDF', NFAIL )
+      CALL OKNAME( '/avpd', '/AVPDF', 'AGI_AVPDF', NFAIL )
+      CALL OKNAME( '/as', '/ASVG', 'AGI_ASVG', NFAIL )
+      CALL OKNAME( '/avs', '/AVSVG', 'AGI_AVSVG', NFAIL )
+      CALL BADNAM( 'apdf', 'Ambiguous graphics device', 'apdf', NFAIL )
+      CALL BADNAM( 'as', 'Ambiguous graphics device', 'as', NFAIL )
+
 *  An accumulating device writes a temporary file beside the real one.
       CALL OKNAME( 'aps_l;sub/fig.ps', 'sub/fig.ps/APS', 'AGI_2703_0',
      :             NFAIL )
@@ -238,6 +267,24 @@
      :             NFAIL )
       CALL BADACC( 'sub/plots//APS', '''sub/plots/''', NFAIL )
       CALL BADACC( '"sub/plots/"/ACPS', '''sub/plots/''', NFAIL )
+
+*  PGPLOT itself adds to a PDF or SVG file, so there is no other file.
+      CALL OKADD( 'fig.pdf/APDF', 'fig.pdf/PDF', .TRUE., NFAIL )
+      CALL OKADD( 'fig.pdf/AVPDF', 'fig.pdf/VPDF', .TRUE., NFAIL )
+      CALL OKADD( 'fig.svg/ASVG', 'fig.svg/SVG', .TRUE., NFAIL )
+      CALL OKADD( 'fig.svg/AVSVG', 'fig.svg/VSVG', .TRUE., NFAIL )
+      CALL OKADD( '/APDF', '/PDF', .TRUE., NFAIL )
+      CALL OKADD( '/AVSVG', '/VSVG', .TRUE., NFAIL )
+      CALL OKADD( '/a/b.c/fig;2.pdf/AVPDF', '/a/b.c/fig;2.pdf/VPDF',
+     :            .TRUE., NFAIL )
+      CALL OKADD( '"sub/fig.svg"/ASVG', '"sub/fig.svg"/SVG', .TRUE.,
+     :            NFAIL )
+      CALL OKADD( 'fig.pdf/PDF', 'fig.pdf/PDF', .FALSE., NFAIL )
+      CALL OKADD( 'fig.pdf/VPDF', 'fig.pdf/VPDF', .FALSE., NFAIL )
+      CALL OKADD( 'fig.svg/SVG', 'fig.svg/SVG', .FALSE., NFAIL )
+      CALL OKADD( 'fig.svg/VSVG', 'fig.svg/VSVG', .FALSE., NFAIL )
+      CALL OKADD( 'APDF/PNG', 'APDF/PNG', .FALSE., NFAIL )
+      CALL OKADD( 'AGIPS_fig.ps/PS', 'AGIPS_fig.ps/PS', .FALSE., NFAIL )
 
 *  The temporary file is added to the real one and removed. If the real
 *  one cannot be written, because it is a directory or is read only, the
@@ -426,6 +473,90 @@
       CALL SHELL( 'test `grep -c ^BEGINAGIFILE plot/a.ps` = 2',
      :            'no plot is added after one that failed', NFAIL )
 
+*  AGP knows whether the open device adds plots, and which AGI name it
+*  has, although PGPLOT gives the same type for "PDF" and "APDF".
+      CALL SHELL( 'mkdir add', 'the directory is not made', NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.pdf/APDF', 'AGI_APDF',
+     :             'AGI_PDF', .TRUE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.pdf/AVPDF', 'AGI_AVPDF',
+     :             'AGI_VPDF', .TRUE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.svg/ASVG', 'AGI_ASVG',
+     :             'AGI_SVG', .TRUE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.svg/AVSVG', 'AGI_AVSVG',
+     :             'AGI_VSVG', .TRUE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.ps/ACPS', 'AGI_2723_0',
+     :             'AGI_2722_0', .TRUE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.pdf/PDF', 'AGI_PDF',
+     :             'AGI_APDF', .FALSE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.svg/VSVG', 'AGI_VSVG',
+     :             'AGI_AVSVG', .FALSE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.ps/CPS', 'AGI_2721_0',
+     :             'AGI_2720_0', .FALSE., NFAIL )
+      CALL OPENED( 'agpdevices.dir/add/a.png/PNG', 'AGI_PNG',
+     :             'AGI_TPNG', .FALSE., NFAIL )
+      CALL SHELL( 'test "`ls add`" = ""',
+     :            'a device without a plot leaves a file', NFAIL )
+
+*  An accumulating SVG device adds the plot to the old one, and the
+*  other replaces it. If the new plot cannot be written, the old one
+*  stays.
+      CALL ADDLIN( 'agpdevices.dir/add/a.svg/SVG', 0.2, NFAIL )
+      CALL ADDLIN( 'agpdevices.dir/add/a.svg/SVG', 0.4, NFAIL )
+      CALL SHELL( 'test `grep -c "stroke=" add/a.svg` = 1',
+     :            'the old plot is not replaced', NFAIL )
+      CALL SHELL( 'cp add/a.svg add/copy', 'there is no plot', NFAIL )
+      INQUIRE( FILE = 'agpdevices.dir/add/a.svg', SIZE = NBYTE )
+      CALL CLOSED( 'agpdevices.dir/add/a.svg/ASVG', NBYTE, SAI__OK,
+     :             NFAIL )
+      CALL SHELL( 'cmp add/a.svg add/copy && '//
+     :            'test "`echo add/*`" = "add/a.svg add/copy"',
+     :            'a plot that is not added has an effect', NFAIL )
+      CALL ADDLIN( 'agpdevices.dir/add/a.svg/ASVG', 0.6, NFAIL )
+      CALL SHELL( 'test `grep -c "stroke=" add/a.svg` = 2',
+     :            'the plot is not added', NFAIL )
+
+*  A file of another program is not changed by an accumulating device.
+      CALL SHELL( 'echo Notes > add/text.pdf; cp add/text.pdf add/old',
+     :            'the file is not made', NFAIL )
+      CALL NOOPEN( 'agpdevices.dir/add/text.pdf/APDF', NFAIL )
+      CALL SHELL( 'cmp add/text.pdf add/old',
+     :            'the file of another program is changed', NFAIL )
+
+*  AGI_ANNUL closes an accumulating device, since AGP_DEACT is not used
+*  by an application that draws nothing. The next one in the same
+*  process can use another file or device, and the first file stays as
+*  it is.
+      CALL PSX_PUTENV( 'AGI_USER', 'agpdevices.dir', STATUS )
+      CALL SHELL( 'mkdir life', 'the directory is not made', NFAIL )
+      CALL LIVES( 'aps_l', 'ps', NFAIL )
+      CALL LIVES( 'apdf_l', 'pdf', NFAIL )
+      CALL LIVES( 'asvg_l', 'svg', NFAIL )
+
+*  It closes a PDF or SVG device after an error as well.
+      CALL LOOK( 'apdf_l;agpdevices.dir/life/a.pdf', AGI__NOCUP, NFAIL )
+      CALL LOOK( 'asvg_l;agpdevices.dir/life/a.svg', AGI__NOCUP, NFAIL )
+
+*  A plot that cannot be written then is reported once, and has no
+*  effect on the file.
+      CALL MERGED( 'agpdevices.dir/life/a.ps/APS', NFAIL )
+      CALL MERGED( 'agpdevices.dir/life/a.pdf/APDF', NFAIL )
+      CALL MERGED( 'agpdevices.dir/life/a.svg/ASVG', NFAIL )
+      CALL SHELL( 'cmp life/a.ps life/copy.ps && '//
+     :            'cmp life/a.pdf life/copy.pdf && '//
+     :            'cmp life/a.svg life/copy.svg && '//
+     :            'test `ls life | wc -l` = 10',
+     :            'a plot that AGI_ANNUL cannot write has an effect',
+     :            NFAIL )
+
+*  AGP_NVIEW does not draw on a device that is not that of the picture.
+      CALL MIXED( 'aps_l;agpdevices.dir/life/a.ps', NFAIL )
+      CALL MIXED( 'apdf_l;agpdevices.dir/life/a.pdf', NFAIL )
+      CALL MIXED( 'asvg_l;agpdevices.dir/life/a.svg', NFAIL )
+      CALL SHELL( 'cmp life/a.ps life/copy.ps && '//
+     :            'cmp life/a.pdf life/copy.pdf && '//
+     :            'cmp life/a.svg life/copy.svg',
+     :            'a picture is cleared on the wrong device', NFAIL )
+
       IF( STATUS .NE. SAI__OK ) THEN
          CALL ERR_FLUSH( STATUS )
          NFAIL = NFAIL + 1
@@ -539,6 +670,119 @@
       END
 
 
+      SUBROUTINE ABBREV( NFAIL )
+
+*  Check that every abbreviation of the name of a device that is not an
+*  accumulating PDF or SVG device means what it does in a table without
+*  those.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'agp/AGP_CONST'
+      INCLUDE 'agp/AGP_COM'
+
+      INTEGER NFAIL
+
+      EXTERNAL AGP1_INIT
+      INTEGER CHR_LEN
+
+      CHARACTER NAME*(AGP__SZGTY)
+      INTEGER I
+      INTEGER J
+      INTEGER L
+      INTEGER STATUS
+      INTEGER TYPE
+      INTEGER WANT
+      LOGICAL GNS
+
+      DO J = 1, 2
+         GNS = J .EQ. 1
+         DO I = 1, AGP__NDEV
+            IF( GNS ) THEN
+               NAME = AGP_GTY( I )
+            ELSE
+               NAME = AGP_PTY( I )
+            END IF
+            CALL PLAIN( NAME, GNS, WANT )
+            IF( WANT .NE. 0 ) THEN
+               DO L = 1, CHR_LEN( NAME )
+                  CALL PLAIN( NAME( : L ), GNS, WANT )
+                  STATUS = SAI__OK
+                  CALL ERR_MARK
+                  CALL AGP1_FNDTY( NAME( : L ), ' ', GNS, TYPE, STATUS )
+                  IF( WANT .EQ. 0 ) THEN
+                     CALL CHKERR( NAME( : L ), 'Ambiguous',
+     :                            NAME( : L ), STATUS, NFAIL )
+                  ELSE IF( AGP_PTY( WANT ) .EQ. 'GWM' .OR.
+     :                     AGP_PTY( WANT ) .EQ. 'XSERVE' ) THEN
+                     CALL CHKERR( NAME( : L ), 'is a window',
+     :                            NAME( : L ), STATUS, NFAIL )
+                  ELSE IF( STATUS .NE. SAI__OK ) THEN
+                     PRINT *, 'FAIL: ''', NAME( : L ),
+     :                        ''' is rejected:'
+                     CALL ERR_FLUSH( STATUS )
+                     NFAIL = NFAIL + 1
+                  ELSE IF( TYPE .NE. WANT ) THEN
+                     PRINT *, 'FAIL: ''', NAME( : L ), ''' means ',
+     :                        AGP_GTY( TYPE ), ', not ', AGP_GTY( WANT )
+                     NFAIL = NFAIL + 1
+                  END IF
+                  CALL ERR_RLSE
+               END DO
+            END IF
+         END DO
+      END DO
+
+      END
+
+
+      SUBROUTINE PLAIN( NAME, GNS, WANT )
+
+*  Look for a name or an abbreviation in the table of devices, without
+*  the accumulating PDF and SVG devices. WANT is the index of the first
+*  device with this name, or else of the only one with a name that
+*  starts with it, or else zero.
+
+      IMPLICIT NONE
+      INCLUDE 'agp/AGP_CONST'
+      INCLUDE 'agp/AGP_COM'
+
+      CHARACTER NAME*(*)
+      LOGICAL GNS
+      INTEGER WANT
+
+      EXTERNAL AGP1_INIT
+
+      CHARACTER ENTRY*(AGP__SZGTY)
+      INTEGER I
+      INTEGER N
+
+      N = 0
+      WANT = 0
+      DO I = 1, AGP__NDEV
+         IF( GNS ) THEN
+            ENTRY = AGP_GTY( I )
+         ELSE
+            ENTRY = AGP_PTY( I )
+         END IF
+         IF( AGP_ANM( I ) .NE. 'AGI_APDF' .AND.
+     :       AGP_ANM( I ) .NE. 'AGI_AVPDF' .AND.
+     :       AGP_ANM( I ) .NE. 'AGI_ASVG' .AND.
+     :       AGP_ANM( I ) .NE. 'AGI_AVSVG' ) THEN
+            IF( ENTRY .EQ. NAME ) THEN
+               WANT = I
+               RETURN
+            ELSE IF( INDEX( ENTRY, NAME ) .EQ. 1 ) THEN
+               WANT = I
+               N = N + 1
+            END IF
+         END IF
+      END DO
+      IF( N .GT. 1 ) WANT = 0
+
+      END
+
+
       SUBROUTINE OKACC( PGPDEV, NEWDEV, OLD, NEW, NFAIL )
 
 *  Check the device and the two files that AGP1_EPSCH chooses for a
@@ -602,6 +846,136 @@
       DEVNAM = PGPDEV
       CALL AGP1_EPSCH( DEVNAM, STATUS )
       CALL CHKERR( PGPDEV, TEXT, TEXT, STATUS, NFAIL )
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE OKADD( PGPDEV, NEWDEV, ADDS, NFAIL )
+
+*  Check the device that AGP1_ACCUM gives for a PGPLOT device, and
+*  whether it says that the device adds to a PDF or SVG file.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'agp/AGP_CONST'
+      INCLUDE 'agi_eps'
+
+      CHARACTER PGPDEV*(*)
+      CHARACTER NEWDEV*(*)
+      LOGICAL ADDS
+      INTEGER NFAIL
+
+      INTEGER CHR_LEN
+
+      CHARACTER DEVNAM*(AGP__SZUSP)
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      DEVNAM = PGPDEV
+      ADDPLT = .NOT. ADDS
+      CALL AGP1_ACCUM( DEVNAM, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', PGPDEV, ''' is rejected:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      ELSE IF( DEVNAM .NE. NEWDEV .OR. ( ADDPLT .NEQV. ADDS ) ) THEN
+         PRINT *, 'FAIL: ''', PGPDEV, ''' gives ''',
+     :            DEVNAM( : CHR_LEN( DEVNAM ) ), ''' and ', ADDPLT
+         NFAIL = NFAIL + 1
+      END IF
+      ADDPLT = .FALSE.
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE OPENED( DEVICE, AGINAM, OTHER, ADDS, NFAIL )
+
+*  Open a device and close it, and check that AGP_ACCUM says in between
+*  whether it adds plots, but says that it does not at any other time.
+*  Check that AGP1_CHKDV accepts the AGI name of the device and rejects
+*  another.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      CHARACTER DEVICE*(*)
+      CHARACTER AGINAM*(*)
+      CHARACTER OTHER*(*)
+      LOGICAL ADDS
+      INTEGER NFAIL
+
+      INTEGER STATUS
+      LOGICAL AFTER
+      LOGICAL BEFORE
+      LOGICAL DURING
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP_ACCUM( BEFORE, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      CALL AGP_ACCUM( DURING, STATUS )
+      CALL AGP1_CHKDV( AGINAM, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not ''', AGINAM, ''':'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL AGP1_CHKDV( OTHER, STATUS )
+      IF( STATUS .EQ. AGI__DIFDV ) THEN
+         CALL ERR_ANNUL( STATUS )
+      ELSE
+         PRINT *, 'FAIL: ''', DEVICE, ''' passes for ''', OTHER, ''''
+         NFAIL = NFAIL + 1
+      END IF
+      CALL AGP_DEACT( STATUS )
+      CALL AGP_ACCUM( AFTER, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not closed:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      IF( BEFORE .OR. ( DURING .NEQV. ADDS ) .OR. AFTER ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' adds plots: ', BEFORE,
+     :            DURING, AFTER
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE NOOPEN( DEVICE, NFAIL )
+
+*  Check that a device cannot be opened, and that AGP does not say then
+*  that plots are added.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+      INCLUDE 'agi_eps'
+
+      CHARACTER DEVICE*(*)
+      INTEGER NFAIL
+
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      IF( STATUS .NE. AGI__WKNOP ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives status', STATUS
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      IF( ADDPLT ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' adds plots but is not open'
+         NFAIL = NFAIL + 1
+      END IF
       CALL ERR_RLSE
 
       END
@@ -841,15 +1215,300 @@
       END
 
 
+      SUBROUTINE ADDLIN( DEVICE, X, NFAIL )
+
+*  Open a device, draw a vertical line at the position X, from 0 to 1,
+*  and close it.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      REAL X
+      INTEGER NFAIL
+
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      CALL PGMOVE( X, 0.0 )
+      CALL PGDRAW( X, 1.0 )
+      CALL AGP_DEACT( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' does not draw a line:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE AGILIN( DEVICE, X, NFAIL )
+
+*  Draw a vertical line at the position X, from 0 to 1, in the current
+*  AGI picture of a device, which is cleared first.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      REAL X
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .EQ. SAI__OK ) THEN
+         CALL PGSWIN( 0.0, 1.0, 0.0, 1.0 )
+         CALL PGMOVE( X, 0.0 )
+         CALL PGDRAW( X, 1.0 )
+      END IF
+      CALL ERR_BEGIN( STATUS )
+      CALL AGP_DEACT( STATUS )
+      CALL ERR_END( STATUS )
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' does not draw in a picture:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE LOOK( DEVICE, GIVEN, NFAIL )
+
+*  Open an accumulating device as GDSET does, with a call of AGI_OPEN
+*  and one of AGI_ANNUL, which has the status GIVEN. Check that it is
+*  closed then, and that the status does not change.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER GIVEN
+      INTEGER NFAIL
+
+      CHARACTER STATE*6
+      INTEGER ID
+      INTEGER L
+      INTEGER STATUS
+      LOGICAL ADDS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'READ', ID, STATUS )
+      CALL AGP_ACCUM( ADDS, STATUS )
+      IF( .NOT. ADDS ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' does not add plots'
+         NFAIL = NFAIL + 1
+      END IF
+      IF( GIVEN .NE. SAI__OK ) THEN
+         STATUS = GIVEN
+         CALL ERR_REP( ' ', 'An earlier error', STATUS )
+      END IF
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. GIVEN ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives status', STATUS
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      ELSE IF( STATUS .NE. SAI__OK ) THEN
+         CALL ERR_ANNUL( STATUS )
+      END IF
+
+      CALL PGQINF( 'STATE', STATE, L )
+      CALL AGP_ACCUM( ADDS, STATUS )
+      IF( STATE( : L ) .NE. 'CLOSED' .OR. ADDS ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is ', STATE( : L ),
+     :            ' after AGI_ANNUL, and adds plots: ', ADDS
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE LIVES( TYPE, EXT, NFAIL )
+
+*  Draw on an accumulating device, open and close it again without a
+*  plot, and draw on another file or another device. Check that the
+*  first file does not change, and that the others have a plot.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER TYPE*(*)
+      CHARACTER EXT*(*)
+      INTEGER NFAIL
+
+      CHARACTER*(*) DIR
+      PARAMETER ( DIR = ';agpdevices.dir/life/' )
+
+      CALL AGILIN( TYPE//DIR//'a.'//EXT, 0.2, NFAIL )
+      CALL SHELL( 'cp life/a.'//EXT//' life/copy.'//EXT,
+     :            TYPE//' gives no plot', NFAIL )
+      CALL LOOK( TYPE//DIR//'a.'//EXT, SAI__OK, NFAIL )
+      CALL AGILIN( TYPE//DIR//'b.'//EXT, 0.4, NFAIL )
+      CALL SHELL( 'cmp life/a.'//EXT//' life/copy.'//EXT,
+     :            TYPE//' draws on the wrong file', NFAIL )
+      CALL SHELL( 'test -s life/b.'//EXT,
+     :            TYPE//' gives no plot in the second file', NFAIL )
+
+      CALL SHELL( 'cp life/copy.'//EXT//' life/a.'//EXT//
+     :            ' && rm -f life/c.png',
+     :            'the files are not made', NFAIL )
+      CALL LOOK( TYPE//DIR//'a.'//EXT, SAI__OK, NFAIL )
+      CALL AGILIN( 'png'//DIR//'c.png', 0.6, NFAIL )
+      CALL SHELL( 'cmp life/a.'//EXT//' life/copy.'//EXT,
+     :            'png draws on the file of '//TYPE, NFAIL )
+      CALL SHELL( 'test -s life/c.png',
+     :            'png gives no plot after '//TYPE, NFAIL )
+
+      END
+
+
+      SUBROUTINE MERGED( DEVICE, NFAIL )
+
+*  Draw a plot of more than 1000 bytes on an accumulating device, and
+*  call AGP1_EPSMG, as AGI_ANNUL does, with files limited to that size.
+*  Check that it reports a plot that could not be written, and that
+*  AGP_DEACT does not report it again.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER NFAIL
+
+      INTEGER I
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not opened:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL PGMOVE( 0.0, 0.0 )
+      DO I = 1, 1000
+         CALL PGDRAW( MOD( I*0.377, 1.0 ), MOD( I*0.619, 1.0 ) )
+      END DO
+
+      CALL LIMFIL( 1000 )
+      CALL AGP1_EPSMG( STATUS )
+      CALL LIMFIL( 0 )
+      CALL CHKERR( DEVICE, 'The plot could not be written: ',
+     :             'agpdevices.dir/life', STATUS, NFAIL )
+
+      STATUS = SAI__OK
+      CALL AGP_DEACT( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives an error twice:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE MIXED( DEVICE, NFAIL )
+
+*  Open a device, and then another without closing the first. Check that
+*  AGP_NVIEW gives an error for a picture of the second.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+
+      CHARACTER DEVICE*(*)
+      INTEGER NFAIL
+
+      INTEGER ID1
+      INTEGER ID2
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'READ', ID1, STATUS )
+      CALL AGI_OPEN( 'png;agpdevices.dir/life/c.png', 'WRITE', ID2,
+     :               STATUS )
+      CALL AGP_ACTIV( STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' and png are not opened:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL PGSWIN( 0.0, 7.0, 0.0, 7.0 )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .NE. AGI__DIFDV ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' passes for png'
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      CALL CHKWIN( DEVICE, 7.0, NFAIL )
+
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID2, STATUS )
+      CALL AGI_ANNUL( ID1, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' and png are not closed:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE CHKWIN( DEVICE, SIZE, NFAIL )
+
+*  Check that the window of the open device still goes from 0 to SIZE in
+*  both directions.
+
+      IMPLICIT NONE
+
+      CHARACTER DEVICE*(*)
+      REAL SIZE
+      INTEGER NFAIL
+
+      REAL X1
+      REAL X2
+      REAL Y1
+      REAL Y2
+
+      CALL PGQWIN( X1, X2, Y1, Y2 )
+      IF( X1 .NE. 0.0 .OR. X2 .NE. SIZE .OR.
+     :    Y1 .NE. 0.0 .OR. Y2 .NE. SIZE ) THEN
+         PRINT *, 'FAIL: the window of ''', DEVICE, ''' has changed'
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
       SUBROUTINE CLOSED( DEVICE, LIMIT, GIVEN, NFAIL )
 
 *  Draw a plot of more than 1000 bytes, and call AGP_DEACT with the status
 *  GIVEN and files limited to LIMIT bytes, or not limited if that is zero.
 *  Check that it reports a plot that could not be written, if there was no
-*  error before.
+*  error before, and that no device adds plots after it.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
+      INCLUDE 'agi_eps'
 
       CHARACTER DEVICE*(*)
       INTEGER LIMIT
@@ -879,6 +1538,10 @@
       CALL LIMFIL( LIMIT )
       CALL AGP_DEACT( STATUS )
       CALL LIMFIL( 0 )
+      IF( ADDPLT ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' adds plots but is closed'
+         NFAIL = NFAIL + 1
+      END IF
 
       IF( GIVEN .NE. SAI__OK ) THEN
          IF( STATUS .NE. GIVEN ) THEN

@@ -43,6 +43,7 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     16-NOV-2001 (DSB):
@@ -51,6 +52,8 @@
 *        Allow the same AGI device name to be associated with more than
 *        one PGPLOT device name. This is to support accumulating
 *        Postscript pseudo-devices.
+*     28-DEC-2026 (TIMJ):
+*        Support accumulating PDF and SVG pseudo-devices.
 *-
 
 *  Type Definitions:
@@ -63,6 +66,7 @@
 
 *  Global Variables:
       INCLUDE 'AGP_COM'
+      INCLUDE 'agi_eps'
 
 *  Arguments Given:
       CHARACTER AGINAM*(*)
@@ -74,10 +78,12 @@
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
 
 *  Local Variables:
+      CHARACTER BASE*(AGP__SZPTY) ! Type that a pseudo-device stands for
       CHARACTER CURTY*(AGP__SZPTY)! Current PGPLOT device type
       INTEGER I                   ! Loop count
       INTEGER IBAD                ! Index of non-matching device
       INTEGER NAMLEN              ! Used length of CURTY
+      LOGICAL PSEUDO              ! Is it a pseudo-device?
 *.
 
 *  Check status on entry
@@ -86,6 +92,15 @@
 *  Inquire the current PGPLOT workstation, and convert to upper case.
       CALL PGQINF( 'TYPE', CURTY, NAMLEN )
       CALL CHR_UCASE( CURTY )
+
+*  If the device adds to a PDF or SVG file, this is the type that a
+*  pseudo-device stands for. Use the type of the pseudo-device instead.
+      IF( ADDPLT ) THEN
+         DO I = 1, AGP__NDEV
+            CALL AGP1_ACTYP( AGP_PTY( I ), BASE, PSEUDO )
+            IF( PSEUDO .AND. BASE .EQ. CURTY ) CURTY = AGP_PTY( I )
+         END DO
+      END IF
 
 *  We now find the PGPLOT device type corresponding to the required AGI
 *  device type. Loop through the known device types, looking for the AGI

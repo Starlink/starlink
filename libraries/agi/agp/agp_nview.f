@@ -97,6 +97,9 @@
 *     20-MAR-2013 (DSB):
 *        Set a flag in common if the picture is being cleared to aid merging 
 *        of postscript files.
+*     28-DEC-2026 (TIMJ):
+*        Clear the picture if the device adds to a PDF or SVG file, and
+*        do not draw if the device has changed.
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -196,6 +199,7 @@
 *  Check that the device associated with the current picture is the same
 *  as the currently opened device.
       CALL AGP1_CHKDV( WKNAME, STATUS )
+      IF ( STATUS .NE. SAI__OK ) GOTO 99
 
 *   Check is the current picture is the base picture
       IF( CURNAM .EQ. 'BASE' ) THEN
@@ -258,9 +262,10 @@
             IF( OLDEPS .NE. ' ' ) CLREPS = .TRUE.
 
 *   Do not do the block fill if the device is a hardcopy (unless we are
-*   using an accumulating Postscript device).
+*   using an accumulating device).
             CALL PGQINF( 'HARDCOPY', STRING, LENSTR )
-            IF ( OLDEPS .NE. ' ' .OR. STRING( :LENSTR ) .EQ. 'NO' ) THEN
+            IF ( OLDEPS .NE. ' ' .OR. ADDPLT .OR.
+     :           STRING( :LENSTR ) .EQ. 'NO' ) THEN
 
 *   PGPLOT does not have a specific clearing routine so have to use
 *   a rectangle block fill.

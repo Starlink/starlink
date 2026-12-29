@@ -20,6 +20,13 @@ aps_l/        APS/         -/ AGI_2703_0/ Accumulating EPS, monochrome, landscap
 apscol_p/   AVCPS/         -/ AGI_2722_0/ Accumulating EPS, color, portrait/
 apscol_l/    ACPS/         -/ AGI_2723_0/ Accumulating EPS, color, landscape/
 
+#  These are synonyms for the PDF and SVG devices that add the results of
+#  consecutive plotting programs to the page that is in the file.
+apdf_l/      APDF/         -/   AGI_APDF/ Accumulating PDF, landscape/
+apdf_p/     AVPDF/         -/  AGI_AVPDF/ Accumulating PDF, portrait/
+asvg_l/      ASVG/         -/   AGI_ASVG/ Accumulating SVG, landscape/
+asvg_p/     AVSVG/         -/  AGI_AVSVG/ Accumulating SVG, portrait/
+
 #  PGPLOT device which are supported by GKS.
 ps_p/         VPS/         -/ AGI_2700_0/ Postscript printers, monochrome, portrait/
 ps_l/          PS/         -/ AGI_2701_0/ Postscript printers, monochrome, landscape/

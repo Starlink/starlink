@@ -65,6 +65,7 @@
       DATA OLDEPS / ' ' /
       DATA NEWEPS / ' ' /
       DATA CLREPS / .FALSE. /
+      DATA ADDPLT / .FALSE. /
 *.
 
       END

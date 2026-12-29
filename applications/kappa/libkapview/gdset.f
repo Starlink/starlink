@@ -77,6 +77,8 @@
 *     27-DEC-2026 (TIMJ):
 *        Report the whole name of an output file in another directory,
 *        and report the output file of every device that writes one.
+*     28-DEC-2026 (TIMJ):
+*        Use AGP_ACCUM to find out if plots are added to the file.
 *     {enter_further_changes_here}
 
 *-
@@ -98,6 +100,7 @@
       INTEGER LENSTR          ! Used length of STRING
       INTEGER LPX             ! Length of AGI__APSPX string
       INTEGER PICID           ! AGI input picture identifier
+      LOGICAL ACCUM           ! Does the device add plots to its file?
 *.
 
 *  Check the inherited status on entry.
@@ -108,10 +111,10 @@
 
 *  If a device that writes a file has been opened, tell the user the name
 *  of the output file, and tell them whether this file will be
-*  over-writen or appended to by each subsequent plot (if the PGPLOT file
-*  name, after any directory, starts with the string given by AGI__APSPX,
-*  then it is an "accumulating" PS device and so output will be appended
-*  to the file *without* the AGI__APSPX prefix).
+*  over-writen or appended to by each subsequent plot. An "accumulating"
+*  PS device has a PGPLOT file name that, after any directory, starts
+*  with the string given by AGI__APSPX. Its output will be appended to
+*  the file *without* the AGI__APSPX prefix.
       CALL PGQINF( 'STATE', STRING, LENSTR )
       IF( STRING .EQ. 'OPEN' ) THEN
 
@@ -122,13 +125,16 @@
             IF( STRING .NE. ' ' ) THEN
                CALL MSG_BLANK( STATUS )
 
-               LPX = LEN( AGI__APSPX )
-               CALL CHR_LASTO( STRING, '/', IDIR )
-               FILE = STRING( IDIR + 1 : )
-               IF( FILE( : LPX ) .EQ. AGI__APSPX ) THEN
+               CALL AGP_ACCUM( ACCUM, STATUS )
+               IF( ACCUM ) THEN
 
-*  Remove the prefix added by AGI.
-                  STRING( IDIR + 1 : ) = FILE( LPX + 1 : )
+*  Remove any prefix added by AGI.
+                  LPX = LEN( AGI__APSPX )
+                  CALL CHR_LASTO( STRING, '/', IDIR )
+                  FILE = STRING( IDIR + 1 : )
+                  IF( FILE( : LPX ) .EQ. AGI__APSPX ) THEN
+                     STRING( IDIR + 1 : ) = FILE( LPX + 1 : )
+                  END IF
 
                   CALL MSG_SETC( 'X', 'Each subsequent plot will be '//
      :                           'appended to any existing file with '//

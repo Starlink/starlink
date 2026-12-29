@@ -54,6 +54,9 @@
 *     27-DEC-2026 (TIMJ):
 *        Allow the longest device name that AGP1_TRANS returns, and do
 *        not open the device if its name is not usable.
+*     28-DEC-2026 (TIMJ):
+*        Add accumulating PDF and SVG devices, and let the others
+*        replace their file.
 *-
 
 *  Type Definitions :
@@ -67,6 +70,7 @@
 
 *  Global Variables :
       INCLUDE 'AGP_COM'
+      INCLUDE 'agi_eps'
 
 *  Arguments Given :
       CHARACTER PARAM*(*)
@@ -81,10 +85,12 @@
 
 *  Local variables :
       INTEGER PGBEG
-      INTEGER CF, CL, LENSTR, ISTAT
+      INTEGER CF, CL, ISEP, LENSTR, ISTAT
+      CHARACTER BASE*(AGP__SZPTY)
       CHARACTER DEVNAM*(AGP__SZUSP+LEN(AGI__APSPX)+LEN(APPOPT))
       CHARACTER STRING*40
       CHARACTER AGINAM*(AGP__SZANM)
+      LOGICAL PSEUDO
 *.
 
 *  Check inherited status.
@@ -96,6 +102,7 @@
 
 *  Indicate no device is currently opened.
          AGP_CRAWN = ' '
+         ADDPLT = .FALSE.
 
 *  Find the native PGPLOT device specification for the supplied
 *  workstation name. Leave room for the prefix that AGP1_EPSCH adds to
@@ -107,17 +114,26 @@
 *  Set flags in common to indicate if postscript files need to
 *  be merged when the device is closed.
          CALL AGP1_EPSCH( DEVNAM, STATUS )
+
+*  Set a flag in common to indicate if the device adds to the plot in a
+*  PDF or SVG file, and get the name that PGPLOT has for the device.
+         CALL AGP1_ACCUM( DEVNAM, STATUS )
          IF( STATUS .NE. SAI__OK ) GO TO 999
 
 *   Mark a new error context to trap errors from PGBEG
          CALL ERR_MARK
 
-*   Append the /APPEND option to the device name
+*   Append the /APPEND option to the device name, to prevent the screen
+*   clearing. A PDF or SVG device with this option adds to the plot in
+*   its file, so leave it out if the device should replace the file.
          CALL CHR_FANDL( DEVNAM, CF, CL )
-         CALL CHR_APPND( APPOPT, DEVNAM, CL )
+         CALL CHR_LASTO( DEVNAM, '/', ISEP )
+         CALL AGP1_ACTYP( DEVNAM( ISEP + 1 : ), BASE, PSEUDO )
+         IF( BASE .EQ. ' ' .OR. ADDPLT ) THEN
+            CALL CHR_APPND( APPOPT, DEVNAM, CL )
+         END IF
 
-*   Now open the device for PGPLOT, using the /APPEND option to
-*   prevent the screen clearing
+*   Now open the device for PGPLOT
          ISTAT = PGBEG( 0, DEVNAM( : CL ), 1, 1 )
 
 *   Annul any errors caused by the /APPEND option in PGBEG.
@@ -130,6 +146,7 @@
             AGP_CRAWN = AGINAM
 
          ELSE
+            ADDPLT = .FALSE.
             STATUS = AGI__WKNOP
             CALL ERR_REP( 'AGP1_PGBEG_WKNOP',
      :                    'Problems opening workstation', STATUS )

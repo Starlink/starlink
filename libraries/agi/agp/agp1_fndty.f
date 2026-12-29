@@ -19,7 +19,11 @@
 *  Arguments:
 *     TYPE = CHARACTER*(*) (Given)
 *        GNS or PGPLOT device type. Case insensitive. Unambiguous
-*        abbreviations may be supplied. White space is ignored. A GNS
+*        abbreviations may be supplied. If an abbreviation fits
+*        several types, those of the accumulating PDF and SVG devices
+*        are left out, so that "AP" is "APS" although there is "APDF".
+*        If it fits only those, they count as usual, so that "AS" is
+*        "ASVG" and "APD" is "APDF". White space is ignored. A GNS
 *        type that matches nothing is compared again without the
 *        characters after the first AGP__SZGTY, so "epsfcol_portrait"
 *        is the same as "epsfcol_p".
@@ -70,6 +74,9 @@
 *     27-DEC-2026 (TIMJ):
 *        Compare the whole of the supplied type, and say what to use in
 *        place of a device or a window that this version does not have.
+*     28-DEC-2026 (TIMJ):
+*        Leave the accumulating PDF and SVG devices out if an
+*        abbreviation also fits other devices.
 *-
 
 *  Type Definitions:
@@ -103,15 +110,19 @@
       PARAMETER ( NGONE = 18 )
 
 *  Local Variables:
+      CHARACTER BASE*(AGP__SZPTY) ! Type that a pseudo-device stands for
       CHARACTER GONE( NGONE )*8   ! Names of unavailable devices
       CHARACTER LTYPE*(AGP__SZUSP)! Local copy of device type
       CHARACTER CTYPE*(AGP__SZUSP)! Current device type
       CHARACTER CFILE*(AGP__SZPFN)! Current PGPLOT file name
       INTEGER F                   ! Index of first non-blank character
       INTEGER I                   ! Loop count
+      INTEGER IADD                ! Index of accumulating PDF/SVG type
       INTEGER L                   ! Index of last non-blank character
+      INTEGER NADD                ! Number of those that match
       INTEGER NMATCH              ! Number of matching devices
       INTEGER UL                  ! Used length of string
+      LOGICAL PSEUDO              ! Is it one of those?
 
 *  Local Data:
 *  The GNS and then the PGPLOT names of devices that PGPLOT can have but
@@ -142,8 +153,11 @@
       END IF
 
 *  Loop through the known device types, counting the number which
-*  match the supplied type and file name.
+*  match the supplied type and file name. Count the accumulating PDF and
+*  SVG devices separately.
       NMATCH = 0
+      NADD = 0
+      IADD = 0
       DO I = 1, AGP__NDEV
 
 *  Get the next device type, GNS or PGPLOT as required, and PGPLOT file
@@ -167,13 +181,20 @@
 *  Note the index of the match, and increment the number of matches.
             IF( PFILE .EQ. ' ' .OR. CFILE .EQ. ' ' .OR.
      :          PFILE .EQ. CFILE ) THEN
-               ITYPE = I
-               NMATCH = NMATCH + 1
+               CALL AGP1_ACTYP( AGP_PTY( I ), BASE, PSEUDO )
+               IF( PSEUDO ) THEN
+                  IADD = I
+                  NADD = NADD + 1
+               ELSE
+                  ITYPE = I
+                  NMATCH = NMATCH + 1
+               END IF
 
 *  If teh device matches exactly (i.e. it is not an abbreviation), we use
 *  this match even if there have been earlier non-exact matches. So set
 *  NMATCH to 1 and leave the loop.
                IF( CTYPE( UL + 1 : ) .EQ. ' ' ) THEN
+                  ITYPE = I
                   NMATCH = 1
                   GO TO 10
                END IF
@@ -182,6 +203,12 @@
          END IF
       END DO
  10   CONTINUE
+
+*  Use the accumulating PDF and SVG devices only if no other matches.
+      IF( NMATCH .EQ. 0 ) THEN
+         ITYPE = IADD
+         NMATCH = NADD
+      END IF
 
 *  If a GNS type is longer than any in the table, compare only as many
 *  characters as the longest of those has.

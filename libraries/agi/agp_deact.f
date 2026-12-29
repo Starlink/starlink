@@ -66,6 +66,8 @@
 *        Return error if interface is not active
 *     27-DEC-2026 (TIMJ):
 *        Return error if the plot could not be written
+*     28-DEC-2026 (TIMJ):
+*        Use AGP1_PGEND
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -73,18 +75,12 @@
 *  Global constants :
       INCLUDE 'SAE_PAR'
       INCLUDE 'AGI_ERR'
-      INCLUDE 'ERR_PAR'
 
 *  Global variables :
       INCLUDE 'agi_idips'
-      INCLUDE 'agi_eps'
 
 *  Status :
       INTEGER STATUS
-
-*  Local variables :
-      CHARACTER REASON * ( ERR__SZMSG )
-      INTEGER LENGTH
 *.
 
 *   Signal an error if the interface is not active
@@ -96,32 +92,13 @@
       ENDIF
 
 *   Without checking status close down PGPLOT
-      CALL PGEND
+      CALL AGP1_PGEND( STATUS )
 
 *   Reset the graphics package flag
       CPGPON = .FALSE.
 
-*   Ask Giza for the first file that could not be written, and the reason.
-*   PGPLOT does not know this item and returns a question mark.
-      CALL PGQINF( 'WRITE ERROR', REASON, LENGTH )
-      IF ( LENGTH .GT. 0 .AND. REASON .NE. '?' ) THEN
-
-*   Part of a plot cannot be merged with an old EPS file.
-         IF ( NEWEPS .NE. ' ' ) CALL AGP1_EPSRM( NEWEPS )
-         OLDEPS = ' '
-         NEWEPS = ' '
-
-         IF ( STATUS .EQ. SAI__OK ) THEN
-            STATUS = SAI__ERROR
-            CALL MSG_SETC( 'REASON', REASON )
-            CALL ERR_REP( 'AGP_DEACT_WRITE', 'The plot could not be '//
-     :                    'written: ^REASON', STATUS )
-         ENDIF
-
 *   Do any required merging of output EPS files.
-      ELSE
-         CALL AGP1_EPSMG( STATUS )
-      ENDIF
+      CALL AGP1_EPSMG( STATUS )
 
   99  CONTINUE
 

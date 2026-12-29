@@ -156,6 +156,8 @@ a general purpose application will ignore the MORE structure.
 \section {Summary of AGI Calls}
 
 \subsection{Interface to PGPLOT (both libraries)}
+\noteroutine{AGP\_ACCUM( accum, status )}
+        {Inquire whether the open device adds each plot to those in its file}
 \noteroutine{AGP\_ACTIV( status )}
         {Initialise PGPLOT}
 \noteroutine{AGP\_ASSOC( param, acmode, pname, border, picid, status)}
@@ -3506,6 +3508,34 @@ command line. Thus to compile and link a standalone application called
          DY = REAL(NXY) (Returned)
       }{
          Array of y data coordinates
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+}
+\sstroutine{
+   AGP\_ACCUM
+}{
+   Inquire whether the open device adds each plot to those that are in its file
+}{
+   \sstdescription{
+      Inquire whether the device that PGPLOT has open is an accumulating
+      one, such as \texttt{aps\_l}, \texttt{apdf\_l} or \texttt{asvg\_l}.
+      These add each plot to those that are in the file already.
+      Any other device that writes a file replaces what is in it.
+   }
+   \sstinvocation{
+      CALL AGP\_ACCUM( ACCUM, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         ACCUM = LOGICAL (Returned)
+      }{
+         True if the open device adds plots to those in its file. False if
+         it does not, if no device is open, or if an error has occurred.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)

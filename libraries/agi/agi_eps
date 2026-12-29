@@ -9,6 +9,9 @@
 *   into the old file. These will both be blank if no EPS merging is
 *   to be performed.
 *
+*   ADDPLT is .TRUE. while a device is open that adds to the plot in a
+*   PDF or SVG file. PGPLOT does this itself, so there is no other file.
+*
 *   David Berry March 2013
 *-
 
@@ -20,6 +23,7 @@
       SAVE / AGI_EPSC /
 
       LOGICAL CLREPS
-      COMMON / AGI_EPS / CLREPS
+      LOGICAL ADDPLT
+      COMMON / AGI_EPS / CLREPS, ADDPLT
       SAVE / AGI_EPS /
 

@@ -219,7 +219,8 @@
             CLOSEF = .TRUE.
          ENDIF
 
-*  Ensure any required merging of PGPLOT postscript files has been done.
+*  Close an accumulating PGPLOT device, so that its file has the plot,
+*  and the next application does not draw on it.
          CALL AGP1_EPSMG( STATUS )
 
       ENDIF
