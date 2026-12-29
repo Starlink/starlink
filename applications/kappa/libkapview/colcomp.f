@@ -260,6 +260,8 @@
 *        Remove unused variable and wrapped long lines.
 *     2011-08-22 (TIMJ):
 *        Add new WGTS and WEIGHT arguments to KPG1_GHSTx calls.
+*     28-DEC-2026 (TIMJ):
+*        Bad pixels in the output NDF have a pen of the palette.
 *     {enter_further_changes_here}
 
 *-
@@ -339,6 +341,7 @@
       INTEGER UBND( NDF__MXDIM )! Upper bounds of input NDF
       INTEGER UBNDO( 2 )       ! Upper bounds of output image
       LOGICAL BAD              ! The array may contain bad pixels?
+      LOGICAL EXACT            ! Does BPCI have the colour itself?
       LOGICAL GOT( 3 )         ! Which input NDFs were supplied?
       LOGICAL POSTIV           ! Scaling of the array is to be positive?
       REAL DUMMY               ! Used to swap percentiles
@@ -646,6 +649,14 @@
 
 *  Get the RGB values for the BAD colour.
          CALL PGQCR( BPCI, RGBBAD( R ), RGBBAD( G ), RGBBAD( B ) )
+
+*  A pen outside the palette only has the colour in this program (see
+*  KPG1_PLCIP). Use the nearest colour of the palette in the NDF, which
+*  other programs display.
+         IF( BPCI .GE. CTM__RSVPN ) THEN
+            CALL KPG1_PLNEA( RGBBAD( R ), RGBBAD( G ), RGBBAD( B ),
+     :                       BPCI, EXACT, STATUS )
+         END IF
 
 *  Shutdown the graphics device.
          CALL KPG1_PGCLS( 'DEVICE', .FALSE., STATUS )
