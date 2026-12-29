@@ -123,6 +123,20 @@ PLOT_COLORS = {
     "positions": b"\xff\x00\x00",
 }
 
+# Colors that are not in the palette, as KAPPA takes them and as they are in a
+# page.
+ORANGE = ("#ffbb12", b"\xff\xbb\x12")
+TEAL = ("#00aa55", b"\x00\xaa\x55")
+VIOLET = ("#7733cc", b"\x77\x33\xcc")
+
+# The devices whose colors are checked, and the names of their files.
+COLOR_DEVICES = (
+    ("pdf_l", "pgplot.pdf"),
+    ("svg_l", "pgplot.svg"),
+    ("png", "pgplot.png"),
+    ("pscol_l", "pgplot.ps"),
+)
+
 # Positions on the image of M31.
 POSITIONS = """\
 0:39:00 40:30:00
@@ -215,7 +229,7 @@ class Box(NamedTuple):
 
 
 class Page(NamedTuple):
-    """A page as Ghostscript draws it, with three bytes for each pixel."""
+    """A page as Ghostscript draws it, or a PNG file, with three bytes a pixel."""
 
     width: int
     height: int
@@ -257,13 +271,17 @@ class Page(NamedTuple):
             width, height, b"".join(self.pixels[i : i + 3 * width] for i in starts)
         )
 
-    def color_box(self, color: bytes) -> Box | None:
-        """Return the box around the pixels that have a color, if there are any."""
-        places = [
+    def places(self, color: bytes) -> list[tuple[int, int]]:
+        """Return the row and the column of each pixel that has a color."""
+        return [
             divmod(i // 3, self.width)
             for i in range(0, len(self.pixels), 3)
             if self.pixels[i : i + 3] == color
         ]
+
+    def color_box(self, color: bytes) -> Box | None:
+        """Return the box around the pixels that have a color, if there are any."""
+        places = self.places(color)
         if not places:
             return None
         rows, columns = zip(*places)
@@ -422,18 +440,18 @@ class Session:
         """Draw the outline of a new picture of the graphics database."""
         self.kappa("picdef", *picture, "outline=yes", f"device={device}")
 
-    def display(self, device: str, *parameters: str) -> None:
-        """Draw KAPPA's image of M31, which has sky coordinates."""
+    def display(self, device: str, *parameters: str, image: str | None = None) -> None:
+        """Draw KAPPA's image of M31, which has sky coordinates, or another."""
         self.kappa(
             "display",
-            f"in={self.m31()}",
+            f"in={image or self.m31()}",
             "mode=percentiles",
             "percentiles=[5,95]",
             f"device={device}",
             *parameters,
         )
 
-    def contour(self, device: str) -> None:
+    def contour(self, device: str, *parameters: str) -> None:
         """Draw contours of M31 over the plot that is there."""
         self.kappa(
             "contour",
@@ -442,6 +460,7 @@ class Session:
             "mode=percentiles",
             "percentiles=[80,95,99]",
             f"device={device}",
+            *parameters,
         )
 
     def mark(self, device: str) -> None:
@@ -481,6 +500,18 @@ class Session:
         if not copy.exists():
             shutil.copyfile(self.kappa_path("m31.sdf"), copy)
         return "../m31"
+
+    def bad_square(self) -> str:
+        """Return the name of a copy of M31 with a square of bad pixels."""
+        if not (self.root / "bad.sdf").exists():
+            self.kappa(
+                "chpix",
+                f"in={self.m31()}",
+                "out=../bad",
+                "section='101:200,51:150'",
+                "newval=bad",
+            )
+        return "../bad"
 
     def noise(self) -> str:
         """Return the name of an image of random numbers from 0 to 1000."""
@@ -564,7 +595,9 @@ class Session:
         return [read_ppm(path) for path in sorted(directory.iterdir())]
 
     def page(self, name: str) -> Page:
-        """Return the only page of a file that is not PNG."""
+        """Return the only page of a file, with every pixel of a PNG file."""
+        if name.endswith(".png"):
+            return read_png(self.plots / name)
         pages = self.pages(name)
         if len(pages) != 1:
             raise AssertionError(f"{len(pages)} pages in {name}")
@@ -678,12 +711,8 @@ def png_size(data: bytes) -> Size:
     return Size(*struct.unpack_from(">II", data, 16))
 
 
-def png_is_blank(data: bytes) -> bool:
-    """Say whether nothing is drawn on the page in a PNG file.
-
-    Paper is black or transparent, so that every byte of the image is zero,
-    those that give the filter of each row included.
-    """
+def png_rows(data: bytes) -> bytes:
+    """Return the rows of a PNG file, each after a byte that gives its filter."""
     size = png_size(data)
     rows = b""
     start = 8
@@ -695,7 +724,55 @@ def png_is_blank(data: bytes) -> bool:
     pixels = zlib.decompress(rows)
     if len(pixels) < size.width * size.height * 3:
         raise ValueError("the image is not complete")
-    return not any(pixels)
+    return pixels
+
+
+def png_is_blank(data: bytes) -> bool:
+    """Say whether nothing is drawn on the page in a PNG file.
+
+    Paper is black or transparent, so that every byte of the image is zero,
+    those that give the filter of each row included.
+    """
+    return not any(png_rows(data))
+
+
+def read_png(path: Path) -> Page:
+    """Read a PNG file that has a byte for each color, and may have opacity."""
+    data = path.read_bytes()
+    width, height = (int(length) for length in png_size(data))
+    depth, kind = struct.unpack_from(">BB", data, 24)
+    if depth != 8 or kind not in {2, 6}:
+        raise ValueError(f"{path} has the depth {depth} and the type {kind}")
+    step = 3 if kind == 2 else 4
+    rows = png_rows(data)
+    pixels = bytearray()
+    above = bytearray(step * (width + 1))
+    for start in range(0, len(rows), step * width + 1):
+        # A pixel of zeros comes before each row, as the filters need it.
+        row = bytearray(step) + rows[start + 1 : start + 1 + step * width]
+        rule = rows[start]
+        for i in range(step, len(row)) if rule else ():
+            left, up, corner = row[i - step], above[i], above[i - step]
+            if rule == 1:
+                guess = left
+            elif rule == 2:
+                guess = up
+            elif rule == 3:
+                guess = (left + up) // 2
+            else:
+                guess = min(
+                    (left, up, corner), key=lambda near: abs(left + up - corner - near)
+                )
+            row[i] = (row[i] + guess) & 255
+        above = row
+        if step == 3:
+            pixels += row[step:]
+        else:
+            for i in range(step, len(row), step):
+                pixels += row[i : i + 3]
+    if len(pixels) != 3 * width * height:
+        raise ValueError(f"{path} is not complete")
+    return Page(width, height, bytes(pixels))
 
 
 def svg_is_blank(path: Path) -> bool:
@@ -1218,6 +1295,211 @@ class FileDeviceTest(unittest.TestCase):
                     self.assertIsNotNone(pages[0].color_box(PLOT_COLORS["positions"]))
                     self.assertFalse(pages[0] == plain.page(name))
                     self.assertTrue(pages[0] == pages[1], "the colors differ")
+
+    def assert_exact(self, device: str, name: str, parameter: str) -> None:
+        """Check a parameter of DISPLAY that gives something a color.
+
+        A color that is not in the palette must be where red is otherwise.
+        """
+        color, pixel = ORANGE
+        red, exact = self.session(f"{device} red"), self.session(f"{device} exact")
+        for session, value in ((red, "red"), (exact, color)):
+            image = session.bad_square()
+            session.display(device, parameter.format(value), image=image)
+        places = exact.page(name).places(pixel)
+        expected = red.page(name).places(PLOT_COLORS["positions"])
+        self.assertGreater(len(expected), 0)
+        self.assertTrue(places == expected, f"{len(places)}, {len(expected)}")
+
+    @needs("gs")
+    def test_exact_colors(self) -> None:
+        """A color of a style that is not in the palette is in the file."""
+        for device, name in COLOR_DEVICES:
+            with self.subTest(device=device):
+                # In a PNG file, only the middle of a wide line has its color.
+                style = "style='colour(border)={},width(border)=4'"
+                self.assert_exact(device, name, style)
+
+    @needs("gs")
+    def test_exact_bad_pixels(self) -> None:
+        """Bad pixels have a color that is not in the palette."""
+        for device, name in COLOR_DEVICES:
+            if name.endswith(".svg"):
+                continue  # Librsvg mixes the colors at the edges of an image.
+            with self.subTest(device=device):
+                self.assert_exact(device, name, "badcol={}")
+
+    @needs("gs")
+    def test_data_as_pens(self) -> None:
+        """Data that are not pens of an image have the color of pen 1."""
+        for device, name in (*COLOR_DEVICES, ("aps_l", "pgplot.ps")):
+            with self.subTest(device=device):
+                pages: list[Page] = []
+                # The last pen of an image is 271.  Colors have those after it.
+                for values in ("xa", "qif(xa>271,0.5,xa)"):
+                    session = self.session(f"{device} {len(pages)}")
+                    session.kappa(
+                        "maths",
+                        f"exp='{values}+0.5+0*xb'",
+                        "out=../pens",
+                        "type=_real",
+                        "lbound=[241,1]",
+                        "ubound=[400,100]",
+                    )
+                    session.kappa(
+                        "display",
+                        "in=../pens",
+                        "scale=no",
+                        "axes=no",
+                        "key=no",
+                        f"badcol={VIOLET[0]}",
+                        "border=yes",
+                        f"borstyle='colour={ORANGE[0]}'",
+                        f"device={device}",
+                    )
+                    pages.append(session.page(name))
+                self.assertTrue(pages[0] == pages[1], "the colors differ")
+
+    def test_bad_pixels_in_an_ndf(self) -> None:
+        """An NDF of color numbers has one of the palette for bad pixels."""
+        session = self.session()
+        image = session.bad_square()
+        session.display("png", f"badcol={ORANGE[0]}", "out=../shown", image=image)
+        session.kappa(
+            "colcomp",
+            *(f"{name}={image}" for name in ("inr", "ing", "inb")),
+            "percentiles=[5,95]",
+            "device=png",
+            f"badcol={ORANGE[0]}",
+            "out=../composite",
+            "lut=../table",
+            "ppm=composite.ppm",
+        )
+        for name in ("shown", "composite"):
+            with self.subTest(ndf=name):
+                session.kappa("stats", f"ndf='../{name}(110:190,60:140)'")
+                numbers = {
+                    session.kappa("parget", parameter, "stats").strip()
+                    for parameter in ("minimum", "maximum")
+                }
+                # Orange is the nearest color in the palette.
+                self.assertEqual({float(number) for number in numbers}, {8})
+        colors = (session.plots / "composite.ppm").read_text()
+        self.assertIn(" ".join(str(level) for level in ORANGE[1]), colors)
+
+    @needs("gs")
+    def test_adding_exact_colors(self) -> None:
+        """Each command keeps its colors, and does not get those of another."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                plain = self.session(f"{device} plain")
+                plain.display(device)
+                plain.contour(device)
+                expected = plain.page(name)
+
+                # The first command also gives a color to the curves, which it
+                # does not draw.  The third would draw in that color if the
+                # number of its pen were in the graphics database.
+                session = self.session(device)
+                session.display(
+                    device,
+                    f"style='colour(border)={ORANGE[0]},colour(curves)={VIOLET[0]}'",
+                )
+                session.contour(
+                    device, f"style='colour(curves)={TEAL[0]}'", "percentiles=[90]"
+                )
+                session.contour(device, "style=!")
+                page = session.page(name)
+                self.assertEqual(
+                    page.color_box(ORANGE[1]),
+                    expected.color_box(PLOT_COLORS["border"]),
+                )
+                self.assertIsNotNone(page.color_box(TEAL[1]))
+                self.assertIsNone(page.color_box(VIOLET[1]))
+                contours = PLOT_COLORS["contours"]
+                self.assertEqual(page.color_box(contours), expected.color_box(contours))
+
+    @needs("gs")
+    def test_hash_in_a_style(self) -> None:
+        """A # starts a color on the command line, or else a comment."""
+        orange, teal = ORANGE[0], TEAL[0]
+        border, ticks = PLOT_COLORS["border"], PLOT_COLORS["ticks"]
+        red = PLOT_COLORS["positions"]
+        # The style, and the colors of the border and of the ticks.
+        cases = (
+            (f"colour(border)={orange}", ORANGE[1], ticks),
+            (f"width(border)=2,colour(border)={orange.upper()}", ORANGE[1], ticks),
+            (f"colour(border)={orange},colour(ticks)={teal}", ORANGE[1], TEAL[1]),
+            (f"colour(border,ticks)={orange} # both", ORANGE[1], ORANGE[1]),
+            (f"^../comments,colour(ticks)={teal}", red, TEAL[1]),
+            (f"^../comments,colour(border)={orange}", ORANGE[1], ticks),
+            (f"+colour(border)={orange}", ORANGE[1], ticks),
+            ("colour(border)=red # note,colour(ticks)=red", red, ticks),
+            ("colour(border)=red#ffbb1,colour(ticks)=red", red, ticks),
+            ("colour(border)=red#ffbb123,colour(ticks)=red", red, ticks),
+        )
+        (self.root / "comments").write_text(
+            f"colour(border)=red # {orange}\n{teal}\nwidth(border)=2 {teal}\n"
+        )
+        for number, (style, *colors) in enumerate(cases):
+            with self.subTest(style=style):
+                session = self.session(str(number))
+                shutil.copy(self.root / "comments", session.root)
+                session.display("pdf_l", f"style='{style}'")
+                page = session.page("pgplot.pdf")
+                for color in {border, ticks, red, ORANGE[1], TEAL[1]}:
+                    found = page.color_box(color) is not None
+                    self.assertEqual(found, color in colors, color.hex())
+
+    @needs("gs")
+    def test_style_is_kept(self) -> None:
+        """The next command has the same colors, unless they were temporary."""
+        for prefix, kept in (("", True), ("+", False)):
+            with self.subTest(prefix=prefix):
+                session = self.session("kept" if kept else "temporary")
+                style = f"{prefix}colour(border)={ORANGE[0]}"
+                session.display("pdf_l", f"style='{style}'")
+                self.assertIsNotNone(session.page("pgplot.pdf").color_box(ORANGE[1]))
+                session.display("pdf_l")
+                box = session.page("pgplot.pdf").color_box(ORANGE[1])
+                self.assertEqual(box is not None, kept)
+
+    def test_attributes_in_the_history(self) -> None:
+        """The history of an NDF has the attributes that the user typed."""
+        session = self.session()
+        (session.root / "file").write_text("system(1)=galactic # not #ffbb12\n")
+        attributes = f"^../file,title=Like {ORANGE[0]}"
+        session.kappa("hisset", f"ndf={session.m31()}", "mode=normal")
+        session.kappa(
+            "collapse",
+            f"in={session.m31()}",
+            "out=../row",
+            "axis=2",
+            f"wcsatts='{attributes}'",
+        )
+        history = session.kappa("hislist", "ndf=../row")
+        text = " ".join(history.split())
+        self.assertIn(f"WCSATTS=@{attributes} ", text)
+        self.assertIn(f'system(1)=galactic, title=Like {ORANGE[0]}"', text)
+
+    @needs("gs")
+    def test_exact_pens(self) -> None:
+        """The pens of contours and curves can have colors of their own."""
+        pens = f"pens='colour={ORANGE[0]};width=2,colour={TEAL[0]}'"
+        session = self.session()
+        session.contour("pdf_l", "clear=yes", pens)
+        contours = session.page("pgplot.pdf")
+        session.kappa(
+            "mlinplot",
+            f"ndf={session.m31()}",
+            "lnindx='100,200'",
+            "absaxs=1",
+            "device=pdf_l",
+            pens,
+        )
+        for page in (contours, session.page("pgplot.pdf")):
+            self.assertIsNotNone(page.color_box(ORANGE[1]))
+            self.assertIsNotNone(page.color_box(TEAL[1]))
 
     @needs("gs")
     def test_one_process(self) -> None:
