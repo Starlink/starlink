@@ -19,6 +19,11 @@
 *     can pick up all the WCS information which was available to the
 *     calling application.
 *
+*     The Colour of a graphical element is not written if its pen is
+*     above those of images, as such a pen only has its colour in the
+*     program that set it (see KPG1_PLCIP). The supplied Plot does not
+*     change.
+*
 *     Note that unlike KAPPA applications it does not write a
 *     corresponding TRANSFORM component, so that it will not successfully
 *     pass information to a non-AST application.
@@ -57,11 +62,14 @@
 
 *  Authors:
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
 *     8-JAN-2001 (MBT):
 *        Original version.
+*     28-DEC-2026 (TIMJ):
+*        Do not write pens that only this program has.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -91,10 +99,13 @@
 
 *  Local Variables:
       INTEGER CHAN               ! AST identifier for a write Channel
+      INTEGER CI1                ! Lowest colour index of images
+      INTEGER CI2                ! Highest colour index of images
       INTEGER I                  ! Loop variable
       INTEGER IPWCS              ! Pointer to mapped character array
       INTEGER NEL                ! Number of elements in mapped array
       INTEGER NWRITE             ! Items written to Channel (dummy)
+      INTEGER PLOT2              ! AST identifier of the Plot to write
       LOGICAL THERE              ! Is HDS component present?
       CHARACTER * ( CLEN ) LINE  ! Character buffer
       CHARACTER * ( DAT__SZLOC ) APLOC ! .MORE.AST_PLOT component locator
@@ -140,8 +151,15 @@
 *  (it is not very likely to be read by humans).
       CALL AST_SET( CHAN, 'Full=-1,Comment=0', STATUS )
 
-*  Send the Plot down the Channel.
-      NWRITE = AST_WRITE( CHAN, PLOT, STATUS )
+*  Remove the pens that other programs do not have from a copy of the
+*  Plot.
+      PLOT2 = AST_COPY( PLOT, STATUS )
+      CALL PGQCOL( CI1, CI2 )
+      CALL KPG1_ASLPN( CI2, PLOT2, STATUS )
+
+*  Send the copy down the Channel.
+      NWRITE = AST_WRITE( CHAN, PLOT2, STATUS )
+      CALL AST_ANNUL( PLOT2, STATUS )
 
 *  Having done the write, there may be (perhaps many) blank lines at the
 *  end of the mapped DATA component, so we will truncate it.
