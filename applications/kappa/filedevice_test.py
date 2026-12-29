@@ -10,8 +10,9 @@ the plots of that Starlink.  The second makes the file that the tests compare
 places and image sizes with, filedevice_baseline.json beside this script, and
 is meant for a Starlink whose PGPLOT is Tim Pearson's.
 
-Only the standard library is needed.  Ghostscript, Poppler and Fontconfig read
-the plots, and a test is skipped if a program that it needs is missing.
+Only the standard library is needed.  Ghostscript, Poppler, Librsvg and
+Fontconfig read the plots, and a test is skipped if a program that it needs is
+missing.
 
 Every command runs with its own home directory, parameter files and graphics
 database, all of them temporary.
@@ -24,17 +25,21 @@ import base64
 import functools
 import json
 import os
+import pty
 import re
 import resource
+import select
 import shutil
 import signal
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import zlib
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, ClassVar, NamedTuple, TypeVar
 from xml.etree import ElementTree
@@ -75,12 +80,78 @@ FILE_DEVICES = (
     ("apscol_l", "pgplot.ps", b"%!PS-Adobe-"),
     ("pdf_l", "pgplot.pdf", b"%PDF-"),
     ("svg_l", "pgplot.svg", b"<?xml "),
+    ("apdf_l", "pgplot.pdf", b"%PDF-"),
+    ("apdf_p", "pgplot.pdf", b"%PDF-"),
+    ("asvg_l", "pgplot.svg", b"<?xml "),
+    ("asvg_p", "pgplot.svg", b"<?xml "),
     ("png", "pgplot.png", b"\x89PNG\r\n"),
     ("tpng", "pgplot.png", b"\x89PNG\r\n"),
 )
 
 # The devices that add a plot to those that are in the file.
-ACCUMULATING_DEVICES = {"aps_l", "apscol_l"}
+ACCUMULATING_DEVICES = {"aps_l", "apscol_l", "apdf_l", "apdf_p", "asvg_l", "asvg_p"}
+
+# Those that PGPLOT itself adds to, the names of their files, and the devices
+# that replace the same file.
+ADDING_DEVICES = (
+    ("apdf_l", "pgplot.pdf", "pdf_l"),
+    ("asvg_l", "pgplot.svg", "svg_l"),
+)
+ADDING_PORTRAIT_DEVICES = (
+    ("apdf_p", "pgplot.pdf", "pdf_p"),
+    ("asvg_p", "pgplot.svg", "svg_p"),
+)
+
+# The size in points of a landscape page.
+PAGE = (756, 561.6)
+
+# A PostScript page has the paper around it.  PGPLOT turns a landscape page to
+# the left, and leaves so many points at the left and bottom edges of the paper.
+PAPER_EDGES = (25.2, 18)
+
+# The modes of PICDEF for a picture in each corner of the page.  With this
+# size they do not touch.
+CORNERS = ("bl", "br", "tl", "tr")
+CORNER_SIZE = "fraction=0.45"
+
+# What has a color of its own when M31 is drawn with contours and positions.
+PLOT_COLORS = {
+    "border": b"\x00\x00\xff",
+    "ticks": b"\x00\xff\x00",
+    "numbers": b"\x00\xff\xff",
+    "contours": b"\xff\xff\x00",
+    "positions": b"\xff\x00\x00",
+}
+
+# Positions on the image of M31.
+POSITIONS = """\
+0:39:00 40:30:00
+0:42:44 41:16:00
+0:46:00 42:20:00
+0:48:00 40:10:00
+"""
+
+# Small files that another program could have written.
+OTHER_FILES = {
+    "pgplot.pdf": """\
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] >>
+endobj
+trailer
+<< /Root 1 0 R >>
+%%EOF
+""",
+    "pgplot.svg": """\
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"/>
+""",
+}
 
 # Commands that open the device and draw nothing.
 COMMANDS_WITHOUT_A_PLOT = (
@@ -92,7 +163,16 @@ COMMANDS_WITHOUT_A_PLOT = (
     ("piclist", "picnum=1"),
 )
 
-NEW_DEVICES = {"pdf_l", "pdf_p", "svg_l", "svg_p"}
+NEW_DEVICES = {
+    "pdf_l",
+    "pdf_p",
+    "svg_l",
+    "svg_p",
+    "apdf_l",
+    "apdf_p",
+    "asvg_l",
+    "asvg_p",
+}
 REMOVED_DEVICES = {
     "gif_l",
     "gif_p",
@@ -167,6 +247,33 @@ class Page(NamedTuple):
             for i in range(0, len(self.pixels), 3)
         )
 
+    def corner(self, mode: str) -> Page:
+        """Return a quarter of the page, for a mode of PICDEF."""
+        width, height = self.width // 2, self.height // 2
+        left = 0 if mode[1] == "l" else self.width - width
+        top = 0 if mode[0] == "t" else self.height - height
+        starts = (3 * (row * self.width + left) for row in range(top, top + height))
+        return Page(
+            width, height, b"".join(self.pixels[i : i + 3 * width] for i in starts)
+        )
+
+    def color_box(self, color: bytes) -> Box | None:
+        """Return the box around the pixels that have a color, if there are any."""
+        places = [
+            divmod(i // 3, self.width)
+            for i in range(0, len(self.pixels), 3)
+            if self.pixels[i : i + 3] == color
+        ]
+        if not places:
+            return None
+        rows, columns = zip(*places)
+        return Box(
+            min(columns),
+            self.height - 1 - max(rows),
+            max(columns) + 1,
+            self.height - min(rows),
+        )
+
 
 class Session:
     """A directory for plots, with the state that Starlink keeps for a user."""
@@ -195,12 +302,13 @@ class Session:
         )
 
     def execute(
-        self, *command: str, size_limit: int | None = None
+        self, *command: str, size_limit: int | None = None, merge: bool = False
     ) -> subprocess.CompletedProcess[bytes]:
         """Run a command in the directory of the plots, whatever its result.
 
         It cannot write more than size_limit bytes to any file, as on a disk
-        that has no more room.
+        that has no more room.  If merge is true, all that it prints is in
+        stdout, in the order in which a user sees it.
         """
         prepare = None
         if size_limit is not None:
@@ -211,7 +319,8 @@ class Session:
                 cwd=self.plots,
                 env=self.environment,
                 stdin=subprocess.DEVNULL,
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT if merge else subprocess.PIPE,
                 timeout=TIME_LIMIT,
                 check=False,
                 preexec_fn=prepare,
@@ -238,7 +347,9 @@ class Session:
         self, task: str, *parameters: str, size_limit: int | None = None
     ) -> str:
         """Run a KAPPA task that must fail, and return its messages."""
-        result = self.execute(self.kappa_path(task), *parameters, size_limit=size_limit)
+        result = self.execute(
+            self.kappa_path(task), *parameters, size_limit=size_limit, merge=True
+        )
         # The status is 1 after an error.  After a crash it is the number of the
         # signal, as a task handles the signal itself, or the number negated.
         if result.returncode != 1:
@@ -247,6 +358,61 @@ class Session:
                 f"{task} {' '.join(parameters)}\n{messages(result)}"
             )
         return messages(result)
+
+    def icl(self, *commands: str) -> str:
+        """Run KAPPA commands in one process, and return what they print.
+
+        ICL runs them, and keeps the program that has all the tasks of KAPVIEW
+        until its end.  It stops after a command that fails.
+        """
+        monolith = self.kappa_path("kapview_mon")
+        tasks = sorted({command.split()[0] for command in commands})
+        lines = [f"define {task} {monolith}" for task in tasks]
+        lines += [f"{command} accept" for command in commands]
+        script = self.root / "commands.icl"
+        script.write_text("".join(f"{line}\n" for line in lines))
+
+        # ICL finds a program of its own on the path, and needs a terminal.
+        directory = self.starlink / "bin"
+        environment = {**self.environment, "TERM": "dumb"}
+        environment["PATH"] = f"{directory}:{environment['PATH']}"
+        del environment["ADAM_EXIT"]
+        terminal, end = pty.openpty()
+        with (
+            open(terminal, "r+b", buffering=0) as screen,
+            subprocess.Popen(
+                [str(directory / "icl"), str(script)],
+                cwd=self.plots,
+                env=environment,
+                stdin=end,
+                stdout=end,
+                stderr=end,
+                start_new_session=True,
+            ) as process,
+        ):
+            os.close(end)
+            text = b""
+            stop = time.monotonic() + TIME_LIMIT
+            leaving = False
+            while select.select([screen], [], [], max(0, stop - time.monotonic()))[0]:
+                try:
+                    data = screen.read(65536)
+                except OSError:  # how Linux says that all programs have ended
+                    data = b""
+                if not data:
+                    break
+                text += data
+                # It asks for a command when it has done those in the file.
+                if b"ICL> " in text and not leaving:
+                    screen.write(b"exit\r")
+                    leaving = True
+            else:
+                # KAPPA is in the process group of ICL, and would go on without it.
+                os.killpg(process.pid, signal.SIGKILL)
+                raise CommandFailure(
+                    f"took more than {TIME_LIMIT} seconds: icl\n{text.decode()}"
+                )
+        return text.decode()
 
     def kappa_path(self, task: str) -> str:
         """Return the path of a KAPPA task."""
@@ -276,6 +442,37 @@ class Session:
             "mode=percentiles",
             "percentiles=[80,95,99]",
             f"device={device}",
+        )
+
+    def mark(self, device: str) -> None:
+        """Mark positions on the plot of M31 that is there."""
+        if not (self.root / "positions.FIT").exists():
+            (self.root / "positions.txt").write_text(POSITIONS)
+            self.kappa(
+                "listmake",
+                "outcat=../positions",
+                "mode=file",
+                "file=../positions.txt",
+                f"ndf={self.m31()}",
+            )
+        self.kappa(
+            "listshow",
+            "incat=../positions",
+            "plot=mark",
+            "style='colour(markers)=red,size(markers)=4'",
+            f"device={device}",
+        )
+
+    def draw_all(self, device: str) -> None:
+        """Draw an image, contours and positions with a command for each."""
+        self.display(device)
+        self.contour(device)
+        self.mark(device)
+
+    def select_corner(self, device: str, mode: str) -> None:
+        """Let the next plot be in a corner of the page."""
+        self.kappa(
+            "picdef", f"mode={mode}", CORNER_SIZE, "outline=no", f"device={device}"
         )
 
     def m31(self) -> str:
@@ -326,9 +523,25 @@ class Session:
         """Return the names of the files that the commands wrote."""
         return {path.name for path in self.plots.iterdir()}
 
+    def readable(self, name: str) -> str:
+        """Return the name of a plot for Ghostscript, which cannot read SVG files.
+
+        Skip the test, or the part of it, if a program that reads them is needed
+        and missing.
+        """
+        if not name.endswith(".svg"):
+            return name
+        if shutil.which("rsvg-convert") is None:
+            raise unittest.SkipTest("not found: rsvg-convert")
+        converted = str(Path(tempfile.mkdtemp(dir=self.root)) / "page.pdf")
+        self.run("rsvg-convert", "--format=pdf", f"--output={converted}", name)
+        return converted
+
     def box(self, name: str) -> Box:
         """Return the box around the marks on the only page of a file."""
-        result = self.execute("gs", "-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=bbox", name)
+        result = self.execute(
+            "gs", "-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=bbox", self.readable(name)
+        )
         text = messages(result)
         boxes = re.findall(r"%%HiResBoundingBox: (\S+) (\S+) (\S+) (\S+)", text)
         if result.returncode != 0 or len(boxes) != 1:
@@ -336,14 +549,22 @@ class Session:
         return Box(*(round(float(edge), 2) for edge in boxes[0]))
 
     def pages(self, name: str) -> list[Page]:
-        """Return the pages of a PostScript or PDF file, at 72 dots per inch."""
+        """Return the pages of a file that is not PNG, at 72 dots per inch."""
         directory = Path(tempfile.mkdtemp(dir=self.root))
         output = directory / "%03d.ppm"
-        self.run("gs", "-q", "-sDEVICE=ppmraw", "-r72", "-o", str(output), name)
+        self.run(
+            "gs",
+            "-q",
+            "-sDEVICE=ppmraw",
+            "-r72",
+            "-o",
+            str(output),
+            self.readable(name),
+        )
         return [read_ppm(path) for path in sorted(directory.iterdir())]
 
     def page(self, name: str) -> Page:
-        """Return the only page of a PostScript or PDF file."""
+        """Return the only page of a file that is not PNG."""
         pages = self.pages(name)
         if len(pages) != 1:
             raise AssertionError(f"{len(pages)} pages in {name}")
@@ -357,6 +578,12 @@ class Session:
         if pages is None or size is None or pages[1] != "1":
             raise AssertionError(f"{name} does not have one page:\n{text}")
         return Size(float(size[1]), float(size[2]))
+
+    def page_size(self, name: str) -> Size:
+        """Return the size in points of the only page of a PDF or SVG file."""
+        if name.endswith(".svg"):
+            return svg_page_size(self.plots / name)
+        return self.pdf_page_size(name)
 
     def image_sizes(self, name: str) -> list[Size]:
         """Return the size in pixels of each image in a file."""
@@ -404,7 +631,7 @@ def limit_files(size: int) -> None:
 
 def messages(result: subprocess.CompletedProcess[bytes]) -> str:
     """Return all that a command prints, with its long lines joined again."""
-    text = (result.stdout + result.stderr).decode(errors="replace")
+    text = (result.stdout + (result.stderr or b"")).decode(errors="replace")
     return re.sub(r"\n!? {5,}", " ", text)
 
 
@@ -418,6 +645,29 @@ def read_ppm(path: Path) -> Page:
     if len(page.pixels) != 3 * page.width * page.height:
         raise ValueError(f"{path} is not complete")
     return page
+
+
+def turned_page(page: Page) -> Page:
+    """Return a landscape PostScript page as it is in a PDF file."""
+    width, height = (int(length) for length in PAGE)
+    left, bottom = (int(length) for length in PAPER_EDGES)
+    pixels = bytearray()
+    for row in range(height):
+        for column in range(width):
+            place = (page.height - 1 - bottom - column) * page.width + left + row
+            pixels += page.pixels[3 * place : 3 * place + 3]
+    return Page(width, height, bytes(pixels))
+
+
+def turned_box(box: Box) -> Box:
+    """Return a box on a landscape PostScript page as it is in a PDF file."""
+    left, bottom = PAPER_EDGES
+    return Box(
+        box.bottom - bottom,
+        left + PAGE[1] - box.right,
+        box.top - bottom,
+        left + PAGE[1] - box.left,
+    )
 
 
 def png_size(data: bytes) -> Size:
@@ -581,7 +831,10 @@ class FileDeviceTest(unittest.TestCase):
 
     def assert_box(self, box: Box, name: str, tolerance: float) -> None:
         """Compare a box with the baseline, with a tolerance in points."""
-        expected = Box(*self.baseline["boxes"][name])
+        self.assert_same_box(box, Box(*self.baseline["boxes"][name]), tolerance)
+
+    def assert_same_box(self, box: Box, expected: Box, tolerance: float) -> None:
+        """Compare two boxes, with a tolerance in points."""
         for edge, value, wanted in zip(Box._fields, box, expected):
             self.assertAlmostEqual(
                 value, wanted, delta=tolerance, msg=f"{edge} edge, {box}, {expected}"
@@ -685,6 +938,326 @@ class FileDeviceTest(unittest.TestCase):
         self.assertTrue(session.page("pgplot.ps").has_image())
         self.assert_box(session.box("pgplot.ps"), "accumulating", 6)
 
+    def assert_same_plot(self, page: Page, expected: Page) -> None:
+        """Compare the places of everything that has a color of its own.
+
+        The tolerance is that of the layout, a point, and a pixel more, as a
+        page has only whole pixels.
+        """
+        for what, color in PLOT_COLORS.items():
+            box, wanted = page.color_box(color), expected.color_box(color)
+            if box is None or wanted is None:
+                self.fail(f"no {what}: {box}, {wanted}")
+            for edge, value, limit in zip(Box._fields, box, wanted):
+                self.assertAlmostEqual(
+                    value, limit, delta=2, msg=f"{edge} edge of the {what}"
+                )
+
+    @needs("gs", "pdfimages", "pdfinfo")
+    def test_adding(self) -> None:
+        """Three commands give the page that an accumulating EPS file has."""
+        session = self.session("eps")
+        session.draw_all("apscol_l")
+        expected = turned_page(session.page("pgplot.ps"))
+        expected_box = turned_box(session.box("pgplot.ps"))
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.draw_all(device)
+                self.assertEqual(session.files(), {name})
+                self.assert_size(session.page_size(name), *PAGE)
+                self.assertEqual(len(session.image_sizes(name)), 1)
+                self.assert_same_box(session.box(name), expected_box, 1)
+                self.assert_same_plot(session.page(name), expected)
+
+    @needs("gs", "pdfimages")
+    def test_adding_in_corners(self) -> None:
+        """Commands can draw in a picture at each corner of the page."""
+        session = self.session("eps")
+        for mode in CORNERS:
+            session.select_corner("apscol_l", mode)
+            session.draw_all("apscol_l")
+        expected = turned_page(session.page("pgplot.ps"))
+        expected_box = turned_box(session.box("pgplot.ps"))
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                for mode in CORNERS:
+                    session.select_corner(device, mode)
+                    session.draw_all(device)
+                self.assertEqual(len(session.image_sizes(name)), len(CORNERS))
+                self.assert_same_box(session.box(name), expected_box, 1)
+                page = session.page(name)
+                for mode in CORNERS:
+                    with self.subTest(corner=mode):
+                        self.assert_same_plot(page.corner(mode), expected.corner(mode))
+
+    @needs("gs", "pdfimages")
+    def test_clearing_a_corner(self) -> None:
+        """A command that clears its picture leaves the others as they are."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.select_corner(device, "tr")
+                session.draw_all(device)
+                session.select_corner(device, "bl")
+                session.draw_all(device)
+                before = session.page(name)
+                session.display(device, "axes=no")
+                page = session.page(name)
+                self.assertEqual(len(session.image_sizes(name)), 2)
+                self.assertTrue(page.corner("tr") == before.corner("tr"))
+
+                session = self.session(f"{device} once")
+                session.select_corner(device, "tr")
+                session.draw_all(device)
+                session.select_corner(device, "bl")
+                session.display(device, "axes=no")
+                self.assertTrue(page == session.page(name), "the old plot is there")
+
+    def test_file_does_not_grow(self) -> None:
+        """A plot that is drawn again and again takes the room of one."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.select_corner(device, "bl")
+                sizes = []
+                for _ in range(20):
+                    session.display(device)
+                    sizes.append((session.plots / name).stat().st_size)
+                # The size of what is compressed can differ a little.
+                self.assertLess(max(sizes[2:]), sizes[1] + 100)
+
+    @needs("gs", "pdfinfo")
+    def test_starting_again(self) -> None:
+        """A script gives the same page after GDCLEAR, or one of a new size."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.draw_all(device)
+                page = session.page(name)
+                session.kappa("gdclear", f"device={device}")
+                session.draw_all(device)
+                self.assertTrue(page == session.page(name), "the page has changed")
+
+                # The width is in thousandths of an inch, and is the shorter side.
+                session.environment["PGPLOT_PS_WIDTH"] = "5000"
+                session.kappa("gdclear", f"device={device}")
+                session.draw_all(device)
+                self.assert_size(session.page_size(name), PAGE[0], 360)
+                expected = self.session(f"{device} once")
+                expected.environment["PGPLOT_PS_WIDTH"] = "5000"
+                expected.draw_all(device)
+                self.assertTrue(session.page(name) == expected.page(name))
+
+    @needs("gs", "pdfimages")
+    def test_adding_a_script(self) -> None:
+        """A script that does not start with GDCLEAR adds to the plot."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.select_corner(device, "tl")
+                session.draw_all(device)
+                first = session.page(name)
+                self.assertTrue(first.corner("br").is_blank())
+                session.select_corner(device, "br")
+                session.draw_all(device)
+                both = session.page(name)
+                self.assertTrue(both.corner("tl") == first.corner("tl"))
+                self.assertEqual(len(session.image_sizes(name)), 2)
+
+                session = self.session(f"{device} second")
+                session.select_corner(device, "br")
+                session.draw_all(device)
+                self.assertTrue(both.corner("br") == session.page(name).corner("br"))
+
+    @needs("gs")
+    def test_adding_at_once(self) -> None:
+        """Two users can add to one file, new or not, at the same time."""
+        for device, name, _ in ADDING_DEVICES:
+            for file in ("old", "new"):
+                with self.subTest(device=device, file=file):
+                    pages = []
+                    for workers in (1, 2):
+                        users = [
+                            self.session(f"{device} {file} {workers} {mode}")
+                            for mode in ("tl", "br")
+                        ]
+                        users[1].plots = users[0].plots
+                        users[0].m31()
+                        if file == "old":
+                            users[0].outline(device, *LAYOUT_PICTURES["page"])
+                        for user, mode in zip(users, ("tl", "br")):
+                            user.select_corner(device, mode)
+                        with ThreadPoolExecutor(workers) as pool:
+                            list(pool.map(Session.display, users, (device, device)))
+                        self.assertEqual(users[0].files(), {name})
+                        pages.append(users[0].page(name))
+                    self.assertTrue(pages[1].corner("tl").has_image())
+                    self.assertTrue(pages[1].corner("br").has_image())
+                    self.assertTrue(pages[0] == pages[1], "a plot is not the same")
+
+    @needs("gs")
+    def test_replacing_what_was_added(self) -> None:
+        """The other device for a file replaces the plots that were added."""
+        for device, name, other in ADDING_DEVICES + ADDING_PORTRAIT_DEVICES:
+            with self.subTest(device=other):
+                session = self.session(device)
+                session.draw_all(device)
+                session.contour(other)
+                alone = self.session(other)
+                alone.contour(other)
+                page = session.page(name)
+                self.assertFalse(page.is_blank())
+                self.assertTrue(page == alone.page(name), "the old plot is there")
+
+    @needs("gs")
+    def test_file_of_another_program(self) -> None:
+        """A file that cannot be added to is an error, and is not changed."""
+        contour = ("mode=pe", "percentiles=[95]")
+        for device, name, _ in ADDING_DEVICES:
+            session = self.session(device)
+            path = session.plots / name
+            commands = (("contour", f"ndf={session.m31()}", *contour), ("gdclear",))
+            for command in commands:
+                with self.subTest(device=device, command=command[0]):
+                    path.write_text(OTHER_FILES[name])
+                    text = session.kappa_error(*command, f"device={device}")
+                    reason = text.index(f'Cannot add to "{name}", which has no saved')
+                    self.assertLess(reason, text.index("Problems opening workstation"))
+                    self.assertNotIn("Invalid picture identifier", text)
+                    self.assertNotIn("programming error", text)
+                    self.assertEqual(path.read_text(), OTHER_FILES[name])
+                    self.assertEqual(session.files(), {name})
+                    # The next plot can be drawn once the file is out of the way.
+                    path.unlink()
+                    session.contour(device)
+                    self.assertFalse(session.page(name).is_blank())
+
+    @needs("gs", "pdfimages", "pdfinfo")
+    def test_adding_portrait(self) -> None:
+        """The portrait devices add plots to a portrait page."""
+        for device, name, other in ADDING_PORTRAIT_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.display(device)
+                self.assert_size(session.page_size(name), *PAGE[::-1])
+                alone = self.session(other)
+                alone.display(other)
+                self.assertTrue(session.page(name) == alone.page(name))
+                session.contour(device)
+                session.mark(device)
+                self.assert_size(session.page_size(name), *PAGE[::-1])
+                self.assertEqual(len(session.image_sizes(name)), 1)
+                page = session.page(name)
+                for what, color in PLOT_COLORS.items():
+                    self.assertIsNotNone(page.color_box(color), what)
+
+    @needs("pdfimages")
+    def test_adding_through_a_link(self) -> None:
+        """A symbolic link stays one, and the file that it names is changed."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                link = session.plots / name
+                target = session.root / name
+                link.symlink_to(f"../{name}")
+                commands: list[Callable[[str], None]]
+                commands = [session.display, session.contour, session.mark]
+                sizes = []
+                for command in commands:
+                    command(device)
+                    self.assertTrue(link.is_symlink())
+                    self.assertFalse(target.is_symlink())
+                    sizes.append(target.stat().st_size)
+                self.assertEqual(sizes, sorted(set(sizes)))
+                self.assertEqual(len(session.image_sizes(name)), 1)
+                self.assertEqual(session.files(), {name})
+
+    @needs("pdfimages")
+    def test_adding_to_a_grid(self) -> None:
+        """Labels on an image, and lines on both, do not become images."""
+        for device, name, _ in ADDING_DEVICES:
+            with self.subTest(device=device):
+                session = self.session(device)
+                session.display(device, "style='grid=1,labelling=interior'")
+                session.contour(device)
+                self.assertEqual(len(session.image_sizes(name)), 1)
+
+    @needs("gs")
+    def test_shared_colors(self) -> None:
+        """A palette and a color table are for both devices of a file."""
+        pairs = (("epsfcol_l", "apscol_l", "pgplot.ps"),) + tuple(
+            (other, device, name)
+            for device, name, other in ADDING_DEVICES + ADDING_PORTRAIT_DEVICES
+        )
+        for one, two, name in pairs:
+            plain = self.session(f"{one} plain")
+            plain.display(one)
+            for device, other in ((one, two), (two, one)):
+                with self.subTest(set_for=device, used_by=other):
+                    pages = []
+                    for used in (device, other):
+                        session = self.session(f"{device} {used}")
+                        table = session.kappa_path("heat_lut")
+                        session.kappa(
+                            "lutable",
+                            "mapping=linear",
+                            "coltab=external",
+                            f"lut={table}",
+                            f"device={device};table",
+                        )
+                        session.kappa(
+                            "palentry",
+                            "palnum=1",
+                            "colour=red",
+                            f"device={device};palette",
+                        )
+                        session.display(used)
+                        pages.append(session.page(name))
+                    self.assertIsNotNone(pages[0].color_box(PLOT_COLORS["positions"]))
+                    self.assertFalse(pages[0] == plain.page(name))
+                    self.assertTrue(pages[0] == pages[1], "the colors differ")
+
+    @needs("gs")
+    def test_one_process(self) -> None:
+        """A command leaves the file of the one before it in the process alone."""
+        if not (self.starlink / "bin" / "icl").exists():
+            self.skipTest("not found: icl")
+        for device, suffix in (
+            ("apscol_l", "ps"),
+            ("apdf_l", "pdf"),
+            ("asvg_l", "svg"),
+        ):
+            old, new = f"old.{suffix}", f"new.{suffix}"
+            row = "linplot ndf=../m31(,150)"
+            # The first command draws nothing.  The second is for another file or
+            # device, and its plot is in the file that comes last.
+            cases = (
+                ("gdset", f"{row} device={device};{new}", new),
+                ("gdset", "gdclear device=png", "pgplot.png"),
+                ("piclist picnum=1", f"contour ndf=../m31 device={device};{new}", None),
+            )
+            for first, second, plot in cases:
+                with self.subTest(device=device, first=first, second=second):
+                    session = self.session(f"{device} {second.split()[0]}")
+                    session.display(f"{device};{old}")
+                    before = (session.plots / old).read_bytes()
+                    text = session.icl(f"{first} device={device};{old}", second)
+                    after = (session.plots / old).read_bytes()
+                    self.assertTrue(before == after, f"{old} has changed\n{text}")
+                    self.assertNotIn("programming error", text)
+                    if plot is None:
+                        self.assertIn("HEIGHTS has no value", text)
+                        continue
+                    self.assertNotIn("!!", text)
+                    self.assertEqual(session.files(), {old, plot}, text)
+                    if plot == new:
+                        alone = self.session(f"{device} alone")
+                        alone.m31()
+                        alone.kappa(*second.split())
+                        self.assertTrue(session.page(new) == alone.page(new), text)
+
     @needs("gs")
     def test_overwriting(self) -> None:
         """Any other device replaces the plot that was in the file."""
@@ -782,11 +1355,11 @@ class FileDeviceTest(unittest.TestCase):
                         self.assertTrue(png_is_blank(path.read_bytes()))
                     elif path.suffix == ".svg":
                         self.assertTrue(svg_is_blank(path))
-                        self.assert_size(svg_page_size(path), 756, 561.6)
                     else:
                         self.assertTrue(session.page(name).is_blank())
-                    if path.suffix == ".pdf":
-                        self.assert_size(session.pdf_page_size(name), 756, 561.6)
+                    if path.suffix in (".pdf", ".svg"):
+                        size = PAGE[::-1] if device.endswith("_p") else PAGE
+                        self.assert_size(session.page_size(name), *size)
 
     def test_unwritable(self) -> None:
         """A file that cannot be written is an error that names the file."""
@@ -798,7 +1371,7 @@ class FileDeviceTest(unittest.TestCase):
 
     def test_full_disk(self) -> None:
         """A plot that cannot be written whole is an error that names the file."""
-        for device in ("ps_l", "pdf_l", "svg_l", "png", "aps_l"):
+        for device in ("ps_l", "pdf_l", "svg_l", "png", "aps_l", "apdf_l", "asvg_l"):
             with self.subTest(device=device):
                 session = self.session(device)
                 # Noise makes a plot that is larger than the files that KAPPA
@@ -819,7 +1392,7 @@ class FileDeviceTest(unittest.TestCase):
                 # a PostScript plot but its header.
                 text = session.kappa_error(*display, size_limit=len(plot) - 1000)
                 accumulates = device in ACCUMULATING_DEVICES
-                new = f"AGIPS_{name}" if accumulates else name
+                new = f"AGIPS_{name}" if device == "aps_l" else name
                 self.assertIn(f"The plot could not be written: {new}: ", text)
                 self.assertNotIn("HDF5", text)
                 self.assertEqual(session.files(), {name})
