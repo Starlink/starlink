@@ -33,6 +33,11 @@
 *     are deleted from the Plot before saving it. Also, any Frames that
 *     have an Ident value beginning with "ROI" are also deleted from the
 *     Frame (these may be added by KPG1_ASGET).
+*
+*     The Colour of a graphical element is not saved if its pen is one
+*     that KPG1_PLCIP set to a colour outside the palette, as the pen
+*     only has that colour in this program. The supplied Plot does not
+*     change.
 
 *  Arguments:
 *     IPIC = INTEGER (Given)
@@ -85,6 +90,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -96,6 +102,8 @@
 *        access to AGI Data co-ordinates.
 *     26-MAY-2006 (DSB):
 *        Remove ROI-related Frames before saving the Plot.
+*     28-DEC-2026 (TIMJ):
+*        Do not save pens that only this program has.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -139,6 +147,8 @@
       DOUBLE PRECISION XW( NSAMP ) ! X samples in AGI world coords
       DOUBLE PRECISION YD( NSAMP ) ! Y samples in AGI Data coords
       DOUBLE PRECISION YW( NSAMP ) ! Y samples in AGI world coords
+      INTEGER CI1                  ! Lowest colour index of images
+      INTEGER CI2                  ! Highest colour index of images
       INTEGER FRM                  ! Pointer to next Frame
       INTEGER I                    ! Frame index/loop counter
       INTEGER IDATA                ! Index of AXIS Frame in IPLOT
@@ -228,6 +238,10 @@
                END IF
                CALL AST_ANNUL( FRM, STATUS )
             END DO
+
+*  Remove the pens that other programs do not have.
+            CALL PGQCOL( CI1, CI2 )
+            CALL KPG1_ASLPN( CI2, IPLOT2, STATUS )
 
 *  Save the Plot in the database.
             CALL KPG1_WWRT( IPLOT2, 'AST_PLOT', MORLOC, STATUS )

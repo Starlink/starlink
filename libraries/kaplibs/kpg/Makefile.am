@@ -212,6 +212,7 @@ kpg1_asgfr.f \
 kpg1_asgfw.f \
 kpg1_asira.f \
 kpg1_aslog.f \
+kpg1_aslpn.f \
 kpg1_asmrg.f \
 kpg1_asoff.f \
 kpg1_aspcl.f \
@@ -450,6 +451,7 @@ kpg1_pgtxt.f \
 kpg1_plcip.f \
 kpg1_plget.f \
 kpg1_pllod.f \
+kpg1_plnea.f \
 kpg1_plput.f \
 kpg1_plsav.f \
 kpg1_pqvid.f

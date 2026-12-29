@@ -67,6 +67,7 @@
 *  Authors:
 *     MJC: Malcolm J. Currie (STARLINK)
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -78,6 +79,8 @@
 *        Allow specification of colour by RGB triples and HTML code.
 *     25-MAY-2009 (DSB):
 *        Document HTML code option.
+*     28-DEC-2026 (TIMJ):
+*        Limit the percentage of a grey level to 100.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -221,7 +224,7 @@
      :                       /'level ^CNAME has been specified.',
      :                       STATUS )
             ELSE
-               GLEVEL = REAL( PC ) / 100.0
+               GLEVEL = MIN( 1.0, MAX( 0.0, REAL( PC ) / 100.0 ) )
                R = GLEVEL
                G = GLEVEL
                B = GLEVEL
