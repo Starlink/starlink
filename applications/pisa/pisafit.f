@@ -244,6 +244,8 @@
 *        Changed to use CNF_PVAL.
 *     14-AUG-2005 (TIMJ):
 *        Fix standards uncompliant SQRT
+*     28-DEC-2026 (TIMJ):
+*        Only close what was opened after an early error.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -385,6 +387,12 @@
 
 *  Check global status
       IF ( STATUS .NE. SAI__OK ) RETURN
+
+*  Nothing is open yet. The exit block looks at these flags after any
+*  error.
+      NULL = .TRUE.
+      DEVOPN = .FALSE.
+      OPEN = .FALSE.
 *
 *  Clear histogram, and profiling buffers.
       DO 10 I = 1, (MAXINT + 100)

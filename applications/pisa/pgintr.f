@@ -48,6 +48,7 @@
 
 *  Authors:
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -55,6 +56,8 @@
 *        Original version.
 *     22-NOV-1990 (PDRAPER):
 *        Added AGI_BEGIN.
+*     28-DEC-2026 (TIMJ):
+*        Release the pictures after an error, which closes the device.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -168,7 +171,14 @@
 
 *  Inhibit PGPLOT prompting
          CALL PGASK( .FALSE. )
+
+*  After an error the caller does not call PGEXTR, so end the AGI scope
+*  here
+         IF ( STATUS .NE. SAI__OK ) CALL AGI_END( ID0, STATUS )
       END IF
-      CONTINUE
+
+*  Release the picture of the device, also if it could not be opened. AGI
+*  closes the device then
+      IF ( STATUS .NE. SAI__OK ) CALL AGI_CANCL( 'DEVICE', STATUS )
       END
 * $Id$

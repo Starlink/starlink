@@ -202,6 +202,7 @@
 *  Authors:
 *     MIKE: Mike Irwin (APM)
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -243,6 +244,8 @@
 *        Removed call to NAG routine E04JAF and replaced with PDA_LMDIF1.
 *     07-SEP-2004 (PDRAPER):
 *        Modified to use CNF_PVAL.
+*     28-DEC-2026 (TIMJ):
+*        Only close what was opened after an early error.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -392,6 +395,12 @@
 
 *  Check global status.
       IF ( STATUS .NE. SAI__OK ) RETURN
+
+*  Nothing is open yet. The exit block looks at these flags after any
+*  error.
+      NULL = .TRUE.
+      DEVOPN = .FALSE.
+      OPEN = .FALSE.
       DO 20 I = 1, FITSIZ
          ISBUF( I ) = 0
          SBUF( I ) = 0.0
