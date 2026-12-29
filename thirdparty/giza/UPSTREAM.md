@@ -85,6 +85,7 @@ A line that does not mention them applies to Giza's own style too.
 | `5ea6e98` | Places the contours and arrows of `PGCONT`, `PGCONS`, `PGCONB`, `PGCONL`, `PGCONF` and `PGVECT` as PGPLOT does if the transformation rotates or shears them. |
 | `61dbdd2` | Follows PGPLOT's rules for images on its pages: `PGSITF` with an unknown number sets the linear function, `PGSCIR` can set an empty range, there is no image for one, `PGIMAG` and `PGGRAY` refuse elements that the array does not have, and `PGWEDG` draws a gray bar if it is given only an edge. |
 | `9482439` | Adds to the last page of a PDF or SVG file on PGPLOT's pages with `/APPEND`, and replaces the file only when there is a complete new one. Several programs can add to one file at the same time, also if it is new. |
+| `a637627` | Adds the color numbers 272 to 335, which images by value do not use, and returns the first and last of them and the next that is free from `PGQINF` for `SPARE COLORS`, which PGPLOT does not have. |
 
 ## Differences from PGPLOT that remain
 
@@ -142,7 +143,9 @@ Contours:
 
 Colors:
 
-- The highest color number is 271 and not 255, so `PGQCIR` returns 16 and 271 and images have 256 colors and not 240.
+- The highest color number for images is 271 and not 255, so `PGQCIR` returns 16 and 271 and images have 256 colors and not 240.
+- The color numbers 272 to 335 are for `PGSCI`, `PGSCR` and `PGPIXL` only, and have the first color 1 of the device until they are set.
+  `PGQCOL` returns 271.
 - A color number that is changed after something was drawn in it does not change the drawing on PNG.
   Color 0 is the exception.
 - Color numbers from 16 up are a ramp of grays until they are set.
