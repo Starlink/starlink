@@ -81,6 +81,9 @@ A line that does not mention them applies to Giza's own style too.
 | `b18d03a` | Writes an SVG page with many scattered marks on PGPLOT's pages in a time that goes with their number, by painting a page with more than 1000 marks in parts. |
 | `8f5ec2e` | Finds the bounding box of a PostScript page on PGPLOT's pages in a time that goes with the number of marks. |
 | `3479de4` | Draws `PGGRAY` on PGPLOT's pages in shades from color 1 at the foreground level to color 0 at the background level, and reverses `PGIMAG` and `PGWEDG` there if the first level is the larger one. |
+| `a49124c` | Draws part of an array in its place with `PGGRAY` and `PGIMAG` from Fortran, which put its first element where element (1,1) belongs. |
+| `5ea6e98` | Places the contours and arrows of `PGCONT`, `PGCONS`, `PGCONB`, `PGCONL`, `PGCONF` and `PGVECT` as PGPLOT does if the transformation rotates or shears them. |
+| `61dbdd2` | Follows PGPLOT's rules for images on its pages: `PGSITF` with an unknown number sets the linear function, `PGSCIR` can set an empty range, there is no image for one, `PGIMAG` and `PGGRAY` refuse elements that the array does not have, and `PGWEDG` draws a gray bar if it is given only an edge. |
 
 ## Differences from PGPLOT that remain
 
@@ -145,6 +148,7 @@ Colors:
   In PGPLOT they are black in PostScript and one gray on PNG.
 - `PGGRAY` draws in the shades that there are if `PGSCIR` leaves 16 color numbers or fewer, and sets their colors.
   PGPLOT then draws random dots in color 1, between which what was drawn before is seen, and sets no colors.
+  If the first number for `PGSCIR` is above the second, `PGGRAY` draws nothing and gives a warning, as `PGIMAG` does in both, and PGPLOT draws those dots.
 - A PDF or SVG page has no background, and an area that is filled in color 0 while that is white is a hole in it.
   Lines, text and other marks in color 0 are painted, and so are an area whose outline crosses itself and every area if color 0 is not white.
   On a page with thousands of such areas over thousands of lines the last ones can be painted too.
@@ -183,6 +187,10 @@ Files:
 - `PGBOX` draws the grid of option `G` only when option `T` is also given, and with option `A` it leaves out the tick at 0.
 - `PGAXIS` with a given step can leave out the tick and the number at the end of an axis, for example at 1 on an axis from 0 to 1 with a step of 0.2.
   From a larger to a smaller value it draws none at all.
+- If `PGVECT` chooses the scale and the transformation rotates the array, the longest arrow is as long as the smaller distance between two elements.
+  PGPLOT takes the smaller of `TR(2)` and `TR(3)` together and `TR(5)` and `TR(6)` together, which is another length unless both directions have the same scale.
+  An element that is blank in only one of the two arrays counts for the longest arrow, and in PGPLOT it does not.
+- `PGCONF` also fills where the value is equal to the second level, and PGPLOT only where it is below it.
 - On a page with panels `PGERAS` erases the whole page, where PGPLOT erases the current panel.
   `PGIDEN` writes in the lower right corner of the page, where PGPLOT writes in that of the first column of panels.
 - `PGHIST` draws a line at zero under all the bins, and with options 4 and 5 it draws the sides between the bins too.
