@@ -10,6 +10,10 @@
 *  Status:
       INTEGER STATUS
 
+*  Local Constants:
+      CHARACTER PNGFIL*( * )     ! File of the default device
+      PARAMETER ( PNGFIL = 'pgplot.png' )
+
 *  Local Variables:
       CHARACTER LIST*80
       DOUBLE PRECISION ATTRS( 20 )! Saved graphics attributes
@@ -21,6 +25,7 @@
       INTEGER IPLOT              ! Pointer to AST Plot for DATA picture
       INTEGER NFRM               ! Frame index increment between IWCS and IPLOT
       LOGICAL ALIGN              ! DATA pic. aligned with a previous picture?
+      LOGICAL THERE              ! Has the plot been written?
       REAL MARGIN( 4 )           ! Margins round DATA picture
 *.
 
@@ -42,14 +47,6 @@
 
 *  Check the PDA seed can be set.
       CALL KPG1_PSEED( STATUS )
-
-*  Tell the user what should happen.
-      CALL MSG_BLANK( STATUS )
-      CALL MSG_OUT( ' ', 'A graphics window should appear '//
-     :              'containing a red diagonal line, a grid, and '//
-     :              'a set of annotated axes.',
-     :              STATUS )
-      CALL MSG_BLANK( STATUS )
 
 * Create an AST Plot for plotting.
       MARGIN( 1 ) = 0.1
@@ -84,15 +81,25 @@
 *  Shutdown PGPLOT and the graphics database.
       CALL KPG1_PGCLS( 'DEVICE', .FALSE., STATUS )
 
+*  The plot has a red diagonal line, a grid and a set of annotated axes.
+*  Check that it is there.
+      IF( STATUS .EQ. SAI__OK ) THEN
+         INQUIRE( FILE = PNGFIL, EXIST = THERE )
+         IF( .NOT. THERE ) THEN
+            STATUS = SAI__ERROR
+            CALL MSG_SETC( 'F', PNGFIL )
+            CALL ERR_REP( ' ', 'There is no plot in file ^F.', STATUS )
+         END IF
+      END IF
+
  999  CONTINUE
 
 *  End the AST context.
       CALL AST_END( STATUS )
 
-*  If an error occurred, flush it and report a warning.
+*  Say how the test ended.
       IF( STATUS .NE. SAI__OK ) THEN
-         CALL ERR_FLUSH( STATUS )
-         CALL MSG_OUT( ' ', 'KAPLIBS test failed', STATUS )
+         CALL ERR_REP( ' ', 'KAPLIBS test failed', STATUS )
       ELSE
          CALL MSG_OUT( ' ', 'KAPLIBS test passed', STATUS )
       END IF

@@ -9,7 +9,7 @@ interface kaplibs_test
       ptype 'DEVICE'
       vpath 'DEFAULT'
       prompt 'Name of graphics device'
-      default '/XSERVE'
+      default 'png'
    endparameter
    parameter FILL
       type _LOGICAL

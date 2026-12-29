@@ -3,13 +3,15 @@
 SUBDIRS = aif ccg fts ira kapgrf kpg kgs
 
 dist_bin_SCRIPTS = kaplibs_link_adam kaplibs_link
-dist_noinst_SCRIPTS = kaplibs_test_link kaplibs_noadam_test_link
+dist_noinst_SCRIPTS = kaplibs_test_link kaplibs_noadam_test_link \
+	kaplibs_run_test
 
 stardocs_DATA = @STAR_LATEX_DOCUMENTATION@
 
 #  Define test programs
 
 TESTS = kaplibs_test kaplibs_noadam_test
+LOG_COMPILER = $(SHELL) $(srcdir)/kaplibs_run_test
 check_MONOLITHS = kaplibs_test
 check_PROGRAMS = kaplibs_noadam_test
 #kaplibs_test_MONOLITHS = kaplibs_test
