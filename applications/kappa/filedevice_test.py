@@ -177,6 +177,50 @@ COMMANDS_WITHOUT_A_PLOT = (
     ("piclist", "picnum=1"),
 )
 
+# Commands that run one after the other in a process: the first, which draws
+# nothing, the second, which draws in another file or on another device, that
+# file, and the message of the one that fails.  The last but one of the first
+# commands fails before it releases its device, and the last cannot open it.
+SHARED_PROCESSES: tuple[tuple[str, str, str | None, str | None], ...] = (
+    (
+        "gdset device={old}",
+        "linplot ndf=../m31(,150) device={new}",
+        "new",
+        None,
+    ),
+    (
+        "gdset device={old}",
+        "gdclear device={other}",
+        "other",
+        None,
+    ),
+    (
+        "piclist picnum=1 device={old}",
+        "contour ndf=../m31 device={new}",
+        None,
+        "Parameter HEIGHTS has no value",
+    ),
+    (
+        "piclist picnum=99 device={old}",
+        "linplot ndf=../m31(,150) device={new}",
+        "new",
+        "Parameter PICNUM has no value",
+    ),
+    (
+        "linplot ndf=../m31(,150) device={bad}",
+        "linplot ndf=../m31(,150) device={new}",
+        "new",
+        "Problems opening workstation",
+    ),
+)
+
+# A command of PISA that draws and then asks if it should do that AGAIN, which
+# is an error if the answer is a null value.
+PISAFIT = (
+    "pisafit in={pisa}/frame positions={pisa}/frame_stars.acc minmode=n radius=9"
+    " weighted=f background=492.2 again={again} device={device}"
+)
+
 NEW_DEVICES = {
     "pdf_l",
     "pdf_p",
@@ -377,18 +421,21 @@ class Session:
             )
         return messages(result)
 
-    def icl(self, *commands: str) -> str:
-        """Run KAPPA commands in one process, and return what they print.
+    def icl(self, *commands: str, monolith: str = "kappa/kapview_mon") -> str:
+        """Run commands in one process, and return what they print.
 
-        ICL runs them, and keeps the program that has all the tasks of KAPVIEW
-        until its end.  It stops after a command that fails.
+        ICL runs them, and keeps the monolith, the program that has all their
+        tasks, until its end.
         """
-        monolith = self.kappa_path("kapview_mon")
+        program = self.starlink / "bin" / monolith
         tasks = sorted({command.split()[0] for command in commands})
-        lines = [f"define {task} {monolith}" for task in tasks]
-        lines += [f"{command} accept" for command in commands]
-        script = self.root / "commands.icl"
-        script.write_text("".join(f"{line}\n" for line in lines))
+        # ICL stops reading a file at a command that fails, and goes on with the
+        # next file.
+        texts = ["".join(f"define {task} {program}\n" for task in tasks)]
+        texts += [f"{command} accept\n" for command in commands]
+        scripts = [self.root / f"commands{number}.icl" for number in range(len(texts))]
+        for script, lines in zip(scripts, texts):
+            script.write_text(lines)
 
         # ICL finds a program of its own on the path, and needs a terminal.
         directory = self.starlink / "bin"
@@ -399,7 +446,7 @@ class Session:
         with (
             open(terminal, "r+b", buffering=0) as screen,
             subprocess.Popen(
-                [str(directory / "icl"), str(script)],
+                [str(directory / "icl"), *map(str, scripts)],
                 cwd=self.plots,
                 env=environment,
                 stdin=end,
@@ -420,12 +467,12 @@ class Session:
                 if not data:
                     break
                 text += data
-                # It asks for a command when it has done those in the file.
+                # It asks for a command when it has done those in the files.
                 if b"ICL> " in text and not leaving:
                     screen.write(b"exit\r")
                     leaving = True
             else:
-                # KAPPA is in the process group of ICL, and would go on without it.
+                # The monolith is in the process group of ICL, and would go on without it.
                 os.killpg(process.pid, signal.SIGKILL)
                 raise CommandFailure(
                     f"took more than {TIME_LIMIT} seconds: icl\n{text.decode()}"
@@ -664,8 +711,19 @@ def limit_files(size: int) -> None:
 
 def messages(result: subprocess.CompletedProcess[bytes]) -> str:
     """Return all that a command prints, with its long lines joined again."""
-    text = (result.stdout + (result.stderr or b"")).decode(errors="replace")
-    return re.sub(r"\n!? {5,}", " ", text)
+    return join_lines((result.stdout + (result.stderr or b"")).decode(errors="replace"))
+
+
+def join_lines(text: str) -> str:
+    """Join the parts of long lines in what a command prints."""
+    return re.sub(r"\r?\n!? {5,}", " ", text)
+
+
+def error_lines(text: str) -> list[str]:
+    """Return the error messages of an application, without its exit status."""
+    # The command itself follows the exit status.
+    text, *_ = join_lines(text).split("!  Application exit status")
+    return [line[3:].strip() for line in text.splitlines() if line.startswith("!")]
 
 
 def read_ppm(path: Path) -> Page:
@@ -900,6 +958,12 @@ class FileDeviceTest(unittest.TestCase):
     def session(self, name: str = "session") -> Session:
         """Return a new session."""
         return Session(self.starlink, self.root / name)
+
+    def need_programs(self, *paths: str) -> None:
+        """Skip the test if a program is not installed."""
+        for path in paths:
+            if not (self.starlink / "bin" / path).exists():
+                self.skipTest(f"not found: {path}")
 
     def assert_size(self, size: Size, width: float, height: float) -> None:
         """Check the size of a page in points."""
@@ -1501,44 +1565,146 @@ class FileDeviceTest(unittest.TestCase):
             self.assertIsNotNone(page.color_box(ORANGE[1]))
             self.assertIsNotNone(page.color_box(TEAL[1]))
 
+    def check_shared_process(self, device: str, suffix: str, number: int) -> None:
+        """Compare two commands in one process with each in a process of its own."""
+        first, second, plot, message = SHARED_PROCESSES[number]
+        other = ("pdf_l", ".pdf") if suffix == ".png" else ("png", ".png")
+        files = {
+            "old": f"old{suffix}",
+            "new": f"new{suffix}",
+            "other": f"other{other[1]}",
+        }
+        devices = {
+            "old": f"{device};{files['old']}",
+            "new": f"{device};{files['new']}",
+            "other": f"{other[0]};{files['other']}",
+            "bad": f"{device};no/such/directory/{files['old']}",
+        }
+        commands = [command.format(**devices) for command in (first, second)]
+
+        alone = self.session(f"{device} {number} alone")
+        alone.display(devices["old"])
+        before = (alone.plots / files["old"]).read_bytes()
+        shared = self.session(f"{device} {number} shared")
+        shutil.copytree(alone.root, shared.root, dirs_exist_ok=True)
+
+        failures = 0
+        for command in commands:
+            task, *parameters = command.split()
+            result = alone.execute(alone.kappa_path(task), *parameters)
+            failures += result.returncode != 0
+        self.assertEqual(failures, 0 if message is None else 1)
+        text = shared.icl(*commands)
+
+        for session in (alone, shared):
+            after = (session.plots / files["old"]).read_bytes()
+            self.assertTrue(after == before, f"{files['old']} has changed\n{text}")
+        self.assertEqual(shared.files(), alone.files(), text)
+        self.assertEqual(text.count("ADAMERR"), failures, text)
+        if message is not None:
+            self.assertIn(message, text)
+        if plot is not None:
+            self.assertEqual(alone.files(), {files["old"], files[plot]})
+        for name in alone.files() - {files["old"]}:
+            same = shared.page(name) == alone.page(name)
+            self.assertTrue(same, f"{name} has another plot\n{text}")
+
     @needs("gs")
     def test_one_process(self) -> None:
-        """A command leaves the file of the one before it in the process alone."""
-        if not (self.starlink / "bin" / "icl").exists():
-            self.skipTest("not found: icl")
-        for device, suffix in (
-            ("apscol_l", "ps"),
-            ("apdf_l", "pdf"),
-            ("asvg_l", "svg"),
-        ):
-            old, new = f"old.{suffix}", f"new.{suffix}"
-            row = "linplot ndf=../m31(,150)"
-            # The first command draws nothing.  The second is for another file or
-            # device, and its plot is in the file that comes last.
-            cases = (
-                ("gdset", f"{row} device={device};{new}", new),
-                ("gdset", "gdclear device=png", "pgplot.png"),
-                ("piclist picnum=1", f"contour ndf=../m31 device={device};{new}", None),
-            )
-            for first, second, plot in cases:
-                with self.subTest(device=device, first=first, second=second):
-                    session = self.session(f"{device} {second.split()[0]}")
-                    session.display(f"{device};{old}")
-                    before = (session.plots / old).read_bytes()
-                    text = session.icl(f"{first} device={device};{old}", second)
-                    after = (session.plots / old).read_bytes()
-                    self.assertTrue(before == after, f"{old} has changed\n{text}")
-                    self.assertNotIn("programming error", text)
-                    if plot is None:
-                        self.assertIn("HEIGHTS has no value", text)
-                        continue
-                    self.assertNotIn("!!", text)
-                    self.assertEqual(session.files(), {old, plot}, text)
-                    if plot == new:
-                        alone = self.session(f"{device} alone")
-                        alone.m31()
-                        alone.kappa(*second.split())
-                        self.assertTrue(session.page(new) == alone.page(new), text)
+        """Commands in one process leave the same files as each in its own."""
+        self.need_programs("icl")
+        with ThreadPoolExecutor(4) as pool:
+            checks = [
+                (
+                    {"device": device, "first": first, "second": second},
+                    pool.submit(
+                        self.check_shared_process, device, Path(name).suffix, number
+                    ),
+                )
+                for device, name, _ in FILE_DEVICES
+                for number, (first, second, *_) in enumerate(SHARED_PROCESSES)
+            ]
+        for commands, check in checks:
+            with self.subTest(**commands):
+                check.result()
+
+    def check_pisa(self, device: str, suffix: str) -> None:
+        """Compare commands of PISA in one process with each in its own."""
+        pisa = self.starlink / "bin" / "pisa"
+        files = {f"old{suffix}", f"new{suffix}"}
+        commands = [
+            PISAFIT.format(pisa=pisa, again=again, device=f"{device};{name}{suffix}")
+            for again, name in (("!", "old"), ("f", "new"))
+        ]
+        alone = self.session(f"{device} alone")
+        alone.environment["PISA_DIR"] = str(pisa)
+        alone.display(f"{device};old{suffix}")
+        shared = self.session(f"{device} shared")
+        shared.environment["PISA_DIR"] = str(pisa)
+        shutil.copytree(alone.root, shared.root, dirs_exist_ok=True)
+
+        results = []
+        for command in commands:
+            task, *parameters = command.split()
+            result = alone.execute(str(pisa / task), *parameters, merge=True)
+            results.append(result.returncode)
+        self.assertEqual(results, [1, 0], messages(result))
+        text = shared.icl(*commands, monolith="pisa/pisa_mon")
+
+        self.assertEqual(text.count("ADAMERR"), 1, text)
+        self.assertIn("Parameter AGAIN is in NULL state", text)
+        self.assertLessEqual(files, alone.files())
+        self.assertEqual(shared.files(), alone.files(), text)
+        for name in files:
+            same = shared.page(name) == alone.page(name)
+            self.assertTrue(same, f"{name} has another plot\n{text}")
+
+    @needs("gs")
+    def test_pisa_in_one_process(self) -> None:
+        """PISAFIT closes its device after an error, so the next can plot."""
+        self.need_programs("icl", "pisa/pisa_mon", "pisa/pisafit")
+        with ThreadPoolExecutor(4) as pool:
+            checks = [
+                (device, pool.submit(self.check_pisa, device, Path(name).suffix))
+                for device, name, _ in FILE_DEVICES
+            ]
+        for device, check in checks:
+            with self.subTest(device=device):
+                check.result()
+
+    def test_pisa_without_an_image(self) -> None:
+        """PISAFIT keeps its messages and status if it has not opened a device."""
+        self.need_programs("icl")
+        pisa = self.starlink / "bin" / "pisa"
+        for task, monolith in (("pisafit", "pisa_mon"), ("pisafit4", "pisa_mon4")):
+            with self.subTest(task=task):
+                self.need_programs(f"pisa/{monolith}", f"pisa/{task}")
+                good = PISAFIT.format(pisa=pisa, again="f", device="ps_l;good.ps")
+                good = good.replace("pisafit", task, 1)
+                bad = good.replace(f"in={pisa}/frame", "in=nothing", 1)
+                bad = bad.replace("good.ps", "bad.ps")
+
+                session = self.session(task)
+                session.environment["PISA_DIR"] = str(pisa)
+                # The texts of the status values are found from the path.
+                path = f"{self.starlink / 'bin'}:{session.environment['PATH']}"
+                session.environment["PATH"] = path
+                _, *parameters = bad.split()
+                result = session.execute(str(pisa / task), *parameters, merge=True)
+                alone = messages(result)
+                self.assertEqual(result.returncode, 1, alone)
+                shared = session.icl(good, bad, monolith=f"pisa/{monolith}")
+
+                status = "No user available for input"
+                self.assertIn(f"Application exit status PAR__NOUSR, {status}", alone)
+                self.assertEqual(shared.count("ADAMERR"), 1, shared)
+                self.assertIn(f"ADAMERR  %PAR, {status}", shared)
+                errors = error_lines(alone)
+                self.assertIn("File 'nothing.sdf' does not seem to exist", errors[0])
+                self.assertEqual(errors[-1], "PISAFIT: error producing fit")
+                self.assertNotIn("Graphics package not active", errors)
+                self.assertEqual(error_lines(shared), errors)
+                self.assertEqual(session.files(), {"good.ps"})
 
     @needs("gs")
     def test_overwriting(self) -> None:
