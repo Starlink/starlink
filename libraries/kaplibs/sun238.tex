@@ -31385,7 +31385,9 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       palette and colour table is then re-instated, over-riding the
       those established by PGPLOT.
 
-      The device should normally be shut down using KPG1\_PGCLS.
+      The device should normally be shut down using KPG1\_PGCLS. If an
+      error occurs, this routine has shut it down itself, and KPG1\_PGCLS
+      does nothing.
    }
    \sstinvocation{
       CALL KPG1\_PGOPN( PNAME, MODE, IPIC, STATUS )
