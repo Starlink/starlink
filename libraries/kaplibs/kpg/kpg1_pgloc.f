@@ -22,14 +22,18 @@
 *     device, and returns a locator for it if found. If not found, and
 *     if the currently opened PGPLOT device is a GWM window, a search is
 *     made for a component relating to a GWM window with a different name.
-*     If no such device is found, (or if an error occurs) DAT__NOLOC is
-*     returned.
+*     In the same way, a component for a PDF or SVG device is used with
+*     the accumulating device that writes the same file, and the other
+*     way round. If no such device is found, (or if an error occurs)
+*     DAT__NOLOC is returned.
 *
 *     For instance, if the currently opened graphics device is "x2windows"
 *     (i.e. "xwindows2/GWM"), a search is made first for a component called
 *     AGI_3801_2. If this is not found, a search is made for a component
 *     with a name corresponding to any /GWM device (e.g. AGI_3800_1 which
 *     corresponds to "xwindows/GWM", or one of the other xwindows sevices).
+*     If it is "apdf_l", the component AGI_APDF is searched for first,
+*     and then AGI_PDF, which corresponds to "pdf_l".
 *
 *     The component names used are the same as the names uses for the device
 *     within the AGI database (e.g. "AGI_3801_2").
@@ -67,6 +71,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -74,6 +79,9 @@
 *        Original version.
 *     25-MAR-2013 (DSB):
 *        Allow multiple synonyms to be used for a single PGPLOT device.
+*     28-DEC-2026 (TIMJ):
+*        Let a PDF or SVG device and the accumulating device that writes
+*        the same file use the components of each other.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -148,6 +156,14 @@
          IF( ( IW .EQ. 2 .OR. IW .EQ. 3 ) .AND.
      :       SPEC0( 1:1 ) .EQ. 'X' ) SPEC0 = 'XW'
 
+*  If this is an accumulating PDF or SVG device, set the device type to
+*  that of the device that replaces the same file.
+         IF( SPEC0( 1:5 ) .EQ. 'APDF_' .OR.
+     :       SPEC0( 1:5 ) .EQ. 'ASVG_' ) THEN
+            SPEC0( 1:1 ) = ' '
+            CALL CHR_LDBLK( SPEC0 )
+         END IF
+
 *  Loop round all components in the supplied object.
          CALL DAT_NCOMP( LOC1, NCOMP, STATUS )
          DO I = 1, NCOMP
@@ -178,6 +194,13 @@
                IW = INDEX( SPEC, 'WINDOWS' )
                IF( ( IW .EQ. 2 .OR. IW .EQ. 3 ) .AND.
      :             SPEC( 1:1 ) .EQ. 'X' ) SPEC = 'XW'
+
+*  Do the same as above for an accumulating PDF or SVG device.
+               IF( SPEC( 1:5 ) .EQ. 'APDF_' .OR.
+     :             SPEC( 1:5 ) .EQ. 'ASVG_' ) THEN
+                  SPEC( 1:1 ) = ' '
+                  CALL CHR_LDBLK( SPEC )
+               END IF
 
 *  Compare to the device type for the currently opened device. If
 *  they are the same, return with the current component locator.
