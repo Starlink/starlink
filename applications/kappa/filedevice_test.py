@@ -2324,6 +2324,32 @@ class FileDeviceTest(unittest.TestCase):
                 self.assertRegex(result.stderr.decode(), "^xdestroy: ")
                 self.assertEqual(session.window_names(), ["xwindows2"])
 
+    def test_output_of_a_command(self) -> None:
+        """A SMURF script gets the output of a command that starts the window program.
+
+        It does not wait for the end of that program, and writes no file.
+        """
+        self.need_programs("smurf/starutil.py")
+        for buffer in (True, False):
+            with self.subTest(buffer=buffer):
+                session = self.session(f"buffer {buffer}")
+                command = f"$KAPPA_DIR/display in={session.m31()} mode=faint "
+                command += "device=xwindows; status=$?; touch ../end; exit $status"
+                script = session.root / "script.py"
+                script.write_text(
+                    "import sys\n"
+                    f"sys.path.insert(0, {str(self.starlink / 'bin' / 'smurf')!r})\n"
+                    "import starutil\n"
+                    f"text = starutil.invoke({command!r}, buffer={buffer})\n"
+                    "print('OUTPUT', repr(text))\n"
+                )
+                session.plots.chmod(0o500)
+                text = session.run(sys.executable, str(script)).decode()
+                end = (session.root / "end").stat().st_mtime
+                self.assertLess(time.time() - end, 5)
+                self.assertRegex(text, "OUTPUT .*Data will be scaled from")
+                self.assertEqual(session.window_names(), ["xwindows"])
+
     def test_gdnames(self) -> None:
         """The list of devices has those that can be opened, and no others."""
         text = self.session().kappa("gdnames")
