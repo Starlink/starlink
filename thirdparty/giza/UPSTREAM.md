@@ -109,6 +109,12 @@ A line that does not mention them applies to Giza's own style too.
 | `4a22d8c` | Goes on in the new panel after `PGPAGE`, with the viewport and the window that are set, also in `giza_change_page`. |
 | `af7b7ca` | Draws the points for which `PGPNTS` has no symbol with the first one. |
 | `f147f64` | Refuses `PGHIST` without data, without bins, or with an upper end of the range that is not above the lower one. |
+| `acbe4de` | Forgets what cannot be seen any more in a window, and makes an image of its older half when it takes more than 500 megabytes, or `GIZA_WINDOW_MEMORY`. Stretches the picture while a window is resized, and paints it again at the end. |
+| `4073e0c` | Goes on with the programs that draw while the user drags the edge of a window on macOS, with SDL 3.4 or later. |
+| `b731eac` | Closes a window with Command-W on macOS, minimizes it with Command-M, and ends `giza-window` with Command-Q. |
+| `437e4ef` | Tells macOS that `giza-window` is in use while it shows a window or a program has one open, so that it is no candidate for App Nap. |
+| `0c83004` | Marks the windows that the user has closed in `giza-window list`. |
+| `aff606a` | Paints a window that is back on the screen under X11 window managers that set only `WM_STATE`. Reports an error to the program that draws if the screen goes on to refuse the picture of a window. A window that takes the whole screen gives it back before it is closed. |
 
 ## Differences from PGPLOT that remain
 
@@ -223,6 +229,11 @@ Windows:
   A program that waits for a click before it clears the window keeps no other one from the cursor, and gets a click only if nobody waits for the cursor.
 - If the window system does not let a program place the pointer, as with some on Wayland, the cursor starts at the position that `PGCURS` or `PGBAND` asks for, and stays there until the pointer moves.
 - If the user closes the window while a program waits, `PGCURS` and `PGBAND` return 0 and a character of 0, and the next call opens it again.
+- A window that the user closes keeps its size and what is drawn in it, and the next program that opens it shows it again.
+  That lasts until `giza-window` ends, which is an hour after the last window was closed, or at once with Command-Q on macOS.
+  In a session of `ssh` it is a minute, as `ssh` waits at the end for all programs that use its display.
+  It also waits for a window that is open, and `giza-window stop` closes all windows and ends at once.
+- When what is drawn in a window takes more than 500 megabytes, the older half becomes an image, which is not sharper in a larger window.
 
 ### In both page styles
 
