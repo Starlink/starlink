@@ -460,6 +460,10 @@ will require a reasonably complete up-to-date TeX install that includes the
 TeX4HT system -- for example, a recent TeXLive installation which includes
 a variety of standard packages.
 
+The windows in which plots are shown need SDL 3.2 or later. A system that has
+no package of it needs a copy built from the source at https://libsdl.org,
+with the directory of its sdl3.pc in PKG_CONFIG_PATH.
+
 Ubuntu:
    git
    build-essential (includes libc6-dev libc-dev gcc g++ make dpkg-dev)
@@ -495,6 +499,7 @@ Ubuntu:
    libcairo2-dev
    libfreetype6-dev
    libfontconfig1-dev
+   libsdl3-dev (Ubuntu 25.04 or later)
    pkg-config
 
 Fedora:
@@ -507,6 +512,7 @@ Fedora:
    cairo-devel
    freetype-devel
    fontconfig-devel
+   SDL3-devel (Fedora 41 or later)
    pkgconf-pkg-config
 
    For the new documentation build, it may be necessary to install the
@@ -536,6 +542,7 @@ Fedora 31:
    cairo-devel
    freetype-devel
    fontconfig-devel
+   SDL 3.2 (no package, see above)
    pkgconf-pkg-config
    texi2html
    texinfo
@@ -572,6 +579,7 @@ Debian 10:
    libjpeg62-turbo-dev
    libncurses-dev
    libpng-dev
+   libsdl3-dev (Debian 13 or later, see above)
    libsm-dev
    libssl-dev
    libx11-dev
@@ -600,6 +608,7 @@ Arch Linux:
    libxt
    netpbm
    pkgconf
+   sdl3
    tcsh
    texlive-most
 
@@ -613,6 +622,7 @@ CentOS 7:
    cairo-devel
    freetype-devel
    fontconfig-devel
+   SDL 3.2 (no package, see above)
    pkgconfig
    texlive-multirow
 
@@ -634,6 +644,7 @@ Rocky Linux 8:
    cairo-devel
    freetype-devel
    fontconfig-devel
+   SDL 3.2 (no package, see above)
    pkgconf-pkg-config
 
 macOS:
@@ -648,4 +659,5 @@ macOS:
         cairo
         freetype
         fontconfig
+        sdl3
         pkgconf

@@ -98,11 +98,14 @@ A line that does not mention them applies to Giza's own style too.
 | `3dd1a53` | Makes the test of the size of text pass with a font whose blanks are as wide as its letters. |
 | `c0ca91d` | Makes four tests read the SVG files of Cairo before 1.17.6. |
 | `12c5c25` | Makes the test of the box of text find a dot that lies between two pixels, as with Cairo before 1.17.4. |
+| `533df19` | Adds `giza-window`, a program that keeps windows open after the programs that draw in them have ended, with `--with-window-program`. It needs SDL 3.2, and nothing else is linked with that. |
+| `5d5ccdd` | Adds the windows `/GWM`, `/XSERVE` and `/XWINDOW` of that program, with PGPLOT's pages. The first two stay open, and keep their page and colors for the next program. |
 
 ## Differences from PGPLOT that remain
 
 PGPLOT here is Tim Pearson's library, version 5.2.
 Starlink's build of Giza turns PGPLOT's page style on, which applies to PostScript, PDF, SVG and PNG files.
+The windows of `giza-window`, which are `/GWM`, `/XSERVE` and `/XWINDOW`, have PGPLOT's pages in both styles.
 
 ### On PGPLOT's pages
 
@@ -141,7 +144,7 @@ Markers and lines:
 - After a change to a thinner line the pattern goes on where PGPLOT's does.
   PGPLOT also draws a short piece backward from the start of the line there, which Giza does not.
 - A line on the edge of the viewport has half its width in PostScript, as Giza cuts it there.
-- Lines and text are smoothed on PNG.
+- Lines and text are smoothed on PNG and in windows.
 
 Contours:
 
@@ -158,8 +161,8 @@ Colors:
 - The highest color number for images is 271 and not 255, so `PGQCIR` returns 16 and 271 and images have 256 colors and not 240.
 - The color numbers 272 to 335 are for `PGSCI`, `PGSCR` and `PGPIXL` only, and have the first color 1 of the device until they are set.
   `PGQCOL` returns 271.
-- A color number that is changed after something was drawn in it does not change the drawing on PNG.
-  Color 0 is the exception.
+- A color number that is changed after something was drawn in it does not change the drawing on PNG or in a window.
+  Color 0 is the exception on PNG, and in a window it is the background from the next page on.
 - Color numbers from 16 up are a ramp of grays until they are set.
   In PGPLOT they are black in PostScript and one gray on PNG.
 - `PGGRAY` draws in the shades that there are if `PGSCIR` leaves 16 color numbers or fewer, and sets their colors.
@@ -192,6 +195,21 @@ Files:
   About 700,000 dots, 600,000 small circles, 450,000 markers, 500,000 separate lines or one line through 1.9 million points are within that.
   So are at least 5 images of 3000 by 3000 pixels in an SVG file and 11 in a PDF file, and more of them if their pixels differ.
   In an SVG file it is also so if the images that `giza_render` continues beyond their sides cover more than about 900 square inches, and in both types if the area that one of them is padded to has more than 32,760 of its pixels along a side.
+
+Windows:
+
+- `/GWM`, `/XSERVE` and `/XWINDOW` are windows of `giza-window`, on X11, Wayland and macOS, and need neither GWM nor `pgxwin_server`.
+  `/GWM` and `/XSERVE` differ only in the name and the size of a new window, and a name is the same window for both.
+- `NAME/XSERVE` can have any name, where PGPLOT takes a number and a display.
+- `/XWINDOW` always has a new window.
+  A number before it is only in the title, and a display before it has to be the one in `DISPLAY`.
+- A new window has the colors that `PGPLOT_BACKGROUND` and `PGPLOT_FOREGROUND` name, and one that is there keeps those that it was made with.
+- The first thing that is drawn clears a window, as in PGPLOT, also without a call of `PGPAGE`.
+  A polygon, an image or a dot of `PGPT` with -1 that is wholly outside of the viewport does not, where PGPLOT begins a new picture for it.
+- With `/APPEND` the first `PGPAGE` does not clear the window, and later ones do.
+  PGPLOT never clears a `/GWM` window then, and ignores `/APPEND` for `/XSERVE`.
+  A window with a plot on it keeps its size until it is cleared, as a file does, and `PGPAP` gives a warning.
+- Windows have no cursor yet, so `PGCURS`, `PGBAND` and the like return at once with a warning.
 
 ### In both page styles
 
@@ -228,6 +246,6 @@ Files:
 - `PGSCR` takes a value outside 0 to 1 as the nearer of the two, where PGPLOT refuses the color with a warning.
 - `PGGRAY` draws the foreground level white and the background level black, whatever the colors 1 and 0 are, and a gray bar of `PGWEDG` is always black at the lower level.
   `PGIMAG` draws the same image if its two levels are exchanged.
-- `/EPS`, `/NULL` and the devices that show a window always have Giza's own page, with its size, text and line widths.
+- `/EPS`, `/NULL` and Giza's own X11 and macOS windows always have Giza's own page, with its size, text and line widths.
   The box that `PGQTXT` returns has no margin there.
 - When that style is chosen for the other devices, the Fortran `PGOPEN` starts with white on black for PostScript, PDF and SVG files, and `cpgopen` with black on white.

@@ -28,6 +28,16 @@ else
 fi
 AC_SUBST([GIZA_DEPLIBS])
 
+dnl    Only the program that shows windows is linked with SDL.
+AC_MSG_CHECKING([for SDL 3.2 or later])
+if $PKG_CONFIG --atleast-version=3.2.0 sdl3; then
+   sdl_version=`$PKG_CONFIG --modversion sdl3`
+   AC_MSG_RESULT([$sdl_version])
+else
+   AC_MSG_RESULT([no])
+   AC_MSG_ERROR([Giza needs the development files of SDL 3.2 or later (libsdl3-dev, SDL3-devel or sdl3) for its windows])
+fi
+
 dnl    To configure Giza, run ./configure in the subdirectory.  Its
 dnl    configure script is part of its source.
 
@@ -47,6 +57,7 @@ export star_extra_items
                     --without-x \
                     --disable-cocoa \
                     --enable-pgplot-pages \
+                    --with-window-program \
                     $star_extra_items"; \
    echo $cmd; \
    $cmd; \
