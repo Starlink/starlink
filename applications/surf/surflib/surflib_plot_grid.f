@@ -64,6 +64,9 @@
 
 *  History:
 *     Original version: Timj, 1997 Oct 21
+*     29-DEC-2026 (TIMJ):
+*        Draw the points of all bins at once. Drawing them bin by bin takes
+*        a long time, as KPG1_PLTLN reads the plotting style in each call.
 *     $Log$
 *     Revision 1.7  2005/03/18 19:32:45  timj
 *     Replace plotting directly with PGPLOT to plotting using KAPLIBS and AST.
@@ -131,7 +134,6 @@
       INTEGER COUNT           ! Loop counter
       REAL    DMAX            ! Maximum of data
       REAL    DMIN            ! Minimum of data
-      LOGICAL FOUND           ! TRUE if there is at least one good point
       REAL    HIGH            ! Upper end of Xrange for plot
       INTEGER I               ! Loop variable
       INTEGER IERR            ! For VEC_
@@ -150,7 +152,12 @@
       INTEGER NFRM            ! Frame index increment between IWCS and IPLOT
       INTEGER NGOOD           ! Number of good points
       INTEGER N_MEDIANS       ! Number of medians calculated
+      INTEGER N_POINTS        ! Number of good points in all bins
       INTEGER N_SIGS          ! Number of standard deviations calculated
+      INTEGER PNT_PTR         ! Good points of all bins
+      INTEGER PNT_END         ! End of PNT_PTR
+      INTEGER PNT_X_PTR       ! Position of points in PNT_PTR
+      INTEGER PNT_X_END       ! End of PNT_X_PTR
       REAL    RANGE           ! Y extent
       INTEGER STEP            ! Step size for loop
       INTEGER STDEVM_PTR      ! Mean - stdev
@@ -171,6 +178,10 @@
       MED_X_END = 0
       MED_PTR = 0
       MED_END = 0
+      PNT_X_PTR = 0
+      PNT_X_END = 0
+      PNT_PTR = 0
+      PNT_END = 0
       STDEVM_PTR = 0
       STDEVM_END = 0
       STDEVP_PTR = 0
@@ -212,7 +223,7 @@
 
             DMIN = VAL__MAXR
             DMAX = VAL__MINR
-            FOUND = .FALSE.
+            N_POINTS = 0
 
             DO COUNT = XRANGE(1), XRANGE(2), STEP
 
@@ -224,7 +235,7 @@
                   IF (BINS(I,J,N) .NE. VAL__BADR) THEN
                      DMIN = MIN(DMIN, BINS(I,J,N))
                      DMAX = MAX(DMAX, BINS(I,J,N))
-                     FOUND = .TRUE.
+                     N_POINTS = N_POINTS + 1
                   END IF
 
                END DO
@@ -233,7 +244,7 @@
 *     Check that we have actually got some data to plot (ie not simply
 *     a whole set of bad values
 
-            IF (FOUND) THEN
+            IF (N_POINTS .GT. 0) THEN
 
 *     Add a small bit to the range so that we can see all the points
 
@@ -242,6 +253,10 @@
                DMIN = DMIN - (0.05 * RANGE)
 
 *     Get some memory for the line drawing routine
+               CALL SCULIB_MALLOC(N_POINTS * VAL__NBD, PNT_X_PTR,
+     :              PNT_X_END, STATUS)
+               CALL SCULIB_MALLOC(N_POINTS * VAL__NBD, PNT_PTR,
+     :              PNT_END, STATUS)
                CALL SCULIB_MALLOC(NX*NY * VAL__NBD, MED_X_PTR,
      :              MED_X_END, STATUS)
                CALL SCULIB_MALLOC(NX*NY * VAL__NBD, MED_PTR, MED_END,
@@ -300,6 +315,7 @@
 *     Counters
                N_SIGS = 0
                N_MEDIANS = 0
+               N_POINTS = 0
 
 *     Loop over each position in the grid
 
@@ -326,28 +342,16 @@
 
                   IF (NGOOD .GT. 0) THEN
 
-*     Transform the data coordinates to GRAPHICS coordinates required by KPG1_PLTLN
-                     CALL AST_TRAN2( IPLOT, NGOOD, POS, PNTS, .FALSE.,
-     :                    POS, PNTS, STATUS )
+*     Add them to the points of the other bins
+                     CALL VEC_DTOD(.TRUE., NGOOD, POS,
+     :   %VAL(CNF_PVAL(PNT_X_PTR) + (N_POINTS * VAL__NBD)),
+     :                    IERR, NERR, STATUS)
 
-*     Specify a default color
-                     CALL AST_SETI( IPLOT, 'COLOUR(MARK)', 3, STATUS )
+                     CALL VEC_DTOD(.TRUE., NGOOD, PNTS,
+     :   %VAL(CNF_PVAL(PNT_PTR) + (N_POINTS * VAL__NBD)),
+     :                    IERR, NERR, STATUS)
 
-*     Set the appearance of marks drawn using PGPLOT so that they mimic
-*     curves produced using astMark.
-                     CALL KPG1_PGSTY( IPLOT, 'MARKERS', .TRUE., ATTRS,
-     :                    STATUS )
-
-*     Plot the points using AST
-                     CALL KPG1_PLTLN( NGOOD, 1, NGOOD,
-     :                    POS, PNTS,
-     :                    .FALSE., .FALSE.,
-     :                    0.0D0, 0.0D0, 0.0D0, 'STYLE', IPLOT, 3,
-     :                    SYMBOL, 0, 0,'SURF_DESPIKE', STATUS)
-
-*     Reset the previous PGPLOT attributes
-                     CALL KPG1_PGSTY( IPLOT, 'MARKERS', .FALSE., ATTRS,
-     :                    STATUS)
+                     N_POINTS = N_POINTS + NGOOD
 
 *     ...and read the statistics associated with this (I,J)
 *     Have to use pointers again for the scratch space
@@ -386,6 +390,38 @@
                   END IF
 
                END DO
+
+*     Draw the points of all bins
+               IF (N_POINTS .GT. 0) THEN
+
+*     Transform the data coordinates to GRAPHICS coordinates required by KPG1_PLTLN
+                  CALL AST_TRAN2( IPLOT, N_POINTS,
+     :                 %VAL(CNF_PVAL(PNT_X_PTR)),
+     :                 %VAL(CNF_PVAL(PNT_PTR)), .FALSE.,
+     :                 %VAL(CNF_PVAL(PNT_X_PTR)),
+     :                 %VAL(CNF_PVAL(PNT_PTR)), STATUS )
+
+*     Specify a default color
+                  CALL AST_SETI( IPLOT, 'COLOUR(MARK)', 3, STATUS )
+
+*     Set the appearance of marks drawn using PGPLOT so that they mimic
+*     curves produced using astMark.
+                  CALL KPG1_PGSTY( IPLOT, 'MARKERS', .TRUE., ATTRS,
+     :                 STATUS )
+
+*     Plot the points using AST
+                  CALL KPG1_PLTLN( N_POINTS, 1, N_POINTS,
+     :                 %VAL(CNF_PVAL(PNT_X_PTR)),
+     :                 %VAL(CNF_PVAL(PNT_PTR)),
+     :                 .FALSE., .FALSE.,
+     :                 0.0D0, 0.0D0, 0.0D0, 'STYLE', IPLOT, 3,
+     :                 SYMBOL, 0, 0, 'SURF_DESPIKE', STATUS)
+
+*     Reset the previous PGPLOT attributes
+                  CALL KPG1_PGSTY( IPLOT, 'MARKERS', .FALSE., ATTRS,
+     :                 STATUS)
+
+               END IF
 
 *     Now draw on the lines corresponding to median and sigma
                IF (N_MEDIANS .GT. 0) THEN
@@ -482,6 +518,9 @@
 C               END IF
 
 *     Free the memory
+               CALL SCULIB_FREE('PNT_PTR', PNT_PTR, PNT_END, STATUS)
+               CALL SCULIB_FREE('PNT_X_PTR', PNT_X_PTR, PNT_X_END,
+     :              STATUS)
                CALL SCULIB_FREE('MED_PTR', MED_PTR, MED_END, STATUS)
                CALL SCULIB_FREE('MED_X_PTR',MED_X_PTR, MED_X_END,
      :              STATUS)
