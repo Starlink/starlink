@@ -13,6 +13,9 @@
 *                       In either 'X' or 'Y' modes, the numbers
 *                       are ordered. In 'B' mode they are ordered
 *                       in X.
+*                       If there is no cursor, as when the plot window
+*                       is closed, the first character is changed to 'T'
+*                       and the terminal is used.
 *
 * REAL X1, X2    -- X limits of points
 * REAL XLO, XHI  -- Range of allowed X
@@ -28,6 +31,7 @@
       REAL X1, X2, Y1, Y2, X, Y
       REAL XLO, XHI, YLO, YHI
       LOGICAL SAMECI
+      INTEGER PGCURSE
 *
       IFAIL = 1
       PROMPT = REPLY(1:1)
@@ -42,7 +46,7 @@
 *
         CH = 'S'
         DO WHILE(.NOT.SAMECI(CH,'C') .AND. .NOT.SAMECI(CH,'Q'))
-          CALL PGCURSE(X, Y, CH)
+          IF(PGCURSE(X, Y, CH).EQ.0) GOTO 100
           IF(SAMECI(CH,'S')) THEN
             WRITE(*,'(A,F8.2,A,F8.2)') 'Coordinates are X: ',
      &                                  X,', Y: ',Y
@@ -58,7 +62,7 @@
         END IF
         CH = 'S'
         DO WHILE(.NOT.SAMECI(CH,'C') .AND. .NOT.SAMECI(CH,'Q'))
-          CALL PGCURSE(X, Y, CH)
+          IF(PGCURSE(X, Y, CH).EQ.0) GOTO 100
           IF(SAMECI(CH,'S')) THEN
             WRITE(*,'(A,F8.2,A,F8.2)') 'Coordinates are X: ',
      &                                  X,', Y: ',Y
@@ -67,7 +71,13 @@
         IF(SAMECI(CH,'Q')) GOTO 999
         X2 = MAX(XLO, MIN(XHI, X))
         Y2 = MAX(YLO, MIN(YHI, Y))
-      ELSE IF(SAMECI(PROMPT,'T')) THEN
+        GOTO 200
+*
+100     WRITE(*,*) 'There is no cursor'
+        PROMPT = 'T'
+        REPLY(1:1) = 'T'
+      END IF
+      IF(SAMECI(PROMPT,'T')) THEN
         IFAIL = 1
         DO WHILE(IFAIL.NE.0)
           IF(SAMECI(RANGE,'X')) THEN
@@ -99,7 +109,7 @@
           END IF
         END DO
       END IF
-      IF(.NOT.SAMECI(RANGE,'Y')) THEN
+200   IF(.NOT.SAMECI(RANGE,'Y')) THEN
         IF(X2.LT.X1) THEN
           X = X1
           X1 = X2
