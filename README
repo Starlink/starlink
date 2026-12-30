@@ -474,6 +474,15 @@ The oldest releases on which plots and their windows have been tested, with
 the Cairo of the system, are Rocky Linux 8 (Cairo 1.15.12) and Ubuntu 22.04
 (Cairo 1.16.0).
 
+A tree that was built before thirdparty/sdl3 was part of it needs these two
+steps once, in this order, also if the system has SDL 3.2 or later:
+
+   % (cd thirdparty/sdl3; ./bootstrap)
+   % make configure-deps
+
+Without them the configure script of Giza stops with "This package has a
+configure dependency on sdl3".
+
 Ubuntu:
    git
    build-essential (includes libc6-dev libc-dev gcc g++ make dpkg-dev)

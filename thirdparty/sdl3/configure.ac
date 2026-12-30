@@ -8,8 +8,8 @@ AC_PREREQ([2.50])
 dnl    Require Starlink automake
 AM_INIT_AUTOMAKE(1.8.2-starlink)
 
-dnl    Ensure that we have the submodule
-AC_CONFIG_SRCDIR([SDL/CMakeLists.txt])
+dnl    A file of the component itself: the submodule is only needed to build SDL3.
+AC_CONFIG_SRCDIR([component.xml.in])
 
 dnl    Include defaults for Starlink configurations
 STAR_DEFAULTS
@@ -39,6 +39,12 @@ else
    AC_MSG_RESULT([no])
 fi
 AC_SUBST([MAIN_TARGET])
+
+dnl    Ensure that we have the submodule if SDL3 has to be built.
+if test "$MAIN_TARGET" = "sdl3-src" \
+   && test ! -f "$srcdir/SDL/CMakeLists.txt"; then
+   AC_MSG_ERROR([SDL3 has to be built, which needs its source. Run "git submodule update --init thirdparty/sdl3/SDL" in the top directory to get it])
+fi
 
 dnl    SDL3 needs CMake 3.16 or later.  Use that of the system, or else that of
 dnl    VTK, which is part of Starlink: the program if VTK is built, or else its
