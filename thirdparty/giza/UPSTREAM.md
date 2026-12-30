@@ -113,6 +113,8 @@ A line that does not mention them applies to Giza's own style too.
 | `ea73bce` | Shows the windows of X11 without OpenGL, which many X servers on another machine do not have. |
 | `f8c27f8` | Adds `giza-window ssh`, which lets programs on another machine draw in windows on this one, and `GIZA_WINDOW_SOCKET`, which it sets there. |
 | `4be73f1` | Makes viewers of SVG files keep the pixels of images sharp, unless all images on a page are meant to be smooth. |
+| `b9ca7b4` | Lets `giza-window` write how it is used after `--help`, `-h` and `help`, and without a command. |
+| `e7d9cb4` | Waits up to 60 seconds, in place of 10, for the window program in a session of `ssh`, where an X server on another machine can be slow. |
 
 ## Differences from PGPLOT that remain
 
