@@ -105,6 +105,7 @@ A line that does not mention them applies to Giza's own style too.
 | `6fa6ed2` | Returns 1 from `PGCURS` and `PGBAND` if there is a cursor, and otherwise 0, a character of 0 and the position as it was. |
 | `8de4604` | Reads the cursor of the windows of `giza-window`, draws its band there, and gives it to one program after the other. |
 | `4b98089` | Marks points with `PGOLIN`, `PGNCUR` and `PGLCUR` as PGPLOT does: as many as `MAXPT`, in the current color, with the cursor at the same places, and `D` in `PGNCUR` deletes the nearest one. |
+| `d023bcd` | Goes on with `PGDRAW` from where PGPLOT leaves the pen after each routine that draws, also if the viewport, the window or the page has changed, and returns that place from `PGQPOS`. |
 
 ## Differences from PGPLOT that remain
 
@@ -222,8 +223,11 @@ Windows:
 
 ### In both page styles
 
-- `PGDRAW` draws nothing if it comes after a `PGLINE` or a change of the viewport without a `PGMOVE` between.
-  PGPLOT draws from where the last line ended.
+- `PGDRAW` goes on from, and `PGQPOS` returns, the end of the last line that Giza draws, which is not PGPLOT's where Giza draws other lines or draws them in another order.
+  That is so after `PGCONT`, `PGCONX`, `PGCONS`, `PGCONB`, `PGCONL` and `PGHI2D`, and after `PGAXIS` where its ticks differ.
+  `PGPIXL` never moves the pen, where PGPLOT's does if the pixels of the image are smaller than those of the device.
+- If `PGPAGE` goes on to another panel, Giza draws in the one before until a viewport or a window is set.
+  PGPLOT draws in the new panel at once.
 - `PGOLIN`, `PGNCUR` and `PGLCUR` also take keys that PGPLOT does not have: Return for `X`, Backspace for `D`, and `q` or Escape, which return no points.
   A `MAXPT` of 0 or less is an error, where PGPLOT refuses each `A`.
   What `D` erases of lines, and of symbols that are drawn with lines, is wider by one pixel on each side than what was drawn, as lines have smooth edges.
@@ -240,6 +244,7 @@ Windows:
 - `PGBOX` draws the grid of option `G` only when option `T` is also given, and with option `A` it leaves out the tick at 0.
 - `PGAXIS` with a given step can leave out the tick and the number at the end of an axis, for example at 1 on an axis from 0 to 1 with a step of 0.2.
   From a larger to a smaller value it draws none at all.
+  With option `L` it has a number at every power of ten and ticks between them, where PGPLOT takes larger steps on a long axis.
 - If `PGVECT` chooses the scale and the transformation rotates the array, the longest arrow is as long as the smaller distance between two elements.
   PGPLOT takes the smaller of `TR(2)` and `TR(3)` together and `TR(5)` and `TR(6)` together, which is another length unless both directions have the same scale.
   An element that is blank in only one of the two arrays counts for the longest arrow, and in PGPLOT it does not.
