@@ -78,7 +78,7 @@ Decisions:
 
 - The submodule is `https://github.com/libsdl-org/SDL.git` at tag `release-3.4.22` (`4efb4a0d95`), with `shallow = true`. Perl's submodule also names its upstream repository, so no fork is needed.
 - The pattern is `thirdparty/mesa3d/mesa`: targets `sdl3-src` and `sdl3-stamp`, and `STAR_SPECIAL_INSTALL_COMMAND` for the manifest.
-- CMake is the system's. Every system that lacks SDL3 has a package of CMake 3.16 or later, so VTK's copy is not used. `configure` stops without it only if SDL3 has to be built.
+- CMake is the first of these that is there: one of version 3.16 or later on `PATH`, the one that Starlink's VTK has built, or one that is built from `thirdparty/kitware/vtk/cmake` in a directory of its own and not installed.
 - CMake options: `-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DSDL_STATIC=ON -DSDL_SHARED=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_INSTALL_DOCS=OFF`, and `OFF` for `SDL_AUDIO`, `SDL_JOYSTICK`, `SDL_HAPTIC`, `SDL_HIDAPI`, `SDL_SENSOR`, `SDL_CAMERA`, `SDL_POWER`, `SDL_DIALOG`, `SDL_TRAY` and `SDL_GPU`. A trial took 58 s on the Mac and 30 s in the VM.
 - Giza's own `configure` runs inside `thirdparty/giza/configure`, so SDL3 has to be installed before that: `STAR_DECLARE_DEPENDENCIES([configure], [sdl3])`, which `make configure-deps` honors as it does for Perl and Tcl.
 - `thirdparty/giza/configure.ac` puts `$prefix/lib/pkgconfig` in front of `PKG_CONFIG_PATH` for its own checks and for the nested `configure`.
@@ -102,7 +102,7 @@ Decisions:
   Expected: SDL's configure reports `SDL_X11` as `ON`, and `SDL_WAYLAND` where the release has Wayland 1.18 or later. All tests pass, with `test-window-x11` not skipped.
   A test that fails only for the age of Cairo is a finding: correct Giza if the correction is small, as for the color bar that Cairo up to 1.17.4 smooths in SVG files, and otherwise report what a user would see.
   The result is a table of releases in `$S/linux/releases.md`: what works, what is different, and what is missing.
-- [ ] **Step 6: Documentation.** `README` names SDL3 as optional, CMake as needed without it, the oldest releases that Step 5 found to work, and their packages. `docs/build-followups.md` gets an entry for the bundled Cairo, with what it is needed for.
+- [ ] **Step 6: Documentation.** `README` names SDL3 as optional, the oldest releases that Step 5 found to work, and their packages. `docs/build-followups.md` gets an entry for the bundled Cairo, with what it is needed for.
 - [ ] **Step 7: Commit** as `sdl3: add SDL 3.4.22 for systems without it` and `giza: use Starlink's SDL3 if the system has none`.
 
 ### Task 2: Windows here for programs on another machine
