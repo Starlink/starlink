@@ -2783,6 +2783,10 @@ $(MANIFESTS)/scb: \
 	cd applications/obsolete/scb \
 	  && $(MAKE_CPT)
 
+$(MANIFESTS)/sdl3:
+	cd thirdparty/sdl3 \
+	  && $(MAKE_CPT)
+
 $(MANIFESTS)/sg4: \
 		$(MANIFESTS)/star2html
 	cd docs/sg/004 \

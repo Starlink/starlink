@@ -193,3 +193,7 @@
 [submodule "thirdparty/giza/giza"]
 	path = thirdparty/giza/giza
 	url = ../giza.git
+[submodule "thirdparty/sdl3/SDL"]
+	path = thirdparty/sdl3/SDL
+	url = https://github.com/libsdl-org/SDL.git
+	shallow = true

@@ -5390,6 +5390,20 @@ and some distortion.
   <bugreports>starlink@jiscmail.ac.uk</bugreports>
 </component>
 
+<component id="sdl3" support="U">
+  <version>3.4.22</version>
+  <path>thirdparty/sdl3</path>
+  <description>SDL3 library for windows on systems without it</description>
+  <dependencies >
+    
+  </dependencies>
+  <!--developers>
+    <person>
+    </person>
+  </developers-->
+  <bugreports>starlink@jiscmail.ac.uk</bugreports>
+</component>
+
 <component id="sofa" support="U">
   <version>2015-02-09</version>
   <path>thirdparty/sofa/sofa</path>
