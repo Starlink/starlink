@@ -100,6 +100,11 @@ A line that does not mention them applies to Giza's own style too.
 | `12c5c25` | Makes the test of the box of text find a dot that lies between two pixels, as with Cairo before 1.17.4. |
 | `533df19` | Adds `giza-window`, a program that keeps windows open after the programs that draw in them have ended, with `--with-window-program`. It needs SDL 3.2, and nothing else is linked with that. |
 | `5d5ccdd` | Adds the windows `/GWM`, `/XSERVE` and `/XWINDOW` of that program, with PGPLOT's pages. The first two stay open, and keep their page and colors for the next program. |
+| `d192930` | Moves the connections of `giza-window` to a file of their own. |
+| `c44583c` | Draws the band of the cursor with one function, which a window program can use too. |
+| `6fa6ed2` | Returns 1 from `PGCURS` and `PGBAND` if there is a cursor, and otherwise 0, a character of 0 and the position as it was. |
+| `8de4604` | Reads the cursor of the windows of `giza-window`, draws its band there, and gives it to one program after the other. |
+| `4b98089` | Marks points with `PGOLIN`, `PGNCUR` and `PGLCUR` as PGPLOT does: as many as `MAXPT`, in the current color, with the cursor at the same places, and `D` in `PGNCUR` deletes the nearest one. |
 
 ## Differences from PGPLOT that remain
 
@@ -209,12 +214,21 @@ Windows:
 - With `/APPEND` the first `PGPAGE` does not clear the window, and later ones do.
   PGPLOT never clears a `/GWM` window then, and ignores `/APPEND` for `/XSERVE`.
   A window with a plot on it keeps its size until it is cleared, as a file does, and `PGPAP` gives a warning.
-- Windows have no cursor yet, so `PGCURS`, `PGBAND` and the like return at once with a warning.
+- Several programs can ask for the cursor of one window, and get it one after the other.
+  The window comes to the front and has the keyboard while a program waits.
+  A program that waits for a click before it clears the window keeps no other one from the cursor, and gets a click only if nobody waits for the cursor.
+- If the window system does not let a program place the pointer, as with some on Wayland, the cursor starts at the position that `PGCURS` or `PGBAND` asks for, and stays there until the pointer moves.
+- If the user closes the window while a program waits, `PGCURS` and `PGBAND` return 0 and a character of 0, and the next call opens it again.
 
 ### In both page styles
 
 - `PGDRAW` draws nothing if it comes after a `PGLINE` or a change of the viewport without a `PGMOVE` between.
   PGPLOT draws from where the last line ended.
+- `PGOLIN`, `PGNCUR` and `PGLCUR` also take keys that PGPLOT does not have: Return for `X`, Backspace for `D`, and `q` or Escape, which return no points.
+  A `MAXPT` of 0 or less is an error, where PGPLOT refuses each `A`.
+  What `D` erases of lines, and of symbols that are drawn with lines, is wider by one pixel on each side than what was drawn, as lines have smooth edges.
+  Characters and the filled polygons -3 and below keep faint edges, and in Giza's own style dots and filled symbols do too.
+  The windows of the X11 and macOS devices of Giza, which are there without `giza-window`, leave the pointer where it is.
 - `PGBOX` calculates in double precision, and PGPLOT in single precision.
   So it draws some numbers, ticks and grid lines at the end of an axis that PGPLOT leaves out, for example -1.4 on an axis from -1.4 to -1.7.
   A narrow window at large values, such as a day of a Julian date, has its numbers and ticks in the right places, where PGPLOT writes `*` or wrong numbers.
