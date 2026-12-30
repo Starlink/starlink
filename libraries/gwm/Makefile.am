@@ -2,7 +2,11 @@
 
 dist_bin_SCRIPTS = gwm_link gwm_link_adam
 
-bin_PROGRAMS = xmake xdestroy gwmXrefresh
+bin_PROGRAMS = gwmXrefresh
+
+# The commands with these names that are installed are those of Giza, which
+# make windows for PGPLOT. "make xmake xdestroy" builds those for GWM's.
+EXTRA_PROGRAMS = xmake xdestroy
 
 # Do not use starX_link. Do it ourselves directly via configure
 
@@ -66,7 +70,7 @@ dist_pkgdata_DATA = LICENCE $(EXAMPLE_FILES)
 
 EXTRA_DIST = gwm_err.msg
 
-CLEANFILES = GWM_ERR
+CLEANFILES = GWM_ERR $(EXTRA_PROGRAMS)
 
 
 

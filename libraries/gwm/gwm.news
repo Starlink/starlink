@@ -6,6 +6,14 @@ Gnu autoconf version.
 
 Released under the GPL.
 
+The commands xmake and xdestroy are now part of Giza. They make and remove
+windows for programs that draw with the PGPLOT interface of Giza, and these
+windows belong to giza-window and not to GWM. Programs that draw with GKS or
+IDI still have windows of GWM. Such a program makes its window itself if
+there is none, with the default properties, and xmake cannot make it.
+The xmake and xdestroy of GWM are no longer installed. "make xmake xdestroy"
+in the source directory of GWM builds them.
+
 v1.5-0
 
 This is a maintenance release of gwm. The only significant change is to

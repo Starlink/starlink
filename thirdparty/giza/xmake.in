@@ -1,0 +1,311 @@
+#!/bin/sh
+#+
+#  Name:
+#     xmake
+
+#  Purpose:
+#     Make a window for plots.
+
+#  Type of Module:
+#     Shell script.
+
+#  Description:
+#     This command makes a window in which programs can draw. It is empty,
+#     and stays open until the command xdestroy removes it. There cannot be
+#     another window with its name, unless the user has closed that one. It
+#     is removed then, with what is drawn in it, and the new one is empty.
+#
+#     A window with the name "xwindows" is that of the graphics device
+#     "xwindows". Those of "x2windows", "x3windows" and "x4windows" are
+#     "xwindows2", "xwindows3" and "xwindows4". A program that draws on
+#     one of these devices makes the window itself if there is none, so
+#     this command is only needed for another size, place or color.
+#
+#     The window belongs to the program giza-window, which this command
+#     starts if it is not running. The options are those of the command of
+#     the same name in GWM.
+
+#  Invocation:
+#     xmake name [options]
+
+#  Arguments:
+#     The name can also follow the options. An option can be abbreviated if
+#     no other one starts with the same characters.
+#
+#     name
+#        The name of the window. Upper and lower case are different.
+#     -background color
+#     -bg color
+#        The color of the paper, which is a name or "#" and six hexadecimal
+#        digits. The default is that of the environment variable
+#        PGPLOT_BACKGROUND, or black.
+#     -display display
+#        The X display that has the window, if it is not that of the
+#        environment variable DISPLAY. This has no effect on macOS, where
+#        there is one screen.
+#     -foreground color
+#     -fg color
+#        The color of the first pen. The default is that of the environment
+#        variable PGPLOT_FOREGROUND, or white.
+#     -geometry widthxheight+x+y
+#        The size of the window in pixels, and the place of its upper left
+#        corner. Each part can be left out. The size is 800 by 600 if only
+#        a place is given. The window system places the window if there is
+#        no place, or one that starts with "-", which counts from the lower
+#        right corner of the screen.
+#     -height pixels
+#     -width pixels
+#        The size of the window, whatever -geometry says. The default is
+#        780 by 512.
+#     -iconic
+#        Minimize the window.
+#     -title title
+#        The title of the window. The default is its name.
+#     -borderwidth pixels
+#     -bw pixels
+#     -colours number
+#     -interactive
+#     -nointeractive
+#     -nooverlay
+#     -overlay
+#     -ovcolour color
+#        These are accepted, and have no effect.
+
+#  Exit Status:
+#     Zero if there is a new window, and 1 otherwise.
+
+#  Copyright:
+#     Copyright (C) 2026 Science & Technology Facilities Council.
+#     All Rights Reserved.
+
+#  Licence:
+#     This program is free software; you can redistribute it and/or
+#     modify it under the terms of the GNU General Public License as
+#     published by the Free Software Foundation; either version 2 of
+#     the License, or (at your option) any later version.
+#
+#     This program is distributed in the hope that it will be
+#     useful,but WITHOUT ANY WARRANTY; without even the implied
+#     warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+#     PURPOSE. See the GNU General Public License for more details.
+#
+#     You should have received a copy of the GNU General Public License
+#     along with this program; if not, write to the Free Software
+#     Foundation, Inc., 51 Franklin Street,Fifth Floor, Boston, MA
+#     02110-1301, USA
+
+#  Authors:
+#     TIMJ: Tim Jenness
+#     {enter_new_authors_here}
+
+#  History:
+#     29-DEC-2026 (TIMJ):
+#        Original version, with the options of the program of the same
+#        name in GWM.
+#     {enter_further_changes_here}
+
+#-
+
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+bindir=@bindir@
+
+options="-background -bg -borderwidth -bw -colours -display -fg -foreground
+   -geometry -height -iconic -interactive -nointeractive -nooverlay -overlay
+   -ovcolour -title -width"
+
+fail() {
+   echo "xmake: $1" >&2
+   exit 1
+}
+
+#  Set "option" to the only option that starts with an argument, or to the
+#  one that is the same.
+find_option() {
+   option=
+   for candidate in $options; do
+      case $candidate in
+         "$1")
+            option=$candidate
+            return;;
+         "$1"*)
+            test -z "$option" || fail "$1 can be more than one option"
+            option=$candidate;;
+      esac
+   done
+   test -n "$option" || fail "There is no option $1"
+}
+
+#  Check that a value of an option has only digits, and at least one.
+check_number() {
+   case $2 in
+      '' | *[!0-9]*) fail "The value of $1 cannot be $3";;
+   esac
+}
+
+#  Read a sign and a number from the start of "place", and set "offset" to
+#  the number. This can have a sign of its own. A minus sign before it
+#  means that it counts from the other end of the screen.
+read_offset() {
+   case $place in
+      -*) from_end=yes;;
+      +*) ;;
+      *) fail "The value of -geometry cannot be $geometry";;
+   esac
+   place=${place#?}
+   sign=
+   case $place in
+      -*) sign=-;;
+   esac
+   place=${place#[+-]}
+   offset=${place%%[!0-9]*}
+   check_number -geometry "$offset" "$geometry"
+   place=${place#"$offset"}
+   offset=$sign$offset
+}
+
+#  Read the value of -geometry, which has the form that the X library
+#  describes for XParseGeometry. As in GWM, a size that is not given is that
+#  of 800x600, and a place is that of +0+0.
+read_geometry() {
+   geometry=$1
+   size=${geometry#=}
+   place=
+   case $size in
+      *[+-]*)
+         place=${size#"${size%%[+-]*}"}
+         size=${size%%[+-]*};;
+   esac
+
+   default_width=800
+   default_height=600
+   case $size in
+      '') ;;
+      *[xX]*)
+         default_height=${size#*[xX]}
+         check_number -geometry "$default_height" "$geometry"
+         size=${size%%[xX]*};;
+   esac
+   if test -n "$size"; then
+      check_number -geometry "$size" "$geometry"
+      default_width=$size
+   fi
+
+   position=
+   from_end=
+   if test -n "$place"; then
+      read_offset
+      x=$offset
+      offset=0
+      test -z "$place" || read_offset
+      test -z "$place" || fail "The value of -geometry cannot be $geometry"
+      position=$x,$offset
+      test -z "$from_end" || position=
+   fi
+}
+
+name=
+background=
+foreground=
+title=
+iconic=
+width=
+height=
+position=
+from_end=
+default_width=780
+default_height=512
+
+while test $# -gt 0; do
+   case $1 in
+      -*) ;;
+      *)
+         test -z "$name" || fail "There can only be one window name"
+         name=$1
+         shift
+         continue;;
+   esac
+   find_option "$1"
+
+#  These have no value.
+   case $option in
+      -iconic)
+         iconic=yes
+         shift
+         continue;;
+      -interactive | -nointeractive | -nooverlay | -overlay)
+         shift
+         continue;;
+   esac
+
+   test $# -gt 1 || fail "$option has no value"
+   case $option in
+      -background | -bg) background=$2;;
+      -foreground | -fg) foreground=$2;;
+      -title) title=$2;;
+      -geometry) read_geometry "$2";;
+      -width)
+         check_number -width "$2" "$2"
+         width=$2;;
+      -height)
+         check_number -height "$2" "$2"
+         height=$2;;
+
+#  On another display the window program is that of the display. A Wayland
+#  session has a display of its own, which would be used first.
+      -display)
+         if test "$2" != "$DISPLAY"; then
+            DISPLAY=$2
+            export DISPLAY
+            unset WAYLAND_DISPLAY
+         fi;;
+   esac
+   shift 2
+done
+test -n "$name" || fail "No window name supplied"
+
+set -- "$name" --size "${width:-$default_width}x${height:-$default_height}"
+test -z "$position" || set -- "$@" --position "$position"
+test -z "$background" || set -- "$@" --background "$background"
+test -z "$foreground" || set -- "$@" --foreground "$foreground"
+test -z "$title" || set -- "$@" --title "$title"
+test -z "$iconic" || set -- "$@" --iconic
+
+if test -n "$GIZA_WINDOW_PROGRAM"; then
+   program=$GIZA_WINDOW_PROGRAM
+else
+   program=`dirname "$0"`/giza-window
+   test -x "$program" || program=$bindir/giza-window
+fi
+
+make_window() {
+   message=`"$program" make "$@" 2>&1`
+   status=$?
+}
+
+#  Whether the user has closed the window. The list has a tab and "closed"
+#  after its name then, and no name has a tab.
+is_closed() {
+   "$program" list 2>/dev/null |
+      LC_ALL=C grep -Fqx -e "$name`printf '\t'`closed"
+}
+
+#  If giza-window says that the name is in use, it has found nothing wrong
+#  with the options. Only then can a window that is closed be removed.
+make_window "$@"
+case $message in
+   *"There is already a window $name")
+      if is_closed && "$program" destroy "$name" 2>/dev/null; then
+         make_window "$@"
+      fi;;
+esac
+
+#  Pass on what it says, but not how it is used, as it has other options.
+test -z "$message" || printf '%s\n' "$message" |
+   sed -e '/^Usage: /,$d' -e 's/^giza-window: /xmake: /' \
+       -e 's/The value of --\(size\) /The \1 /' >&2
+test $status -eq 0 || exit 1
+test -z "$from_end" ||
+   echo "xmake: The window system has placed the window, as -geometry can" \
+        "only give the place of its upper left corner" >&2
+exit 0

@@ -268,6 +268,74 @@ MESSAGE_PICTURE = 11
 MESSAGE_WELCOME = 101
 MESSAGE_PNG = 106
 MESSAGE_VERSION = 1
+
+# Commands from documents and scripts that make the window xwindows, and its size.
+XMAKE_COMMANDS = (
+    # SUN/95
+    ("-geom 600x450 -fg yellow -bg black", (600, 450)),
+    ("-height 500 -width 850 -colours 64", (850, 500)),
+    ("-height 500 -width 730", (730, 500)),
+    # SUN/45 and SC/6
+    ("-overlay -ovcolour green", WINDOW_SIZE),
+    ("-overlay -ovcolour blue", WINDOW_SIZE),
+    # SUN/237 and TRENDVIEW
+    ("-width 1200 -height 900", (1200, 900)),
+    # SC/20, where the name is the last word
+    ("-width 1500 -height 1000", (1500, 1000)),
+    # SUN/86 and SUN/219
+    ("-g 400x300 -bg green -fg blue", (400, 300)),
+    ("-c 16", WINDOW_SIZE),
+    ("-colour 128 -geometry 900x600", (900, 600)),
+)
+
+# Other options of xmake, and the size of the window.
+XMAKE_OPTIONS = (
+    ("", WINDOW_SIZE),
+    ("-geometry 600x400+300+300", (600, 400)),
+    ("-geometry =600X400+-300+0", (600, 400)),
+    # The size that GWM has for a place without one
+    ("-geom +512+368", (800, 600)),
+    ("-geom 640", (640, 600)),
+    ("-geom x480+20", (800, 480)),
+    ("-width 640", (640, 512)),
+    ("-height 480 -geometry 600x400", (600, 480)),
+    ("-nooverlay -interactive -nointeractive -borderwidth 0 -iconic", WINDOW_SIZE),
+    ("-ove -ovc red -noo -in -noi -bo 3 -ic -t title -co 4", WINDOW_SIZE),
+    ("-bw 2", WINDOW_SIZE),
+)
+
+# Options of xmake, and what the window program is asked for.
+XMAKE_REQUESTS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    ((), ("--size", "780x512")),
+    (("-geom", "+512+368"), ("--size", "800x600", "--position", "512,368")),
+    (("-geom", "9x8+7"), ("--size", "9x8", "--position", "7,0")),
+    (("-geom", "9x8+-7+-6"), ("--size", "9x8", "--position", "-7,-6")),
+    # A place that counts from the right or lower edge of the screen
+    (("-geom", "9x8-0-0"), ("--size", "9x8")),
+    (("-geom", "9x8-0+5"), ("--size", "9x8")),
+    (
+        ("-title", "Two words", "-iconic"),
+        ("--size", "780x512", "--title", "Two words", "--iconic"),
+    ),
+)
+
+# What xmake refuses, and what its message says.
+XMAKE_ERRORS = (
+    ("", "No window name"),
+    ("xwindows xwindows2", "only be one window name"),
+    ("xwindows -size 3x4", "no option -size"),
+    ("xwindows -f white", "-f can be more than one option"),
+    ("xwindows -i", "-i can be more than one option"),
+    ("xwindows -title", "-title has no value"),
+    ("xwindows -geometry wide", "value of -geometry cannot be wide"),
+    ("xwindows -geometry 600x", "value of -geometry cannot be 600x"),
+    ("xwindows -geometry 600x400+1+2+3", "value of -geometry cannot be"),
+    ("xwindows -width 10.5", "value of -width cannot be 10.5"),
+    ("xwindows -height -5", "value of -height cannot be -5"),
+    ("xwindows -width 0", "size cannot be 0x512"),
+    ("xwindows -bg nocolor", 'No color has the name "nocolor"'),
+)
+
 # Points in the units that an SVG file can give its size in.
 SVG_UNITS = {"": 0.75, "px": 0.75, "pt": 1.0, "in": 72.0}
 
@@ -2071,6 +2139,190 @@ class FileDeviceTest(unittest.TestCase):
                 self.assertIn("'png'", text)
                 self.assertIn("'pdf_l'", text)
                 self.assertEqual(session.files(), set())
+
+    def xmake(self, session: Session, *arguments: str) -> None:
+        """Make a window, with xmake as a user finds it."""
+        session.run(str(self.starlink / "bin" / "xmake"), *arguments)
+
+    def test_xmake(self) -> None:
+        """The commands in the documents make a window, and KAPPA draws in it."""
+        session = self.session()
+        for options, size in XMAKE_COMMANDS:
+            for last in (False, True):
+                words = options.split()
+                words.insert(len(words) if last else 0, "xwindows")
+                with self.subTest(command=" ".join(words)):
+                    self.xmake(session, *words)
+                    self.assertEqual(session.window_names(), ["xwindows"])
+                    page = session.window("xwindows")
+                    self.assertEqual((page.width, page.height), size)
+                    session.outline("xwindows", "mode=cc")
+                    plot = session.window("xwindows")
+                    self.assertEqual((plot.width, plot.height), size)
+                    self.assertGreater(plot.difference(page), 0)
+                    session.run(str(self.starlink / "bin" / "xdestroy"), "xwindows")
+                    self.assertEqual(session.window_names(), [])
+
+    def test_xmake_colors(self) -> None:
+        """The colors of xmake are those of the paper and of the first pen."""
+        session = self.session()
+        self.xmake(session, "xwindows", "-bg", "lightblue", "-fore", "#336699")
+        self.assertEqual(session.window("xwindows").pixels[:3], b"\xad\xd8\xe6")
+        text = session.kappa("gdstate", "device=xwindows")
+        for pen, *color in ((0, 0.678, 0.847, 0.902), (1, 0.2, 0.4, 0.6)):
+            values = " +".join(f"{part:.3f}" for part in color)
+            self.assertRegex(text, f"(?m)^ +{pen} +{values} ")
+
+    def test_xmake_options(self) -> None:
+        """xmake has the options of GWM, which can be abbreviated."""
+        session = self.session()
+        for options, size in XMAKE_OPTIONS:
+            with self.subTest(options=options):
+                self.xmake(session, "window", *options.split())
+                page = session.window("window")
+                self.assertEqual((page.width, page.height), size)
+                session.run(str(self.starlink / "bin" / "xdestroy"), "window")
+
+    def test_xmake_requests(self) -> None:
+        """xmake asks the window program for the place, the title and the display."""
+        session = self.session()
+        stub = session.root / "giza-window"
+        stub.write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$DISPLAY/$WAYLAND_DISPLAY" "$@" > ../request\n'
+        )
+        stub.chmod(0o700)
+        session.environment["GIZA_WINDOW_PROGRAM"] = str(stub)
+        program = str(self.starlink / "bin" / "xmake")
+
+        def request() -> list[str]:
+            return (session.root / "request").read_text().splitlines()
+
+        for options, wanted in XMAKE_REQUESTS:
+            with self.subTest(options=options):
+                result = session.execute(program, "name", *options)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(request(), ["/", "make", "name", *wanted])
+                other_edge = "-0" in " ".join(options)
+                self.assertIs(b"upper left corner" in result.stderr, other_edge)
+
+        # The display of the caller stays as it is if it is named.
+        session.environment.update(DISPLAY=":8", WAYLAND_DISPLAY="wayland-8")
+        for command in ("xmake", "xdestroy"):
+            for option in ("-d", "-disp", "-display"):
+                for display, seen in ((":8", ":8/wayland-8"), (":9", ":9/")):
+                    with self.subTest(command=command, option=option, display=display):
+                        path = str(self.starlink / "bin" / command)
+                        session.run(path, option, display, "window")
+                        self.assertEqual(request()[0], seen)
+
+    def test_xmake_errors(self) -> None:
+        """xmake says what is wrong, and makes no window."""
+        session = self.session()
+        program = str(self.starlink / "bin" / "xmake")
+        for arguments, wanted in XMAKE_ERRORS:
+            with self.subTest(arguments=arguments):
+                result = session.execute(program, *arguments.split())
+                self.assertEqual(result.returncode, 1)
+                text = result.stderr.decode()
+                self.assertRegex(text, "^xmake: ")
+                self.assertIn(wanted, text)
+                self.assertNotIn("giza-window", text)
+                self.assertNotIn("--", text)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(session.window_names(), [])
+        self.xmake(session, "xwindows")
+        result = session.execute(program, "xwindows", "-width", "200")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, b"xmake: There is already a window xwindows\n")
+        self.assertEqual(session.window("xwindows").width, WINDOW_SIZE[0])
+
+    def close_window(self, session: Session, name: str) -> None:
+        """Close a window as its user does."""
+        connection = session.window_socket()
+        assert connection is not None
+        event, close, done = 12, 5, 103
+        text = struct.pack("<I", len(name)) + name.encode()
+        # The numbers are for other events, and the last one for those that wait.
+        contents = text + struct.pack("<BIIIddIIB", close, 0, 0, 0, 0, 0, 0, 0, 0)
+        with connection:
+            hello = struct.pack("<I", MESSAGE_VERSION)
+            ask(connection, MESSAGE_HELLO, hello, MESSAGE_WELCOME)
+            ask(connection, event, contents, done)
+
+    def test_xmake_after_closing(self) -> None:
+        """xmake makes a window anew if its user has closed it."""
+        session = self.session()
+        program = str(self.starlink / "bin" / "xmake")
+        # A window whose name starts with that of another is left as it is.
+        others = ["my", "my window 2"]
+        for name in others:
+            self.xmake(session, name)
+        self.close_window(session, "my")
+        others[0] += "\tclosed"
+        for name in ("xwindows", "my window", " *", "x.indows"):
+            with self.subTest(name=name):
+                self.xmake(session, name, "-bg", "red")
+                self.close_window(session, name)
+                self.assertIn(f"{name}\tclosed", session.window_names())
+                result = session.execute(program, name, "-geometry", "600x400")
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+                self.assertIn(name, session.window_names())
+                page = session.window(name)
+                self.assertEqual((page.width, page.height), (600, 400))
+                self.assertFalse(any(page.pixels), "the paper is not black")
+                self.assertLess(set(others), set(session.window_names()))
+
+    def test_xmake_keeps_a_window(self) -> None:
+        """xmake removes no window if it makes none, not even a closed one."""
+        session = self.session()
+        program = str(self.starlink / "bin" / "xmake")
+        # The name of the last one ends with that of the window that is open.
+        for name in ("xwindows", "xwindows2", "my xwindows2"):
+            self.xmake(session, name)
+        session.outline("xwindows", "mode=cc")
+        self.close_window(session, "xwindows")
+        self.close_window(session, "my xwindows2")
+        names = session.window_names()
+        closed = {"xwindows\tclosed", "my xwindows2\tclosed"}
+        self.assertEqual(set(names), closed | {"xwindows2"})
+        plot = session.window("xwindows").pixels
+        wrong = [options.split() for options, _ in XMAKE_ERRORS if options]
+        wrong += [["xwindows\tclosed"], ["xwindows\nxwindows"], ["xwindows2"]]
+        for arguments in wrong:
+            with self.subTest(arguments=arguments):
+                result = session.execute(program, *arguments)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(session.window_names(), names)
+                self.assertEqual(session.window("xwindows").pixels, plot)
+
+    def test_window_program_is_missing(self) -> None:
+        """xmake and xdestroy fail if they cannot run the window program."""
+        session = self.session()
+        session.environment["GIZA_WINDOW_PROGRAM"] = "/none"
+        for command in ("xmake", "xdestroy"):
+            with self.subTest(command=command):
+                path = str(self.starlink / "bin" / command)
+                result = session.execute(path, "xwindows")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(b"/none", result.stderr)
+
+    def test_xdestroy(self) -> None:
+        """xdestroy removes one window, and a missing one is only a message."""
+        session = self.session()
+        program = str(self.starlink / "bin" / "xdestroy")
+        self.xmake(session, "xwindows")
+        self.xmake(session, "xwindows2")
+        for left in (["xwindows2"], ["xwindows2"]):
+            result = session.execute(program, "xwindows")
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(session.window_names(), left)
+        self.assertEqual(result.stderr, b"xdestroy: There is no window xwindows\n")
+        for arguments in ((), ("xwindows2", "other"), ("xwindows2", "-geometry")):
+            with self.subTest(arguments=arguments):
+                result = session.execute(program, *arguments)
+                self.assertEqual(result.returncode, 1)
+                self.assertRegex(result.stderr.decode(), "^xdestroy: ")
+                self.assertEqual(session.window_names(), ["xwindows2"])
 
     def test_gdnames(self) -> None:
         """The list of devices has those that can be opened, and no others."""

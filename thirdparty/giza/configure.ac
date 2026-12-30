@@ -80,5 +80,7 @@ STAR_SPECIAL_INSTALL_COMMAND([
 AC_CONFIG_FILES([Makefile component.xml])
 AC_CONFIG_FILES([pgplot_link], [chmod +x pgplot_link])
 AC_CONFIG_FILES([pgplot_link_adam], [chmod +x pgplot_link_adam])
+AC_CONFIG_FILES([xmake], [chmod +x xmake])
+AC_CONFIG_FILES([xdestroy], [chmod +x xdestroy])
 
 AC_OUTPUT

@@ -74,6 +74,11 @@ systems.
 
 \section{Creating a window\xlabel{xmakeCommand}}
 
+\textbf{The \texttt{xmake} command that is installed now belongs to Giza.}
+It makes a window for programs that draw with the PGPLOT interface of Giza, which is not a GWM window, and it ignores those of the options below that only matter for X windows, such as \texttt{-colours} and \texttt{-overlay}.
+A program that draws with GKS or IDI needs a GWM window, and makes it itself, with the default properties, if there is none with the right name.
+The \texttt{xmake} command that makes GWM windows, which is described here, is not installed, but \texttt{make xmake xdestroy} in the source directory of GWM builds it.
+
 The simplest way to create a window (in terms of understanding what is
 happening) is to use the \texttt{xmake} command and specify the properties that
 you want the window to have. There are other, more convenient, ways to create
@@ -299,6 +304,11 @@ plotting into) the window as the application may not be able to handle the
 resulting change in the picture position correctly.
 
 \section{Deleting windows\xlabel{xdestroyCommand}}
+
+\textbf{The \texttt{xdestroy} command that is installed now belongs to Giza.}
+It removes the windows of Giza and not those of GWM, which you can close as any other X window.
+The rest of this section describes the \texttt{xdestroy} command of GWM, which is not installed.
+
 Windows are deleted from the display with the command:
 \begin{quote}\texttt{xdestroy \emph{name}}
 \end{quote}

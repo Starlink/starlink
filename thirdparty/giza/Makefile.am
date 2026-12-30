@@ -7,8 +7,8 @@ RECURSIVE_TARGETS = all check
 $(RECURSIVE_TARGETS):
 	( cd giza; $(MAKE) $@; )
 
-## Library linking scripts.
-bin_SCRIPTS = pgplot_link pgplot_link_adam
+## Library linking scripts, and the commands that make and remove windows.
+bin_SCRIPTS = pgplot_link pgplot_link_adam xmake xdestroy
 
 ##  Automake really requires local versions for these targets.
 distclean-local:
