@@ -374,7 +374,7 @@ $(MANIFESTS)/ccdbig: \
 	cd applications/obsolete/ccdbig \
 	  && $(MAKE_CPT)
 
-# Component ccdpack has configure dependencies on { blt itcl tcl tk },
+# Component ccdpack has configure dependencies on { itcl tcl tk },
 # which must be built before this component is configured.
 $(MANIFESTS)/ccdpack: \
 		$(MANIFESTS)/agi \
@@ -382,7 +382,6 @@ $(MANIFESTS)/ccdpack: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
-		$(MANIFESTS)/blt \
 		$(MANIFESTS)/cat \
 		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \

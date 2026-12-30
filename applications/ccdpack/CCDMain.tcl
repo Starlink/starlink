@@ -20,7 +20,7 @@
 #     initialisations of bindings, colours, script auto path etc.
 
 #  Notes:
-#     This interface requires that the extensions [incr Tcl], BLT and
+#     This interface requires that the extensions [incr Tcl] and
 #     TclADAM are available (built into the wish executable that invokes
 #     this file).
 

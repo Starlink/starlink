@@ -4,7 +4,7 @@ GAIA (and the skycat/rtd code it builds on) depends on a set of Tcl/Tk extension
 Several of them now block routine modernization: BLT will not compile as C23 (the default for gcc 15 and later), and the Tcl-level SOAP/XML-RPC code is roughly 20 years old.
 This issue lists each dependency, how GAIA uses it, and what replacing or updating it would involve.
 
-Usage counts below cover `applications/gaia`, `thirdparty/eso/skycat/skycat` and `applications/ccdpack` (which also uses BLT).
+Usage counts below cover `applications/gaia`, `thirdparty/eso/skycat/skycat` and `applications/ccdpack`.
 
 ## Summary
 
@@ -35,12 +35,12 @@ Original BLT stopped at 2.4z (around 2002), and the wizeblt fork we track has be
 The maintained descendant is [tkblt](https://github.com/wjoye/tkblt), kept by the SAOImage DS9 developers for Tcl/Tk 8.6 and later.
 It provides only the graph and vector widgets.
 
-### What GAIA, skycat and ccdpack use
+### What GAIA and skycat use
 
 | BLT feature | Uses | Where | Replacement |
 |---|---|---|---|
 | `blt::blttable` (table geometry manager) | 129 | gaia, skycat | Tk `grid`; not in tkblt, so every use needs rewriting |
-| `blt::busy` (plus some unqualified `busy` via `namespace import blt::*`) | 103+ | gaia, skycat, ccdpack | `tk busy`, built into Tk 8.6; mostly a rename |
+| `blt::busy` (plus some unqualified `busy` via `namespace import blt::*`) | 98+ | gaia, skycat | `tk busy`, built into Tk 8.6; mostly a rename |
 | `blt::vector` | 41 | gaia, skycat | tkblt |
 | `blt::graph` and the graph helper procs (zoom stack, legend, crosshairs, closest point) | 9 + ~40 | gaia, skycat | tkblt, which ships an equivalent helper library |
 | C API: `Blt_GetVector`, `Blt_ResetVector` | ~10 | skycat rtd (`tclutil/generic/Blt_GraphElement.c`) | tkblt's vector C API; check that the signatures match |
@@ -48,11 +48,10 @@ It provides only the graph and vector widgets.
 | `blt::winop warpto` | 1 | gaia demo | `event generate ... -warp 1` |
 | `blt::bgexec` | 1 | gaia | `open |` pipe with `fileevent` |
 | `blt::kill` | 2 | skycat batch | TclX `kill` (already a GAIA dependency) |
-| `Blt_Init` | 1 | ccdpack's `ccdwish` | Load the package at run time, or drop it once ccdpack uses `tk busy` |
 
 ### Plan
 
-- [ ] Replace `blt::busy` with `tk busy` in gaia, skycat and ccdpack.
+- [ ] Replace `blt::busy` with `tk busy` in gaia and skycat.
 - [ ] Rewrite `blttable` layouts with `grid`.
 - [ ] Replace `winop`, `bgexec` and `kill`.
 - [ ] Remove `namespace import -force blt::*` from `tclutil/library/TclutilInit.tcl` and qualify the remaining commands.
