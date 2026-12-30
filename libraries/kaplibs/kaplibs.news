@@ -33,6 +33,8 @@ Version 3.6
    - If an accumulating PDF or SVG device, such as apdf_l, has no palette
      or color table of its own, KPG1_PGLOC finds that of pdf_l, and the
      other way round.
+   - KPG1_PGCUR, which gets positions with the cursor, reports an error
+     if the user closes the window.
 
 Version 3.5
    - New generic KPG_STOCx calculates clipped ordered statistics,

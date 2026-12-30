@@ -31,6 +31,9 @@
 *        KEYS contains "X" or "."). The cursor position is not returned.
 *     3) The key/button specified by EXACT is pressed. The cursor position
 *        IS returned.
+*
+*     An error is reported if the cursor cannot be read, which is so if the
+*     user closes the window.
 
 *  Arguments:
 *     INFO = LOGICAL (Given)
@@ -158,6 +161,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -167,6 +171,9 @@
 *        Added argument IPLOT.
 *     19-JAN-2000 (DSB):
 *        Allow horizontal and vertical lines to be drawn.
+*     29-DEC-2026 (TIMJ):
+*        Report an error if PGBAND returns no position, as it does if the
+*        user closes the window.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -463,6 +470,15 @@
          IF( STATUS .NE. SAI__OK .AND. ICHAR( CG ) .EQ. 0 ) THEN
             CALL ERR_ANNUL( STATUS )
             CG = 'X'
+
+*  If there is no position and no other error, the user has closed the
+*  window, or it has gone for another reason.  Asking again would open the
+*  window again.
+         ELSE IF( STATUS .EQ. SAI__OK .AND. OK .EQ. 0 ) THEN
+            STATUS = SAI__ERROR
+            CALL ERR_REP( 'KPG1_PGCUR_5', 'The graphics cursor could '//
+     :                    'not be read. The window may have been '//
+     :                    'closed.', STATUS )
 
 *  If a CHAR(13) was returned assume the middle mouse button was pressed.
          ELSE IF( ICHAR( CG ) .EQ. 13 ) THEN
