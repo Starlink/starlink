@@ -292,7 +292,7 @@ while (${iset} < ${nsets})
 		    absaxs=2 ybot=${ymn} ytop=${ymx} "lnindx=${bolset}"
 	if ( "$ddf" != "" ) then
 	${kap}/mlinplot "${ddf}${phsec}" device=x2windows  \
-			absaxs=2 ybot{ymn} ytop=${ymx} "lnindx=${bolset}"
+			absaxs=2 ybot=${ymn} ytop=${ymx} "lnindx=${bolset}"
 	endif
 
     endif

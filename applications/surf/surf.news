@@ -41,6 +41,9 @@
     model that is fitted in SURF. The command can be tested by using
     the output of the SKYDIP command (via the OUT parameter).
 
+  - The SCUPLOT and RLINPLOT scripts now give the second of two plots its
+    lower limit, where MLINPLOT asked for a component again and again.
+
 2 New_in_version_1_7
 
   - Headers from input files are merged for the output maps from REBIN
