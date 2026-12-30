@@ -8,7 +8,7 @@
   <description>PGPLOT graphics library on Cairo</description>
   <!-- <abstract><p></p></abstract> -->
   <dependencies >
-    <link>chr</link><link>mers</link><link>psx</link>
+    <configure>sdl3</configure><link>chr</link><link>mers</link><link>psx</link>
   </dependencies>
   <developers>
     <!-- Giza is maintained on GitHub at https://github.com/danieljprice/giza -->

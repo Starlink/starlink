@@ -82,6 +82,18 @@ On Linux, where the first library to define a symbol wins, mixing them draws eve
 `libkgs` also links `libgkspar_adam` for `GKS_GSTAT`; DIPSO carries its own `gks_gstat.f`, which belongs in GKS.
 Removing GKS and SGS is the planned next step.
 
+### Cairo is not bundled
+
+Giza draws with the Cairo of the system, which has to be 1.14 or later.
+SDL3 is built from `thirdparty/sdl3` where the system has none, and Cairo has no such component.
+A macOS release that runs without Homebrew needs one, because macOS has no Cairo.
+Linux does not need one so far.
+Giza's tests pass with the Cairo of Rocky Linux 8 (1.15.12), Ubuntu 22.04 (1.16.0) and Rocky Linux 9 (1.17.4), and older releases have not been tested.
+
+Cairo builds only with Meson and Ninja, which Starlink does not have.
+FreeType, Fontconfig, libpng and pixman have to be bundled with it, as submodules and with Meson's own downloads turned off.
+A trial of this on macOS is in "Bundled Cairo and SDL3" of `docs/superpowers/specs/2026-12-26-graphics-on-giza-design.md`.
+
 ## Build system
 
 ### `make_h` relies on the environment

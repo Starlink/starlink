@@ -16,6 +16,10 @@ STAR_DEFAULTS
 dnl    We may want to invoke make recursively
 AC_PROG_MAKE_SET
 
+dnl    Starlink's own SDL3 is in the prefix.  This is for Giza's configure too.
+PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export PKG_CONFIG_PATH
+
 dnl    The link scripts name the libraries that Giza itself needs.
 AC_PATH_PROG([PKG_CONFIG], [pkg-config])
 AC_MSG_CHECKING([for Cairo, FreeType and Fontconfig])
@@ -35,8 +39,11 @@ if $PKG_CONFIG --atleast-version=3.2.0 sdl3; then
    AC_MSG_RESULT([$sdl_version])
 else
    AC_MSG_RESULT([no])
-   AC_MSG_ERROR([Giza needs the development files of SDL 3.2 or later (libsdl3-dev, SDL3-devel or sdl3) for its windows])
+   AC_MSG_ERROR([Giza needs SDL 3.2 or later. Install its development files, or run "make configure-deps" in the top directory to build Starlink's copy])
 fi
+
+dnl    The component sdl3 installs SDL3 if the system has none.
+STAR_DECLARE_DEPENDENCIES([configure], [sdl3])
 
 dnl    To configure Giza, run ./configure in the subdirectory.  Its
 dnl    configure script is part of its source.

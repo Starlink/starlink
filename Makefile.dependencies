@@ -1301,6 +1301,8 @@ $(MANIFESTS)/generic: \
 	cd applications/generic \
 	  && $(MAKE_CPT)
 
+# Component giza has configure dependencies on { sdl3 },
+# which must be built before this component is configured.
 $(MANIFESTS)/giza:
 	cd thirdparty/giza \
 	  && $(MAKE_CPT)
@@ -2783,8 +2785,10 @@ $(MANIFESTS)/scb: \
 	cd applications/obsolete/scb \
 	  && $(MAKE_CPT)
 
+# Component sdl3 is a configure dependency, so is configurable in place.
 $(MANIFESTS)/sdl3:
 	cd thirdparty/sdl3 \
+	  && $(CONFIG_CPT) \
 	  && $(MAKE_CPT)
 
 $(MANIFESTS)/sg4: \
@@ -3554,5 +3558,6 @@ configure-deps: \
 		$(MANIFESTS)/itcl \
 		$(MANIFESTS)/jpeg \
 		$(MANIFESTS)/perl \
+		$(MANIFESTS)/sdl3 \
 		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/tk

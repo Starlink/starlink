@@ -5200,7 +5200,7 @@ Ultrix and for SunOS and may still work for them.
   <path>thirdparty/giza</path>
   <description>PGPLOT graphics library on Cairo</description>
   <dependencies >
-    <link>chr</link><link>mers</link><link>psx</link>
+    <configure>sdl3</configure><link>chr</link><link>mers</link><link>psx</link>
   </dependencies>
   <developers>
     <person>
