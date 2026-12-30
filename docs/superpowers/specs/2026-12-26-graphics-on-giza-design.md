@@ -256,8 +256,8 @@ Adding to a file takes a lock, and the file is replaced in a single operation, s
 
 While a command runs, Giza answers questions such as text sizes immediately, as it does now, and records each step.
 
-- **Window:** the new steps are sent to the window program when the command closes the device, asks for a cursor position, or calls `PGUPDT`.
-  A command that draws for a long time also shows its progress, a few times a second at most.
+- **Window:** the new steps are sent to the window program after each PGPLOT call, or after `PGEBUF` if the command uses `PGBBUF`, as with PGPLOT's own window devices.
+  So the plot is complete whenever a command waits for its user.
 - **File:** the file is written when the device is closed, and always from the saved drawing.
   It is written under a temporary name and then renamed.
   A file is therefore complete after every command, and there is no "finish" step and no new `GD*` command.
