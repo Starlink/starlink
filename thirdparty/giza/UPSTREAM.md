@@ -15,12 +15,6 @@ The first of them is for a newer version of the build tools.
 | `620c154` | Draws a marker at the start of a string wherever the string is placed. |
 | `2aef0f5` | Pins gcc 15 in the Ubuntu test, so that `sudo make install` finds the compiler. |
 
-## Not offered yet, meant for pull request 138
-
-| Commit | What it does |
-|---|---|
-| `c09dc01` | Measures `giza_get_viewport` from the bottom left in all units. |
-
 ## Not offered yet
 
 "PGPLOT's pages" are those of the page style that `0255aaa` adds.
@@ -28,6 +22,7 @@ A line that does not mention them applies to Giza's own style too.
 
 | Commit | What it does |
 |---|---|
+| `c09dc01` | Measures `giza_get_viewport` from the bottom left in all units. |
 | `6cb2f00` | Adds `--without-x` and `--disable-cocoa` to `configure`. |
 | `b4aa5a0` | Draws each contour as one line, dashes negative ones as PGPLOT does, and copes with large arrays. |
 | `d1fc10f` | Accepts PGPLOT's device names, abbreviations and `/APPEND`. |
@@ -117,6 +112,7 @@ A line that does not mention them applies to Giza's own style too.
 | `aff606a` | Paints a window that is back on the screen under X11 window managers that set only `WM_STATE`. Reports an error to the program that draws if the screen goes on to refuse the picture of a window. A window that takes the whole screen gives it back before it is closed. |
 | `ea73bce` | Shows the windows of X11 without OpenGL, which many X servers on another machine do not have. |
 | `f8c27f8` | Adds `giza-window ssh`, which lets programs on another machine draw in windows on this one, and `GIZA_WINDOW_SOCKET`, which it sets there. |
+| `4be73f1` | Makes viewers of SVG files keep the pixels of images sharp, unless all images on a page are meant to be smooth. |
 
 ## Differences from PGPLOT that remain
 

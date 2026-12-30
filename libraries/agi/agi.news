@@ -55,6 +55,10 @@
   Postscript types, but without a temporary file for AGI to merge. The
   old file stays until the new one is complete.
 
+  o The pixels of images and color bars are sharp in SVG files, as in PDF
+  files. Most viewers would otherwise blend their colors, which makes data
+  look as if they had a higher resolution than they have.
+
   o A new routine AGP_ACCUM says if a device adds its plots to those that
   are in its file.
 

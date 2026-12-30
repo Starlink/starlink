@@ -804,8 +804,6 @@ class FileDeviceTest(PlotTest):
     def test_exact_bad_pixels(self) -> None:
         """Bad pixels have a color that is not in the palette."""
         for device, name in COLOR_DEVICES:
-            if name.endswith(".svg"):
-                continue  # Librsvg mixes the colors at the edges of an image.
             with self.subTest(device=device):
                 self.assert_exact(device, name, "badcol={}")
 
