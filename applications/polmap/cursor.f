@@ -25,6 +25,7 @@ C
 C-
       IMPLICIT NONE
       INTEGER OUT_LU
+      INTEGER PGCURSE
       REAL X,Y
       CHARACTER*1 CH
       X = 0.
@@ -33,7 +34,13 @@ C-
       WRITE(OUT_LU,*) 'Hit Q to quit'
       WRITE(OUT_LU,*) ' '
       DO WHILE ((CH.NE.'q').AND.(CH.NE.'Q'))
-       CALL PGCURSE(X,Y,CH)
+C
+C There is no cursor if the plot window has been closed
+C
+       IF (PGCURSE(X,Y,CH).EQ.0) THEN
+        CALL WR_ERROR('There is no cursor',OUT_LU)
+        CH='Q'
+       ENDIF
        IF ((CH.NE.'q').AND.(CH.NE.'Q')) THEN
         WRITE(OUT_LU,*) x,y
        ENDIF
