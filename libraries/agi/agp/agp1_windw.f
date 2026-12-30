@@ -11,8 +11,7 @@
 
 *  Description:
 *     Returns .TRUE. if a device in the AGP common blocks draws in a window
-*     on a screen. This version of PGPLOT draws in files only, so these
-*     devices cannot be opened.
+*     on a screen, and not in a file.
 
 *  Arguments:
 *     ITYPE = INTEGER (Given)

@@ -57,6 +57,8 @@
 *     28-DEC-2026 (TIMJ):
 *        Add accumulating PDF and SVG devices, and let the others
 *        replace their file. Remember which device was opened.
+*     29-DEC-2026 (TIMJ):
+*        Say what to use if a window cannot be opened.
 *-
 
 *  Type Definitions :
@@ -83,14 +85,18 @@
       CHARACTER APPOPT*7
       PARAMETER ( APPOPT = '/APPEND' )
 
+*  External References :
+      EXTERNAL AGP1_INIT
+      LOGICAL AGP1_WINDW
+
 *  Local variables :
       INTEGER PGBEG
-      INTEGER CF, CL, ISEP, LENSTR, ISTAT
+      INTEGER CF, CL, I, ISEP, LENSTR, ISTAT
       CHARACTER BASE*(AGP__SZPTY)
       CHARACTER DEVNAM*(AGP__SZUSP+LEN(AGI__APSPX)+LEN(APPOPT))
       CHARACTER STRING*40
       CHARACTER AGINAM*(AGP__SZANM)
-      LOGICAL PSEUDO
+      LOGICAL PSEUDO, WINDOW
 *.
 
 *  Check inherited status.
@@ -159,6 +165,19 @@
             STATUS = AGI__WKNOP
             CALL ERR_REP( 'AGP1_PGBEG_WKNOP',
      :                    'Problems opening workstation', STATUS )
+
+*  A window needs a screen. No other device has the AGI name of one.
+            WINDOW = .FALSE.
+            DO I = 1, AGP__NDEV
+               IF( AGP_ANM( I ) .EQ. AGINAM ) WINDOW = AGP1_WINDW( I )
+            END DO
+            IF( WINDOW ) THEN
+               CALL MSG_SETC( 'DEV', WKNAME )
+               CALL ERR_REP( 'AGP1_PGBEG_WINDW', 'Graphics device '//
+     :                       '''^DEV'' is a window. Use ''png'', or '//
+     :                       'a PDF device such as ''pdf_l'', which '//
+     :                       'need none.', STATUS )
+            END IF
          END IF
 
 *   Release the error context.

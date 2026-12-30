@@ -15,13 +15,15 @@ Fontconfig read the plots, and a test is skipped if a program that it needs is
 missing.
 
 Every command runs with its own home directory, parameter files and graphics
-database, all of them temporary.
+database, all of them temporary.  Windows are on no screen, and the program that
+has them is stopped at the end of each test.
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import functools
 import json
 import os
@@ -31,6 +33,7 @@ import resource
 import select
 import shutil
 import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -244,8 +247,27 @@ REMOVED_DEVICES = {
     "xterm",
 }
 
-WINDOW_DEVICES = {"xserve", "xwindows", "x2windows", "x3windows", "x4windows"}
+# The devices that are windows, and the names of those.
+WINDOW_DEVICES = {
+    "xserve": "xserve",
+    "xwindows": "xwindows",
+    "x2windows": "xwindows2",
+    "x3windows": "xwindows3",
+    "x4windows": "xwindows4",
+}
 
+# The size in pixels of the window xwindows.
+WINDOW_SIZE = (780, 512)
+
+# Other names of the device xwindows.
+WINDOW_NAMES = ("xwindow", "xw", "XWINDOWS", "XWindow", "XW", "xwindows/gwm", "/gwm")
+
+# Messages for the window program and its answers, and the version of them.
+MESSAGE_HELLO = 1
+MESSAGE_PICTURE = 11
+MESSAGE_WELCOME = 101
+MESSAGE_PNG = 106
+MESSAGE_VERSION = 1
 # Points in the units that an SVG file can give its size in.
 SVG_UNITS = {"": 0.75, "px": 0.75, "pt": 1.0, "in": 72.0}
 
@@ -344,9 +366,13 @@ class Session:
         self.starlink = starlink
         self.root = root
         self.plots = root / "plots"
+        # The path of the directory of the window program has to be short.
+        self.windows = root / "w"
         home = root / "home"
         for directory in (self.plots, home):
             directory.mkdir(parents=True)
+        # Nobody else may have access to it.
+        self.windows.mkdir(mode=0o700)
         self.environment = {
             name: os.environ[name] for name in KEPT_VARIABLES if name in os.environ
         }
@@ -361,6 +387,12 @@ class Session:
             STARLINK_DIR=str(starlink),
             KAPPA_DIR=str(starlink / "bin" / "kappa"),
             PGPLOT_DIR=str(starlink / "bin"),
+            # Windows are on no screen, and the program that has them is one for
+            # this session only.  DISPLAY is not among the variables, so no
+            # command finds an X server.
+            SDL_VIDEO_DRIVER="dummy",
+            GIZA_WINDOW_DIR=str(self.windows),
+            GIZA_WINDOW_TEST="1",
         )
 
     def execute(
@@ -597,6 +629,62 @@ class Session:
             *parameters,
         )
 
+    def window_program(self, *command: str) -> str:
+        """Run a command of giza-window, and return what it prints."""
+        return self.run(str(self.starlink / "bin" / "giza-window"), *command).decode()
+
+    def window_names(self) -> list[str]:
+        """Return the names of the windows."""
+        return self.window_program("list").splitlines()
+
+    def window_socket(self) -> socket.socket | None:
+        """Return a connection to the window program, if it is running."""
+        for path in self.windows.iterdir():
+            if path.is_socket():
+                connection = socket.socket(socket.AF_UNIX)
+                connection.settimeout(TIME_LIMIT)
+                try:
+                    connection.connect(str(path))
+                except ConnectionRefusedError:
+                    connection.close()
+                else:
+                    return connection
+        return None
+
+    def window(self, name: str) -> Page:
+        """Return what is in a window."""
+        connection = self.window_socket()
+        if connection is None:
+            raise AssertionError("there is no window")
+        text = name.encode()
+        with connection:
+            ask(
+                connection,
+                MESSAGE_HELLO,
+                struct.pack("<I", MESSAGE_VERSION),
+                MESSAGE_WELCOME,
+            )
+            question = struct.pack("<I", len(text)) + text
+            picture = ask(connection, MESSAGE_PICTURE, question, MESSAGE_PNG)
+        path = self.root / "window.png"
+        path.write_bytes(picture)
+        return read_png(path)
+
+    def end_windows(self) -> None:
+        """End the window program, if it is running."""
+        connection = self.window_socket()
+        if connection is None:
+            return
+        with connection:
+            process = peer_process(connection)
+        try:
+            self.window_program("stop")
+            wait_for_end(process)
+        except (CommandFailure, TimeoutError):
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(process, signal.SIGKILL)
+            raise
+
     def files(self) -> set[str]:
         """Return the names of the files that the commands wrote."""
         return {path.name for path in self.plots.iterdir()}
@@ -695,6 +783,43 @@ def library_path(starlink: Path) -> str:
         name for name in directories if name and not list(Path(name).glob("libems.*"))
     ]
     return ":".join([str(starlink / "lib"), *kept])
+
+
+def ask(
+    connection: socket.socket, question: int, contents: bytes, answer: int
+) -> bytes:
+    """Send a message to the window program, and return the contents of its answer.
+
+    A message has its type and the length of its contents before them.
+    """
+    connection.sendall(struct.pack("<II", question, len(contents)) + contents)
+    with connection.makefile("rb") as stream:
+        kind, length = struct.unpack("<II", stream.read(8))
+        data = stream.read(length)
+    if kind != answer:
+        raise AssertionError(f"the window program answers {kind}: {data!r}")
+    return data
+
+
+def peer_process(connection: socket.socket) -> int:
+    """Return the number of the process at the other end of a connection."""
+    if sys.platform == "darwin":
+        # SOL_LOCAL and LOCAL_PEERPID of <sys/un.h>
+        return connection.getsockopt(0, 2)
+    data = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+    return int(struct.unpack("iII", data)[0])
+
+
+def wait_for_end(process: int) -> None:
+    """Wait until a process that is not one of this program has ended."""
+    stop = time.monotonic() + 5
+    while time.monotonic() < stop:
+        try:
+            os.kill(process, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.02)
+    raise TimeoutError(f"the process {process} does not end")
 
 
 def limit_files(size: int) -> None:
@@ -956,8 +1081,10 @@ class FileDeviceTest(unittest.TestCase):
         self.root = Path(directory.name)
 
     def session(self, name: str = "session") -> Session:
-        """Return a new session."""
-        return Session(self.starlink, self.root / name)
+        """Return a new session, whose windows end with the test."""
+        session = Session(self.starlink, self.root / name)
+        self.addCleanup(session.end_windows)
+        return session
 
     def need_programs(self, *paths: str) -> None:
         """Skip the test if a program is not installed."""
@@ -1893,16 +2020,56 @@ class FileDeviceTest(unittest.TestCase):
         self.assertEqual(session.files(), set())
 
     def test_window_device(self) -> None:
-        """The error for a window says that there are only files."""
-        for device in sorted(WINDOW_DEVICES):
+        """Each window has the plot of its own device, and there is no file."""
+        session = self.session()
+        for number, (device, name) in enumerate(WINDOW_DEVICES.items(), start=1):
             with self.subTest(device=device):
-                session = self.session(device)
+                session.outline(device, "mode=cc", f"fraction={number / 10}")
+                self.assertIn(name, session.window_names())
+        self.assertEqual(session.window_names(), sorted(WINDOW_DEVICES.values()))
+        self.assertEqual(session.files(), set())
+        plots = {session.window(name).pixels for name in WINDOW_DEVICES.values()}
+        self.assertEqual(len(plots), len(WINDOW_DEVICES))
+
+    def test_drawing_in_a_window(self) -> None:
+        """Commands add to a window, which shows what a PNG file of its size does."""
+        png = self.session("png")
+        for name, length in zip(("WIDTH", "HEIGHT"), WINDOW_SIZE):
+            png.environment[f"PGPLOT_PNG_{name}"] = str(length)
+        png.display("png")
+        session = self.session()
+        session.display("xwindows")
+        image = session.window("xwindows")
+        self.assertEqual(image.difference(png.page("pgplot.png")), 0)
+        session.contour("xwindows")
+        session.mark("xwindows")
+        for what in ("contours", "positions"):
+            with self.subTest(what=what):
+                color = PLOT_COLORS[what]
+                self.assertEqual(image.places(color), [])
+                self.assertTrue(session.window("xwindows").places(color))
+        self.assertTrue(session.window("xwindows").has_image())
+
+    def test_window_names(self) -> None:
+        """The device xwindows has short names, in upper case too."""
+        session = self.session()
+        for name in WINDOW_NAMES:
+            with self.subTest(name=name):
+                session.outline(name, "mode=cc")
+                self.assertEqual(session.window_names(), ["xwindows"])
+
+    def test_no_window(self) -> None:
+        """The error for a window that cannot be opened names other devices."""
+        session = self.session()
+        session.environment["GIZA_WINDOW_PROGRAM"] = "/no/such/program"
+        for device in WINDOW_DEVICES:
+            with self.subTest(device=device):
                 text = session.kappa_error("picdef", "mode=cc", f"device={device}")
+                self.assertIn("/no/such/program", text)
+                self.assertIn("Problems opening workstation", text)
                 self.assertIn(f"'{device}' is a window", text)
-                self.assertIn("draws in files only", text)
                 self.assertIn("'png'", text)
                 self.assertIn("'pdf_l'", text)
-                self.assertNotIn("Unknown device type", text)
                 self.assertEqual(session.files(), set())
 
     def test_gdnames(self) -> None:
@@ -1910,7 +2077,8 @@ class FileDeviceTest(unittest.TestCase):
         text = self.session().kappa("gdnames")
         names = set(re.findall(r"^(\w+) +\([\w/]+\) ", text, re.MULTILINE))
         self.assertLessEqual(NEW_DEVICES | {"png", "ps_l", "aps_l"}, names)
-        self.assertEqual((REMOVED_DEVICES | WINDOW_DEVICES) & names, set())
+        self.assertLessEqual(set(WINDOW_DEVICES), names)
+        self.assertEqual(REMOVED_DEVICES & names, set())
 
 
 def main() -> None:

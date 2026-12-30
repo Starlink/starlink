@@ -13,8 +13,7 @@
 *     Returns the index within the AGP common block arrays of the
 *     specified GNS or PGPLOT device type. Reports an error if the
 *     device is not known. The error says what to use instead if the
-*     device is one of those that only other versions of PGPLOT have, or
-*     if it is a window, since this version draws in files only.
+*     device is one of those that only other versions of PGPLOT have.
 
 *  Arguments:
 *     TYPE = CHARACTER*(*) (Given)
@@ -77,6 +76,8 @@
 *     28-DEC-2026 (TIMJ):
 *        Leave the accumulating PDF and SVG devices out if an
 *        abbreviation also fits other devices.
+*     29-DEC-2026 (TIMJ):
+*        Accept windows.
 *-
 
 *  Type Definitions:
@@ -103,7 +104,6 @@
 *  External References:
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
       INTEGER CHR_LEN             ! Used length of a string
-      LOGICAL AGP1_WINDW          ! Is a device a window?
 
 *  Local Constants:
       INTEGER NGONE               ! Number of unavailable devices
@@ -277,15 +277,6 @@
          CALL MSG_SETC( 'TYPE', TYPE )
          CALL ERR_REP( 'AGP1_FNDTY_ERR2', 'Ambiguous graphics device '//
      :                 '''^TYPE'' specified.', STATUS )
-
-*  Report an error if the device is a window.
-      ELSE IF( AGP1_WINDW( ITYPE ) ) THEN
-         STATUS = SAI__ERROR
-         CALL MSG_SETC( 'TYPE', TYPE )
-         CALL ERR_REP( 'AGP1_FNDTY_ERR4', 'Graphics device ''^TYPE'' '//
-     :                 'is a window, and this version draws in files '//
-     :                 'only. Use ''png'', or a PDF device such as '//
-     :                 '''pdf_l''.', STATUS )
       END IF
 
       END

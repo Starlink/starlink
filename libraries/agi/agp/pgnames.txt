@@ -11,7 +11,7 @@ pdf_l/        PDF/         -/    AGI_PDF/ PDF file, landscape/
 pdf_p/       VPDF/         -/   AGI_VPDF/ PDF file, portrait/
 svg_l/        SVG/         -/    AGI_SVG/ SVG file, landscape/
 svg_p/       VSVG/         -/   AGI_VSVG/ SVG file, portrait/
-xserve/    XSERVE/         -/ AGI_XSERVE/ PGPLOT X window server/
+xserve/    XSERVE/         -/ AGI_XSERVE/ Another window that stays open/
 
 #  These are synonyms for PGPLOT encapculated Postscript devices that automatically
 #  accumulate the results of consecutive plotting programs.
@@ -36,7 +36,7 @@ pscol_p/     VCPS/         -/ AGI_2720_0/ PostScript printers, color, portrait/
 pscol_l/      CPS/         -/ AGI_2721_0/ PostScript printers, color, landscape/
 epsfcol_p/   VCPS/         -/ AGI_2722_0/ Colour encapsulated postscript, portrait/
 epsfcol_l/    CPS/         -/ AGI_2723_0/ Colour encapsulated postscript, landscape/
-xwindows/     GWM/  xwindows/ AGI_3800_1/ Starlink GWM xwindow/
-x2windows/    GWM/ xwindows2/ AGI_3801_2/ Starlink GWM xwindow/
-x3windows/    GWM/ xwindows3/ AGI_3802_3/ Starlink GWM xwindow/
-x4windows/    GWM/ xwindows4/ AGI_3803_4/ Starlink GWM xwindow/
+xwindows/     GWM/  xwindows/ AGI_3800_1/ Window that stays open/
+x2windows/    GWM/ xwindows2/ AGI_3801_2/ Second window that stays open/
+x3windows/    GWM/ xwindows3/ AGI_3802_3/ Third window that stays open/
+x4windows/    GWM/ xwindows4/ AGI_3803_4/ Fourth window that stays open/

@@ -11,7 +11,7 @@
 
 *  Description:
 *     This routine lists the graphics devices that can be used, using
-*     MSG_OUT. These are all of those that are known, except windows.
+*     MSG_OUT.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -46,6 +46,8 @@
 *        Original version.
 *     27-DEC-2026 (TIMJ):
 *        Leave out windows.
+*     29-DEC-2026 (TIMJ):
+*        List windows again.
 *-
 
 *  Type Definitions:
@@ -63,7 +65,6 @@
 
 *  External References:
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
-      LOGICAL AGP1_WINDW          ! Is a device a window?
 
 *  Local Variables:
       CHARACTER BUF*100           ! Output text buffer
@@ -78,26 +79,24 @@
       CALL MSG_BLANK( STATUS )
 
       DO I = 1, AGP__NDEV
-         IF( .NOT. AGP1_WINDW( I ) ) THEN
-            IAT = 0
-            BUF = ' '
-            CALL CHR_APPND( AGP_GTY( I ), BUF, IAT )
-            IAT = AGP__SZGTY + 1
+         IAT = 0
+         BUF = ' '
+         CALL CHR_APPND( AGP_GTY( I ), BUF, IAT )
+         IAT = AGP__SZGTY + 1
 
-            IF( AGP_PFN( I ) .EQ. ' ' ) THEN
-               CALL CHR_APPND( '(/', BUF, IAT )
-            ELSE
-               CALL CHR_APPND( '(', BUF, IAT )
-               CALL CHR_APPND( AGP_PFN( I ), BUF, IAT )
-               CALL CHR_APPND( '/', BUF, IAT )
-            END IF
-
-            CALL CHR_APPND( AGP_PTY( I ), BUF, IAT )
-            CALL CHR_APPND( ')', BUF, IAT )
-            IAT = AGP__SZGTY + AGP__SZPFN + AGP__SZPTY + 2
-            CALL CHR_APPND( AGP_DSC( I ), BUF, IAT )
-            CALL MSG_OUT( ' ', BUF( : IAT ), STATUS )
+         IF( AGP_PFN( I ) .EQ. ' ' ) THEN
+            CALL CHR_APPND( '(/', BUF, IAT )
+         ELSE
+            CALL CHR_APPND( '(', BUF, IAT )
+            CALL CHR_APPND( AGP_PFN( I ), BUF, IAT )
+            CALL CHR_APPND( '/', BUF, IAT )
          END IF
+
+         CALL CHR_APPND( AGP_PTY( I ), BUF, IAT )
+         CALL CHR_APPND( ')', BUF, IAT )
+         IAT = AGP__SZGTY + AGP__SZPFN + AGP__SZPTY + 2
+         CALL CHR_APPND( AGP_DSC( I ), BUF, IAT )
+         CALL MSG_OUT( ' ', BUF( : IAT ), STATUS )
       END DO
 
       CALL MSG_BLANK( STATUS )

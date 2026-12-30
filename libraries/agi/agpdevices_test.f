@@ -16,7 +16,7 @@
 *     names of the two files that an accumulating PostScript device
 *     uses, how they are merged, which devices add plots to a PDF or SVG
 *     file, when a device is closed, and what happens then if a plot
-*     cannot be written.
+*     cannot be written. The windows that it opens are not on a screen.
 
 *  Exit Value:
 *     Zero for success, otherwise 1.
@@ -48,6 +48,8 @@
 *  History:
 *     27-DEC-2026 (TIMJ):
 *        Original version.
+*     29-DEC-2026 (TIMJ):
+*        Test windows.
 *     {enter_further_changes_here}
 
 *-
@@ -63,8 +65,6 @@
 *  Local Constants:
       INTEGER NGONE              ! Number of devices without a driver
       PARAMETER ( NGONE = 20 )
-      INTEGER NWIND              ! Number of windows
-      PARAMETER ( NWIND = 9 )
       INTEGER NOPAGE             ! Lines before the page in MKEPS
       PARAMETER ( NOPAGE = 5 )
       INTEGER ALLPAG             ! All lines in MKEPS
@@ -73,7 +73,6 @@
 *  Local Variables:
       CHARACTER GONE( NGONE )*8  ! Devices without a driver
       CHARACTER LONG*(AGP__SZUSP)! A file name with directories
-      CHARACTER WINDOW( NWIND )*13!Windows
       INTEGER DIFF               ! Exit status of a comparison
       INTEGER I                  ! Loop count
       INTEGER IOS                ! Fortran I/O status
@@ -86,9 +85,6 @@
      :            'xterm', 'wd_l', 'wd_p', 'tek_4010', 'tek_4107',
      :            '/GIF', '/VGIF', '/HPGL', '/VHPGL', '/HPGL2', '/WD',
      :            '/VWD', '/XTERM', '/TEK4010', '/TEK4100' /
-      DATA WINDOW / 'xwindows', 'x2windows', 'x3windows', 'x4windows',
-     :              'xserve', 'xwindows2/GWM', '/gwm', '/XSERVE',
-     :              'x2windows_1' /
 *.
 
       NFAIL = 0
@@ -114,6 +110,34 @@
       CALL OKNAME( 'epsfcol_p', '/VCPS', 'AGI_2722_0', NFAIL )
       CALL OKNAME( 'tpng', '/TPNG', 'AGI_TPNG', NFAIL )
 
+*  The windows, and names that mean the same.
+      CALL OKNAME( 'xwindows', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'x2windows', 'xwindows2/GWM', 'AGI_3801_2', NFAIL )
+      CALL OKNAME( 'x3windows', 'xwindows3/GWM', 'AGI_3802_3', NFAIL )
+      CALL OKNAME( 'x4windows', 'xwindows4/GWM', 'AGI_3803_4', NFAIL )
+      CALL OKNAME( 'xserve', '/XSERVE', 'AGI_XSERVE', NFAIL )
+      CALL OKNAME( 'XWINDOWS', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'xwindow', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'XWindow', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'xw', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'XW', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'x2w', 'xwindows2/GWM', 'AGI_3801_2', NFAIL )
+      CALL OKNAME( 'x2windows_1', 'xwindows2/GWM', 'AGI_3801_2', NFAIL )
+      CALL OKNAME( 'xs', '/XSERVE', 'AGI_XSERVE', NFAIL )
+      CALL OKNAME( '/gwm', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'xwindows/gwm', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
+      CALL OKNAME( 'xwindows2/GWM', 'xwindows2/GWM', 'AGI_3801_2',
+     :             NFAIL )
+      CALL OKNAME( '/xserve', '/XSERVE', 'AGI_XSERVE', NFAIL )
+      CALL BADNAM( 'x', 'Ambiguous graphics device', '''x''', NFAIL )
+      CALL BADNAM( 'X', 'Ambiguous graphics device', '''X''', NFAIL )
+
+*  PGPLOT also has a window that goes with its program, which is only for
+*  those that call PGPLOT themselves.
+      CALL BADNAM( '/xw', 'Unknown graphics device', '''xw''', NFAIL )
+      CALL BADNAM( '/XWINDOW', 'Unknown graphics device', '''XWINDOW''',
+     :             NFAIL )
+
 *  This version does not have some of the devices of other versions of
 *  PGPLOT. The message for the whole name of one says what to use.
       DO I = 1, NGONE
@@ -122,12 +146,6 @@
       CALL BADNAM( 'x.gif/GIF', '''png''', '''pdf_l''', NFAIL )
       CALL BADNAM( 'gif_l;sub/x.gif', '''png''', '''pdf_l''', NFAIL )
       CALL BADNAM( 'Gif', '''png''', '''pdf_l''', NFAIL )
-
-*  It has no windows either. The message says so, and what to use.
-      DO I = 1, NWIND
-         CALL BADNAM( WINDOW( I ), 'draws in files only. Use ''png''',
-     :                '''pdf_l''', NFAIL )
-      END DO
 
       CALL BADNAM( 'nosuch', 'Unknown graphics device', 'nosuch',
      :             NFAIL )
@@ -569,6 +587,8 @@
      :            'cmp life/a.svg life/copy.svg',
      :            'a picture is cleared on the wrong device', NFAIL )
 
+      CALL WINDWS( NFAIL )
+
       IF( STATUS .NE. SAI__OK ) THEN
          CALL ERR_FLUSH( STATUS )
          NFAIL = NFAIL + 1
@@ -724,10 +744,6 @@
                   CALL AGP1_FNDTY( NAME( : L ), ' ', GNS, TYPE, STATUS )
                   IF( WANT .EQ. 0 ) THEN
                      CALL CHKERR( NAME( : L ), 'Ambiguous',
-     :                            NAME( : L ), STATUS, NFAIL )
-                  ELSE IF( AGP_PTY( WANT ) .EQ. 'GWM' .OR.
-     :                     AGP_PTY( WANT ) .EQ. 'XSERVE' ) THEN
-                     CALL CHKERR( NAME( : L ), 'is a window',
      :                            NAME( : L ), STATUS, NFAIL )
                   ELSE IF( STATUS .NE. SAI__OK ) THEN
                      PRINT *, 'FAIL: ''', NAME( : L ),
@@ -2147,6 +2163,185 @@
          PRINT *, 'FAIL: the window of ''', DEVICE, ''' has changed'
          NFAIL = NFAIL + 1
       END IF
+
+      END
+
+
+      SUBROUTINE WINDWS( NFAIL )
+
+*  Check the devices that are windows. SDL's dummy driver shows them on no
+*  screen, and no display is named. The window program is one for this
+*  test only, as it is found through a directory of its own, whose path
+*  has to be short.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      INTEGER NFAIL
+
+      INTEGER CHR_LEN
+
+      CHARACTER DIR*80
+      INTEGER IOS
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      DIR = ' '
+      CALL SHELL( 'mktemp -d > windows.txt',
+     :            'there is no directory for windows', NFAIL )
+      OPEN( UNIT = 10, FILE = 'agpdevices.dir/windows.txt' )
+      READ( 10, '(A)', IOSTAT = IOS ) DIR
+      CLOSE( 10 )
+
+*  Without it the window program would be that of the user.
+      IF( IOS .NE. 0 .OR. DIR .EQ. ' ' ) RETURN
+      CALL PSX_PUTENV( 'DISPLAY', ' ', STATUS )
+      CALL PSX_PUTENV( 'WAYLAND_DISPLAY', ' ', STATUS )
+      CALL PSX_PUTENV( 'SDL_VIDEO_DRIVER', 'dummy', STATUS )
+      CALL PSX_PUTENV( 'GIZA_WINDOW_DIR', DIR( : CHR_LEN( DIR ) ),
+     :                 STATUS )
+
+*  A window that cannot be opened. The message for another device does
+*  not say what to use.
+      CALL PSX_PUTENV( 'GIZA_WINDOW_PROGRAM', '/none', STATUS )
+      CALL NOWIND( 'xwindows', .TRUE., NFAIL )
+      CALL NOWIND( 'x4windows', .TRUE., NFAIL )
+      CALL NOWIND( '/xserve', .TRUE., NFAIL )
+      CALL NOWIND( 'png;agpdevices.dir/none/a.png', .FALSE., NFAIL )
+      CALL PSX_PUTENV( 'GIZA_WINDOW_PROGRAM', ' ', STATUS )
+
+*  Each of them is a window of its own, with the size that GWM or
+*  PGPLOT's window server gives it.
+      CALL OKWIND( 'xwindows', 'AGI_3800_1', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'x2windows', 'AGI_3801_2', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'x3windows', 'AGI_3802_3', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'x4windows', 'AGI_3803_4', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'xserve', 'AGI_XSERVE', 867.0, 669.0, NFAIL )
+      CALL SHELL( 'giza-window list > list.txt && '//
+     :            'test "`echo \`cat list.txt\``" = "xserve '//
+     :            'xwindows xwindows2 xwindows3 xwindows4"',
+     :            'the windows are others', NFAIL )
+
+      CALL SHELL( 'giza-window stop && rm -r "$GIZA_WINDOW_DIR"',
+     :            'the window program does not stop', NFAIL )
+      IF( STATUS .NE. SAI__OK ) THEN
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      END IF
+
+      END
+
+
+      SUBROUTINE OKWIND( DEVICE, AGIDEV, WIDTH, HEIGHT, NFAIL )
+
+*  Draw in a window, and check the AGI name of the device that is open
+*  then, and the size in pixels of its base picture.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'DAT_PAR'
+      INCLUDE 'AGI_PAR'
+
+      CHARACTER DEVICE*(*)
+      CHARACTER AGIDEV*(*)
+      REAL WIDTH
+      REAL HEIGHT
+      INTEGER NFAIL
+
+      CHARACTER AGINAM*(DAT__SZNAM)
+      CHARACTER COMENT*(AGI__CMAX)
+      CHARACTER PICNAM*(AGI__SZNAM)
+      INTEGER ID
+      INTEGER MEMID
+      INTEGER STATUS
+      LOGICAL FOUND
+      REAL NDC( 4 )
+      REAL SIZE( 4 )
+      REAL WORLD( 4 )
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      IF( STATUS .EQ. SAI__OK ) CALL LINE( 0.5 )
+      CALL AGP_CURAG( AGINAM, STATUS )
+      IF( STATUS .EQ. SAI__OK ) THEN
+         CALL AGI_1RPIC( AGIDEV, 1, PICNAM, COMENT, SIZE, NDC, WORLD,
+     :                   MEMID, FOUND, STATUS )
+      END IF
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' cannot be used:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      ELSE IF( AGINAM .NE. AGIDEV ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is ''', AGINAM, ''', not ''',
+     :            AGIDEV, ''''
+         NFAIL = NFAIL + 1
+      ELSE IF( .NOT. FOUND .OR. PICNAM .NE. 'BASE' ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' has no base picture'
+         NFAIL = NFAIL + 1
+      ELSE IF( SIZE( 1 ) .NE. 0.0 .OR. SIZE( 2 ) .NE. WIDTH .OR.
+     :         SIZE( 3 ) .NE. 0.0 .OR. SIZE( 4 ) .NE. HEIGHT ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' has the size ', SIZE
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE NOWIND( DEVICE, WINDOW, NFAIL )
+
+*  Check that a device cannot be opened. If it is a window, a second
+*  message names devices that need none, and otherwise there is none.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'AGI_ERR'
+      INCLUDE 'ERR_PAR'
+
+      CHARACTER DEVICE*(*)
+      LOGICAL WINDOW
+      INTEGER NFAIL
+
+      CHARACTER OPSTR*(ERR__SZMSG)
+      CHARACTER PARAM*(ERR__SZPAR)
+      INTEGER L
+      INTEGER N
+      INTEGER STATUS
+      INTEGER WANT
+      LOGICAL RIGHT
+
+      WANT = 1
+      IF( WINDOW ) WANT = 2
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGP1_PGBEG( ' ', DEVICE, STATUS )
+      RIGHT = STATUS .EQ. AGI__WKNOP
+      N = 0
+      DO WHILE( STATUS .NE. SAI__OK )
+         CALL ERR_LOAD( PARAM, L, OPSTR, L, STATUS )
+         IF( STATUS .NE. SAI__OK ) THEN
+            N = N + 1
+            IF( N .EQ. 1 ) THEN
+               IF( OPSTR .NE. 'Problems opening workstation' )
+     :            RIGHT = .FALSE.
+            ELSE
+               IF( INDEX( OPSTR, 'window' ) .EQ. 0 .OR.
+     :             INDEX( OPSTR, '''png''' ) .EQ. 0 .OR.
+     :             INDEX( OPSTR, '''pdf_l''' ) .EQ. 0 ) RIGHT = .FALSE.
+            END IF
+         END IF
+      END DO
+      IF( N .NE. WANT .OR. .NOT. RIGHT ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' gives other messages: ', N
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
 
       END
 
