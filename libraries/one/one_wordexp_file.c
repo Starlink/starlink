@@ -17,6 +17,11 @@
 *     match the supplied WORDS string following expansion. EXPAN
 *     will be an empty string if there are no matches and CONECT
 *     will be set to 0.
+*
+*     If WORDS is a single word of characters that a shell never treats
+*     specially (letters, digits and any of "_./-+,:@"), it can only expand
+*     to itself, so PSX_WORDEXP is not called. Some systems, such as macOS,
+*     start a new process for each expansion.
 
 *  Notes:
 *     - Continue to call this routine until CONTEXT is set to 0, otherwise
@@ -67,6 +72,8 @@
 *        Continue looking for files if CONTEXT indicates that
 *        there are more files to test and we have not yet found
 *        a valid one.
+*     2026-12-29 (TIMJ):
+*        Do not call PSX_WORDEXP for a word that can only expand to itself.
 
 *-
 */
@@ -76,7 +83,14 @@
 #include "ems.h"
 #include "star/mem.h"
 
+#include <string.h>
 #include <sys/stat.h>
+
+/* The characters that a shell never treats specially, wherever they are in
+   a word. All others are left to PSX_WORDEXP. */
+#define PLAIN_CHARS "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
+                    "abcdefghijklmnopqrstuvwxyz" \
+                    "0123456789_./-+,:@"
 
 /* We will be calling the PSX_WORDEXP Fortran wrapper so define
    the prototype. */
@@ -92,23 +106,38 @@ F77_SUBROUTINE(one_wordexp_file)( CHARACTER(WORDS), INTEGER(CONTEXT),
                                   CHARACTER(EXPAN), INTEGER(STATUS)
                                   TRAIL(WORDS) TRAIL(EXPAN) ) {
 
+  GENPTR_CHARACTER(WORDS)
   GENPTR_CHARACTER(EXPAN)
   GENPTR_INTEGER(STATUS)
   GENPTR_INTEGER(CONTEXT)
   char *expan = NULL;
+  char *words = NULL;
+  int isplain;
   struct stat buf;
 
   /* We can pass many arguments directly to psx_wordexp */
   if (*STATUS != SAI__OK) return;
+
+  /* See if the words can only expand to themselves. If CONTEXT is set there
+     are results left from an earlier call. An empty string is an error, which
+     PSX_WORDEXP reports. */
+  words = starMallocAtomic( WORDS_length + 1 );
+  F77_IMPORT_CHARACTER( WORDS, WORDS_length, words );
+  isplain = ( *CONTEXT == 0 && words[0] != '\0' &&
+              words[ strspn( words, PLAIN_CHARS ) ] == '\0' );
 
   /* Get a buffer for the C version of the expansion */
   expan = starMallocAtomic( EXPAN_length + 1 );
 
   while ( 1 ) {
 
-    /* Call the PSX routine to do all the work */
-    F77_LOCK( F77_CALL(psx_wordexp)( WORDS, CONTEXT, EXPAN, STATUS
-                           TRAIL_ARG(WORDS) TRAIL_ARG(EXPAN) ); )
+    if (isplain) {
+      F77_EXPORT_CHARACTER( words, EXPAN, EXPAN_length );
+    } else {
+      /* Call the PSX routine to do all the work */
+      F77_LOCK( F77_CALL(psx_wordexp)( WORDS, CONTEXT, EXPAN, STATUS
+                             TRAIL_ARG(WORDS) TRAIL_ARG(EXPAN) ); )
+    }
 
     /* Need to copy the Fortran EXPAN string to C */
     F77_IMPORT_CHARACTER( EXPAN, EXPAN_length, expan );
@@ -133,5 +162,6 @@ F77_SUBROUTINE(one_wordexp_file)( CHARACTER(WORDS), INTEGER(CONTEXT),
 
   /* Tidy up */
   starFree( expan );
+  starFree( words );
 
 }
