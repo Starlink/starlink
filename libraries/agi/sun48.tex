@@ -517,10 +517,9 @@ selected by the \texttt{<devtype>} component. The \texttt{<devname>}
 component before the \// will be some form of name used by the device
 driver (typically a physical device on the system or an output file
 name) but is often omitted as most drivers contain a sensible default
-value. For example, in a version that can draw in windows a graphics
-device of just \texttt{\//gwm} will open a
-Starlink GWM X11 window with a default window name of \texttt{xwindows}
-while a complete specification of \texttt{mywindow/gwm} will open a GWM
+value. For example, a graphics device of just \texttt{\//gwm} will open a
+window that stays open, with a default window name of \texttt{xwindows},
+while a complete specification of \texttt{mywindow/gwm} will open such a
 window with the name \texttt{mywindow}.
 
 For native-PGPLOT based applications to co-exist with GKS-based ones
@@ -539,6 +538,7 @@ pdf_l     (/PDF)           PDF file, landscape
 pdf_p     (/VPDF)          PDF file, portrait
 svg_l     (/SVG)           SVG file, landscape
 svg_p     (/VSVG)          SVG file, portrait
+xserve    (/XSERVE)        Another window that stays open
 ps_p      (/VPS)           Postscript printers, monochrome, portrait
 ps_l      (/PS)            Postscript printers, monochrome, landscape
 epsf_p    (/VPS)           Encapsulated postscript, portrait
@@ -547,16 +547,16 @@ pscol_p   (/VCPS)          PostScript printers, color, portrait
 pscol_l   (/CPS)           PostScript printers, color, landscape
 epsfcol_p (/VCPS)          Colour encapsulated postscript, portrait
 epsfcol_l (/CPS)           Colour encapsulated postscript, landscape
+xwindows  (xwindows/GWM)   Window that stays open
+x2windows (xwindows2/GWM)  Second window that stays open
+x3windows (xwindows3/GWM)  Third window that stays open
+x4windows (xwindows4/GWM)  Fourth window that stays open
 \end{terminalv}
 
-This version of the library draws in files only.
-The window devices \texttt{xserve}, \texttt{xwindows}, \texttt{x2windows}, \texttt{x3windows} and \texttt{x4windows} are therefore not in the list and cannot be opened.
-
-As an example of the overall effect, in a version that can draw in
-windows the native-PGPLOT graphics
+As an example of the overall effect, the native-PGPLOT graphics
 specifications of \texttt{xwindows/gwm}, \texttt{\//gwm} or \texttt{xwindows}
 are all valid and equivalent in the \textbf{AGP} version of the AGI
-library. They will select a GWM window with name \texttt{xwindows} which
+library. They will select a window with name \texttt{xwindows} which
 will have AGI database records identical to those created by the
 \textbf{AGI} library routines for the graphics device with the GNS name of
 \texttt{xwindows}.

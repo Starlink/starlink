@@ -54623,8 +54623,15 @@ This has the following effects.
    \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
    Those with names that start with \texttt{a} are \htmlref{accumulating}{se:composite}: several commands can build up one page, without PSMERGE.
    \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2}, \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010}, \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm} have been removed.
-   \item This version draws in files only.
-   The window devices, such as \texttt{xwindows}, are not available yet, so commands that need a graphics cursor cannot be used.
+   \item The window devices, such as \texttt{xwindows}, have new windows, which belong to the program \texttt{giza-window} and not to \GWM.
+   They need no X server on macOS, and on Linux they work under Wayland and X11.
+   A plot becomes larger with its window.
+   A window that you close is opened again by the next command that draws in it.
+   It still has its plot then, unless you closed the last window more than an hour ago, or ended all windows with Command-Q on macOS.
+   In a session of \texttt{ssh} that is a minute and not an hour, as \texttt{ssh} waits for the windows before it ends, and \texttt{giza-window stop} ends all windows at once.
+   \item \texttt{xmake} and \texttt{xdestroy} make and remove these windows.
+   X resources, such as those in \texttt{\~{}/.Xdefaults}, no longer have an effect on them.
+   \item Packages that draw with GKS, such as \ESPref, still have the X11 windows of \GWM, which they do not share with KAPPA.
    \item \htmlref{Colors}{se:colattr} that are not in the palette are drawn exactly, where the nearest color in the palette was used before.
    \item HTML color codes that start with \texttt{\#} can be used in styles on the command line and at prompts, and in Parameter PENS of \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
    \item A command ends with an error if its plot could not be written to the file, for instance because the disk is full.

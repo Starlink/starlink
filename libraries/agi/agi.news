@@ -15,8 +15,21 @@
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
   wd_p and xterm have been removed.
 
-  o This version of AGP draws in files only. The devices that are windows,
-  such as xwindows and xserve, are not available yet.
+  o The devices xwindows, x2windows, x3windows, x4windows and xserve have
+  new windows in AGP, which belong to the program giza-window and not to
+  GWM or the server of PGPLOT. They need no X server on macOS, and on Linux
+  they work under Wayland and X11. A plot becomes larger with its window. A
+  window that the user closes is opened again with its plot by the next
+  program that draws in it. The plot is kept for an hour after the last
+  window was closed, or until Command-Q ends all windows on macOS, and the
+  window is empty after that. In a session of ssh it is kept for a minute,
+  as ssh waits for giza-window before it ends, and "giza-window stop" ends
+  all windows at once. X resources, such as those in ~/.Xdefaults, no
+  longer set the size or the colors of a window.
+
+  o The GKS version of AGI still has the X11 windows of GWM. A program that
+  uses it and one that uses AGP have the same pictures of xwindows in the
+  database, but each draws in a window of its own.
 
   o AGP_DEACT and AGP_DEASS return an error if a plot could not be written
   to its file, for example because the disk is full. AGP_DEASS also returns

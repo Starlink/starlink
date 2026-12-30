@@ -66,9 +66,36 @@
      A command that is run in ICL now leaves the same files as it does
      when it is run from the shell.
 
-     This version draws in files only.  The window devices, such as
-     xwindows, are not available yet, so commands that need a graphics
-     cursor cannot be used.
+     The window devices, such as xwindows, have new windows, which
+     belong to the program giza-window and not to GWM.  They need no X
+     server on macOS, and on Linux they work under Wayland and X11.  A
+     plot becomes larger with its window.  If you close a window, the
+     next command that draws in it opens it again, with its plot unless
+     the command clears it.  The plot is kept for an hour after you have
+     closed the last window, or until you press Command-Q in a window on
+     macOS, which ends them all.  In a session of ssh it is kept for a
+     minute, as ssh waits for the program that has the windows before it
+     ends.  "giza-window stop" ends them all at once.  After that the
+     window is empty, and a command with CLEAR=NO gives no warning that
+     the old plot is gone.
+     If you close a window while a command waits for the graphics
+     cursor, the command ends with an error.
+
+     XMAKE and XDESTROY make and remove these windows.  XMAKE has the
+     same options as before, but -borderwidth, -colours, -interactive,
+     -nointeractive, -nooverlay, -overlay, and -ovcolour have no
+     effect, and -display has none on macOS.  If -geometry gives a
+     place from the right or lower edge of the screen, as -0-0 does,
+     the system chooses the place.  If you have closed the window of
+     that name, XMAKE makes a new one.  X resources, such as those in
+     ~/.Xdefaults, no longer set the size or the colors of a window.
+
+     Packages that draw with GKS (CURSA, DAOPHOT, DIPSO, ECHOMOP, ESP,
+     FIGARO, PERIOD, PHOTOM, PONGO, and TSP) still have the X11 windows
+     of GWM.  They do not share them with KAPPA, and XMAKE does not make
+     them.  Those that use the graphics database still share that with
+     KAPPA, so it has what KAPPA has drawn on xwindows, although that is
+     not in the window of the other package.
 
 2 Modified_applications
 
