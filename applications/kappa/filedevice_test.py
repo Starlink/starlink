@@ -265,6 +265,7 @@ XMAKE_OPTIONS = (
     ("-geom 640", (640, 600)),
     ("-geom x480+20", (800, 480)),
     ("-width 640", (640, 512)),
+    ("-h 300", (780, 300)),
     ("-height 480 -geometry 600x400", (600, 480)),
     ("-nooverlay -interactive -nointeractive -borderwidth 0 -iconic", WINDOW_SIZE),
     ("-ove -ovc red -noo -in -noi -bo 3 -ic -t title -co 4", WINDOW_SIZE),
@@ -1439,6 +1440,34 @@ class FileDeviceTest(PlotTest):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stderr, b"xmake: There is already a window xwindows\n")
         self.assertEqual(session.window("xwindows").width, WINDOW_SIZE[0])
+
+    def test_help(self) -> None:
+        """xmake and xdestroy say how they are used, and do nothing else."""
+        session = self.session()
+        # Nothing may need the window program.
+        session.environment["GIZA_WINDOW_PROGRAM"] = "/none"
+        for command, option in (("xmake", "-geometry"), ("xdestroy", "-display")):
+            program = str(self.starlink / "bin" / command)
+            for asked in ("-help", "--help", "-h"):
+                for others in ((), ("xwindows",), ("xwindows", "-display", ":8")):
+                    with self.subTest(command=command, asked=asked, others=others):
+                        result = session.execute(program, *others, asked)
+                        self.assertEqual((result.returncode, result.stderr), (0, b""))
+                        text = result.stdout.decode()
+                        self.assertRegex(text, f"^Usage: {command} name ")
+                        self.assertRegex(text, f"(?m)^  {option} ")
+                        self.assertLess(max(map(len, text.splitlines())), 80)
+
+        # The help of xmake has all its options, and a value is not one of them.
+        text = session.run(str(self.starlink / "bin" / "xmake"), "-help").decode()
+        script = (self.starlink / "bin" / "xmake").read_text()
+        found = re.search(r'(?s)^options="(.*?)"', script, re.MULTILINE)
+        self.assertIsNotNone(found)
+        for option in found[1].split() if found else ():
+            self.assertRegex(text, rf"(?<!\S){option}\b")
+        session.environment.pop("GIZA_WINDOW_PROGRAM")
+        self.xmake(session, "window", "-title", "-help")
+        self.assertEqual(session.window_names(), ["window"])
 
     def test_xmake_after_closing(self) -> None:
         """xmake makes a window anew if its user has closed it."""

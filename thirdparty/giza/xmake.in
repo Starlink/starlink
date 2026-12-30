@@ -27,6 +27,7 @@
 
 #  Invocation:
 #     xmake name [options]
+#     xmake -help
 
 #  Arguments:
 #     The name can also follow the options. An option can be abbreviated if
@@ -57,6 +58,10 @@
 #     -width pixels
 #        The size of the window, whatever -geometry says. The default is
 #        780 by 512.
+#     -help
+#     --help
+#        Write how to use this command, and make no window. If "-h" is the
+#        last argument it does the same, and otherwise it is -height.
 #     -iconic
 #        Minimize the window.
 #     -title title
@@ -72,7 +77,7 @@
 #        These are accepted, and have no effect.
 
 #  Exit Status:
-#     Zero if there is a new window, and 1 otherwise.
+#     Zero if there is a new window or -help was given, and 1 otherwise.
 
 #  Copyright:
 #     Copyright (C) 2026 Science & Technology Facilities Council.
@@ -102,6 +107,8 @@
 #     29-DEC-2026 (TIMJ):
 #        Original version, with the options of the program of the same
 #        name in GWM.
+#     30-DEC-2026 (TIMJ):
+#        Add -help.
 #     {enter_further_changes_here}
 
 #-
@@ -117,6 +124,30 @@ options="-background -bg -borderwidth -bw -colours -display -fg -foreground
 fail() {
    echo "xmake: $1" >&2
    exit 1
+}
+
+show_help() {
+   cat <<END
+Usage: xmake name [options]
+
+Make a window with this name, in which programs can draw. The window of the
+graphics device "xwindows" has the name "xwindows". An option can be
+abbreviated.
+
+  -background, -bg color      color of the paper: a name or #RRGGBB
+  -foreground, -fg color      color of the first pen
+  -geometry WIDTHxHEIGHT+X+Y  size and place in pixels, or a part of these
+  -width pixels               width, whatever -geometry says
+  -height pixels              height, whatever -geometry says
+  -title title                title, in place of the name
+  -iconic                     minimize the window
+  -display display            X display for the window
+  -help, --help               write this and make no window
+
+These have no effect: -borderwidth and -bw pixels, -colours number,
+-ovcolour color, -interactive, -nointeractive, -overlay and -nooverlay.
+END
+   exit 0
 }
 
 #  Set "option" to the only option that starts with an argument, or to the
@@ -218,6 +249,10 @@ default_height=512
 
 while test $# -gt 0; do
    case $1 in
+      -help | --help) show_help;;
+
+#  This is -height if a value follows.
+      -h) test $# -gt 1 || show_help;;
       -*) ;;
       *)
          test -z "$name" || fail "There can only be one window name"
