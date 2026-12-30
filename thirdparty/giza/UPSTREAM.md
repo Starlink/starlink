@@ -106,6 +106,9 @@ A line that does not mention them applies to Giza's own style too.
 | `8de4604` | Reads the cursor of the windows of `giza-window`, draws its band there, and gives it to one program after the other. |
 | `4b98089` | Marks points with `PGOLIN`, `PGNCUR` and `PGLCUR` as PGPLOT does: as many as `MAXPT`, in the current color, with the cursor at the same places, and `D` in `PGNCUR` deletes the nearest one. |
 | `d023bcd` | Goes on with `PGDRAW` from where PGPLOT leaves the pen after each routine that draws, also if the viewport, the window or the page has changed, and returns that place from `PGQPOS`. |
+| `4a22d8c` | Goes on in the new panel after `PGPAGE`, with the viewport and the window that are set, also in `giza_change_page`. |
+| `af7b7ca` | Draws the points for which `PGPNTS` has no symbol with the first one. |
+| `f147f64` | Refuses `PGHIST` without data, without bins, or with an upper end of the range that is not above the lower one. |
 
 ## Differences from PGPLOT that remain
 
@@ -226,8 +229,14 @@ Windows:
 - `PGDRAW` goes on from, and `PGQPOS` returns, the end of the last line that Giza draws, which is not PGPLOT's where Giza draws other lines or draws them in another order.
   That is so after `PGCONT`, `PGCONX`, `PGCONS`, `PGCONB`, `PGCONL` and `PGHI2D`, and after `PGAXIS` where its ticks differ.
   `PGPIXL` never moves the pen, where PGPLOT's does if the pixels of the image are smaller than those of the device.
-- If `PGPAGE` goes on to another panel, Giza draws in the one before until a viewport or a window is set.
-  PGPLOT draws in the new panel at once.
+- The width and the height of a panel are a whole number of pixels, points or, on PGPLOT's print pages, thousandths of an inch.
+  If the size of the page is not a multiple of that, each panel is up to one of them smaller than PGPLOT's, and the panels leave a strip free at the right and at the top.
+- `PGPANL` with a panel that does not exist selects the first column or row, where PGPLOT gives a warning and stays in the current panel.
+- `PGSCLP` with 0 turns clipping off until there is a call with 1.
+  PGPLOT clips again when the viewport, the window, the panel or the page changes, though `PGQCLP` returns 0 all the time.
+  The next `PGBOX`, `PGAXIS`, `PGGRAY` or `PGSCLP` with 0 ends that, and so does `PGUNSA` if there was no clipping at the `PGSAVE`.
+  A call with 1 clips from the next viewport, panel or page on, where PGPLOT clips at once.
+- `PGSAVE` and `PGUNSA` do not keep whether there is clipping, where PGPLOT's do.
 - `PGOLIN`, `PGNCUR` and `PGLCUR` also take keys that PGPLOT does not have: Return for `X`, Backspace for `D`, and `q` or Escape, which return no points.
   A `MAXPT` of 0 or less is an error, where PGPLOT refuses each `A`.
   What `D` erases of lines, and of symbols that are drawn with lines, is wider by one pixel on each side than what was drawn, as lines have smooth edges.
@@ -253,6 +262,7 @@ Windows:
   `PGIDEN` writes in the lower right corner of the page, where PGPLOT writes in that of the first column of panels.
 - `PGHIST` draws a line at zero under all the bins, and with options 4 and 5 it draws the sides between the bins too.
   With options 2 and 3 it always fills the bins, where PGPLOT uses the current fill style.
+  It can have more than 200 bins, which PGPLOT refuses.
 - The file name `-` makes a file with that name, where PGPLOT writes to standard output.
 - A file name that ends in `.png`, `.svg`, `.pdf`, `.ps`, `.eps` or `.mp4` needs no type, and PGPLOT takes the one in `PGPLOT_TYPE`.
 - Without `PGPLOT_DEV` a blank device name is an error, and an empty answer to the question for a device opens a window if Giza has one.
