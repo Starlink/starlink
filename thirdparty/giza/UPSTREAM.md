@@ -115,6 +115,32 @@ A line that does not mention them applies to Giza's own style too.
 | `4be73f1` | Makes viewers of SVG files keep the pixels of images sharp, unless all images on a page are meant to be smooth. |
 | `b9ca7b4` | Lets `giza-window` write how it is used after `--help`, `-h` and `help`, and without a command. |
 | `e7d9cb4` | Waits up to 60 seconds, in place of 10, for the window program in a session of `ssh`, where an X server on another machine can be slow. |
+| `67ec4a7` | Centers the last field of the first label of `PGTBOX` on its tick. |
+| `afa2915` | Does not write fields of the first label of `PGTBOX` again in the second one if the first is at zero. |
+| `fcc4811` | Writes the fraction of a second in the labels of `PGTBOX` with its leading zeros. |
+| `21735a6` | Chooses the ticks of `PGTBOX` as PGPLOT does, also if the given interval is not shorter than the axis or is below a millisecond. |
+| `3614f9b` | Ignores a viewport whose edges are equal or in the wrong order. |
+| `81058a2` | Ignores a window if both ends of an axis are equal. |
+| `ded343f` | Keeps the fill style that was set when `PGARRO` draws an arrow. |
+| `1b0dc07` | Draws no line around the solid head of an arrow. |
+| `640cdcc` | Takes all angles and vents in `PGSAH`, and only the fill styles 1 and 2. |
+| `62c2e6c` | Uses PGPLOT's fill style and hatching for numbers that are not valid. |
+| `6b4914b` | Counts the lines of a hatched area from the zero of the world coordinates, so that areas beside each other fit. |
+| `ef21094` | Draws the image of `PGPIXL` with its first element on the left at the bottom. |
+| `9576299` | Returns the right number from the Fortran `PGRND`, which passed an address in place of the value. |
+| `18ed115` | Has no current device after `PGCLOS` and `PGEND`, so that `PGQID` returns 0. |
+| `e03e72f` | Returns `?` or a blank from `PGQINF` where PGPLOT does, and the date with the name of the month. |
+| `f69ff67` | Uses color 1 in `PGSCI` for a color number that does not exist. |
+| `a34f8ed` | Draws the lines and areas of `PGHIST` as PGPLOT does for each of its options, in the current fill style. |
+| `e57cb8c` | Draws the rows of `PGHI2D` as histograms, as PGPLOT does, and does not read after the end of `X` or of the array. |
+| `ef49c35` | Takes world coordinates as small as 1.E-37. |
+| `82831c8` | Draws the symbols of `PGPT` above 127 on PGPLOT's pages, and not the letter A. |
+| `d012842` | Uses scales of the same length in `PGENV` only if `JUST` is 1. |
+| `728e34e` | Writes the text of `PGIDEN` in font 1 and color 1 on PGPLOT's pages, at PGPLOT's place, and its date in English in all languages. |
+| `c983923` | Leaves the middle of a polygon empty where it crosses itself twice, as in a star. An older Giza refuses to add to a PDF or SVG file with filled areas, and an older `giza-window` refuses this library. |
+| `67e3b1b` | Leaves 5% on both sides of the curve of `PGFUNX`, `PGFUNY` and `PGFUNT`. |
+| `3ca12ab` | Applies `PGPLOT_ENVOPT` to the axes of `PGHIST`, `PGFUNX`, `PGFUNY` and `PGFUNT`. |
+| `e6ea506` | Chooses the interval of `PGTBOX`, and its first and last label, in the precision of the limits, for example on an axis from 0 to 0.9 or from 0.4 to 1.8. |
 
 ## Differences from PGPLOT that remain
 
@@ -144,9 +170,6 @@ Text:
   PGPLOT uses those of its font, so Giza's `\m8` and `\m9` are 30% smaller there, and `\m12`, `\m13` and `\m18` are 16 to 46% larger.
 - The boxes that `PGQTXT` returns for `\m8` to `\m10`, `\m19` and `\m28` to `\m31` are 0.024 to 0.048 inch wider than PGPLOT's, at the default size of text, and most of them are higher too.
   That of `\m11` is 0.048 inch less high, so the marker reaches out of it.
-- On a PostScript page of the default size `PGIDEN` writes 0.115 inch above the bottom and ends 0.12 inch from the right edge.
-  PGPLOT's text is 0.06 inch above the bottom in landscape and 0.08 inch in portrait, and ends 0.01 inch from the edge.
-  Giza writes in the current font and color, and PGPLOT always in font 1 and color 1.
 
 Markers and lines:
 
@@ -238,7 +261,7 @@ Windows:
 ### In both page styles
 
 - `PGDRAW` goes on from, and `PGQPOS` returns, the end of the last line that Giza draws, which is not PGPLOT's where Giza draws other lines or draws them in another order.
-  That is so after `PGCONT`, `PGCONX`, `PGCONS`, `PGCONB`, `PGCONL` and `PGHI2D`, and after `PGAXIS` where its ticks differ.
+  That is so after `PGCONT`, `PGCONX`, `PGCONS`, `PGCONB` and `PGCONL`, and after `PGAXIS` where its ticks differ.
   `PGPIXL` never moves the pen, where PGPLOT's does if the pixels of the image are smaller than those of the device.
 - The width and the height of a panel are a whole number of pixels, points or, on PGPLOT's print pages, thousandths of an inch.
   If the size of the page is not a multiple of that, each panel is up to one of them smaller than PGPLOT's, and the panels leave a strip free at the right and at the top.
@@ -259,6 +282,8 @@ Windows:
 - `PGBOX` can choose another interval where the best one is on the limit between two.
   With large numbers it has 0.2 on an axis from 1.9 to 2.9 and 0.02 on one from 0 to 0.1, where PGPLOT has 0.5 and 0.05.
   PGPLOT's rounding decides there, so it can have different intervals on two axes of the same length.
+- `PGTBOX` writes the label at the end of an axis also where PGPLOT's rounding leaves it out, for example at 0.36 on one from 0.36 to 0.45.
+  On some axes from a larger to a smaller value PGPLOT writes no labels, for example from 1.8 to 0.4.
 - `PGRND` can return the next larger number for one that is round already, for example 0.5 and not 0.2 for 0.2.
   `PGAXIS` chooses its interval in the same way, for example 0.5 and not 0.2 on an axis from 0.1 to 1.1.
 - `PGBOX` draws the grid of option `G` only when option `T` is also given, and with option `A` it leaves out the tick at 0.
@@ -269,11 +294,21 @@ Windows:
   PGPLOT takes the smaller of `TR(2)` and `TR(3)` together and `TR(5)` and `TR(6)` together, which is another length unless both directions have the same scale.
   An element that is blank in only one of the two arrays counts for the longest arrow, and in PGPLOT it does not.
 - `PGCONF` also fills where the value is equal to the second level, and PGPLOT only where it is below it.
+- `PGCONT`, `PGCONS` and `PGCONB` divide each cell between four elements into four triangles that meet at its center, and PGPLOT draws a straight line across the whole cell.
+  On an array of a few elements the contours have other corners, and they can join other sides of a cell in which two opposite corners are above the level.
 - On a page with panels `PGERAS` erases the whole page, where PGPLOT erases the current panel.
   `PGIDEN` writes in the lower right corner of the page, where PGPLOT writes in that of the first column of panels.
-- `PGHIST` draws a line at zero under all the bins, and with options 4 and 5 it draws the sides between the bins too.
-  With options 2 and 3 it always fills the bins, where PGPLOT uses the current fill style.
-  It can have more than 200 bins, which PGPLOT refuses.
+- `PGHIST` can have more than 200 bins, which PGPLOT refuses.
+  With option 3 it draws all the bins as one area, and PGPLOT draws each by itself, between which fine lines can be seen.
+- `PGCTAB` calculates the contrast in another way unless it is 1, and ignores the brightness.
+- `PGFUNX`, `PGFUNY` and `PGFUNT` take any number of points, where PGPLOT uses 1000 in the first and refuses more in the others.
+- `PGUNSA` does not take the pen back to where it was at the `PGSAVE`.
+- `PGQCS`, `PGQVP` and `PGQVSZ` return device units if `UNITS` is not valid, where PGPLOT returns fractions of the page, and `PGLEN` returns a length where PGPLOT returns nothing.
+- `PGSLS` with 6 is a line with long dashes, which PGPLOT does not have.
+- `PGERRB` with a `DIR` of 7 fills the area between the errors, and PGPLOT draws nothing.
+- `PGCIRC` with a negative radius draws nothing, where PGPLOT draws an octagon.
+  Areas in fill style 1 without a width or a height are not seen, where PGPLOT draws a thin line.
+- `PGSCH` with a negative size sets it to 0, and PGPLOT keeps the number.
 - The file name `-` makes a file with that name, where PGPLOT writes to standard output.
 - A file name that ends in `.png`, `.svg`, `.pdf`, `.ps`, `.eps` or `.mp4` needs no type, and PGPLOT takes the one in `PGPLOT_TYPE`.
 - Without `PGPLOT_DEV` a blank device name is an error, and an empty answer to the question for a device opens a window if Giza has one.
@@ -288,4 +323,5 @@ Windows:
   `PGIMAG` draws the same image if its two levels are exchanged.
 - `/EPS`, `/NULL` and Giza's own X11 and macOS windows always have Giza's own page, with its size, text and line widths.
   The box that `PGQTXT` returns has no margin there.
+- `PGPT` draws the letter A for all symbols above 127.
 - When that style is chosen for the other devices, the Fortran `PGOPEN` starts with white on black for PostScript, PDF and SVG files, and `cpgopen` with black on white.
