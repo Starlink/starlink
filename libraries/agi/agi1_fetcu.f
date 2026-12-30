@@ -66,6 +66,8 @@
 *     March 1991  Check size of base picture with size of display
 *     February 1992  Update current number of pictures in common block
 *     Jnauary 1993  Clear out cache if header block has changed
+*     30-DEC-2026 (TIMJ):
+*        Return zero in CURPIC if the device cannot be opened.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -122,6 +124,10 @@
 
 *.
 
+*   Return no picture if none can be read, as when the device cannot be
+*   opened. The caller has an identifier for it all the same, and AGI_END
+*   would store any other number in the database
+      CURPIC = 0
 
 *   Check status on entry
       IF ( STATUS .EQ. SAI__OK ) THEN

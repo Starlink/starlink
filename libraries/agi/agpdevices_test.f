@@ -2222,6 +2222,15 @@
      :            'xwindows xwindows2 xwindows3 xwindows4"',
      :            'the windows are others', NFAIL )
 
+*  A window that cannot be opened leaves the current picture as it was.
+*  There is no window program that could open it once this one has ended.
+      CALL SHELL( 'giza-window stop',
+     :            'the window program does not stop', NFAIL )
+      CALL PSX_PUTENV( 'GIZA_WINDOW_PROGRAM', '/none', STATUS )
+      CALL NOPICT( 'xwindows', 'AGI_3800_1', NFAIL )
+      CALL PSX_PUTENV( 'GIZA_WINDOW_PROGRAM', ' ', STATUS )
+      CALL OKWIND( 'xwindows', 'AGI_3800_1', 780.0, 512.0, NFAIL )
+
       CALL SHELL( 'giza-window stop && rm -r "$GIZA_WINDOW_DIR"',
      :            'the window program does not stop', NFAIL )
       IF( STATUS .NE. SAI__OK ) THEN
@@ -2286,6 +2295,53 @@
       ELSE IF( SIZE( 1 ) .NE. 0.0 .OR. SIZE( 2 ) .NE. WIDTH .OR.
      :         SIZE( 3 ) .NE. 0.0 .OR. SIZE( 4 ) .NE. HEIGHT ) THEN
          PRINT *, 'FAIL: ''', DEVICE, ''' has the size ', SIZE
+         NFAIL = NFAIL + 1
+      END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE NOPICT( DEVICE, AGIDEV, NFAIL )
+
+*  Check that a device that cannot be opened has no current picture, and
+*  end the scope of its identifier as an application does.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      CHARACTER AGIDEV*(*)
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER PICNUM
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      PICNUM = 77
+      CALL AGI_1FETCU( DEVICE, AGIDEV, PICNUM, STATUS )
+      IF( STATUS .EQ. SAI__OK .OR. PICNUM .NE. 0 ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' has the picture', PICNUM
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+
+      CALL AGI_BEGIN
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGI_BEGIN
+      IF( STATUS .EQ. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is opened'
+         NFAIL = NFAIL + 1
+      ELSE
+         CALL ERR_ANNUL( STATUS )
+      END IF
+      CALL AGI_END( -1, STATUS )
+      CALL AGI_END( -1, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' is not released:'
+         CALL ERR_FLUSH( STATUS )
          NFAIL = NFAIL + 1
       END IF
       CALL ERR_RLSE

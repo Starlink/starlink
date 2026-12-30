@@ -27,6 +27,11 @@
   all windows at once. X resources, such as those in ~/.Xdefaults, no
   longer set the size or the colors of a window.
 
+  o A device that cannot be opened no longer leaves its entry in the
+  database without a current picture, after which each program said "Data on
+  current picture not found" until KAPPA's GDCLEAR was run or the database
+  was deleted.
+
   o The GKS version of AGI still has the X11 windows of GWM. A program that
   uses it and one that uses AGP have the same pictures of xwindows in the
   database, but each draws in a window of its own.
