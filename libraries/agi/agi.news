@@ -27,6 +27,14 @@
   all windows at once. X resources, such as those in ~/.Xdefaults, no
   longer set the size or the colors of a window.
 
+  o Programs on another machine can draw in windows on the machine in front
+  of you. Log in to the other one with "giza-window ssh HOST" in place of
+  "ssh HOST", or give a command after HOST. Both need this version of
+  Starlink, and neither needs an X server, as only what is drawn goes over
+  the network. Programs on the other machine can draw in your windows and
+  read your clicks and the keys that you type in them. Use it only with
+  machines that you trust.
+
   o A device that cannot be opened no longer leaves its entry in the
   database without a current picture, after which each program said "Data on
   current picture not found" until KAPPA's GDCLEAR was run or the database

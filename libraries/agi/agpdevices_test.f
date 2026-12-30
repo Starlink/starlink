@@ -2193,10 +2193,12 @@
       READ( 10, '(A)', IOSTAT = IOS ) DIR
       CLOSE( 10 )
 
-*  Without it the window program would be that of the user.
+*  Without it the window program would be that of the user. With a socket
+*  it would be the one of the machine that the user has logged in from.
       IF( IOS .NE. 0 .OR. DIR .EQ. ' ' ) RETURN
       CALL PSX_PUTENV( 'DISPLAY', ' ', STATUS )
       CALL PSX_PUTENV( 'WAYLAND_DISPLAY', ' ', STATUS )
+      CALL PSX_PUTENV( 'GIZA_WINDOW_SOCKET', ' ', STATUS )
       CALL PSX_PUTENV( 'SDL_VIDEO_DRIVER', 'dummy', STATUS )
       CALL PSX_PUTENV( 'GIZA_WINDOW_DIR', DIR( : CHR_LEN( DIR ) ),
      :                 STATUS )

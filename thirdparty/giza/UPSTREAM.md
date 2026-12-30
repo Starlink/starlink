@@ -115,6 +115,8 @@ A line that does not mention them applies to Giza's own style too.
 | `437e4ef` | Tells macOS that `giza-window` is in use while it shows a window or a program has one open, so that it is no candidate for App Nap. |
 | `0c83004` | Marks the windows that the user has closed in `giza-window list`. |
 | `aff606a` | Paints a window that is back on the screen under X11 window managers that set only `WM_STATE`. Reports an error to the program that draws if the screen goes on to refuse the picture of a window. A window that takes the whole screen gives it back before it is closed. |
+| `ea73bce` | Shows the windows of X11 without OpenGL, which many X servers on another machine do not have. |
+| `f8c27f8` | Adds `giza-window ssh`, which lets programs on another machine draw in windows on this one, and `GIZA_WINDOW_SOCKET`, which it sets there. |
 
 ## Differences from PGPLOT that remain
 
