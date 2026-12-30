@@ -23,7 +23,9 @@ GAIA is out of scope; `docs/gaia-modernization.md` covers it.
 ## The whole program
 
 This is four projects.
-They are done in this order, and **this document is the design for project 1**.
+**This document is the design for project 1**, which is done first.
+Project 3 follows it, and project 2 comes much later: having every application on PGPLOT is worth more, and people can test the branch in the meantime.
+The numbers are names, as other documents use them.
 
 1. **Giza, the saved drawing, the window program and the device names**, proven on KAPPA and the other programs that already use native PGPLOT.
 2. **The StarTcl widget** (`tkGwm`) on native Tk, for CCDPACK, POLPACK's Polka, and KAPPA's `lutedit` and `stardemo`.
@@ -58,7 +60,7 @@ Nobody else is working on the graphics code, so rebasing the branch should be si
 No code is written to let the old and new graphics work together, and on the branch, until each part has been moved:
 
 - GKS programs do not share windows or AGI pictures with KAPPA;
-- Polka, `lutedit` and `stardemo` do not work, because KAPPA cannot draw inside the StarTcl widget until project 2;
+- Polka, `lutedit` and `stardemo`, and CCDPACK's `pairndf`, `idicurs`, `ccdalign` and the geometry window of `xreduce` do not work, because nothing can draw inside the StarTcl widget until project 2;
 - DIPSO and ECHOMOP have to build, but need not plot correctly.
   They load native and GKS PGPLOT together, which has worked only because both ended up in the same X11 window.
 
@@ -448,7 +450,7 @@ Rerunning a script that does not clear first adds to the old plot, which is also
 
 Pearson's PGPLOT is retired in project 1, since every program that uses it directly is relinked then.
 That includes `ccdwish`, which builds but does not plot until project 2.
-`libpgp`, GKS and GWM stay until project 3, and the programs that use only those are not touched.
+`libpgp` and GKS stay until project 3, GWM until project 2 as well, and the programs that use only those are not touched.
 
 ### Bundled Cairo and SDL3
 
@@ -491,7 +493,7 @@ Nothing that is still built may depend on it.
 | GKS, SGS, PGP, SNX, IDI, NCAR (`thirdparty/knoxville/ncar`) | Retired in project 3 |
 | GNS | Retired in project 3; its familiar device names live on in `pgnames.txt` |
 | Graphpar | Retired in project 3, when TSP, PHOTOM and KAPLIBS's `kgs` no longer need it |
-| GWM, and `applications/starx` with `starX_link` | Retired in project 3; GKS links them, so they cannot go sooner |
+| GWM, and `applications/starx` with `starX_link` | Retired when both project 3 and project 2 are done, as GKS and StarTcl link them |
 | `libagi`'s SGS, IDI and PGP drawing, and KAPLIBS's `kgs` | Retired in project 3, as `libraries/obsolete/agi` and `libraries/obsolete/kgs` |
 
 PGPLOT and NCAR go to `libraries/obsolete` as well, so that everything retired is in one place, although they come from `thirdparty`.
@@ -502,7 +504,7 @@ PGPLOT and NCAR go to `libraries/obsolete` as well, so that everything retired i
 The parts that others can use are written in Giza from the start, on branches in the fork, and offered in small steps.
 Each step is useful without the next.
 
-1. The bounding box and `PGQVP` fixes (Giza pull request 138 and an addition to it).
+1. The bounding box fixes (Giza pull request 138), and the other fixes in small pull requests of their own, `PGQVP` first.
 2. Contours drawn as continuous lines.
    Giza draws each small piece of a contour separately, which makes the file about 10 times larger than PGPLOT's and makes broken line styles look solid on a fine grid.
    This affects programs that call PGPLOT's contour routines, such as Figaro's `icont` and SPECX, but not KAPPA's `contour`.
