@@ -3,7 +3,8 @@
 noinst_LTLIBRARIES = libutil.la
 AM_FCFLAGS = -I../inc
 
-libutil_la_SOURCES = $(F_ROUTINES) $(FPP_ROUTINES) $(PRIVATE_INCLUDES)
+libutil_la_SOURCES = $(F_ROUTINES) $(FPP_ROUTINES) $(C_ROUTINES) \
+$(PRIVATE_INCLUDES)
 
 F_ROUTINES = add.f compressq.f convol.f copybf.f dasmerge.f  \
 doquad.f exchnge.f four2.f frqfix.f get_subarr.f icheck.f ichkq2.f    \
@@ -16,5 +17,7 @@ uwrite.f vm_hndl.f xsnart.f xsnart8.f xtrans.f xtrans8.f      \
 xtrctq.f xy.f parse_date_obs.f
 
 FPP_ROUTINES = ndlib.F
+
+C_ROUTINES = new_dump.c
 
 PRIVATE_INCLUDES = VMTAB.INC LUNTAB.INC

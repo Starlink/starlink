@@ -49,6 +49,9 @@
  after the present command if its terminal is closed. It printed prompts
  without end. Control-C does not stop EXIT any more.
 
+ A new dump file takes the place of the old one when it is complete. An
+ interrupt or a full disk left half of a file.
+
 1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf
