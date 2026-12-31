@@ -652,13 +652,13 @@ C
          RIGHT = REAL(NINT(RIGHT))
       END IF
 C
-C     Plot object in green solid lines
+C     Plot object in green solid lines. Its limits are those in the
+C     middle row, and can be beyond the frame there but inside it in
+C     other rows. PGPLOT leaves out what is beyond the frame.
 C
       CALL PGSLS(1)
       CALL PGSCI(3)
-      XX1 = MAX(X1, LEFT)
-      XX2 = MIN(X2, RIGHT)
-      CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
+      CALL PLOTREG(LEFT,RIGHT,Y1,Y2,XREF,TRACE,GREY,STATUS)
       RETURN
       END
 

@@ -851,6 +851,27 @@ def drawn_values(page: Page, limits: Limits, color: bytes) -> Limits:
     )
 
 
+def drawn_columns(
+    page: Page, limits: Limits, color: bytes, value: float
+) -> list[float]:
+    """Return where lines with a color cross a height in a plot with BORDER."""
+    border = page.color_box(MAGENTA)
+    if border is None:
+        raise AssertionError("the plot has no border")
+    part = (value - limits.bottom) / (limits.top - limits.bottom)
+    height = border.bottom + part * (border.top - border.bottom)
+    line = page.height - 1 - int(height)
+    columns = [column for row, column in page.places(color) if row == line]
+    # A line can be some pixels wide.
+    starts = [column for column in columns if column - 1 not in columns]
+    ends = [column + 1 for column in columns if column + 1 not in columns]
+    scale = (limits.right - limits.left) / (border.right - border.left)
+    return [
+        limits.left + ((start + end) / 2 - border.left) * scale
+        for start, end in zip(starts, ends)
+    ]
+
+
 class PlotTaskTest(PlotTest):
     """The tasks of PAMELA that draw one plot at a time."""
 
@@ -1398,6 +1419,37 @@ class PlotTaskTest(PlotTest):
         )
         self.assertEqual(text.count(NOT_IN_FRAME), 1, text)
         self.assertEqual(sky_columns(session, "beyond"), (22, 17))
+
+    @needs("gs")
+    def test_object_beyond_middle_row(self) -> None:
+        """REGPIC draws the object where it is, also if only some rows have it."""
+        session = self.session()
+        make_tilted(session)
+        track_star(session, TILTED)
+        # The spectrum is nine columns farther to the left in row 10 than in the
+        # middle.  So the first object is beyond the frame in the middle, and the
+        # second one is so with one of its ends.
+        for columns in ((72, 79), (62, 79)):
+            with self.subTest(columns=columns):
+                choose_regions(
+                    session,
+                    TILTED,
+                    "beyond",
+                    "grey=yes",
+                    BORDER.replace(",", ",colour(ticks)=magenta,", 1),
+                    "device=pdf_l",
+                    lines=("22,20,38,20", "Q", f"{columns[0]},10,{columns[1]},10"),
+                )
+                page = session.page("pgplot.pdf")
+                drawn = drawn_columns(page, REGPIC_IMAGE.limits, GREEN, 10)
+                self.assertEqual(len(drawn), 2, drawn)
+                for found, column in zip(drawn, columns):
+                    self.assertAlmostEqual(found, column, delta=0.5)
+                # Nothing is drawn beside the frame.
+                green, border = (page.color_box(color) for color in (GREEN, MAGENTA))
+                if green is None or border is None:
+                    self.fail("the plot has no border")
+                self.assertLess(green.right, border.right)
 
     def assert_fractions(
         self,
