@@ -108,6 +108,7 @@
 *        QUERYDEC and QUERYRAD.
 *     5/4/01  (ACD): Added the quiet mode.
 *     20/4/01 (ACD): Added option to include a title for the plot.
+*     31/12/26 (TIMJ): Translate the name of the device with AGP_TRANS.
 *-
 *  Type Definitions:
       IMPLICIT NONE
@@ -124,6 +125,7 @@
       INTEGER
      :  PGSTAT       ! Status returned from PGBEGIN.
       CHARACTER
+     :  PGDEV*132,   ! PGPLOT specification of the device.
      :  GRPHDV*75,   ! Graphics device.
      :  GRPLST*75,   ! Current graphics attributes list.
      :  GRPLSU*75,   ! GRPLST converted to upper case.
@@ -182,7 +184,11 @@
 *
 *          Attempt to open the graphics device and proceed if ok.
 
-            PGSTAT = PGBEGIN (0, GRPHDV, 1, 1)
+            PGSTAT = 0
+            CALL AGP_TRANS (GRPHDV, PGDEV, STATUS)
+            IF (STATUS .EQ. SAI__OK) THEN
+               PGSTAT = PGBEGIN (0, PGDEV, 1, 1)
+            END IF
             IF (PGSTAT .EQ. PGOK) THEN
 
 *

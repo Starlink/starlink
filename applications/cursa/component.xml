@@ -3,7 +3,7 @@
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
 <component id="cursa" support="S">
-  <version>6.5</version>
+  <version>6.6</version>
   <path>applications/cursa</path>
   <description>CURSA - Catalogue and Table Manipulation Applications</description>
   <abstract><p>
@@ -21,7 +21,7 @@ text files.  CURSA also includes some facilities for accessing remote
 on-line catalogues via the Internet.
   </p></abstract>
   <dependencies >
-    <build>pcs</build><build option='link'>sae</build><build option='link'>cat</build><build option='link'>fio</build><build option='link'>par</build><build option='link'>pda</build><build option='link'>ndf</build><build option='link'>pgp</build><build option='link'>startcl</build><build>graphpar</build><sourceset>star2html</sourceset><configure>perl</configure><sourceset>star2html</sourceset>
+    <build>pcs</build><build option='link'>sae</build><build option='link'>cat</build><build option='link'>fio</build><build option='link'>par</build><build option='link'>pda</build><build option='link'>ndf</build><build option='link'>agi</build><build option='link'>giza</build><build option='link'>startcl</build><sourceset>star2html</sourceset><configure>perl</configure><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>
