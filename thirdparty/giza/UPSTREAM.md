@@ -175,7 +175,7 @@ Arguments that make no sense:
   It no longer prints the edges on standard output.
 - `giza_set_window` and `giza_set_window_equal_scale` ignore a window if both ends of an axis are equal, where they took the default window.
   That is a warning now, and was an error.
-- `giza_set_environment` draws no box then, and uses scales of the same length only if `just` is 1.
+- `giza_set_environment` draws no box then.
 - `giza_set_colour_index` takes color 1 for a number that does not exist, and `giza_set_fill` takes hollow.
   Both ignored such a number.
 - `giza_set_arrow_style` takes any angle and any cutback.
@@ -198,7 +198,7 @@ Axes, numbers and curves:
   An interval that is too small or too large for the axis is a warning now, and was an error.
 - `giza_box_time_float` is for a window in single precision, so that at large times it can have other labels at the ends of an axis than `giza_box_time`.
 - Numbers are equal only if they are exactly the same, so world coordinates can be as small as 1.E-37.
-- `giza_function_x`, `giza_function_y` and `giza_function_t` leave 5% on both sides of the curve, and `PGPLOT_ENVOPT` applies to their axes.
+- `giza_function_x`, `giza_function_y` and `giza_function_t` leave 5% on both sides of the curve.
 - `giza_print_id` writes the date in English in all languages.
 
 Devices:
