@@ -28,11 +28,7 @@ nist.f \
 noise.f \
 optext.f \
 pglimit.f \
-pgsetlims.f \
-pgstart.f \
-pgstop.f \
 picstat.f \
-plotfit.f \
 polfit.f \
 poly.f \
 polyfit.f \

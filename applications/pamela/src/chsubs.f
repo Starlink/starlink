@@ -57,26 +57,6 @@
       GOTO 10
       END
 
-      INTEGER FUNCTION LENSTR(STRING)
-*
-* Returns position of last non-blank
-* character of a string. Returns 0 for
-* an all blank string.
-*
-      IMPLICIT NONE
-      INTEGER INT, I
-      CHARACTER*(*) STRING
-      INT=LEN(STRING)
-      DO I=INT,1,-1
-        IF(STRING(I:I).NE.' ') THEN
-          LENSTR=I
-          RETURN
-        END IF
-      END DO
-      LENSTR=0
-      RETURN
-      END
-
       INTEGER FUNCTION ISTSTR(STRING)
 *
 * Returns position of the first non-blank
