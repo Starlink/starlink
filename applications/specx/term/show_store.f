@@ -40,7 +40,7 @@
 
 *     Write a header to the output file
 
-      WRITE (ILOUT,'(/'' Store posn''4X''Scan no''4X''Title'')')
+      WRITE (ILOUT,'(/'' Store posn'',4X,''Scan no'',4X,''Title'')')
       WRITE (ILOUT,'(1X,52(''-''))')
 
 *     Save the current header

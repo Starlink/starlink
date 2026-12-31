@@ -103,7 +103,7 @@
 *     Deduce remaining axis
 
       LINK(3) = 6 - LINK(1) - LINK(2)
-      WRITE (6,'('' Third co-ordinate is ''A4,/)') MAPTIT(LINK(3))
+      WRITE (6,'('' Third co-ordinate is '',A4,/)') MAPTIT(LINK(3))
 
 *     Now get range of x and y axes
 

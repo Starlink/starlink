@@ -81,7 +81,8 @@ C   Set up prompt ( first point pair only )
         PRINT *,'**Invalid default interval**'
       ELSE
         IF (.NOT.ITERM) THEN
-          WRITE(PROMPT, '(''[''F8.2'',''F8.2''] ''''"'')',IOSTAT=IERR) P
+          WRITE(PROMPT, '(''['',F8.2,'','',F8.2,''] ''''"'')',
+     &          IOSTAT=IERR) P
         END IF
         OFFER = .TRUE.
       END IF

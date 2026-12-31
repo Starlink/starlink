@@ -1136,7 +1136,7 @@ C-----------------
         CALL ASK_X_SCALE (IFAIL)
         IF(IFAIL.NE.0)   RETURN
 
-        WRITE (6,'(/'' X-scale units set - ''A)') XAXIS_UNITS
+        WRITE (6,'(/'' X-scale units set - '',A)') XAXIS_UNITS
         DUMP_OK = .TRUE.
 
 C-----------------

@@ -165,7 +165,7 @@ C  Decode X and Y positions to plot co-ordinates and confirm
 
           CALL MAP_LOCATE (MAP, NMAP, X, Y, IM, IN, Z)
           WRITE (TXTLIN,
-     &      '(A4''=''F7.2,3X,A4''=''F7.2,3X,'':  MAP-VALUE=''F8.2)',
+     &    '(A4,''='',F7.2,3X,A4,''='',F7.2,3X,'':  MAP-VALUE='',F8.2)',
      $      IOSTAT=IERR) MAPTIT(LINK(1))(:4),X, MAPTIT(LINK(2))(:4),Y,Z
           CALL IPUT_SCREEN (TXTLIN, 1, 1, 0)
 *         PRINT *,TXTLIN

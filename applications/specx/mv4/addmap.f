@@ -67,7 +67,7 @@ C     Extract a quadrant if that is necessary
         CALL PUSH
         PUSHED = .TRUE.
         CALL XTRCTQ (NQ,DATA)
-        WRITE (6,'('' Quadrant ''I2'' extracted'')')  NQ
+        WRITE (6,'('' Quadrant '',I2,'' extracted'')')  NQ
       END IF
 
 C     Check that quadrant actually contains some data (to avoid
@@ -110,8 +110,8 @@ C       Calculate true map centre (get from scan header if necessary)
 
         CALL DEG_TO_STRING (RAM/15.D0,  RASTRING)
         CALL DEG_TO_STRING (DECM,       DECSTRING)
-        WRITE  (6,'(''    R.A. ''A11)') RASTRING
-        WRITE  (6,'(''    Dec. ''A12)') DECSTRING
+        WRITE  (6,'(''    R.A. '',A11)') RASTRING
+        WRITE  (6,'(''    Dec. '',A12)') DECSTRING
 
         WRITE (6,'('' Current scan header used as prototype for map'')')
         WRITE (6,'(1X,I2,'' blocks of data per mapped spectrum'')') IST

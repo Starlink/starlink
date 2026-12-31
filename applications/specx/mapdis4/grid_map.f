@@ -113,14 +113,14 @@ C  Save the existing LINK array and set to 1,2,3 for these maps
       TEMP(2) = QEND(3)
       CALL GEN_GETR4A ('X-axis range in '//MAPTIT(3)(:4)//'? ('//
      &                 AXTIT(3)(:6)//') ',
-     &                 TEMP, 2, 'F9.3'',''F9.3', TEMP, ISTAT)
+     &                 TEMP, 2, 'F9.3,'','',F9.3', TEMP, ISTAT)
       IF (ISTAT.EQ.0) THEN
         QBEG(3) = TEMP(1)
         QEND(3) = TEMP(2)
       END IF
 
       CALL GEN_GETR4A ('Y-axis range in Kelvins?',
-     &                  TLIM, 2, 'F9.3'',''F9.3', TLIM, ISTAT)
+     &                  TLIM, 2, 'F9.3,'','',F9.3', TLIM, ISTAT)
 
       CALL GEN_YESNO ('Also plot interpolated spectra?',
      &                 .FALSE., PLOT_INTERP, ISTAT)

@@ -16,7 +16,7 @@ C-----------------------------------------------------------------------
       DO NQ = 1, NQUAD
         IF (DOQUAD(NQ))   THEN
           CALL COPYBF (NQ, BUF)
-          WRITE (ILOUT,'(//'' Quadrant no : ''I1)') NQ
+          WRITE (ILOUT,'(//'' Quadrant no : '',I1)') NQ
           NST = NTOT(NQ-1)
           WRITE (ILOUT, 730, IOSTAT=IERR)
      &                   (J+NST,(BUF(K),K=J,MIN0(NPTS(NQ),J+4)),

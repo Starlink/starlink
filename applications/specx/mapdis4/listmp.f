@@ -79,8 +79,8 @@ C   Write out details of map header
         CALL DEG_TO_STRING (RAM/15.D0,  RASTRING)
         CALL DEG_TO_STRING (DECM,       DECSTRING)
         WRITE (ILOUT, *) 'Map centre - from map header:'
-        WRITE (ILOUT,'(''    R.A. ''A12)', IOSTAT=IERR) RASTRING
-        WRITE (ILOUT,'(''    Dec. ''A11)', IOSTAT=IERR) DECSTRING
+        WRITE (ILOUT,'(''    R.A. '',A12)', IOSTAT=IERR) RASTRING
+        WRITE (ILOUT,'(''    Dec. '',A11)', IOSTAT=IERR) DECSTRING
       ELSE
         WRITE (ILOUT, *) 'Map centre not set:'
         WRITE (ILOUT, *) ' -- RA and Dec of prototype header used.'

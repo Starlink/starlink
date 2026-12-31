@@ -49,7 +49,7 @@ C     Find out which lines to use:
          IF (LIMITS(1).EQ.0) LIMITS(1) = 1
          CALL GEN_GETI4A
      &        ('Line or range of lines to model? (EOF to finish)',
-     &          LIMITS, 2, 'I2'',''I2', LIMITS, ISTAT)
+     &          LIMITS, 2, 'I2,'','',I2', LIMITS, ISTAT)
          IF (ISTAT.LT.0) THEN
            IFAIL = 18
            GO TO 999

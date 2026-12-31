@@ -91,7 +91,7 @@ C  Decode X-position and Y-position to plot co-ordinates and confirm
 
        X=XST1+(XPOS-25.)*(XEND1-XST1)/XLEN1
        Y=YST1+(YPOS-50.)*(YEND1-YST1)/YLEN1
-       WRITE (TXTLIN,'(''X=''F10.4,1X,''Y=''F10.3)', IOSTAT=IERR) X, Y
+       WRITE (TXTLIN,'(''X='',F10.4,1X,''Y='',F10.3)', IOSTAT=IERR) X, Y
        CALL IPUT_SCREEN(TXTLIN(:25),2,55,0)
        CALL ISET_CURSOR(23,1)
 *      PRINT *,TXTLIN(:25)

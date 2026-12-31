@@ -37,8 +37,8 @@ C  Ok, go...
       IF (STACK_DATA) THEN
         WRITE (6,*)
         WRITE (6,'('' ('',I2,'' stack positions, length '','//
-     &             'I4'' points)'')') JSTK,LSTK-LHEAD
-        WRITE (6,'('' (Y-register data starts at STACK(''I4''))''/)')
+     &             'I4,'' points)'')') JSTK,LSTK-LHEAD
+        WRITE (6,'('' (Y-register data starts at STACK('',I4,''))''/)')
      &             IDAT2
         WRITE (6,*)
         WRITE (6,'(15X,''Data stack contents'')')

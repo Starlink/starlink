@@ -105,7 +105,7 @@ C   Open the plot file
 
       STATUS = 0
       STATUS = IGETLUN (PLOT_UNIT, 'pltbuf', .FALSE.)
-      WRITE (FILNAM,'(''PLOT.''I3.3)') IPSEQ
+      WRITE (FILNAM,'(''PLOT.'',I3.3)') IPSEQ
       OPEN  (PLOT_UNIT,
      &       FILE   =  FILNAM,
      &       STATUS = 'UNKNOWN',
