@@ -1041,9 +1041,11 @@
 *         Store the results for the current isophote.
 
 *         Calculate positions for the points on an ellipse of the current
-*         fit parameters.
+*         fit parameters. THETA is anti-clockwise from the upward direction,
+*         as ELF1_SUM needs it, but ELF1_ROTAT and ELF1_FOUR need a
+*         clockwise angle.
             CALL ELF1_GENER(RADIUS,ELLIP,POINTS,ANG,RAD,STATUS)
-            CALL ELF1_ROTAT(XO,YO,THETA,POINTS,ANG,RAD,XCR,YCR,STATUS)
+            CALL ELF1_ROTAT(XO,YO,-THETA,POINTS,ANG,RAD,XCR,YCR,STATUS)
 
 *         Determine the mean isophotal value of the pixels on the
 *         generated ellipse. Determine also its standard deviation
@@ -1068,7 +1070,7 @@
 
 *            Generate the Fourier descriptor.
                CALL ELF1_FOUR(POINTS,BACK,VALIDP,VA,XCR,YCR,XO,YO,
-     :                        THETA,ELLIP,RESULT,STATUS)
+     :                        -THETA,ELLIP,RESULT,STATUS)
 
 *            Assign results values.
                RESULT(1,VALIDP)=XO

@@ -582,6 +582,49 @@ class EspTest(PlotTest):
         self.assertGreater(len(rows), 1000)
         self.assertGreater(len(drawn(read_png(session.plots / "graph.png"))), 1000)
 
+    def test_profile_of_a_tilted_galaxy(self) -> None:
+        """The profile follows the isophotes at any position angle.
+
+        The image is constant along them, so the count is that of the model, and there is
+        no scatter and no structure.
+        """
+        session = self.session()
+        ratio, scale, peak = 0.6, 12, 2000
+        for angle in (-60, 30):
+            tilt = math.radians(angle)
+            x, y = "(xa-99.5)", "(xb-99.5)"
+            distance = f"sqrt((({x}*pc-{y}*ps)/{ratio})**2+({x}*ps+{y}*pc)**2)"
+            session.kappa(
+                *("maths", f"exp='{SKY}+{peak}*exp(-{distance}/{scale})'"),
+                *(f"pc={math.cos(tilt):.6f}", f"ps={math.sin(tilt):.6f}"),
+                *("type=_real", "out=image", "lbound=[1,1]", "ubound=[200,200]"),
+            )
+            name = f"profile{angle}.dat"
+            with self.subTest(angle=angle):
+                esp(
+                    session,
+                    *("ellfou", "in=image", "cursor=no", *PROFILE, "again=no"),
+                    *('origin="99.5 99.5"', "rlim=40", "device=!", f"out={name}"),
+                )
+                rows = [row for row in numbers(session, name) if len(row) == 9]
+                # The table of the ellipses is followed by that of their descriptors.
+                half = len(rows) // 2
+                # The pixels are coarse near the center, and RLIM cuts the last ones off.
+                profile = [
+                    (ellipse, descriptors[1:])
+                    for ellipse, descriptors in zip(rows[:half], rows[half:])
+                    if 10 < ellipse[3] < 35
+                ]
+                self.assertGreater(len(profile), 3)
+                for ellipse, descriptors in profile:
+                    radius, count, position_angle, axis_ratio, scatter = ellipse[3:8]
+                    expected = peak * math.exp(-radius / scale)
+                    self.assertAlmostEqual(position_angle, angle, delta=2)
+                    self.assertAlmostEqual(axis_ratio, ratio, delta=0.03)
+                    self.assertAlmostEqual(count / expected, 1, delta=0.03)
+                    self.assertLess(scatter, 0.02 * expected)
+                    self.assertLess(max(abs(value) for value in descriptors), 0.03)
+
     def test_graphs(self) -> None:
         """GRAPHS puts the points and the fits on one page, in several forms."""
         session = self.with_image(device="image.png/png")

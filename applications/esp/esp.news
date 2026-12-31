@@ -55,6 +55,14 @@ The following bugs have been fixed:
    90 points included a point without a value. They change by a few percent
    as a rule, but could also be infinite.
 
+ * ELLFOU fitted the right ellipses, but measured the counts along their
+   mirror images, turned by the position angle in the opposite direction.
+   So the counts, their deviations, the PPU and the Fourier descriptors
+   were wrong, and so were the scale lengths that depend on the counts,
+   unless the galaxy was round or its position angle was 0 or 90 degrees.
+   As LIM2 and FRACT use these values, a profile can now have more or
+   fewer ellipses.
+
  * ELLFOU started its first fit from an undefined radius and position
    angle. So the profile of a galaxy could depend on the previous one in
    the file.
