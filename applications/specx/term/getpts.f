@@ -41,6 +41,7 @@ C                    IFAIL   -   SPECX error return
       INCLUDE   'FLAGCOMM'
 
       INTEGER   GEN_ILEN
+      INTEGER   GET_ALINE_ENDED
 
       EQUIVALENCE (PROMPT,FORMAT)
 
@@ -104,12 +105,17 @@ C   Then get remaining point pairs from terminal or cursor
       DO WHILE (.NOT.DONE .AND. N.LT.NMAX)
 
 C-------------------------
-C   End signalled (JDEF=2)
+C   End signalled (JDEF=2). Ask again if it is too early, unless no answer
+C   can follow, as the input itself is at its end.
 C-------------------------
         IF (JDEF.EQ.2) THEN
           IF (N.LT.NMIN) THEN
 *            CALL IPUT_SCREEN ('**Insufficient baseline regions**',1,1,2)
             PRINT *,'**Insufficient baseline regions**'
+            IF (GET_ALINE_ENDED().NE.0) THEN
+              IFAIL = 13
+              RETURN
+            END IF
             JDEF=-1
           ELSE
             DONE=.TRUE.

@@ -258,6 +258,8 @@ C  EXIT :
 C---------------
 
       ELSE IF(COMMAND.EQ.'EXIT')  THEN
+C       (No interrupt goes back to the prompt from here)
+        CALL HOLD_SIGNALS
         CALL SXGDEVEND
 C       (Close the plot file without a plot if the device fails)
         CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)

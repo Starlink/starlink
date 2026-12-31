@@ -76,9 +76,20 @@ void hand1( int );
 void hand2( int );
 struct sigaction act, oact;
 
+/* What the signal handlers and the Fortran routines tell each other. */
+static volatile sig_atomic_t gone = 0;     /* The terminal is gone */
+static volatile sig_atomic_t cursor = 0;   /* Specx waits for the cursor */
+static volatile sig_atomic_t holding = 0;  /* Number of HOLD_SIGNALS calls */
+static volatile sig_atomic_t held = 0;     /* Signal that came since then */
+
 extern F77_SUBROUTINE(scl_main)( INTEGER(n) );
 extern F77_SUBROUTINE(ndf_end)( INTEGER(status) );
 extern F77_SUBROUTINE(hds_stop)( INTEGER(status) );
+
+F77_SUBROUTINE(hold_signals)( void );
+F77_SUBROUTINE(release_signals)( void );
+F77_SUBROUTINE(at_cursor)( INTEGER(waiting) );
+F77_INTEGER_FUNCTION(hung_up)( void );
 
 /*  Global Variables: */
 jmp_buf here;
@@ -127,6 +138,9 @@ int main ( void ) {
  *  These should in effect be ignored. The other requirement is that
  *  signals that abort Specx should cause NDF and HDS to be closed down
  *  properly so that open HDS files are not corrupted.
+ *  A hangup does not interrupt a command, as it can come at any time, also
+ *  while a file is written, and more than once. scl_main ends Specx after the
+ *  command. If the hangup signal is ignored, e.g. by nohup, it stays so.
  *  The first requirement has been addressed by Remo Tilanus and the
  *  list of signals is (explanation after Nemeth et al., p. 65):
  *  SIGHUP   hangup, generated when terminal disconnects
@@ -157,7 +171,8 @@ int main ( void ) {
       act.sa_flags = 0;
       sigemptyset (&act.sa_mask);
       sigemptyset (&oact.sa_mask);
-      sigaction( SIGHUP,   &act, &oact );
+      sigaction( SIGHUP,   NULL, &oact );
+      if( oact.sa_handler != SIG_IGN ) sigaction( SIGHUP,   &act, &oact );
       sigaction( SIGINT,   &act, &oact );
       sigaction( SIGQUIT,  &act, &oact );
       sigaction( SIGFPE,   &act, &oact );
@@ -210,6 +225,13 @@ int main ( void ) {
  *    This function is called when an exception or interrupt
  *    signal is detected. It just jumps back to the location defined by
  *    the global variable "here", returning the signal value.
+ *
+ *    A jump out of a Fortran I/O statement leaves the unit locked, and out
+ *    of WDUMP leaves half of a dump file. So there is no jump
+ *    - for a hangup, unless Specx waits for the cursor, which would go on
+ *      without the terminal. HUNG_UP tells that it came.
+ *    - for an interrupt after a hangup, as Specx ends then.
+ *    - for an interrupt after HOLD_SIGNALS. RELEASE_SIGNALS makes up for it.
 
  * Authors:
  *    DSB: David Berry (STARLINK)
@@ -230,6 +252,18 @@ int main ( void ) {
 void hand1( int sig )
 {
    sigset_t set;
+
+   if( sig == SIGHUP )
+     {
+        gone = 1;
+        if( !cursor ) return;
+     }
+   else if( ( sig == SIGINT || sig == SIGQUIT ) && ( gone || holding ) )
+     {
+        if( !held ) held = sig;
+        return;
+     }
+
 /*
 ** Give info on exception. This information was obtained
 ** from the signal man pages and <sys/signal.h>
@@ -268,7 +302,11 @@ void hand1( int sig )
 /*
 ** Unblock SIGBLOCK e.g. set by readline.
 */
+   sigemptyset (&set);
    sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
+   cursor = 0;
+   holding = 0;
+   held = 0;
    longjmp( here, sig);
 }
 
@@ -288,6 +326,7 @@ void hand1( int sig )
  * Description:
  *    This function is called when an exception or interrupt
  *    signal is detected. It calls NDF_END and HDS_STOP before exit().
+ *    A request to terminate after HOLD_SIGNALS waits for RELEASE_SIGNALS.
 
  * Authors:
  *    hme: Horst Meyerdierks (UoE, Starlink)
@@ -308,6 +347,12 @@ void hand1( int sig )
 void hand2( int sig )
 {
    F77_INTEGER_TYPE status = 0;
+
+   if( sig == SIGTERM && holding )
+     {
+        held = sig;
+        return;
+     }
 
    if( sig ==  1 )
      printf( "\n\n Signal 1 (sighup): hangup\n\n" );
@@ -344,4 +389,89 @@ void hand2( int sig )
    F77_CALL(hds_stop)(&status);
 
    exit(sig);
+}
+
+
+
+
+/*+
+ * Name:
+ *    HOLD_SIGNALS, RELEASE_SIGNALS
+
+ * Purpose:
+ *    Complete something in spite of an interrupt.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    An interrupt (Ctrl-C), quit or terminate signal that comes between the
+ *    calls has its effect in the call of RELEASE_SIGNALS. The calls can be
+ *    nested. There is no call of RELEASE_SIGNALS for the command EXIT, so
+ *    these signals do not stop it.
+
+*-
+*/
+F77_SUBROUTINE(hold_signals)( void )
+{
+   holding = holding + 1;
+}
+
+F77_SUBROUTINE(release_signals)( void )
+{
+   int sig;
+
+   holding = holding - 1;
+   if( !holding && held )
+     {
+        sig = held;
+        held = 0;
+        raise( sig );
+     }
+}
+
+
+
+
+/*+
+ * Name:
+ *    AT_CURSOR
+
+ * Purpose:
+ *    Tell whether Specx waits for the cursor in a window.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    A hangup ends this wait. Call it with 1 before the wait, look at
+ *    HUNG_UP then, and call it with 0 after the wait.
+
+*-
+*/
+F77_SUBROUTINE(at_cursor)( INTEGER(waiting) )
+{
+   GENPTR_INTEGER(waiting)
+
+   cursor = *waiting;
+}
+
+
+
+
+/*+
+ * Name:
+ *    HUNG_UP
+
+ * Purpose:
+ *    Return 1 if the terminal is gone, and 0 otherwise.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+*-
+*/
+F77_INTEGER_FUNCTION(hung_up)( void )
+{
+   return gone;
 }

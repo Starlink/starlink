@@ -769,6 +769,7 @@ C     Local variables
 
       CHARACTER CKEY*1
       REAL      U, V
+      INTEGER   ISTAT
 
       INTEGER   SXGCTRLC
 #if HAVE_BOZ
@@ -783,6 +784,7 @@ C     Local variables
 C     Functions
 
       INTEGER   PGCURSE
+      INTEGER   HUNG_UP
 
 C  Make sure we retain the position from the time this was called
 C  previously
@@ -792,7 +794,14 @@ C  OK, go...
 
       CALL PGUPDT ()
 
-      IF (PGCURSE (U, V, CKEY) .NE. 1) THEN
+C     (There is no cursor if the terminal is gone)
+
+      ISTAT = 0
+      CALL AT_CURSOR (1)
+      IF (HUNG_UP () .EQ. 0) ISTAT = PGCURSE (U, V, CKEY)
+      CALL AT_CURSOR (0)
+
+      IF (ISTAT .NE. 1) THEN
         XPOS = 0.0
         YPOS = 0.0
         KEY  = ICHAR('Q')

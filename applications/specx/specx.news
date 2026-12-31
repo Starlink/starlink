@@ -45,6 +45,10 @@
  The welcome text no longer goes through the program more, which on Linux
  took the commands if they came from a file or a pipe.
 
+ SPECX ends as after EXIT at the end of a file or a pipe with commands, and
+ after the present command if its terminal is closed. It printed prompts
+ without end. Control-C does not stop EXIT any more.
+
 1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf

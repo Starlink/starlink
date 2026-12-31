@@ -299,6 +299,8 @@
       LOGICAL   DO_COMMAND
       LOGICAL   SCL_CONTINUE
       INTEGER   GEN_ILEN
+      INTEGER   GET_ALINE_ENDED
+      INTEGER   HUNG_UP
 *D     INTEGER   GEN_LINENO
       INTEGER   STACK_POINTER
 
@@ -388,6 +390,10 @@
 *D    PRINT *,'Complete line got --> ', BUFFER(:60)
       ILB = GEN_ILEN (BUFFER)
 
+*  The end of a file or a pipe with commands is the same as EXIT.
+*  Control-D on a terminal only brings the next prompt.
+      IF ( ISTAT .EQ. 2 .AND. GET_ALINE_ENDED() .NE. 0 ) GO TO 95
+
 *  ...Error?  Try again
       IF ( ISTAT .NE. 0 ) THEN
          GO TO 55
@@ -404,7 +410,9 @@
 *  string is empty do we go back and get more data. Note that this COULD all
 *  be done without GOTOs, but it would not make it any clearer!
       IBPTR = 1
- 55   IF ( IBPTR .GT. ILB ) GO TO 50
+*  If the terminal is gone this is the end too, also in a command file.
+ 55   IF ( HUNG_UP() .NE. 0 ) GO TO 95
+      IF ( IBPTR .GT. ILB ) GO TO 50
 *D    PRINT *,'Coming back for more input (label 55)'
 *D    PRINT *,'Active part of buffer (ibptr:ilb) ', ibptr, ':', ilb
 *D    PRINT *,'Buffer string is --> ', buffer(ibptr:ilb)
@@ -554,5 +562,10 @@
 
       ERROR = 0
       GO TO 55
+
+*  No more commands: do EXIT, which does not return. (Error 81 tells
+*  DO_COMMAND that it is not a system command).
+ 95   ERROR = 81
+      LSTAT = DO_COMMAND( .FALSE., 'EXIT', ERROR )
 
       END
