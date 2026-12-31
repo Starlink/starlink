@@ -99,7 +99,7 @@ C
       INTEGER YLO, YHI, TEMP, NXS, NYS, NPOLYT, NBLOCK, NWORK, MWORK
       INTEGER EL, MPTR, RWORK, RPTR, PPOLY, IPTR, FPTR
       INTEGER SPTR, FRPTR, PPTR, TRIM(4), NPOLS, PLACE, SMALL
-      INTEGER DARK, DPTR, NMED
+      INTEGER DARK, DPTR, NMED, NKEPT
       LOGICAL BASE, IBASE, FBASE, SBASE, THERE, PLOT, DBASE
       LOGICAL DLOAD
       REAL LEFT, RIGHT, READOUT, PHOTON, SIZEX, THRESH
@@ -319,7 +319,7 @@ C
      &     READOUT,PHOTON,NBLOCK,THRESH,NSLOW,BADVAL,
      &     %VAL(CNF_PVAL(MPTR)),%VAL(CNF_PVAL(RPTR)),PLOT,
      &     %VAL(CNF_PVAL(FRPTR)),%VAL(CNF_PVAL(PPTR)),
-     :     XREF,NMED,STATUS)
+     :     XREF,NMED,NKEPT,STATUS)
 C
 C     Write final value need by RECOMP and also the YLO and YHI
 C     values which should not change
@@ -328,13 +328,14 @@ C
       CALL NDF_XPT0I(YLO,FRACT,'PAMELA','PROFIT.YLO',STATUS)
       CALL NDF_XPT0I(YHI,FRACT,'PAMELA','PROFIT.YHI',STATUS)
       CALL NDF_END(STATUS)
+      CALL PAM_REP(NKEPT, STATUS)
       RETURN
       END
 *
       SUBROUTINE FRACFIT(DATA,FLAT,DARK,SKY,NXS, NYS,XLO,YLO,
      &     YREF, LEFT, RIGHT, NPOLS, NPOLY, READOUT, PHOTON,
      &     NBLOCK, THRESH, NSLOW, BADVAL, WORK, REJECT, PLOT,
-     &     FRACTION, PROFILE, XREF, NMED, STATUS)
+     &     FRACTION, PROFILE, XREF, NMED, NKEPT, STATUS)
 *
 * F R A C F I T 2
 *
@@ -347,6 +348,9 @@ C
 *
 * Modified 31/12/2026 to subtract the dark from the points of the plot, and
 * to look for bad pixels of the dark in all columns of the fit. (TIMJ)
+*
+* Modified 31/12/2026 to keep the error of a plot, so that PROFIT can write all
+* its results. (TIMJ)
 *
 * Optimal extraction needs to know what fraction of the spectrum has fallen
 * into each pixel. For small tilts on a spectrum this is easily handled with
@@ -452,11 +456,15 @@ C
 *
 * R*8 XREF -- Position of spectrum at Y = YREF
 *
+* I*4 NKEPT          -- Number of errors of plots that PAM_KEEP keeps. If the
+*                       plot fails, the output is complete. The calling program
+*                       has to call PAM_REP after it has written its results.
+*
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
       INCLUDE 'PRM_PAR'
       INTEGER NXS, NYS, XLO, YLO, NPOLS, NPOLY, NBLOCK
-      INTEGER STATUS, IFAIL, NSLOW, NSOFAR
+      INTEGER STATUS, IFAIL, NSLOW, NSOFAR, NKEPT
       REAL DATA(NXS,NYS), FLAT(NXS,NYS), SKY(NXS,NYS)
       REAL FRACTION(NXS,NYS), DARK(NXS,NYS)
       LOGICAL REJECT(NXS, NYS/NBLOCK), PLOT, OK
@@ -498,6 +506,7 @@ C
       INTEGER IXMAX, IYMAX, NREJ, IXMIN, NPLOT, NCOUNTER
       PARAMETER (MXCYCLE=1020)
 *
+      NKEPT = 0
       IF(STATUS.NE.SAI__OK) RETURN
       IF(NPOLS.LT.1 .OR. NPOLY.LT.1 .OR. MXCYCLE.LT.0 .OR.
      &     NXS.LT.1 .OR. NYS.LT.1) THEN
@@ -1415,6 +1424,7 @@ C
  400        CONTINUE
          END IF
          CALL PAM_DONE(STATUS)
+         CALL PAM_KEEP(NKEPT, STATUS)
       END IF
       RETURN
       END

@@ -60,7 +60,7 @@ C
      :DIM
       INTEGER NXS, NYS, XLO, YLO, IFAIL, IPTR, EL
       INTEGER MAXREG, NREG, I, J, NBIN, PLACE, WORK
-      INTEGER WPTR
+      INTEGER WPTR, NKEPT
       PARAMETER (MAXREG=100)
       INTEGER REGION(2,2,MAXREG)
       REAL CLIP, RANGE, MEAN, MEDVAL
@@ -142,22 +142,27 @@ C
       CALL PIC_STAT(%VAL(CNF_PVAL(IPTR)), %VAL(CNF_PVAL(WPTR)),
      :              NXS, NYS, XLO, YLO,
      &     REGION, NREG, CLIP, PLOT, RANGE, NBIN, MEAN,
-     &     MEDVAL, STATUS)
+     &     MEDVAL, NKEPT, STATUS)
 C
 C     Store revised mean and median
 C
       CALL PAR_PUT0R('PIC_MEAN',MEAN,STATUS)
       CALL PAR_PUT0R('PIC_MEDIAN',MEDVAL,STATUS)
       CALL NDF_END(STATUS)
+      CALL PAM_REP(NKEPT, STATUS)
       RETURN
       END
 
       SUBROUTINE PIC_STAT(DATA, MASK, NXS, NYS, XLO, YLO,
      &     REGION, NREG, CLIP, PLOT, RANGE, NBIN,
-     &     MEAN, MEDVAL, STATUS)
+     &     MEAN, MEDVAL, NKEPT, STATUS)
 C
 C     Computes simple statistics on pixels in a data section
 C     DATA(NXS,NYS) with lower left corner XLO, YLO.
+C
+C     NKEPT is the number of errors of the plot that PAM_KEEP keeps.
+C     MEAN and MEDVAL are right if there are any. The calling program
+C     has to call PAM_REP after it has stored them.
 C
 C
       IMPLICIT NONE
@@ -167,7 +172,7 @@ C
       INTEGER IR, IY, IX, IXMIN, IYMIN, IXMAX, IYMAX, NOK
       INTEGER REGION(2,2,NREG), STATUS, NBIN, N
       INTEGER IX1, IX2, IY1, IY2, NREJTOT, NREJ, ICYCLE
-      INTEGER L, NLO, NSUM, I, IBIN, IADD
+      INTEGER L, NLO, NSUM, I, IBIN, IADD, NKEPT
       REAL DATA(NXS,NYS), CLIP, RMS, MEDVAL, RANGE, DMAX
       REAL X1, X2, Y1, Y2, EFAC, PMAX, PMIN, D1, D2
       REAL LIMITS(4)
@@ -185,6 +190,7 @@ C
       PARAMETER (MAXHIST = 100)
       REAL HIST(MAXPLOT)
 C
+      NKEPT = 0
       IF(STATUS.NE.SAI__OK) RETURN
 C
 C     Compute fundamentals
@@ -500,6 +506,7 @@ C
             CALL PAM_AXES(STATUS)
          END IF
          CALL PAM_DONE(STATUS)
+         CALL PAM_KEEP(NKEPT, STATUS)
       END IF
       RETURN
       END

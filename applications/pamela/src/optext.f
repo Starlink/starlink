@@ -79,7 +79,7 @@ C
       INTEGER LBND(2), UBND(2), YLO, XLO, XHI, TEMP, NXS
       INTEGER NYS, IAVE, ODPTR, EL, OVPTR, PLACE, NVARM
       INTEGER WORK, MPTR, IPTR, YHI, FPTR, SPTR, RPTR
-      INTEGER FRPTR, DPTR, DARK
+      INTEGER FRPTR, DPTR, DARK, NKEPT
       REAL LEFT, RIGHT, READOUT, PHOTON, RATLO, RATHI, EPS
       REAL CPOS
       DOUBLE PRECISION YREF
@@ -255,13 +255,16 @@ C
       IF(PLOT) CALL PAM_DEV(STATUS)
       CALL PAR_GODD('IAVE',1,1,2*(NYS/2)+1,.FALSE.,IAVE,STATUS)
 C
-C     Create and map output spectrum file
+C     Create and map output spectrum file. All pixels are bad until
+C     they have a value, in case an error ends the extraction.
 C
       CALL NDF_RESET(SPECT,'Data,Variance',STATUS)
       CALL NDF_SBND(1,YLO,YHI,SPECT,STATUS)
       CALL NDF_STYPE('_REAL',SPECT,'Data,Variance',STATUS)
-      CALL NDF_MAP(SPECT,'Data', '_REAL','WRITE',ODPTR,EL,STATUS)
-      CALL NDF_MAP(SPECT,'Variance','_REAL','WRITE',OVPTR,EL,STATUS)
+      CALL NDF_MAP(SPECT,'Data', '_REAL','WRITE/BAD',ODPTR,EL,
+     &     STATUS)
+      CALL NDF_MAP(SPECT,'Variance','_REAL','WRITE/BAD',OVPTR,EL,
+     &     STATUS)
       CALL NDF_CPUT('Counts',SPECT,'Units',STATUS)
 C
 C     Get space for variance matrix
@@ -292,8 +295,18 @@ C
      &     YREF, READOUT, PHOTON, ZAPRATS, %VAL(CNF_PVAL(ODPTR)),
      &     %VAL(CNF_PVAL(OVPTR)), RATLO, RATHI,PLOT, SLO, NS,
      &     %VAL(CNF_PVAL(RPTR)), NPOLY, %VAL(CNF_PVAL(MPTR)), NVARM,
-     &     IAVE, CPOS, EPS, STATUS)
-      CALL PAM_DONE(STATUS)
+     &     IAVE, CPOS, EPS, NKEPT, STATUS)
+C
+C     Close the plots. The spectrum is complete if there was no error
+C     before, and then an error here must not leave the output file
+C     without the rest of its components.
+C
+      IF(STATUS.EQ.SAI__OK) THEN
+         CALL PAM_DONE(STATUS)
+         CALL PAM_KEEP(NKEPT, STATUS)
+      ELSE
+         CALL PAM_DONE(STATUS)
+      END IF
 C
 C     Create 'pamela' extension if not already one. Write useful
 C     info to it.
@@ -331,13 +344,14 @@ C
       CALL DAT_ANNUL(LOCR, STATUS)
       CALL DAT_ANNUL(LOC, STATUS)
       CALL NDF_END(STATUS)
+      CALL PAM_REP(NKEPT, STATUS)
       RETURN
       END
 C
       SUBROUTINE OPT_EXT(DATA, FLAT, DARK, SKY, FRACT, NXS, NYS,
      &     XLO, YLO, LEFT, RIGHT, YREF, READOUT, PHOTON, ZAPRATS,
      &     SPEC, SPECVAR, RATLO, RATHI, PLOT, SLO, NS, MASK,
-     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, STATUS)
+     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, NKEPT, STATUS)
 *
 * Written by T.R. Marsh, Feb 1989
 * This routine uses the profile contained in FRACT, (fitted by
@@ -371,6 +385,8 @@ C
 *            bad pixels, and their limits are those of the row. (TIMJ)
 *
 * 31/12/2026 Leaves bad pixels out also without ZAPRATS. (TIMJ)
+*
+* 31/12/2026 Completes the spectrum if a plot fails. (TIMJ)
 *
 * Input:
 *
@@ -438,6 +454,9 @@ C
 *  R*4 SPEC(NYS) The extracted 1-D spectrum
 *  R*4 SPECVAR(NYS) variance estimates
 *  R*4 POS X position of trace at centre in dispersion direction
+*  I*4 NKEPT Number of errors of plots that PAM_KEEP keeps. If a plot fails,
+*            there are no more plots, but the spectrum is complete. The calling
+*            program has to call PAM_REP after it has written its results.
 *
 * The optimal extraction algorithm for CCD data is described
 * in Horne(1986) PASP 98, 609.
@@ -462,7 +481,7 @@ C
       INTEGER NXS, NYS, STATUS, XLO, YLO, SLO, NS, MASK(NS), NPSKY
       INTEGER NVARM, ISAVE, IX, IY, IXLO, IXHI, NVAR, NRATS, NPLOT
       INTEGER IY2, NOK, IXMIN, IXMAX, ISUB, NLOOP, NREJT, ICYCLE
-      INTEGER J, K, I2, IREJL, IREJH, IX1, IREJ
+      INTEGER J, K, I2, IREJL, IREJH, IX1, IREJ, NKEPT
       REAL RIGHT, LEFT, PFAC, CMIN, XSHIFT, VAL
       REAL SPEC(NYS), SPECVAR(NYS), SKAVE, X1, X2
       REAL DATA(NXS,NYS), SKY(NXS,NYS), FLAT(NXS,NYS)
@@ -486,6 +505,7 @@ C
       SAVE ALPHA, BETA
       DATA ALPHA,BETA/3.,2./
 C
+      NKEPT = 0
       IF(STATUS.NE.SAI__OK) RETURN
 C
 C     Check input arguments
@@ -506,11 +526,6 @@ C
          CALL ERR_REP(' ','ISAVE should be odd', STATUS)
          RETURN
       END IF
-C
-      DO IY=1, NYS
-         SPEC(IY) = 0.
-         SPECVAR(IY) = 0.
-      END DO
 C
 C     Factor for weighting low count cases. This is
 C     derived by requiring that pixels cannot be
@@ -944,7 +959,7 @@ C
 C     Code to plot seeing profile with cosmic rat
 C
             IF(SPEC(IY).NE.VAL__BADR .AND. PLOT .AND.
-     &           NREJT.GT.0) THEN
+     &           NKEPT.EQ.0 .AND. NREJT.GT.0) THEN
  100           WRITE(*,'(A,$)') 'Plot rejected point profile ? [N] '
                READ(*,'(A)') WHAT
                CALL UPPER_CASE(WHAT)
@@ -1001,6 +1016,11 @@ C
                      CALL PGLINE(NPLOT,XPLOT(IXMIN),FPLOT(IXMIN))
                      CALL PAM_AXES(STATUS)
                   END IF
+C
+C     The spectrum does not need the plot
+C
+                  CALL PAM_KEEP(NKEPT, STATUS)
+                  IF(STATUS.NE.SAI__OK) RETURN
                END IF
             END IF
          ELSE

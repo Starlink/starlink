@@ -2346,7 +2346,12 @@ class PlotTaskTest(PlotTest):
     @needs("gs")
     def test_results_without_plot(self) -> None:
         """A task that has its results writes them, also if their plot fails."""
-        for task, names in ((EXTOPT_REJECTED, ("extracted", "polynomials")),):
+        for task, names in (
+            (EXTOPT_REJECTED, ("extracted", "polynomials")),
+            (OPTEXT, ("extracted",)),
+            (PROFIT, ("profile",)),
+            (PICSTAT, ()),
+        ):
             for problem in ("directory", "disk"):
                 with self.subTest(task=task.title(), problem=problem):
                     session = self.session(f"{task.title()}-{problem}")
@@ -2380,10 +2385,15 @@ class PlotTaskTest(PlotTest):
                             pamela_extension(session, name),
                             pamela_extension(session, f"whole_{name}"),
                         )
+                    if task is PICSTAT:
+                        median = failing.kappa(
+                            "parget", "parname=pic_median", "applic=picstat"
+                        )
+                        self.assertAlmostEqual(float(median), 51, delta=0.5)
 
     def test_rows_without_spectrum(self) -> None:
         """The rows are bad that an extraction has not reached."""
-        for task in (EXTOPT_REJECTED,):
+        for task in (EXTOPT_REJECTED, OPTEXT):
             with self.subTest(task=task.title()):
                 session = self.session(task.title())
                 # The plot of row 60 is the first one.
