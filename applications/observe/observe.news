@@ -12,6 +12,8 @@
   24:00:00 there.
 
   The answer "!" for the name of the text file now means that there is none.
+  OBSERVE ends with an error if the file cannot be made and there is nobody to
+  give another name, and if the answer is "!!".
 
   OBSERVE ends with an error if the plot cannot be written, for example on a
   full disk, and leaves the plot if there is an error after it.

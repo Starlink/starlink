@@ -97,6 +97,7 @@
 *        Write no text file if the answer for its name is "!".
 *        Close the plot after an error, too, and report an error if it
 *        cannot be written.
+*        End if there is nobody to give another name for the text file.
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -110,6 +111,7 @@
 
 *  Global Constants:
       INCLUDE 'SAE_PAR'               ! Standard SAE constants
+      INCLUDE 'PAR_ERR'               ! Parameter system error codes
 
 *  Status:
       INTEGER STATUS                  ! Global status
@@ -841,7 +843,8 @@ C   Create an output text file as required.
       IF (TEXTF) THEN
 
 *      Determine the output text file name. If the file name chosen fails,
-*      the user is reprompted
+*      the user is reprompted, unless the user aborts the program or
+*      cannot be asked.
          OPENF=.FALSE.
          EXCLAIM=.FALSE.
          CALL ERR_MARK
@@ -849,7 +852,8 @@ C   Create an output text file as required.
      :             .AND.(STATUS.EQ.SAI__OK))
             CALL OBS_AIF_ASFIO('OUT','WRITE','LIST',128,FIOD,
      :                          OPENF,EXCLAIM,STATUS)
-            IF ((.NOT.OPENF).AND.(.NOT.EXCLAIM)) THEN
+            IF ((.NOT.OPENF).AND.(.NOT.EXCLAIM).AND.
+     :          (STATUS.NE.PAR__ABORT).AND.(STATUS.NE.PAR__NOUSR)) THEN
                CALL ERR_REP(' ','Bad file name.',STATUS)
                CALL ERR_REP(' ','For no file, type !',STATUS)
                CALL ERR_ANNUL(STATUS)
@@ -1853,7 +1857,7 @@ C
 *           Annul the error
 *           Exit from the loop
 *        Else if error occurred then
-*           If abort requested, do so
+*           If abort requested, or if the user cannot be asked, do so
 *           Increment loop counter
 *           If maximum number of attempts not exceeded then
 *              Report error
@@ -1884,6 +1888,7 @@ C
 *     1989 Jul 25: Original (RL.STAR::CUR).
 *     1990 Feb 20: Renamed from AIF_OPFIO (RAL::CUR).
 *     1994 mar 1: Modified to return EXCLAIM (CARDIFF::GJP).
+*     2026 Dec 30: Return if there is nobody to ask (TIMJ).
 *
 *    Type definitions :
 
@@ -1938,7 +1943,8 @@ C
             CALL ERR_ANNUL( STATUS )
          ELSE IF ( STATUS .NE. SAI__OK ) THEN
 
-            IF ( STATUS .EQ. PAR__ABORT ) GOTO 999
+            IF ( STATUS .EQ. PAR__ABORT .OR.
+     :           STATUS .EQ. PAR__NOUSR ) GOTO 999
 
 *         Here if filename is not allowed or file is not opened
 *         - try again
