@@ -26,18 +26,18 @@
 *     and the database unchanged. (Note the clearing of the current
 *     picture may not work on some graphics devices.)
 *
-*     If the device is a window whose size you have changed, the next
-*     plot has the size and the shape that the window has now.  Without
-*     GDCLEAR a window shows its plot larger or smaller, but in the shape
-*     that it had when it was made.
+*     If the device is a window that you have resized, the next plot
+*     will have the new size and shape of the window.  Without running
+*     GDCLEAR a plot is merely enlarged or reduced with its window, and
+*     retains its original shape.
 
 *  Usage:
 *     gdclear [device] [current]
 
 *  ADAM Parameters:
 *     CURRENT = _LOGICAL (Read)
-*        If TRUE then only the current picture is cleared, and the plot
-*        in a window keeps its shape. [FALSE]
+*        If TRUE then only the current picture is cleared.  The plot in
+*        a resized window then retains its shape.  [FALSE]
 *     DEVICE = DEVICE (Read)
 *        The device to be cleared. [Current graphics device]
 
@@ -49,8 +49,8 @@
 *        Clears the current picture on the current graphics device.
 *     gdclear xw
 *        Clears the xw device and purges its graphics database entries.
-*        If the window has been made larger, for instance, the next plot
-*        fills it.
+*        If you have enlarged the window, for instance, the next plot
+*        will fill it.
 
 *  Related Applications:
 *     KAPPA: GDSET, GDSTATE.

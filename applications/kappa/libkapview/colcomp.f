@@ -75,22 +75,23 @@
 *        - An integer -- The actual colour index.  It is constrained
 *        between 0 and the maximum colour index available on the device.
 *
-*        - A named colour -- Uses the named colour, which need not be in
-*        the palette.
+*        - A named colour -- Uses the named colour from the palette, and
+*        if it is not present, the nearest colour from the palette is
+*        selected for the output NDF.
 *
-*        -  An HTML colour code such as \#ff002d, which need not be in
-*        the palette either.
+*        -  An HTML colour code such as \#ff002d.
 *
 *        If the colour is to remain unaltered as the lookup table is
 *        manipulated choose an integer between 0 and 15, or a named
 *        colour.  Note, if only the PPM output is to be created (see
 *        parameter PPM), then a named colour must be given for BADCOL.
 *
-*        The PPM output has the color that you give.  In the NDF
-*        output, bad pixels have the nearest color from the palette.
-*        If an output NDF is also created and the device given by
-*        parameter DEVICE has only shades of gray, the bad pixels in
-*        the PPM output are gray too.  [current value]
+*        Bad pixels in the PPM output have exactly the chosen colour,
+*        whereas those in the output NDF have the nearest colour in the
+*        palette.  However, should an output NDF also be created and
+*        the device specified by Parameter DEVICE only support shades
+*        of grey, the bad pixels in the PPM output will be grey too.
+*        [current value]
 *     BHIGH = _DOUBLE (Read)
 *        The data value corresponding to full blue intensity. If a null
 *        (!) value is supplied, the value actually used will be

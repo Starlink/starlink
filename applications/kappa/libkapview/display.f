@@ -74,21 +74,21 @@
 *        - An integer -- The actual colour index.  It is constrained
 *        between 0 and the maximum colour index available on the device.
 *
-*        - A named colour -- Uses the named colour, which need not be in
-*        the palette.
+*        - A named colour -- Uses the named colour from the palette, and
+*        if it is not present, the colour is drawn exactly.
 *
-*        -  An HTML colour code such as \#ff002d, which need not be in
-*        the palette either.
+*        -  An HTML colour code such as \#ff002d.
+*
+*        On devices that only support shades of grey, the nearest
+*        colour in the palette is used instead, unless the chosen
+*        colour is itself a shade of grey.  Bad pixels in the output
+*        NDF (see Parameter OUT) always have the nearest colour in the
+*        palette.
 *
 *        If the colour is to remain unaltered as the lookup table is
 *        manipulated choose an integer between 0 and 15, or a named
-*        colour.
-*
-*        A device that has only shades of gray draws the nearest color
-*        from the palette, unless the color that you give is a gray.
-*        The bad pixels in the NDF given by Parameter OUT always have
-*        the nearest color from the palette.  The suggested default is
-*        the current value.  [current value]
+*        colour.  The suggested default is the current value.
+*        [current value]
 *     BORDER = _LOGICAL (Read)
 *        TRUE if a border is to be drawn around the regions of the
 *        displayed image containing valid co-ordinates in the current
@@ -513,15 +513,16 @@
 *     the image display.  Note that the default values for Parameters
 *     LOW and HIGH are the minimum and maximum values in the compressed
 *     floating-point data.
-*     -  The resolution of a window is that of the pixels that it has
-*     on the screen when DISPLAY runs.  If you make the window larger,
-*     its image is enlarged but shows no more detail.  To see more
-*     detail in a large image, make the window larger and run DISPLAY
-*     again.  All limits that DISPLAY finds itself are those of the
-*     averaged data, which change with the number of these pixels, so
-*     use Scale mode with explicit values for LOW and HIGH where the
-*     numbers matter.  The plot in a window keeps its shape.  Run
-*     GDCLEAR before DISPLAY to give it the shape of the window.
+*     -  The resolution of a window is that of the pixels it occupies on
+*     the screen when DISPLAY is run.  If you then enlarge the window,
+*     the image is magnified but shows no more detail.  To see more
+*     detail in a large image, enlarge the window and run DISPLAY again.
+*     Note that all the scaling limits determined by DISPLAY itself are
+*     those of the averaged data, and so change with the number of these
+*     pixels.  Therefore use Scale mode with explicit values for LOW and
+*     HIGH where the numbers matter.  A plot retains its shape when its
+*     window is resized; run GDCLEAR before DISPLAY to give the plot the
+*     shape of the window.
 *     -  If no Title is specified via the STYLE parameter, then the
 *     TITLE component in the NDF is used as the default title for the
 *     annotated axes.  If the NDF does not have a TITLE component, then

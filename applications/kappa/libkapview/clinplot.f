@@ -126,9 +126,10 @@
 *        If TRUE each spectrum is downsampled prior to plotting so that
 *        there are no more samples than device pixels.  If MODE is
 *        "Histogram" or "GapHistogram" there should be four pixels
-*        per sample.  In a window these are the pixels that it has on
-*        the screen now, so there are more samples if you make the
-*        window larger and run CLINPLOT again.  [TRUE]
+*        per sample.  For a window, the device pixels are those that it
+*        currently occupies on the screen, and so there will be more
+*        samples if you enlarge the window and run CLINPLOT again.
+*        [TRUE]
 *     DEVICE = DEVICE (Read)
 *        The name of the graphics device used to display the cube.
 *        [current graphics device]
