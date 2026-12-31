@@ -76,6 +76,8 @@
 *        Start an initial AGI BEGIN/END block prior to calling AGI_ASSOC.
 *     28-DEC-2026 (TIMJ):
 *        End the AGI context if the device cannot be opened.
+*     30-DEC-2026 (TIMJ):
+*        Do not report an error if the value of the parameter is null.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -103,6 +105,7 @@
       CHARACTER CHR_UPPER        ! Return an uppercase character
 
 *  Local Variables:
+      INTEGER ISTAT              ! Status of AGI_ASSOC
       REAL ROLD, GOLD, BOLD      ! Default background RGB values
       REAL R, G, B               ! User's background RGB values
 *.
@@ -120,11 +123,17 @@
 *  If the device could not be opened, end the context, so that the next
 *  application in this process can open a device. KPG1_PGCLS does not do
 *  this, as PGPLOT is not active. The first error is the one to report.
+*  ERR_BEGIN cannot be used here, as it reports an error if there is no
+*  report for the status, which is so if the value of the parameter is
+*  null.
       IF( STATUS .NE. SAI__OK ) THEN
-         CALL ERR_BEGIN( STATUS )
+         ISTAT = STATUS
+         CALL ERR_MARK
+         STATUS = SAI__OK
          CALL AGI_END( -1, STATUS )
          IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
-         CALL ERR_END( STATUS )
+         CALL ERR_RLSE
+         STATUS = ISTAT
          RETURN
       END IF
 
