@@ -3884,13 +3884,10 @@ pixels---is available.  To create such a window use the \texttt{xmake}
 (\xref{SUN/130}{sun130}{}) command:
 
 \begin{terminalv}
-     % xmake xwindows -height 500 -width 850 -colours 64
+     % xmake xwindows -height 500 -width 850 -fg black -bg grey50
 \end{terminalv}
 
-This command limits the number of colours used by the X-window to
-64.  It is usually a good idea to be sparing with X-window colours.
-Creating X-windows with too many colours can restrict the availability of
-colours for other X applications.
+The mid-grey background allows both black and white lines to be seen.
 
 First of all we make the X-window the current graphics device
 (as described in \latexhtml{Section~\ref{se:devglobal}).}{in
@@ -3940,7 +3937,7 @@ a little larger since no margins need to be left for the axes):
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd1}
+   \includegraphics[clip,width=\textwidth]{sun95_gd1}
    \caption{An IRAS 12 $\mu$m image of M31 displayed in the middle of the BASE picture.}
    \label{fi:agi1}
    \end{center}
@@ -4053,7 +4050,7 @@ scale the pixel values to produce a negative image in which 1\% of
 the pixels appear black and 30\% appear white:
 
 \begin{terminalv}
-     % display axes
+     % display axes style='colour=black'
      IN - NDF to be displayed /@$KAPPA_DIR/iras/ > $KAPPA_DIR/m31
      MODE - Method to define scaling limits /'perc'/ >
      PERCENTILES - Percentiles for scaling /[10,99]/ > 99,30
@@ -4062,7 +4059,7 @@ the pixels appear black and 30\% appear white:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd2}
+   \includegraphics[clip,width=\textwidth]{sun95_gd2}
    \caption{Optical M31 image with axes displayed toward the left of the BASE picture.}
    \label{fi:agi2}
    \end{center}
@@ -4119,7 +4116,7 @@ right corners of a box enclosing the required sub-section of the image:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd3}
+   \includegraphics[clip,width=\textwidth]{sun95_gd3}
    \caption{A box is drawn using the CURSOR application.}
    \label{fi:agi3}
    \end{center}
@@ -4223,7 +4220,7 @@ pixel bounds in the specification of the input NDF when we run DISPLAY:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd4}
+   \includegraphics[clip,width=\textwidth]{sun95_gd4}
    \caption{The selected section of the NDF is re-displayed.}
    \label{fi:agi4}
    \end{center}
@@ -4257,7 +4254,8 @@ image.} In addition, we also use CURSOR to mark a position with a text
 string giving a title for the contour plot:
 
 \begin{terminalv}
-     % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\]
+     % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\] \
+               style='colour=black'
      Alignment has occurred within the SKY Domain.
 
      Contour heights used:
@@ -4277,7 +4275,7 @@ string giving a title for the contour plot:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd5}
+   \includegraphics[clip,width=\textwidth]{sun95_gd5}
    \caption{IRAS contours overlayed on the visual image.}
    \label{fi:agi5}
    \end{center}
@@ -4379,7 +4377,7 @@ We now draw the first of the two line profiles:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd6}
+   \includegraphics[clip,width=\textwidth]{sun95_gd6}
    \caption{Data trace through the visual image.}
    \label{fi:agi6}
    \end{center}
@@ -4418,7 +4416,7 @@ drawn in white, and data label is different.
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd7}
+   \includegraphics[clip,width=\textwidth]{sun95_gd7}
    \caption{Data traces through both images.}
    \label{fi:agi7}
    \end{center}
@@ -4451,8 +4449,11 @@ PICLIST, remembering that the BASE picture is always picture number 1:
 We now run CURSOR to draw the first warp line:
 
 \begin{terminalv}
-     % cursor plot=poly mode=current maxpos=2
+     % cursor plot=poly mode=current maxpos=2 style='colour=black'
 \end{terminalv}
+
+CURSOR remembers the style of its previous graphics, which was a white line,
+and so we have to ask for black.
 
 Position the pointer over the top left corner of the black box marking
 the selected image section in the main image display, and click the left
@@ -4471,7 +4472,7 @@ The final X-window should look now look like Figure~
 \latexhtml{\ref{fi:agi8}}{8}.
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd8}
+   \includegraphics[clip,width=\textwidth]{sun95_gd8}
    \caption{The complete display with warps.}
    \label{fi:agi8}
    \end{center}
@@ -4990,8 +4991,8 @@ optical image within it, including annotated axes:
 \begin{terminalv}
    % picdef mode=xy lbound=\[0.0,0.0\] ubound=\[0.6,0.6\] outline=no
    % piclabel main
-   % display m31 axes mode=perc percentiles=\[30,99\] style="'colour=black,size=0.6'" \
-             margin=\[0.2,0.02\]
+   % display m31 axes mode=perc percentiles=\[99,30\] style="'colour=black,size=0.6'" \
+             margin=\[0.12,0.02\]
 \end{terminalv}
 
 Note, we are using a monochrome PostScript device, and so the colour of
@@ -5002,7 +5003,7 @@ the MARGIN parameter when running DISPLAY in order to reduce the margin
 on the right hand side of the image.  By default, DISPLAY leaves a
 margin equal to 0.2 of the width of the DATA picture.  We reduced this to
 0.02 to make more room for the other components of the plot (the first
-value supplied for MARGIN is the bottom margin and is left at 0.2).
+value supplied for MARGIN is the bottom margin and is set to 0.12).
 
 We now draw a box over this image to mark the `selected region'
 indicated in Figure~ \latexhtml{\ref{fi:agi3}}{3}.  In this
@@ -5045,8 +5046,8 @@ created, and overlay contours from \file{iras.sdf}.  We draw the border
 with twice the default width:
 
 \begin{terminalv}
-   % display 'm31(173:213,79:114)' border noaxes mode=scale low=3889 high=10854.78 \
-              borstyle='width=2'
+   % display 'm31(173:213,79:114)' border noaxes mode=scale low=10854.78 high=3889 \
+              margin=! borstyle='width=2'
    % picdata
    % piclabel mag
    % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\]
@@ -5058,6 +5059,9 @@ the warp-lines.  To do this we need to label the picture now.  For this
 reason, we use \htmlref{PICDATA}{PICDATA} to select the DATA picture
 created by DISPLAY as the current picture, and then use
 \htmlref{PICLABEL}{PICLABEL} to give the label \texttt{"mag"} to the picture.
+
+MARGIN retains its last value, and so we supplied a null value to DISPLAY to
+restore its default.
 
 We now display a title above this DATA picture.  The string is centred
 horizontally within the enclosing FRAME picture ({\it{i.e.}} half way
@@ -5130,12 +5134,17 @@ The file \file{style2} contains the following attribute settings:
    gap(2)=0.2
    tickall=0
    colour=black
-   style(curve)=2
+   style(curve)=4
    drawtitle=0
-   label(2)=IRAS data value (dashed)
+   numlab(1)=0
+   textlab(1)=0
+   label(2)=IRAS data value (dotted)
    textlabgap(1)=0.02
    labelunits=0
 \end{terminalv}
+
+Here \texttt{numlab(1)=0} and \texttt{textlab(1)=0} prevent the second
+LINPLOT from annotating the lower axis again.
 
 Now comes the complicated bit---the warp lines! The problem is that we
 used the cursor to define the start and end of these lines when
@@ -5179,8 +5188,8 @@ the current picture), and then run LISTSHOW:
      identifier
      -----------------------------------
 
-       #1         0.3657834   0.1911708
-       #2         0.4269177   0.245274
+       #1         0.364       0.191
+       #2         0.425       0.245
 
 \end{terminalv}
 
@@ -5233,8 +5242,8 @@ picture when it was created and so we can just use PICSEL to re-select it:
      identifier
      -----------------------------------
 
-       #1         0.6473798   0.3159827
-       #2         0.9524395   0.5838399
+       #1         0.643       0.312
+       #2         0.957       0.588
 
 \end{terminalv}
 
@@ -5247,15 +5256,15 @@ Parameter NAME to BASE (we also revert to drawing in black):
 
 \begin{terminalv}
    % listmake frame=basepic outcat=war1pos
-     POSITION - A position for the output list /!/ > 0.3657834 0.245274
-     POSITION - A position for the output list /!/ > 0.6473798 0.5838399
+     POSITION - A position for the output list /!/ > 0.364 0.245
+     POSITION - A position for the output list /!/ > 0.643 0.588
      POSITION - A position for the output list /!/ >
    % listshow war1pos plot=poly style='colour=black' name=base
 \end{terminalv}
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd9}
+   \includegraphics[clip,width=\textwidth]{sun95_gd9}
    \caption{The equivalent plot produced directly in PostScript.}
    \label{fi:agi9}
    \end{center}
@@ -5266,8 +5275,8 @@ same way:
 
 \begin{terminalv}
    % listmake frame=basepic outcat=war2pos
-     POSITION - A position for the output list /!/ > 0.4269177 0.1911708
-     POSITION - A position for the output list /!/ > 0.9524395 0.3159827
+     POSITION - A position for the output list /!/ > 0.425 0.191
+     POSITION - A position for the output list /!/ > 0.957 0.312
      POSITION - A position for the output list /!/ >
    % listshow war2pos plot=poly name=base
 \end{terminalv}
@@ -6708,7 +6717,7 @@ outline of the selected regions on top of a display image using
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=118mm]{sun95_ardwork}
+   \includegraphics[clip,width=\textwidth]{sun95_ardwork}
    \caption{Masking of \file{\$KAPPA\_DIR/ccdframec}.  To the left shows
    the original ARDMASK regions, and to the right shows the final
    masked regions after some have been combined.}
