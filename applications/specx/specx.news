@@ -63,6 +63,8 @@
  window has been closed or its program has stopped. The next plot opens a new
  window. SPECX asked for baseline regions without end.
 
+ HELP and SHOW-NEWS can be left by Control-C or Control-D more than once.
+
  A new dump file takes the place of the old one when it is complete. An
  interrupt or a full disk left half of a file.
 
