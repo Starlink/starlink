@@ -63,6 +63,11 @@
      in a style.  So "title=Field #123456" keeps its number, and a
      comment must not start with six such digits.
 
+     If a program draws several pages on a PNG or SVG device, each is in
+     a file of its own.  The second one is now plot_2.png or plot_2.svg,
+     where PGPLOT had plot.png_2.  Scripts that use the old names have to
+     be changed.
+
      A plot that cannot be written to its file, for example because
      the disk is full, is now an error, and the command ends with it.
 
@@ -90,11 +95,26 @@
      XMAKE and XDESTROY make and remove these windows.  XMAKE has the
      same options as before, but -borderwidth, -colours, -interactive,
      -nointeractive, -nooverlay, -overlay, and -ovcolour have no
-     effect, and -display has none on macOS.  If -geometry gives a
-     place from the right or lower edge of the screen, as -0-0 does,
-     the system chooses the place.  If you have closed the window of
-     that name, XMAKE makes a new one.  X resources, such as those in
-     ~/.Xdefaults, no longer set the size or the colors of a window.
+     effect, and -display has none on macOS.  XMAKE ignores a place
+     from the right or lower edge of the screen in -geometry, such as
+     -0-0.  If you have closed the window of that name, XMAKE makes a
+     new one.
+
+     The file ~/.Xdefaults still sets the size and the colors of new
+     windows, with lines such as
+
+        gwm*background: white
+        gwm*foreground: black
+        gwm*xwindows*geometry: 600x450
+
+     The properties background, foreground, geometry, iconic, and title
+     count, and the others have no effect.  The file is read when a
+     window is made, and you do not need xrdb.  What xrdb has loaded
+     from other files has no effect.  If you have logged in to another
+     machine with "giza-window ssh", it is the file on the machine in
+     front of you that counts.  The options of XMAKE are stronger than
+     the file.  XMAKE also says which values in the file cannot be used.
+     See SUN/130 for more.
 
      Packages that draw with GKS (CURSA, DAOPHOT, DIPSO, ECHOMOP, ESP,
      FIGARO, PERIOD, PHOTOM, PONGO, and TSP) still have the X11 windows

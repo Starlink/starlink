@@ -260,8 +260,8 @@ XMAKE_OPTIONS = (
     ("", WINDOW_SIZE),
     ("-geometry 600x400+300+300", (600, 400)),
     ("-geometry =600X400+-300+0", (600, 400)),
-    # The size that GWM has for a place without one
-    ("-geom +512+368", (800, 600)),
+    ("-geom +512+368", WINDOW_SIZE),
+    # A side that is not given is that of 800 by 600, as in GWM.
     ("-geom 640", (640, 600)),
     ("-geom x480+20", (800, 480)),
     ("-width 640", (640, 512)),
@@ -272,10 +272,21 @@ XMAKE_OPTIONS = (
     ("-bw 2", WINDOW_SIZE),
 )
 
-# Options of xmake, and what the window program is asked for.
+# Options of xmake, and what the window program is asked for.  It has the rest from
+# the user's X defaults file.
 XMAKE_REQUESTS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
-    ((), ("--size", "780x512")),
-    (("-geom", "+512+368"), ("--size", "800x600", "--position", "512,368")),
+    ((), ()),
+    (("-width", "900"), ("--width", "900")),
+    (("-height", "300"), ("--height", "300")),
+    (
+        ("-height", "480", "-geometry", "600x400"),
+        ("--size", "600x400", "--height", "480"),
+    ),
+    (("-bg", "black"), ("--background", "black")),
+    (("-fg", "#336699"), ("--foreground", "#336699")),
+    (("-overlay", "-colours", "64"), ()),
+    (("-geom", "+512+368"), ("--position", "512,368")),
+    (("-geom", "-0-0"), ()),
     (("-geom", "9x8+7"), ("--size", "9x8", "--position", "7,0")),
     (("-geom", "9x8+-7+-6"), ("--size", "9x8", "--position", "-7,-6")),
     # A place that counts from the right or lower edge of the screen
@@ -283,8 +294,19 @@ XMAKE_REQUESTS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("-geom", "9x8-0+5"), ("--size", "9x8")),
     (
         ("-title", "Two words", "-iconic"),
-        ("--size", "780x512", "--title", "Two words", "--iconic"),
+        ("--title", "Two words", "--iconic"),
     ),
+)
+
+# A geometry in the user's X defaults file, and the size of the window that xmake
+# makes with it and some options.
+XMAKE_DEFAULTS = "gwm*geometry: 600x450+50+80\n"
+XMAKE_WITH_DEFAULTS = (
+    ("", (600, 450)),
+    ("-geometry +10+10", (600, 450)),
+    ("-geometry -0-0", (600, 450)),
+    ("-geometry +10+10 -width 900", (900, 450)),
+    ("-geometry 700x500", (700, 500)),
 )
 
 # What xmake refuses, and what its message says.
@@ -300,7 +322,9 @@ XMAKE_ERRORS = (
     ("xwindows -geometry 600x400+1+2+3", "value of -geometry cannot be"),
     ("xwindows -width 10.5", "value of -width cannot be 10.5"),
     ("xwindows -height -5", "value of -height cannot be -5"),
-    ("xwindows -width 0", "size cannot be 0x512"),
+    ("xwindows -width 0", "value of -width cannot be 0"),
+    ("xwindows -height 0", "value of -height cannot be 0"),
+    ("xwindows -geometry 0x512", "size cannot be 0x512"),
     ("xwindows -bg nocolor", 'No color has the name "nocolor"'),
 )
 
@@ -1407,6 +1431,18 @@ class FileDeviceTest(PlotTest):
                 self.assertEqual((page.width, page.height), size)
                 session.run(str(self.starlink / "bin" / "xdestroy"), "window")
 
+    def test_xmake_with_defaults(self) -> None:
+        """xmake has the size in the user's file, unless it is given another one."""
+        session = self.session()
+        path = Path(session.environment["HOME"]) / ".Xdefaults"
+        path.write_text(XMAKE_DEFAULTS)
+        for options, size in XMAKE_WITH_DEFAULTS:
+            with self.subTest(options=options):
+                self.xmake(session, "window", *options.split())
+                page = session.window("window")
+                session.run(str(self.starlink / "bin" / "xdestroy"), "window")
+                self.assertEqual((page.width, page.height), size)
+
     def test_xmake_requests(self) -> None:
         """xmake asks the window program for the place, the title and the display."""
         session = self.session()
@@ -1459,6 +1495,42 @@ class FileDeviceTest(PlotTest):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stderr, b"xmake: There is already a window xwindows\n")
         self.assertEqual(session.window("xwindows").width, WINDOW_SIZE[0])
+
+    def test_xmake_unusable_defaults(self) -> None:
+        """xmake makes a window, and says which lines of the user's file it cannot use."""
+        session = self.session()
+        path = Path(session.environment["HOME"]) / ".Xdefaults"
+        # The value of the last line is not UTF-8.
+        lines = (
+            b"gwm*geometry: wide\ngwm*background: nocolor\ngwm*foreground: gr\xfcn\n"
+        )
+        path.write_bytes(lines)
+        for name in ("xwindows", "xwindows2"):
+            with self.subTest(name=name):
+                program = str(self.starlink / "bin" / "xmake")
+                result = session.execute(program, name)
+                self.assertEqual((result.returncode, result.stdout), (0, b""))
+                text = result.stderr.decode("latin-1")
+                found = re.findall(
+                    r'(?m)^xmake: The value "(.*)" of (\w+) in (.*) cannot be used$',
+                    text,
+                )
+                self.assertEqual(
+                    found,
+                    [
+                        ("wide", "geometry", str(path)),
+                        ("nocolor", "background", str(path)),
+                        ("gr\xfcn", "foreground", str(path)),
+                    ],
+                )
+                self.assertEqual(len(text.splitlines()), len(found))
+                page = session.window(name)
+                self.assertEqual((page.width, page.height), WINDOW_SIZE)
+                self.assertFalse(any(page.pixels))
+        # A command that makes a window does not say it.
+        result = session.execute(session.kappa_path("gdclear"), "device=x3windows")
+        self.assertEqual((result.returncode, messages(result).strip()), (0, ""))
+        self.assertIn("xwindows3", session.window_names())
 
     def test_help(self) -> None:
         """xmake and xdestroy say how they are used, and do nothing else."""

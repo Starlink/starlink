@@ -8,7 +8,9 @@ Released under the GPL.
 
 The commands xmake and xdestroy are now part of Giza. They make and remove
 windows for programs that draw with the PGPLOT interface of Giza, and these
-windows belong to giza-window and not to GWM. Programs that draw with GKS or
+windows belong to giza-window and not to GWM. Lines for gwm in ~/.Xdefaults,
+such as "gwm*background: white", now set the size and the colors of these
+windows too, as SUN/130 describes. Programs that draw with GKS or
 IDI still have windows of GWM. Such a program makes its window itself if
 there is none, with the default properties, and xmake cannot make it.
 The xmake and xdestroy of GWM are no longer installed. "make xmake xdestroy"

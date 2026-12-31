@@ -61,6 +61,11 @@ WIDE_WINDOW = (1700, 900)
 # Pixels to the inch in a window.
 WINDOW_RESOLUTION = 85
 
+# A user's file with the colors and the size of windows, and the color wheat.
+WINDOW_DEFAULTS = "gwm*background: wheat\ngwm*xwindows*geometry: 600x450\n"
+DEFAULT_SIZE = (600, 450)
+WHEAT = b"\xf5\xde\xb3"
+
 # White paper, as in a file.
 PAPER = {"PGPLOT_BACKGROUND": "white", "PGPLOT_FOREGROUND": "black"}
 
@@ -857,6 +862,61 @@ class WindowTest(PlotTest):
             self.assertEqual(session.window_names(), [])
         self.assertTrue(plots[0][0] == plots[2][0])
         self.assertEqual(plots[0][1], plots[2][1])
+
+    def session_with_defaults(self, name: str = "session") -> Session:
+        """Return a session whose user has a file with defaults for windows."""
+        session = self.session(name)
+        path = Path(session.environment["HOME"]) / ".Xdefaults"
+        path.write_text(WINDOW_DEFAULTS)
+        return session
+
+    def check_blank_window(
+        self, session: Session, name: str, size: tuple[int, int], color: bytes
+    ) -> None:
+        """Check that a window has a size and only one color."""
+        page = session.window(name)
+        self.assertEqual((page.width, page.height), size)
+        self.assertEqual(page.pixels[:3], color)
+        self.assertTrue(page.pixels == color * (size[0] * size[1]))
+
+    def test_defaults_of_a_window(self) -> None:
+        """The user's X defaults file has the size and the colors of new windows."""
+        session = self.session_with_defaults()
+        for device, name, size in (
+            (WINDOW, WINDOW, DEFAULT_SIZE),
+            ("x2windows", "xwindows2", WINDOW_SIZE),
+        ):
+            with self.subTest(device=device):
+                text = session.kappa("gdclear", f"device={device}")
+                self.assertEqual(text.strip(), "")
+                self.check_blank_window(session, name, size, WHEAT)
+                text = session.kappa("gdstate", f"device={device}")
+                self.assertRegex(text, r"(?m)^ +0 +0\.961 +0\.871 +0\.702 +Wheat$")
+
+    def test_options_of_xmake(self) -> None:
+        """XMAKE has the properties that are not given from the X defaults file."""
+        session = self.session_with_defaults()
+        xmake = str(self.starlink / "bin" / "xmake")
+        for options, name, size, color in (
+            (("-width", "900"), WINDOW, (900, 450), WHEAT),
+            (("-bg", "black"), "xwindows2", WINDOW_SIZE, bytes(3)),
+        ):
+            with self.subTest(options=options):
+                session.run(xmake, name, *options)
+                self.check_blank_window(session, name, size, color)
+
+    @needs("gs", "pdfinfo")
+    def test_defaults_and_files(self) -> None:
+        """The X defaults file has no effect on the plot in a file."""
+        plots = []
+        for session in (self.session("none"), self.session_with_defaults("file")):
+            spectrum = f"ndf={session.m31()}(,150)"
+            session.kappa("linplot", spectrum, "device=pdf_l")
+            plots.append(
+                (session.pdf_page_size("pgplot.pdf"), session.page("pgplot.pdf"))
+            )
+        self.assertFalse(plots[0][1].is_blank())
+        self.assertTrue(plots[0] == plots[1])
 
     def test_closed_window(self) -> None:
         """A command that adds to a closed window opens it with what it had."""

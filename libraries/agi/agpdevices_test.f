@@ -2189,7 +2189,8 @@
 *  Check the devices that are windows. SDL's dummy driver shows them on no
 *  screen, and no display is named. The window program is one for this
 *  test only, as it is found through a directory of its own, whose path
-*  has to be short.
+*  has to be short. That is its home directory too, as it takes the size
+*  of a new window from the X defaults file there.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
@@ -2219,6 +2220,7 @@
       CALL PSX_PUTENV( 'SDL_VIDEO_DRIVER', 'dummy', STATUS )
       CALL PSX_PUTENV( 'GIZA_WINDOW_DIR', DIR( : CHR_LEN( DIR ) ),
      :                 STATUS )
+      CALL PSX_PUTENV( 'HOME', DIR( : CHR_LEN( DIR ) ), STATUS )
 
 *  A window that cannot be opened. The message for another device does
 *  not say what to use.

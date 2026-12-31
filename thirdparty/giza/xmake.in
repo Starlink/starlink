@@ -21,6 +21,20 @@
 #     one of these devices makes the window itself if there is none, so
 #     this command is only needed for another size, place or color.
 #
+#     What is not given is taken from the user's X defaults file, on the
+#     machine that has the windows. This is ~/.Xdefaults, or ~/.Xresources
+#     if there is none, and can have lines such as
+#
+#        gwm*background: white
+#        gwm*foreground: black
+#        gwm*xwindows*geometry: 600x450
+#
+#     The first two are for all windows, and the last one is for the window
+#     "xwindows". The other properties are "title" and "iconic", and "giza"
+#     can be in place of "gwm". The lines also count for the windows that
+#     programs make. If the value in a line cannot be used, this command
+#     says so, and makes the window without it.
+#
 #     The window belongs to the program giza-window, which this command
 #     starts if it is not running. The options are those of the command of
 #     the same name in GWM.
@@ -37,8 +51,9 @@
 #        The name of the window. Upper and lower case are different.
 #     -background color
 #     -bg color
-#        The color of the paper, which is a name or "#" and six hexadecimal
-#        digits. The default is that of the environment variable
+#        The color of the paper, which is a name, "#" and six hexadecimal
+#        digits, or rgb:RR/GG/BB. If neither this option nor the X defaults
+#        file gives it, it is that of the environment variable
 #        PGPLOT_BACKGROUND, or black.
 #     -display display
 #        The X display that has the window, if it is not that of the
@@ -46,18 +61,23 @@
 #        there is one screen.
 #     -foreground color
 #     -fg color
-#        The color of the first pen. The default is that of the environment
-#        variable PGPLOT_FOREGROUND, or white.
+#        The color of the first pen. If neither this option nor the X
+#        defaults file gives it, it is that of the environment variable
+#        PGPLOT_FOREGROUND, or white.
 #     -geometry widthxheight+x+y
 #        The size of the window in pixels, and the place of its upper left
-#        corner. Each part can be left out. The size is 800 by 600 if only
-#        a place is given. The window system places the window if there is
-#        no place, or one that starts with "-", which counts from the lower
-#        right corner of the screen.
+#        corner. Either can be left out, and is then that of the X defaults
+#        file. If that has no geometry, the size is 780 by 512, and the
+#        window system chooses the place. If only the width or the height
+#        is given, the other one is that of 800 by 600. With "-" before X
+#        or Y the place counts from the right or lower edge of the screen,
+#        and is ignored, here and in the X defaults file.
 #     -height pixels
 #     -width pixels
-#        The size of the window, whatever -geometry says. The default is
-#        780 by 512.
+#        The size of the window, whatever -geometry says. If only one of
+#        them is given, the other one is that of -geometry, or else that of
+#        the geometry in the X defaults file, which is 800 by 600 if it has
+#        only a place. Without any of these the size is 780 by 512.
 #     -help
 #     --help
 #        Write how to use this command, and make no window. If "-h" is the
@@ -65,7 +85,9 @@
 #     -iconic
 #        Minimize the window.
 #     -title title
-#        The title of the window. The default is its name.
+#        The title of the window. If neither this option nor the X defaults
+#        file gives it, it is the name of the window. An empty title is the
+#        same as none.
 #     -borderwidth pixels
 #     -bw pixels
 #     -colours number
@@ -109,6 +131,8 @@
 #        name in GWM.
 #     30-DEC-2026 (TIMJ):
 #        Add -help.
+#     31-DEC-2026 (TIMJ):
+#        Take what is not given from the X defaults file.
 #     {enter_further_changes_here}
 
 #-
@@ -143,6 +167,11 @@ abbreviated.
   -iconic                     minimize the window
   -display display            X display for the window
   -help, --help               write this and make no window
+
+What is not given is taken from ~/.Xdefaults, if that has a line for it such as
+gwm*background: blue or gwm*xwindows*geometry: 600x450
+So -geometry +10+10 leaves the size to that file, and -geometry 600x450 leaves
+the place to it.
 
 These have no effect: -borderwidth and -bw pixels, -colours number,
 -ovcolour color, -interactive, -nointeractive, -overlay and -nooverlay.
@@ -196,30 +225,35 @@ read_offset() {
 }
 
 #  Read the value of -geometry, which has the form that the X library
-#  describes for XParseGeometry. As in GWM, a size that is not given is that
-#  of 800x600, and a place is that of +0+0.
+#  describes for XParseGeometry, and set "size" and "position". Either is
+#  empty if it is not given or if the place cannot be used. As in GWM, a side
+#  that is not given is that of 800x600 if the other one is, and a coordinate
+#  is that of +0+0.
 read_geometry() {
    geometry=$1
-   size=${geometry#=}
+   sides=${geometry#=}
    place=
-   case $size in
+   case $sides in
       *[+-]*)
-         place=${size#"${size%%[+-]*}"}
-         size=${size%%[+-]*};;
+         place=${sides#"${sides%%[+-]*}"}
+         sides=${sides%%[+-]*};;
    esac
 
-   default_width=800
-   default_height=600
-   case $size in
-      '') ;;
-      *[xX]*)
-         default_height=${size#*[xX]}
-         check_number -geometry "$default_height" "$geometry"
-         size=${size%%[xX]*};;
-   esac
-   if test -n "$size"; then
-      check_number -geometry "$size" "$geometry"
-      default_width=$size
+   size=
+   if test -n "$sides"; then
+      across=800
+      down=600
+      case $sides in
+         *[xX]*)
+            down=${sides#*[xX]}
+            check_number -geometry "$down" "$geometry"
+            sides=${sides%%[xX]*};;
+      esac
+      if test -n "$sides"; then
+         check_number -geometry "$sides" "$geometry"
+         across=$sides
+      fi
+      size=${across}x$down
    fi
 
    position=
@@ -240,12 +274,11 @@ background=
 foreground=
 title=
 iconic=
+size=
 width=
 height=
 position=
 from_end=
-default_width=780
-default_height=512
 
 while test $# -gt 0; do
    case $1 in
@@ -299,7 +332,12 @@ while test $# -gt 0; do
 done
 test -n "$name" || fail "No window name supplied"
 
-set -- "$name" --size "${width:-$default_width}x${height:-$default_height}"
+#  giza-window takes what it is not asked for from the X defaults file. It
+#  uses a width or a height in place of that of the size.
+set -- "$name"
+test -z "$size" || set -- "$@" --size "$size"
+test -z "$width" || set -- "$@" --width "$width"
+test -z "$height" || set -- "$@" --height "$height"
 test -z "$position" || set -- "$@" --position "$position"
 test -z "$background" || set -- "$@" --background "$background"
 test -z "$foreground" || set -- "$@" --foreground "$foreground"
@@ -335,12 +373,15 @@ case $message in
       fi;;
 esac
 
-#  Pass on what it says, but not how it is used, as it has other options.
+#  Pass on what it says, but not how it is used, as it has other options. If
+#  it has made the window this is about values in the X defaults file or in
+#  the environment that it cannot use, and these can have any bytes.
 test -z "$message" || printf '%s\n' "$message" |
-   sed -e '/^Usage: /,$d' -e 's/^giza-window: /xmake: /' \
-       -e 's/The value of --\(size\) /The \1 /' >&2
+   LC_ALL=C sed -e '/^Usage: /,$d' -e 's/^giza-window: /xmake: /' \
+       -e 's/^xmake: The value of --size /xmake: The size /' \
+       -e 's/^xmake: The value of --/xmake: The value of -/' >&2
 test $status -eq 0 || exit 1
 test -z "$from_end" ||
-   echo "xmake: The window system has placed the window, as -geometry can" \
-        "only give the place of its upper left corner" >&2
+   echo "xmake: The place in -geometry is ignored, as it can only be that of" \
+        "the upper left corner of the window" >&2
 exit 0

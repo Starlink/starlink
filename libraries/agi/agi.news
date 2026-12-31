@@ -25,6 +25,10 @@
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
   wd_p and xterm have been removed.
 
+  o Each page of a plot on a PNG or SVG device is a file. The second one is
+  now plot_2.png or plot_2.svg, where PGPLOT had plot.png_2. Scripts that
+  use the old names have to be changed.
+
   o The new device null (/NULL) draws nothing, and writes no file. Its
   pictures are in the database as those of other devices are.
 
@@ -37,8 +41,10 @@
   window was closed, or until Command-Q ends all windows on macOS, and the
   window is empty after that. In a session of ssh it is kept for a minute,
   as ssh waits for giza-window before it ends, and "giza-window stop" ends
-  all windows at once. X resources, such as those in ~/.Xdefaults, no
-  longer set the size or the colors of a window.
+  all windows at once. The file ~/.Xdefaults still sets the size and the
+  colors of new windows, with lines such as gwm*background: white. It does
+  not need xrdb. In a session of "giza-window ssh" it is the file on the
+  machine in front of you. SUN/130 describes it.
 
   o Programs on another machine can draw in windows on the machine in front
   of you. Log in to the other one with "giza-window ssh HOST" in place of

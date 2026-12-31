@@ -162,6 +162,10 @@ A line that does not mention them applies to Giza's own style too.
 | `6a81292` | Makes two tests count the lines in the SVG files of Cairo before 1.18. |
 | `fe3e167` | Returns the size of `/NULL` in pixels from `PGQVP` and `PGQVSZ`, where it was infinite, so that a program that chooses the detail of an image by it can draw there. |
 | `2d405f8` | Makes the test of `PGFUNX`, `PGFUNY` and `PGFUNT` draw on `/NULL`, so that it passes with Giza's own pages too. |
+| `5c53680` | Takes the size, the place, the colors, the title and the iconic state of a new window from `~/.Xdefaults`, or from `~/.Xresources` without it, unless the program or an option of `giza-window make` chooses them. Adds the options `--width` and `--height`, and colors such as `rgb:33/66/99`. The number of the protocol is 4. |
+| `38dc059` | Accepts lines for `gwm` in that file, as Starlink's users have them, beside those for `giza`. |
+| `8d03da2` | Makes a test of windows compare the work of `giza-window` with that of an idle one, which is not the same on each machine. |
+| `c08573e` | Puts the number of a page before the extension of a PNG or SVG file on PGPLOT's pages, so that the second page of `plot.png` is `plot_2.png`. |
 
 ## Changes for programs that call Giza's own functions
 
@@ -282,6 +286,7 @@ Files:
   PGPLOT replaces a PostScript file as soon as the device is opened.
 - If there is no such file and nothing is drawn, `PGPAGE` leaves a file with one empty page, and without it there is no file.
   PGPLOT leaves a PostScript file without pages.
+- Each page of a PNG or SVG device is a file, and from the second one on the number is before the extension, as in `plot_2.png`, where PGPLOT has `plot.png_2`.
 - If a program ends without closing the device, there is no new PostScript or PDF file, and an older one stays.
   PGPLOT leaves the part of a PostScript file that it has written.
 - A PNG file is one pixel smaller each way than PGPLOT's when `PGPAP` sets its size.
@@ -304,7 +309,9 @@ Windows:
 - `NAME/XSERVE` can have any name, where PGPLOT takes a number and a display.
 - `/XWINDOW` always has a new window.
   A number before it is only in the title, and a display before it has to be the one in `DISPLAY`.
-- A new window has the colors that `PGPLOT_BACKGROUND` and `PGPLOT_FOREGROUND` name, and one that is there keeps those that it was made with.
+- A new window has the size, the place, the colors, the title and the iconic state that `~/.Xdefaults` has for `giza` or `gwm`, and without a line there the colors that `PGPLOT_BACKGROUND` and `PGPLOT_FOREGROUND` name.
+  One that is there keeps those that it was made with.
+  Lines for `pgxwin`, which is PGPLOT's program for windows, have no effect.
 - The first thing that is drawn clears a window, as in PGPLOT, also without a call of `PGPAGE`.
   A polygon, an image or a dot of `PGPT` with -1 that is wholly outside of the viewport does not, where PGPLOT begins a new picture for it.
 - With `/APPEND` the first `PGPAGE` does not clear the window, and later ones do.
