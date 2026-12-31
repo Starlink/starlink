@@ -785,6 +785,11 @@
 *   Initialise sensible profile count.
       VALIDP=0
 
+*   Initial position angle and radius, from which the first isophote is
+*   fitted.
+      THETA=0.0
+      RADIUS=0.0
+
 *   Check the state of the parameter FRACT, to see if there is a
 *   suggested value on the command line.
 *   Otherwise, use the value specified in elf_par.
@@ -1252,7 +1257,7 @@
       IF (STATUS.NE.SAI__OK) RETURN
 
 *   Clear the angular distribution histogram counts.
-      DO 5 I=1,COUNTR
+      DO 5 I=1,10
          SECTOR(I)=0
  5    CONTINUE
 

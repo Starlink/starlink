@@ -644,6 +644,24 @@ class EspTest(PlotTest):
         )
         self.assertRegex(text, r"Range used \(arc sec\): +2\.00, +20\.00")
 
+    def test_lowest_radius_of_a_sector(self) -> None:
+        """GRAPHS does not use the center of a sector in the fits."""
+        session = self.with_image(device="image.png/png")
+        galaxy = GALAXIES[0]
+        esp(
+            session,
+            *("sector", "in=image", "cursor=no", *SECTOR, "again=no", "mirror=no"),
+            *("rlim=20", "posang=90", "angwid=90", "fitlim=[2,12]", "device=!"),
+            *(f'origin="{galaxy.x} {galaxy.y}"', "out=sector.dat"),
+        )
+        text = esp(
+            session,
+            *("graphs", "mode=true", "infile=sector.dat", "whatd=s", "radisp=r"),
+            *("cursor=no", "rrange=yes", "out=!", "again=no", "lowlim=3"),
+            "device=graph.png/png",
+        )
+        self.assertRegex(text, r"Range used \(arc sec\): +3\.00, ")
+
     def test_sources(self) -> None:
         """Sources that are clicked at have the parameters of those in a file."""
         session = self.session()

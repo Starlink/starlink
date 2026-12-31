@@ -51,6 +51,17 @@ The following bugs have been fixed:
  * The programs could hang if there was an error before the image was
    opened.
 
+ * The Fourier descriptors of ELLFOU and ELLPRO for ellipses with more than
+   90 points included a point without a value. They change by a few percent
+   as a rule, but could also be infinite.
+
+ * ELLFOU started its first fit from an undefined radius and position
+   angle. So the profile of a galaxy could depend on the previous one in
+   the file.
+
+ * GRAPHS ignored LOWLIM for the output of SECTOR, so that the point at the
+   centre was used in the fits.
+
 Release 0.11-4
 --------------
 
