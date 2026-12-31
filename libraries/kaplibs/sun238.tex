@@ -208,9 +208,8 @@ related items to be removed.
 \newpage
 \appendix
 
-\section{Changes in Version 3.6}
+\section{Changes in Version 3.7}
 \begin{itemize}
-\item New routine KPG1\_ALIGN aligns a two-dimensional NDF with a reference NDF using an affine transformation.
 \item KPG1\_PLCIP returns a pen that has exactly the requested color, also if the palette does not have it.
       It sets one of 64 pens above those that images use, which exist when PGPLOT is provided by the Giza library.
       The nearest color in the palette is still returned if they are all in use, if the device cannot have the color, and with other versions of PGPLOT.
@@ -224,6 +223,12 @@ related items to be removed.
 \item If an accumulating PDF or SVG device, such as \texttt{apdf\_l}, has no palette or color table of its own, KPG1\_PGLOC finds that of \texttt{pdf\_l}, and the other way round.
 \item New routine KPG1\_GTGCL is KPG1\_GTGRP with an argument that says if HTML codes are accepted.
       KPG1\_GTXCL and KPG1\_GRPCL are the versions of \xref{GRP\_GROUP}{sun150}{GRP_GROUP} and \xref{GRP\_GRPEX}{sun150}{GRP_GRPEX} that it uses.
+\end{itemize}
+
+
+\section{Changes in Version 3.6}
+\begin{itemize}
+\item New routine KPG1\_ALIGN aligns a two-dimensional NDF with a reference NDF using an affine transformation.
 \end{itemize}
 
 

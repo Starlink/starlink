@@ -6,10 +6,7 @@ which provide general-purpose algorithms required by the KAPPA package,
 and which may be of use to anyone developing their own KAPPA-like
 applications (see SUN/238).
 
-Version 3.6
-   - New routine KPG1_ALIGN aligns an input 2-d NDF with a reference 2-d
-   NDF using an affine transformation which minimises the residuals between
-   the reference NDF and the transformed input NDF.
+Version 3.7
    - KPG1_PLCIP returns a pen that has exactly the requested color, also
      if the palette does not have it.  It sets one of 64 pens above those
      that images use, which exist when PGPLOT is provided by the Giza
@@ -35,6 +32,11 @@ Version 3.6
      other way round.
    - KPG1_PGCUR, which gets positions with the cursor, reports an error
      if the user closes the window.
+
+Version 3.6
+   - New routine KPG1_ALIGN aligns an input 2-d NDF with a reference 2-d
+   NDF using an affine transformation which minimises the residuals between
+   the reference NDF and the transformed input NDF.
 
 Version 3.5
    - New generic KPG_STOCx calculates clipped ordered statistics,

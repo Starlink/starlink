@@ -66,7 +66,7 @@ high-level interface to the AST library.
 </component>
 
 <component id="ccdpack" support="S">
-  <version>4.1-1</version>
+  <version>4.1-2</version>
   <path>applications/ccdpack</path>
   <description>CCD data reduction package</description>
   <abstract>
@@ -957,7 +957,7 @@ packages.
 </component>
 
 <component id="observe" support="U">
-  <version>2.3-2</version>
+  <version>2.3-3</version>
   <path>applications/observe</path>
   <description>OBSERVE --- Check Star Observability</description>
   <abstract><p>
@@ -1407,7 +1407,7 @@ reduction program.
 </component>
 
 <component id="pamela" support="S">
-  <version>1.0.6</version>
+  <version>1.0.7</version>
   <path>applications/pamela</path>
   <description>PAMELA</description>
   <abstract><p>
@@ -1484,7 +1484,7 @@ A software package designed to search for periodicities in data.
 </component>
 
 <component id="pisa" support="U">
-  <version>2.4-8</version>
+  <version>2.4-9</version>
   <path>applications/pisa</path>
   <description>PISA - Position Intensity and Shape Analysis</description>
   <abstract><p>
@@ -1506,7 +1506,7 @@ A software package designed to search for periodicities in data.
 </component>
 
 <component id="polmap" support="U">
-  <version>1.0-1</version>
+  <version>1.0-2</version>
   <path>applications/polmap</path>
   <description>POLMAP - Interactive analysis of linear spectropolarimetry</description>
   <abstract><p>
@@ -1708,7 +1708,7 @@ with the ACSIS correlator at JCMT.
 </component>
 
 <component id="specx" support="S">
-  <version>6.8-5</version>
+  <version>6.8-6</version>
   <path>applications/specx</path>
   <description>SPECX - A millimetre wave spectral reduction package</description>
   <abstract><p>
@@ -1896,7 +1896,7 @@ UNIX).
 </component>
 
 <component id="surf" support="S">
-  <version>1.8-1</version>
+  <version>1.8-2</version>
   <path>applications/surf</path>
   <description>SURF - SCUBA User Reduction Facility</description>
   <abstract><p>
@@ -3302,7 +3302,7 @@ to handle data from a variety of different instruments.
 </component>
 
 <component id="agi" support="S">
-  <version>2.2-0</version>
+  <version>2.3-0</version>
   <path>libraries/agi</path>
   <description>Applications Graphics Interface Library</description>
   <abstract><p>AGI and AGP interface.</p></abstract>
@@ -3888,7 +3888,7 @@ No longer under active control.
 </component>
 
 <component id="gwm" support="U">
-  <version>1.5-1</version>
+  <version>1.5-2</version>
   <path>libraries/gwm</path>
   <description>GWM - X Graphics Window Manager</description>
   <abstract><p>These applications provide a means to create graphics
@@ -4066,7 +4066,7 @@ understand.
 </component>
 
 <component id="kaplibs" support="S">
-  <version>3.6</version>
+  <version>3.7</version>
   <path>libraries/kaplibs</path>
   <description>KAPLIBS - Internal subroutines used within the KAPPA package.</description>
   <abstract><p>KAPLIBS is a package of Fortran subroutine
@@ -4337,7 +4337,7 @@ Ultrix and for SunOS and may still work for them.
 </component>
 
 <component id="one" support="U">
-  <version>1.5-1</version>
+  <version>1.6</version>
   <path>libraries/one</path>
   <description>General purpose Starlink odds and ends functions</description>
   <abstract><p> This library is a set of Fortran and C routines of a

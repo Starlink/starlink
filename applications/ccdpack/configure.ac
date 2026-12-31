@@ -1,4 +1,4 @@
-AC_INIT([ccdpack],[4.1-1],[ccdpack@starlink.ac.uk])
+AC_INIT([ccdpack],[4.1-2],[ccdpack@starlink.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_PREREQ([2.69])
 AM_INIT_AUTOMAKE(1.8.2-starlink)

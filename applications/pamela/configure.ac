@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([pamela],[1.0.6],[t.r.marsh@warwick.ac.uk])
+AC_INIT([pamela],[1.0.7],[t.r.marsh@warwick.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least

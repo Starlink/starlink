@@ -3,7 +3,7 @@
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
 <component id="gwm" support="U">
-  <version>1.5-1</version>
+  <version>1.5-2</version>
   <path>libraries/gwm</path>
   <description>GWM - X Graphics Window Manager</description>
   <abstract><p>These applications provide a means to create graphics

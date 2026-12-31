@@ -1,6 +1,6 @@
 PAMELA - Reduction of two-dimensional spectra
 
- v1.0.6
+ v1.0.7
 
   EXTOPT, NOISE, OPTEXT, PICSTAT, POLFIT, PPLOT, PROFIT, REGPIC, SPLFIT and
   TRACK save their plots as pictures of the graphics database.  You can use
