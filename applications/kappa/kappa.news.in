@@ -68,6 +68,14 @@
      where PGPLOT had plot.png_2.  Scripts that use the old names have to
      be changed.
 
+     Text in plots now has a minus sign before negative numbers, and
+     short hyphens elsewhere, as in the date 2026-12-31.  The fonts of
+     PGPLOT have the same long line for both.  KAPPA guesses which
+     hyphens are minus signs, in the numbers on axes as in your titles
+     and labels, so that the hyphen of "Abell -12" becomes a minus sign.
+     In your own text \m45 always gives a hyphen, and \(2231) a minus
+     sign.
+
      A plot that cannot be written to its file, for example because
      the disk is full, is now an error, and the command ends with it.
 

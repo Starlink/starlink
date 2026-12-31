@@ -493,6 +493,44 @@ class FileDeviceTest(PlotTest):
         self.assertIn("Right ascension", text)
         self.assertIn("Declination", text)
 
+    @needs("pdftotext")
+    def test_minus_signs(self) -> None:
+        """Negative numbers on axes have a minus sign, and a date has hyphens.
+
+        AST formats these numbers.  Giza gets them as text, and finds their minus
+        signs with its heuristic.
+        """
+        session = self.session()
+        date = "2026-12-31"
+        # The first has numbers such as -2E-09, and the second powers of ten.
+        plots = (
+            ("small", "(XA/25-0.5)*1E-9", "", {"-50", "-10", "-2E-09", "5E-10"}),
+            ("powers", "10**(XA/10-5)", "ymap=log", {"-50", "-10", "10", "-5", "-1"}),
+        )
+        for name, expression, axis, numbers in plots:
+            with self.subTest(plot=name):
+                session.kappa(
+                    "maths",
+                    f"exp='{expression}'",
+                    f"out=../{name}",
+                    "type=_REAL",
+                    "lbound=-50",
+                    "ubound=50",
+                )
+                session.kappa(
+                    "linplot",
+                    f"ndf=../{name}",
+                    "device=pdf_l",
+                    f"style='title=Field {date}'",
+                    *axis.split(),
+                )
+                text = session.run("pdftotext", "pgplot.pdf", "-").decode()
+                self.assertIn(date, text)
+                words = set(text.replace(date, "").split())
+                expected = {n.replace("-", "\N{MINUS SIGN}") for n in numbers}
+                self.assertLessEqual(expected, words)
+                self.assertEqual([word for word in words if "-" in word], [])
+
     @needs("gs")
     def test_monochrome(self) -> None:
         """Only the color devices draw in color."""

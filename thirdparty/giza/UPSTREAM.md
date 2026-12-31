@@ -166,6 +166,8 @@ A line that does not mention them applies to Giza's own style too.
 | `38dc059` | Accepts lines for `gwm` in that file, as Starlink's users have them, beside those for `giza`. |
 | `8d03da2` | Makes a test of windows compare the work of `giza-window` with that of an idle one, which is not the same on each machine. |
 | `c08573e` | Puts the number of a page before the extension of a PNG or SVG file on PGPLOT's pages, so that the second page of `plot.png` is `plot_2.png`. |
+| `dd1361a` | Draws U+2212 before the negative numbers and times of axes, in both page styles. `PGNUMB` still returns a hyphen. |
+| `b60bc95` | Guesses which hyphens in a program's text are minus signs, on PGPLOT's pages. This is a heuristic, and can be left out. |
 
 ## Changes for programs that call Giza's own functions
 
@@ -204,6 +206,8 @@ Axes, numbers and curves:
 - Numbers are equal only if they are exactly the same, so world coordinates can be as small as 1.E-37.
 - `giza_function_x`, `giza_function_y` and `giza_function_t` leave 5% on both sides of the curve.
 - `giza_print_id` writes the date in English in all languages.
+- `giza_box`, `giza_axis` and `giza_box_time` draw U+2212 before negative numbers, where they drew a hyphen.
+  `giza_format_number` still returns a hyphen.
 
 Devices:
 
@@ -225,6 +229,15 @@ Text:
   For the default size of text those of a capital differ by up to 0.03 inch.
 - `PGLEN` returns the length of what is drawn.
   PGPLOT's differs from that for superscripts and subscripts, which it measures at 0.6 of the size and draws at 0.75, and for `\b`, which it ignores.
+- A `-` in the text of a program is the short hyphen of the font, unless it seems to be a minus sign, which is drawn as U+2212.
+  This is a heuristic, as nothing in the text says which one is meant.
+  PGPLOT's own fonts draw every `-` as a line that is as long as a minus sign.
+  With `PGPLOT_PS_FONT`, PGPLOT draws the font's hyphen for every `-` in PostScript files.
+  A digit has to follow the `-`, or a point and a digit, and there can be no letter, digit, graph marker or one of `._-)]}` directly before it, except for the `E` or `e` of a number.
+  So `x = -1`, `10\u-5\d` and `1.5E-3` have minus signs, and `2026-12-31`, `10-20` and `NGC-1068` have hyphens.
+  It guesses wrong for `5 -10`, if that is a range, and for `x-1`.
+  `\(2231)` is always a minus sign, and `\m45` is always a hyphen.
+  AST formats the numbers on KAPPA's axes, so all their minus signs come from this heuristic (`b60bc95`) and none from `dd1361a`: without it they are hyphens, and `test_minus_signs` in KAPPA's `filedevice_test.py` fails.
 - Capitals are equally high in all the fonts that `PGPLOT_PS_FONT` names.
   PGPLOT's are 10% higher in Times and Helvetica and 20% higher in New Century, and 14% lower in Courier.
 - `\(nnnn)` with the number of a letter draws that letter in the current font.

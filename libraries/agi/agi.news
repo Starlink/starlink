@@ -29,6 +29,11 @@
   now plot_2.png or plot_2.svg, where PGPLOT had plot.png_2. Scripts that
   use the old names have to be changed.
 
+  o Text in plots has a minus sign before negative numbers, and short
+  hyphens elsewhere, where the fonts of PGPLOT have the same long line for
+  both. In the text of a program Giza guesses which hyphens are minus
+  signs. There \m45 always gives a hyphen, and \(2231) a minus sign.
+
   o The new device null (/NULL) draws nothing, and writes no file. Its
   pictures are in the database as those of other devices are.
 
