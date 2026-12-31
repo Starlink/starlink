@@ -136,6 +136,8 @@ PAMELA - Reduction of two-dimensional spectra
   The last block has more rows than the others then.  The median filter took
   their light for a cosmic ray, so that the fractions of this block were too
   large, by up to 0.18.  Its rows in the spectrum were wrong, by 16% in a test.
+  If you have moved the fit to another star with RECOMP, run RECOMP again in
+  between.
 
   PROFIT ends with an error if its fit has no valid chi-squared, as can happen
   with more coefficients than pixels.  It printed "nan" and rejected no pixels.
