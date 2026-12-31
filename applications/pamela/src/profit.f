@@ -498,6 +498,7 @@ C
       REAL XJL, XJL1, XJL2, XJ, XZ, XT, QFAC, XKL
       REAL XKL2, XK, QJ, QK, XADD, WEIGHT, RMAX, TFAC
       REAL PRED, RESID, THRESH, PROB, FMAX, SNORM, LIMITS(4)
+      REAL BSCALE
       INTEGER MXCYCLE, NPOINT, NSIDE, IY, IX, NNEG
       INTEGER IY1, IY2, IX1, IX2, ILO, IHI, JJ, ICYCLE, NTOTAL
       INTEGER I, JL, IL, NADD, J, IP, NTEM1, NTEM2, KL, NMED
@@ -769,7 +770,14 @@ C
 C     Median filter the sums. the idea is to kick out cosmic rays
 C     which can otherwise dominate the profile. Ignore bad points.
 C
+C     The last block has more rows than the others if NYS is not a
+C     multiple of NBLOCK. BSCALE turns its sum into one of NBLOCK rows,
+C     which can be compared with the others. For equal blocks it is
+C     exactly 1.
+C
       IF(NMED.GT.1) THEN
+         BSCALE = REAL(NBLOCK)/REAL(NYS-NBLOCK*(NPOINT-1))
+         IF(POSIT(NPOINT)) SPROF(NPOINT) = SPROF(NPOINT)*BSCALE
          NCOUNTER = 0
          DO IY = 1, NPOINT
             IF(POSIT(IY)) THEN
@@ -785,6 +793,7 @@ C
                SPROF(IY) = MFGOOD(NCOUNTER)
             END IF
          END DO
+         IF(POSIT(NPOINT)) SPROF(NPOINT) = SPROF(NPOINT)/BSCALE
       END IF
 C
       RLEFT  = LEFT  - 1. - REAL(XLO-1)

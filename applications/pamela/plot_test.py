@@ -1678,6 +1678,49 @@ class PlotTaskTest(PlotTest):
                     session, "rest", (1, last), (first, 85), TILTED_PATH, 0.06
                 )
 
+    def bright_session(self, tilt: float) -> tuple[Session, Star]:
+        """Return a session with a bright star, and what is known of the star.
+
+        It moves by a part of a column to the left in each row.
+        """
+        session = self.session()
+        # All of the sky is as bright as this frame.
+        star = Star("bright", "way", "way_regions", "constant", "")
+        session.kappa(
+            "maths",
+            f"exp='5000*exp(-((XA-50+{tilt}*(XB-100))/3)**2)+10+3*sin(97*XA*XB)'",
+            f"out={star.frame}",
+            "type=_REAL",
+            *BOUNDS,
+        )
+        track_star(session, star)
+        choose_regions(session, star, star.region, "grey=no", "device=regions.ps/cps")
+        return session, star
+
+    def test_longer_last_block(self) -> None:
+        """The fractions of PROFIT are right if its last block has more rows."""
+        session, star = self.bright_session(0.02)
+        # The last block has 15 rows, and the others have 12.  The edge of the
+        # frame cuts the object only in the first case.
+        for first in (44, 1):
+            with self.subTest(first=first):
+                pamela(
+                    session,
+                    "profit",
+                    f"image='{star.frame}({first}:100,1:195)'",
+                    "fract=long",
+                    *star.parameters(),
+                    *PROFILE,
+                    "sizex=0.5",
+                    "thresh=3",
+                    "nslow=10",
+                    "nblock=12",
+                    "plot=no",
+                )
+                self.assert_fractions(
+                    session, "long", (first, 100), (1, 195), (52.51, -0.02)
+                )
+
     def test_more_coefficients_than_pixels(self) -> None:
         """PROFIT ends with an error if its fit has no chi-squared."""
         session = self.tilted_session()
