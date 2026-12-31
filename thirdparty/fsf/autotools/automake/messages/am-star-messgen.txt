@@ -1,0 +1,10 @@
+[starlink] Add the MESSAGES primary for messgen
+
+Add the MESSAGES primary (include_MESSAGES, noinst_MESSAGES).  The
+facility name and number are read from the .msg source, and
+lib/am/starlink_messgen.am generates the Fortran and C error include
+files and the fac_NNN_err file with messgen.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 56b96453e.

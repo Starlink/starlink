@@ -28,7 +28,7 @@ AM_CONDITIONAL(NOPIC, test x$pic_mode = xno)
 
 STAR_CNF_COMPATIBLE_SYMBOLS
 
-STAR_DECLARE_DEPENDENCIES([build], [cnf ems starutil sae ])
+STAR_DECLARE_DEPENDENCIES([build], [cnf ems starutil sae chr])
 STAR_DECLARE_DEPENDENCIES([link],  [chr ems starutil ])
 
 dnl   There are two distinct sets of error codes for this package
@@ -42,7 +42,7 @@ dnl   only the implicit ones.  Also config.h is not at present
 dnl   included by anything.  However we might as well include this
 dnl   stanza here, to support that in future, but also to keep down
 dnl   the length of generated command lines.
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES(Makefile component.xml)
 

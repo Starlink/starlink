@@ -5,17 +5,17 @@
 #include "ndf_ast.h"
 #include "ndf_err.h"
 
-void ndf1Getap( char *appn, size_t appn_length, int *status ){
+void ndf1GetapStand( char *appn, size_t appn_length, int *status ){
 /*
 *+
 *  Name:
-*     ndf1Getap
+*     ndf1GetapStand
 
 *  Purpose:
 *     Get the name of the currently-executing application.
 
 *  Synopsis:
-*     void ndf1Getap( char *appn, size_t appn_length, int *status )
+*     void ndf1GetapStand( char *appn, size_t appn_length, int *status )
 
 *  Description:
 *     This function returns the name of the currently-running application,
@@ -117,7 +117,7 @@ void ndf1Getap( char *appn, size_t appn_length, int *status ){
    }
 
 /* Call error tracing function and exit. */
-   if( *status != SAI__OK ) ndf1Trace( "ndf1Getap", status );
+   if( *status != SAI__OK ) ndf1Trace( "ndf1GetapStand", status );
 
 }
 

@@ -8731,11 +8731,11 @@ namespace votable_14
     ::xsd::cxx::tree::enum_comparator< char > c (_xsd_version_literals_);
     const value* i (::std::lower_bound (
                       _xsd_version_indexes_,
-                      _xsd_version_indexes_ + 2,
+                      _xsd_version_indexes_ + 3,
                       *this,
                       c));
 
-    if (i == _xsd_version_indexes_ + 2 || _xsd_version_literals_[*i] != *this)
+    if (i == _xsd_version_indexes_ + 3 || _xsd_version_literals_[*i] != *this)
     {
       throw ::xsd::cxx::tree::unexpected_enumerator < char > (*this);
     }
@@ -8744,17 +8744,19 @@ namespace votable_14
   }
 
   const char* const version::
-  _xsd_version_literals_[2] =
+  _xsd_version_literals_[3] =
   {
     "1.3",
-    "1.4"
+    "1.4",
+    "1.5"
   };
 
   const version::value version::
-  _xsd_version_indexes_[2] =
+  _xsd_version_indexes_[3] =
   {
     ::votable_14::version::cxx_1_3,
-    ::votable_14::version::cxx_1_4
+    ::votable_14::version::cxx_1_4,
+    ::votable_14::version::cxx_1_5
   };
 }
 

@@ -120,7 +120,10 @@ STAR_LARGEFILE_SUPPORT
 dnl    Need libtool for linking.
 AC_CHECK_PROGS([LIBTOOL],[libtool])
 
-PKG_LIBS="${PKG_LIBS} -lxerces-c `starX_link`"
+# Link the Starlink libxerces-c by its full name: another libxerces-c,
+# such as an older one in a conda environment, can come first in the
+# linker search path and lacks the xercesc_3_3 symbols.
+PKG_LIBS="${PKG_LIBS} ${prefix}/lib/libxerces-c${SHLIB_SUFFIX} `starX_link`"
 SHLIB_PKG_LIBS="${PKG_LIBS}"
 AC_SUBST(PKG_LIBS)
 AC_SUBST(SHLIB_PKG_LIBS)

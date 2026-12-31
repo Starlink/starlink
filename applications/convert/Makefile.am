@@ -119,7 +119,7 @@ EXTRA_DIST = convert.f convert.csh.in convert.sh.in convert.icl.in gif2ndf.in \
              ndf2gif.in tiff2ndf.in $(HELP_SOURCES)
 
 MISC_BUILT_FILES = convert.shl convert.hlp version.dat gif2ndf ndf2gif tiff2ndf \
-                   convert.csh convert.icl convert_mon convert_mon.ifl convert.sh
+                   convert.csh convert.icl convert_mon convert.sh
 
 IFC_FILES = conhelp.ifc da2ndf.ifc dst2ndf.ifc fits2ndf.ifc gasp2ndf.ifc iraf2ndf.ifc \
             ircam2ndf.ifc ndf2ascii.ifc ndf2da.ifc ndf2dst.ifc ndf2fits.ifc ndf2gasp.ifc \

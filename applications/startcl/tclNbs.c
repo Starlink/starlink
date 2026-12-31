@@ -20,19 +20,19 @@
 typedef struct nbs_entry_type {
                                  char nbs_name[TKNBS__SZNAM];
                                  int nbs_mapped;
-                                 int nbs_topid;
+                                 item_id nbs_topid;
                                  struct nbs_entry_type *next;
                               } nbs_entry_type;
 
 
 static int tclnbs_cmd(ClientData, Tcl_Interp*, int, char*[]);
-static void tclnbs_findnbs(char*, int, int*, int*, char*, int*, int*);
+static void tclnbs_findnbs(char*, item_id, item_id*, int*, char*, int*, int*);
 static void tclnbs_get(char*, Tcl_Interp*, int*);
-static void tclnbs_getnbs(Tcl_Interp*, int, char*, Tcl_DString*, int*);
-static void tclnbs_mapnbs(char*, int*, int*, int*);
+static void tclnbs_getnbs(Tcl_Interp*, item_id, char*, Tcl_DString*, int*);
+static void tclnbs_mapnbs(char*, item_id*, int*, int*);
 static void tclnbs_put(char*, char*, Tcl_Interp*, int*);
 static void tclnbs_info(char*, Tcl_Interp*, int*);
-static void tclnbs_putnbs(Tcl_Interp*, int, char*, char*, int*);
+static void tclnbs_putnbs(Tcl_Interp*, item_id, char*, char*, int*);
 
 /*   structure for details of each nbs item to be monitored */
 
@@ -41,9 +41,9 @@ typedef struct mon_entry_type {
                                  char nbs_name[TKNBS__SZNAM];
                                  char nbs_type[16];
                                  int nbs_mapped;
-                                 int nbs_topid;
+                                 item_id nbs_topid;
                                  int nbs_found;
-                                 int nbs_id;
+                                 item_id nbs_id;
                                  Tcl_DString tcl_name;
                                  struct mon_entry_type *next;
                               } mon_entry_type;
@@ -267,8 +267,8 @@ char *argv[]
 static void tclnbs_findnbs
 (
 char *nbs_name,       /* full name of item (given) */
-int nbs_topid,        /* noticeboard id (given) */
-int *nbs_id,          /* nbs id of the item (returned) */
+item_id nbs_topid,    /* noticeboard id (given) */
+item_id *nbs_id,      /* nbs id of the item (returned) */
 int *prim,            /* item is primitive (returned) */
 char *nbs_type,       /* type of the item (returned) */
 int *nbs_found,       /* flag indicating item found (returned) */
@@ -290,8 +290,8 @@ int *status           /* global status (given and returned) */
    char name[TKNBS__SZNAM];   /* name of item */
    char *startname;            /* pointer to start of name component */
    char *endname;              /* pointer to end of name component */
-   int temptopid;              /* temporary nbs id */
-   int tempid;                 /* temporary nbs id */
+   item_id temptopid;          /* temporary nbs id */
+   item_id tempid;             /* temporary nbs id */
 
    if ( *status != TCL_OK ) return;
 
@@ -352,8 +352,8 @@ int *tcl_status         /* global status (given and returned) */
 {
    Tcl_DString string;     /* Dynamic string */
    int status;             /* status */
-   int nbsid;              /* NBS id of item */
-   int topid;              /* id of noticeboard */
+   item_id nbsid;          /* NBS id of item */
+   item_id topid;          /* id of noticeboard */
    int mapped;             /* flag for whether noticeboard mapped */
    char nbstype[16];       /* type of item in noticeboard */
    int found;              /* flag for item found */
@@ -425,7 +425,7 @@ int *tcl_status         /* global status (given and returned) */
 static void tclnbs_getnbs
 (
 Tcl_Interp *interp,      /* tcl interpreter */
-int nbs_id,              /* nbs item identifier (given) */
+item_id nbs_id,          /* nbs item identifier (given) */
 char *nbs_type,          /* type of nbs item (given) */
 Tcl_DString *tcl_value,  /* value of item in ASCII (returned) */
 int *status              /* global status (given and returned) */
@@ -459,7 +459,7 @@ int *status              /* global status (given and returned) */
       items = actbytes/4;
       for (i=0; i < items; i++)
       {
-         nbc_get_value ( nbs_id, i, 4, &ival, &actbytes, status );
+         nbc_get_value ( nbs_id, i, 4, (char *) &ival, &actbytes, status );
          sprintf ( cval, "%d", ival );
          Tcl_DStringAppendElement ( tcl_value, cval );
       }
@@ -469,7 +469,7 @@ int *status              /* global status (given and returned) */
       items = actbytes/4;
       for (i=0; i < items; i++)
       {
-         nbc_get_value ( nbs_id, i, 4, &fval, &actbytes, status );
+         nbc_get_value ( nbs_id, i, 4, (char *) &fval, &actbytes, status );
          sprintf ( cval, "%d", ival );
          Tcl_PrintDouble( interp, (double)fval, cval);
          Tcl_DStringAppendElement ( tcl_value, cval );
@@ -480,7 +480,7 @@ int *status              /* global status (given and returned) */
       items = actbytes/8;
       for (i=0; i < items; i++)
       {
-         nbc_get_value ( nbs_id, i, 8, &dval, &actbytes, status );
+         nbc_get_value ( nbs_id, i, 8, (char *) &dval, &actbytes, status );
          sprintf ( cval, "%d", ival );
          Tcl_PrintDouble( interp, dval, cval);
          Tcl_DStringAppendElement ( tcl_value, cval );
@@ -491,7 +491,7 @@ int *status              /* global status (given and returned) */
       items = actbytes/4;
       for (i=0; i < items; i++)
       {
-         nbc_get_value ( nbs_id, i, 4, &ival, &actbytes, status );
+         nbc_get_value ( nbs_id, i, 4, (char *) &ival, &actbytes, status );
          if (ival)
          {
             Tcl_DStringAppendElement ( tcl_value, "1" );
@@ -517,7 +517,7 @@ int *status              /* global status (given and returned) */
 static void tclnbs_mapnbs
 (
 char *nbs_name,        /* full name of noticeboard item (given) */
-int *nbs_topid,        /* noticeboard id (returned) */
+item_id *nbs_topid,    /* noticeboard id (returned) */
 int *nbs_mapped,       /* flag indicating noticeboard is mapped
                           (returned) */
 int *status            /* global status (given and returned) */
@@ -535,7 +535,7 @@ int *status            /* global status (given and returned) */
    char noticeboard[TKNBS__SZNAM]; /* name of noticeboard */
    char *endname;                  /* pointer to end of noticeboard name */
    nbs_entry_type *tempnbs;        /* pointer to noticeboard details */
-   int topid;                      /* id for newly-mapped noticeboard */
+   item_id topid;                  /* id for newly-mapped noticeboard */
 
    if ( *status != TCL_OK ) return;
 
@@ -628,8 +628,8 @@ int *tcl_status         /* global status (given and returned) */
 {
 
    int status;             /* status */
-   int nbsid;              /* NBS id of item */
-   int topid;              /* id of noticeboard */
+   item_id nbsid;          /* NBS id of item */
+   item_id topid;          /* id of noticeboard */
    int mapped;             /* flag for whether noticeboard mapped */
    char nbstype[16];       /* type of item in noticeboard */
    int found;              /* flag for item found */
@@ -695,7 +695,7 @@ int *tcl_status         /* global status (given and returned) */
 static void tclnbs_putnbs
 (
 Tcl_Interp *interp,      /* interpreter structure (given and returned) */
-int nbs_id,              /* nbs item identifier (given) */
+item_id nbs_id,          /* nbs item identifier (given) */
 char *nbs_type,          /* type of nbs item (given) */
 char *tcl_value,         /* value of item in ASCII (given) */
 int *status              /* global status (given and returned) */
@@ -718,7 +718,7 @@ int *status              /* global status (given and returned) */
    int maxbytes;          /* max size of nbs item */
    int actbytes;          /* size of nbs item */
    int argc;              /* count of list elements */
-   char** argv;           /* pointer to list of elements */
+   const char** argv;     /* pointer to list of elements */
    int i;                 /* loop index */
    char cint[16];         /* string representation of integer */
 
@@ -772,7 +772,7 @@ int *status              /* global status (given and returned) */
                {
                   if (Tcl_GetDouble(interp, argv[i], &dval) == TCL_OK)
                   {
-                     nbc_put_value ( nbs_id, i, 8, &dval, status );
+                     nbc_put_value ( nbs_id, i, 8, (char *) &dval, status );
                   }
                   else
                   {
@@ -799,7 +799,7 @@ int *status              /* global status (given and returned) */
                   {
                      if (Tcl_GetInt(interp, argv[i], &ival) == TCL_OK)
                      {
-                        nbc_put_value ( nbs_id, i, 4, &ival, status );
+                        nbc_put_value ( nbs_id, i, 4, (char *) &ival, status );
                      }
                      else
                      {
@@ -815,7 +815,7 @@ int *status              /* global status (given and returned) */
                      if (Tcl_GetDouble(interp, argv[i], &dval) == TCL_OK)
                      {
                         fval = (float)dval;
-                        nbc_put_value ( nbs_id, i, 4, &fval, status );
+                        nbc_put_value ( nbs_id, i, 4, (char *) &fval, status );
                      }
                      else
                      {
@@ -830,7 +830,7 @@ int *status              /* global status (given and returned) */
                   {
                      if (Tcl_GetBoolean(interp, argv[i], &ival) == TCL_OK)
                      {
-                        nbc_put_value ( nbs_id, i, 4, &ival, status );
+                        nbc_put_value ( nbs_id, i, 4, (char *) &ival, status );
                      }
                      else
                      {
@@ -879,15 +879,15 @@ int *tcl_status         /* global status (given and returned) */
 */
 {
    int status;             /* status */
-   int nbsid;              /* NBS id of item */
-   int topid;              /* id of noticeboard */
+   item_id nbsid;          /* NBS id of item */
+   item_id topid;          /* id of noticeboard */
    int mapped;             /* flag for whether noticeboard mapped */
    char nbstype[16];       /* type of item in noticeboard */
    int found;              /* flag for item found */
    int prim;               /* item is primitive */
    char cint[16];          /* buffer for formatted integer */
    int nchild;             /* number of children */
-   int childid;            /* nbs id of child */
+   item_id childid;        /* nbs id of child */
    char name[17];          /* child element name */
    char expname[33];       /* expanded child element name */
    int maxdims;

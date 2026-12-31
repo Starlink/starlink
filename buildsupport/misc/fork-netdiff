@@ -1,0 +1,123 @@
+#!/bin/bash
+#
+# fork-netdiff: show the hand-written local changes in a vendored package.
+#
+# Starlink carries forks of many thirdparty packages.  Their history
+# usually mixes local patches with imports of upstream release tarballs
+# and regenerated build files, so a plain "git diff" between the
+# imported release and the fork is dominated by generated output.  This
+# tool runs that diff with the usual generated autotools files excluded,
+# leaving the changes someone actually wrote.  Package-specific files
+# (local build scaffolding, generated man pages, ...) can be excluded
+# with one or more --exclude-from files.
+#
+# Usage:
+#   fork-netdiff [--exclude-from FILE]... [--no-default-excludes]
+#                REPO BASE TIP [git-diff-options...] [-- PATH...]
+#
+#   REPO   git repository holding both revisions
+#   BASE   revision of the unmodified upstream source (e.g. a vendor import)
+#   TIP    revision of the local fork
+#   PATH   restrict the diff to these paths (default: the whole tree)
+#
+# Exclude files contain one git pathspec glob per line, relative to the
+# repository root; "**/" matches any directory prefix.  Blank lines and
+# lines starting with "#" are ignored.
+#
+# Examples:
+#   fork-netdiff thirdparty/foo/foo vendor master --stat
+#   fork-netdiff --exclude-from foo.exclude repo vendor master --name-only
+
+set -u
+
+default_excludes=(
+    '**/configure'
+    '**/Makefile.in'
+    '**/aclocal.m4'
+    '**/*.info'
+    '**/*.info-[0-9]*'
+    '**/stamp-vti'
+    '**/version.texi'
+    '**/INSTALL'
+    '**/build-aux/**'
+    '**/config.guess'
+    '**/config.sub'
+    '**/install-sh'
+    '**/missing'
+    '**/depcomp'
+    '**/compile'
+    '**/ltmain.sh'
+    '**/autom4te.cache/**'
+    '**/.gitignore'
+)
+
+usage() {
+    sed -n '/^# Usage:/,/^# Examples:/p' "$0" | sed 's/^# \{0,1\}//' | sed '$d' >&2
+    exit "$1"
+}
+
+use_defaults=1
+exclude_files=()
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --exclude-from)
+            [ $# -ge 2 ] || usage 2
+            exclude_files+=("$2")
+            shift 2
+            ;;
+        --exclude-from=*)
+            exclude_files+=("${1#--exclude-from=}")
+            shift
+            ;;
+        --no-default-excludes)
+            use_defaults=0
+            shift
+            ;;
+        -h|--help)
+            usage 0
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+[ $# -ge 3 ] || usage 2
+repo=$1 base=$2 tip=$3
+shift 3
+
+diff_opts=()
+paths=()
+while [ $# -gt 0 ]; do
+    if [ "$1" = "--" ]; then
+        shift
+        paths=("$@")
+        break
+    fi
+    diff_opts+=("$1")
+    shift
+done
+[ ${#paths[@]} -gt 0 ] || paths=(.)
+
+excludes=()
+if [ $use_defaults -eq 1 ]; then
+    excludes=("${default_excludes[@]}")
+fi
+for f in ${exclude_files[@]+"${exclude_files[@]}"}; do
+    if [ ! -r "$f" ]; then
+        echo "fork-netdiff: cannot read exclude file: $f" >&2
+        exit 2
+    fi
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line%%#*}
+        line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+        [ -n "$line" ] && excludes+=("$line")
+    done < "$f"
+done
+
+pathspecs=("${paths[@]}")
+for e in ${excludes[@]+"${excludes[@]}"}; do
+    pathspecs+=(":(exclude,glob)$e")
+done
+
+exec git -C "$repo" diff ${diff_opts[@]+"${diff_opts[@]}"} "$base" "$tip" -- "${pathspecs[@]}"

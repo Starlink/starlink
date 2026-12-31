@@ -41,9 +41,6 @@
 
 #-
 
-      echo -lsgs `gns_link` `ems_link` `chr_link` `gks_link` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lsgs
 
 #  End of script.

@@ -6,10 +6,11 @@ dist_bin_SCRIPTS = hlib hlp_link hlp_link_adam
 cincludedir = $(includedir)/star
 cinclude_HEADERS = $(PUBLIC_CINCLUDES)
 
-EXTRA_DIST = demo.hlp read.me
+EXTRA_DIST = demo.hlp read.me tsthlp.sh
 
-TESTS = tsthlp
-check_PROGRAMS = tsthlp 
+TESTS = tsthlp.sh
+check_PROGRAMS = tsthlp
+check_SCRIPTS = tsthlp.sh
 
 lsthlp_SOURCES = lsthlp.c
 crehlp_SOURCES = crehlp.c
@@ -69,10 +70,12 @@ PUBLIC_CINCLUDES = help.h
 PRIVATE_INCLUDES = hlpsys.h help1.h
 
 #  Rule for building the demonstration library.
-demo.shl: demo.hlp crehlp
-	$(srcdir)/crehlp demo.hlp demo.shl
+demo.shl: demo.hlp crehlp$(EXEEXT)
+	./crehlp $(srcdir)/demo.hlp demo.shl
 
 tsthlp_DEPENDENCIES = demo.shl
+
+CLEANFILES = demo.shl tsthlp.out
 
 dist_starnews_DATA = hlp.news
 

@@ -9,6 +9,8 @@ libctg_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(F_ROUTINES) \
         $(ADAM_F_ROUTINES)
+libctg_la_LIBADD = `grp_link_adam` `cat_link_adam` `one_link_adam` \
+	`chr_link_adam` `psx_link_adam`
 
 PRIVATE_INCLUDES = CTG_CONST
 include_MESSAGES = CTG_ERR

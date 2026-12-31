@@ -47,5 +47,21 @@ EOF
 cat > ccg_cgen.h <<EOF2
 EOF2
 
-gcc -E -P temp.h -I. -I$STARLINK_DIR/include | grep 'ccg' >> ccg_cgen.h
+# Prefer STARLINK_DIR, but fall back to STARLINK or STARCONF_DEFAULT_PREFIX.
+if test -z "$STARLINK_DIR"; then
+   for d in "$STARLINK" "$STARCONF_DEFAULT_PREFIX"; do
+      if test -n "$d" && test -f "$d/include/cgeneric.h"; then
+         STARLINK_DIR="$d"
+         break
+      fi
+   done
+fi
+
+if test ! -f "$STARLINK_DIR/include/cgeneric.h"; then
+   echo "make_h: cannot locate cgeneric.h (set STARLINK_DIR or STARCONF_DEFAULT_PREFIX)" >&2
+   rm -f temp.h ccg_cgen.h
+   exit 1
+fi
+
+gcc -E -P temp.h -I. -I"$STARLINK_DIR/include" | grep 'ccg' >> ccg_cgen.h
 rm temp.h

@@ -67,10 +67,10 @@ F77_SUBROUTINE(aio_appfco)( POINTER(fco), INTEGER_ARRAY(dims),
     data_length = fcoref->size;		/* Get length of mapped character
 					   strings */
 
-    (*fcoref->func)( &dims[0], &dims[1],
+    (*fcoref->func.chr)( &dims[0], &dims[1],
                      &dims[2], &dims[4],
                      &dims[4], &dims[5],
-                     &dims[6], *dptr,
+                     &dims[6], cnfCptr(*dptr),
                      indices,
                      CHARACTER_ARG(fmt),
                      CHARACTER_ARG(str),
@@ -79,10 +79,10 @@ F77_SUBROUTINE(aio_appfco)( POINTER(fco), INTEGER_ARRAY(dims),
                      TRAIL_ARG(fmt) TRAIL_ARG(str) );
     }
   else
-    (*fcoref->func)( &dims[0], &dims[1],
+    (*fcoref->func.num)( &dims[0], &dims[1],
                      &dims[2], &dims[4],
                      &dims[4], &dims[5],
-                     &dims[6], *dptr,
+                     &dims[6], cnfCptr(*dptr),
                      indices,
                      CHARACTER_ARG(fmt),
                      CHARACTER_ARG(str),

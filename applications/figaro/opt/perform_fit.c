@@ -69,6 +69,9 @@ F77_SUBROUTINE(lm_mgf)(INTEGER(m),INTEGER(n),DOUBLE_ARRAY(xc),
   arguments given since they vary.
 */
 typedef void (*FUNCPTR)();
+/* The optimisation routines have different argument lists; FUNCPTR only
+   carries them to the Fortran control routines, which call them. */
+#define OPT_ROUTINE(name) ((FUNCPTR) F77_EXTERNAL_NAME(name))
 typedef void (*CFUNCPTR)(FUNCPTR routine,REAL_ARRAY(guess),
                              INTEGER(n),INTEGER_ARRAY(deccntr),
                              INTEGER(npcmp),REAL_ARRAY(fitpar),
@@ -106,27 +109,27 @@ F77_SUBROUTINE(lm_gausid)(FUNCPTR routine,REAL_ARRAY(guess),INTEGER(n),
 CFUNCPTR control_routines[] = {F77_EXTERNAL_NAME(gausid),
 				F77_EXTERNAL_NAME(contr_mgauss),
 				F77_EXTERNAL_NAME(lm_gausid)};
-FUNCPTR opt_routines[3][7] = {{F77_EXTERNAL_NAME(mga_func),
-			    F77_EXTERNAL_NAME(fs_func),
-			    F77_EXTERNAL_NAME(fw_func),
-			    F77_EXTERNAL_NAME(fh_func),
-			    F77_EXTERNAL_NAME(bl_func),
-			    F77_EXTERNAL_NAME(sk_func),
-			    F77_EXTERNAL_NAME(ca_func)},
-			    {F77_EXTERNAL_NAME(mgfun),
-			    F77_EXTERNAL_NAME(error_e04kdf),
-			    F77_EXTERNAL_NAME(error_e04kdf),
-			    F77_EXTERNAL_NAME(error_e04kdf),
-			    F77_EXTERNAL_NAME(mlfun),
-			    F77_EXTERNAL_NAME(error_e04kdf),
-			    F77_EXTERNAL_NAME(error_e04kdf)},
-			    {F77_EXTERNAL_NAME(lm_mgf),
-			    F77_EXTERNAL_NAME(error_lmder),
-			    F77_EXTERNAL_NAME(error_lmder),
-			    F77_EXTERNAL_NAME(error_lmder),
-			    F77_EXTERNAL_NAME(lm_lof),
-			    F77_EXTERNAL_NAME(lm_skf),
-			    F77_EXTERNAL_NAME(lm_caf)}};
+FUNCPTR opt_routines[3][7] = {{OPT_ROUTINE(mga_func),
+			    OPT_ROUTINE(fs_func),
+			    OPT_ROUTINE(fw_func),
+			    OPT_ROUTINE(fh_func),
+			    OPT_ROUTINE(bl_func),
+			    OPT_ROUTINE(sk_func),
+			    OPT_ROUTINE(ca_func)},
+			    {OPT_ROUTINE(mgfun),
+			    OPT_ROUTINE(error_e04kdf),
+			    OPT_ROUTINE(error_e04kdf),
+			    OPT_ROUTINE(error_e04kdf),
+			    OPT_ROUTINE(mlfun),
+			    OPT_ROUTINE(error_e04kdf),
+			    OPT_ROUTINE(error_e04kdf)},
+			    {OPT_ROUTINE(lm_mgf),
+			    OPT_ROUTINE(error_lmder),
+			    OPT_ROUTINE(error_lmder),
+			    OPT_ROUTINE(error_lmder),
+			    OPT_ROUTINE(lm_lof),
+			    OPT_ROUTINE(lm_skf),
+			    OPT_ROUTINE(lm_caf)}};
 /*
   Positions in above list for subroutines of given models
   These are given by their values in DECCNTR, being

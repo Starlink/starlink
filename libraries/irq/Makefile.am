@@ -11,8 +11,15 @@ libirq_la_SOURCES = \
 	$(C_ROUTINES) \
 	$(F_ROUTINES) \
         $(G_ROUTINES:.gen=.f)
+libirq_la_LIBADD = `ndf_link` `chr_link` `prm_link`
 
-libirq_adam_la_SOURCES = $(ADAM_F_ROUTINES)
+# The ADAM library adds the ADAM routines to the standalone library.
+libirq_adam_la_SOURCES = \
+	$(PUBLIC_INCLUDES) \
+	$(PRIVATE_INCLUDES) \
+	$(ADAM_F_ROUTINES)
+libirq_adam_la_LIBADD = libirq.la `ndf_link_adam` `chr_link_adam` \
+	`prm_link_adam` `par_link_adam`
 
 cincludedir = $(includedir)/star
 
@@ -52,4 +59,3 @@ BUILT_SOURCES = $(include_MESSAGES)
 GFLAGS = n
 .gen.f:
 	$(FGENERIC) -t $(GFLAGS) $<
-

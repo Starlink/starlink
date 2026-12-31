@@ -413,7 +413,7 @@ int gaiaCopyComponent( int ndfid, void **data, const char* component,
    }
    else if ( strncmp( dtype, "_BYTE", 5 ) == 0 ) {
       /*  Cannot display this type, so mapping is to short */
-      CHUNK_COPY(char, short)
+      CHUNK_COPY(signed char, short)
    }
    else if ( strncmp( dtype, "_UBYTE", 6 ) == 0 ) {
        CHUNK_COPY(unsigned char, unsigned char)

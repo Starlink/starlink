@@ -618,7 +618,7 @@ ac_includes_default="\
 # include <unistd.h>
 #endif"
 
-ac_default_prefix=/loc/pwda/pdraper/starlink_git/build
+ac_default_prefix=/loc/pwdb/pdraper/starlink_git/build
 ac_subst_vars='LTLIBOBJS
 SHLIB_PKG_LIBS
 LIBTOOL
@@ -1456,7 +1456,7 @@ Optional Packages:
   --with-tkinclude      directory containing the public Tk header files.
   --with-celib=DIR        use Windows/CE support library from DIR
   --with-starlink         Starlink tree to use (default
-                          ${STARLINK:=/loc/pwda/pdraper/starlink_git/build})
+                          ${STARLINK:=/loc/pwdb/pdraper/starlink_git/build})
   --without-stardocs      Do not install built documentation (default --with)
 
 Some influential environment variables:
@@ -7113,7 +7113,7 @@ rm -f conftest*
 	        do64bit_ok=yes
 	        CFLAGS="$CFLAGS -arch ppc64 -mpowerpc64 -mcpu=G5"
 	    fi
-	    SHLIB_LD='${CXX} -dynamiclib -flat_namespace -undefined suppress ${CFLAGS} ${LDFLAGS}'
+	    SHLIB_LD='${CXX} -dynamiclib -flat_namespace -undefined suppress ${CFLAGS} ${LDFLAGS} -install_name @rpath/$@'
 	    { $as_echo "$as_me:${as_lineno-$LINENO}: checking if ld accepts -single_module flag" >&5
 $as_echo_n "checking if ld accepts -single_module flag... " >&6; }
 if ${tcl_cv_ld_single_module+:} false; then :
@@ -7999,6 +7999,15 @@ $as_echo "${tcl_cv_type_off64_t}" >&6; }
 
 
 
+# On macOS, avoid flat-namespace builds for shared modules. They can
+# defer unresolved C++ symbols to runtime (dlopen), causing failures
+# when loading libgaiavo.
+case "$host_os" in
+  darwin*)
+    SHLIB_LD=`echo "$SHLIB_LD" | sed -e 's/ -flat_namespace -undefined suppress//g'`
+    ;;
+esac
+
 #--------------------------------------------------------------------
 # Set the default compiler switches based on the --enable-symbols option.
 #--------------------------------------------------------------------
@@ -8294,7 +8303,7 @@ test -n "$_star_docs_only"        || _star_docs_only=false
 
 
 # Ensure that STARLINK has a value, defaulting to
-# /loc/pwda/pdraper/starlink_git/build.  Note that this directory may be
+# /loc/pwdb/pdraper/starlink_git/build.  Note that this directory may be
 # different from /star, and reflects the value of
 # STARCONF_DEFAULT_STARLINK that the `starconf' package was configured
 # with before its installation.
@@ -8308,7 +8317,7 @@ test -n "$_star_docs_only"        || _star_docs_only=false
 # is possible to make a test version of a new package, using tools
 # from an old installation, but installing in a new place.
 #
-# However, we install software in /loc/pwda/pdraper/starlink_git/build by
+# However, we install software in /loc/pwdb/pdraper/starlink_git/build by
 # default.  This is so even if $STARLINK and STARCONF_DEFAULT_STARLINK
 # are different, because in this case we are planning to use a
 # previous installation in $STARLINK or $STARCONF_DEFAULT_STARLINK,
@@ -8324,7 +8333,7 @@ test -n "$_star_docs_only"        || _star_docs_only=false
 # installed.
 
 
-test -n "$STARLINK" || STARLINK=/loc/pwda/pdraper/starlink_git/build
+test -n "$STARLINK" || STARLINK=/loc/pwdb/pdraper/starlink_git/build
 
 # Handle the --with-starlink option.  If --with-starlink is present
 # with no argument (the default), we do nothing as this simply
@@ -8996,7 +9005,10 @@ fi
 done
 
 
-PKG_LIBS="${PKG_LIBS} -lxerces-c `starX_link`"
+# Link the Starlink libxerces-c by its full name: another libxerces-c,
+# such as an older one in a conda environment, can come first in the
+# linker search path and lacks the xercesc_3_3 symbols.
+PKG_LIBS="${PKG_LIBS} ${prefix}/lib/libxerces-c${SHLIB_SUFFIX} `starX_link`"
 SHLIB_PKG_LIBS="${PKG_LIBS}"
 
 

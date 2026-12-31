@@ -4,6 +4,8 @@ if HAVE_TK
 
   lib_LTLIBRARIES = libptkpgplot.la
   libptkpgplot_la_SOURCES = $(C_ROUTINES)
+  libptkpgplot_la_LIBADD = @TCL_LIBS@ @TK_LIBS@ \
+                           $(X_PRE_LIBS) $(X_LIBS) $(X_EXTRA_LIBS)
 
   include_HEADERS = $(PUBLIC_INCLUDES)
 

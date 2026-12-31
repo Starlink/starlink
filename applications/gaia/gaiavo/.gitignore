@@ -13,3 +13,4 @@ configure.in
 config.status
 libgaiavo4.2.2.so
 autom4te.cache
+install-sh

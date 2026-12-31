@@ -25,21 +25,26 @@ stardocs_DATA = @STAR_LATEX_DOCUMENTATION@
 # AGI libraries
 libagi_la_SOURCES = $(COMMON_F_ROUTINES) $(AGI_F_ROUTINES) \
                     $(COMMON_C_ROUTINES) $(BLOCK_DATA_ROUTINES)
-libagi_adam_la_SOURCES = $(AGI_ADAM_F_ROUTINES) $(AGI_F_ROUTINES) \
-                         $(COMMON_C_ROUTINES) $(COMMON_F_ROUTINES) \
-                         $(BLOCK_DATA_ROUTINES)
-libagi_adam_la_LIBADD = `idi_link`
+libagi_la_LIBADD = `ast_link -ems` `ref_link` `trn_link` `sgs_link` \
+                   `pgp_link` `idi_link` `err_link`
+# The ADAM libraries add the ADAM routines to the standalone libraries.
+libagi_adam_la_SOURCES = $(AGI_ADAM_F_ROUTINES)
+libagi_adam_la_LIBADD = libagi.la `ast_link_adam` `ref_link_adam` `trn_link_adam` \
+                        `sgs_link_adam` `pgp_link_adam` `idi_link_adam` \
+                        `err_link_adam`
 
 # Shared AGP infrastructure
 libagp_la_SOURCES = $(COMMON_F_ROUTINES) $(BLOCK_DATA_ROUTINES) \
                     $(COMMON_C_ROUTINES)
-libagp_adam_la_SOURCES = $(AGP_ADAM_F_ROUTINES) $(COMMON_F_ROUTINES) \
-                    $(BLOCK_DATA_ROUTINES) $(COMMON_C_ROUTINES)
+# The ADAM libraries add the ADAM routines to the standalone libraries.
+libagp_adam_la_SOURCES = $(AGP_ADAM_F_ROUTINES)
 
 # AGP libraries also need replacement files from agp directory
 # since the files have the same name but different content
-libagp_la_LIBADD = agp/libagp_base.la
-libagp_adam_la_LIBADD = agp/libagp_base.la
+libagp_la_LIBADD = agp/libagp_base.la `ast_link -ems` `ref_link` `trn_link` \
+                   `pgplot_link -star`
+libagp_adam_la_LIBADD = libagp.la `ref_link_adam` `trn_link_adam` \
+                        `pgplot_link_adam` `ast_link_adam` `par_link_adam`
 
 COMMON_F_ROUTINES = agi1_cinit.f  agi1_fdb.f agi1_fetcu.f \
               agi1_finit.f agi1_fname.f agi1_fnext.f agi1_fpar.f \
@@ -84,8 +89,9 @@ BUILT_SOURCES = AGI_ERR
 
 # Testing
 
-TESTS = agi_test
+TESTS = agitest.sh
 check_PROGRAMS = agi_test
+check_SCRIPTS = agitest.sh
 
 agi_test_SOURCES = agi_test.F
 agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link` `idi_link`
@@ -93,8 +99,10 @@ agi_test_LDADD = libagi.la `ast_link` `ref_link` `trn_link` `sgs_link` `pgp_link
 
 CLEANFILES = AGI_ERR fac_1501_err
 
-EXTRA_DIST = agi_err.msg
+EXTRA_DIST = agi_err.msg agitest.sh
+
+clean-local:
+	-rm -rf agitest.dir
 
 dist_starnews_DATA = agi.news
 dist_pkgdata_DATA = LICENCE
-

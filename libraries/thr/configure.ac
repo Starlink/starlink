@@ -31,7 +31,6 @@ AC_CHECK_LIB([pthread],[pthread_mutex_lock])
 
 dnl    Look for standard headers rather than assuming availability
 dnl    by operating system
-AC_HEADER_STDC
 
 dnl    Declare the build and use dependencies for this package
 STAR_DECLARE_DEPENDENCIES([build], [ast ems])
@@ -40,7 +39,7 @@ dnl    List the sun/ssn/... numbers which document this package and
 dnl    which are present as .tex files in this directory.
 dnl    STAR_LATEX_DOCUMENTATION(sun)
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 dnl    List the sun/ssn/... numbers which document this package and
 dnl    which are present as .tex files in this directory.

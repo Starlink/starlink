@@ -41,9 +41,6 @@
 
 #-
 
-      echo -lgwm `starX_link` `ems_link` `cnf_link` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lgwm
 
 #  End of script.

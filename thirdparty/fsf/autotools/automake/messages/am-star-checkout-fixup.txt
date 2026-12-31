@@ -1,0 +1,9 @@
+[starlink] Restore timestamps of checked-in generated files
+
+Add a checkout-fixup target, run via BUILT_SOURCES, that touches the
+generated files kept in the repository in dependency order so they are
+not rebuilt after a checkout.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 46fcf63d5 cc3fa2f14.

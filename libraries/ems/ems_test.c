@@ -40,6 +40,7 @@
 /* ensure it doesn't look in this directory for the header files */
 #include <stdio.h>
 #include <errno.h>
+#include <string.h>
 #include "sae_par.h"
 #include "ems.h"
 #include "ems_par.h"
@@ -58,6 +59,10 @@ int main( void ){
    int value2;
    int value3;
    int value4;
+   int failed = 0;
+   char text[81];
+   char line[EMS__SZMSG+1];
+   int iposn;
 
    /* Test token concatenation in emsBegin/emsEnd block - need good status */
    printf( "Test of token subsitution and concatenation\n" );
@@ -239,6 +244,31 @@ int main( void ){
        printf( "Tuning subsystem OK\n" );
    }
 
+   /* Check that a line exactly as long as the output width is not split,
+      and that a longer line is split after its last space. */
+   printf( "\nTest of line splitting\n" );
+   memset( text, 'a', 70 );
+   text[70] = ' ';
+   memset( text + 71, 'b', 9 );
+   text[79] = '\0';
+   iposn = 0;
+   ems1Rform( text, 79, &iposn, line, &oplen );
+   if ( oplen != 79 || iposn != 0 || strcmp( line, text ) != 0 ) {
+       printf( "A line of 79 characters was split for width 79\n" );
+       failed = 1;
+   }
+   text[80] = '\0';
+   text[79] = 'b';
+   iposn = 0;
+   ems1Rform( text, 79, &iposn, line, &oplen );
+   if ( oplen != 71 || iposn != 71 ) {
+       printf( "A line of 80 characters was not split after its last space\n" );
+       failed = 1;
+   }
+   if ( !failed ) {
+       printf( "Line splitting OK\n" );
+   }
 
-   exit( 0 );
+
+   exit( failed ? 1 : 0 );
 }

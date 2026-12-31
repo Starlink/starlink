@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     msg1Prtln(const char * text, int * status);
+*     msg1PrtlnAdam(const char * text, int * status);
 
 *  Description:
 *     Clear all the message tokens at the current context level.
@@ -63,7 +63,7 @@
 #include "star/subpar.h"
 #include "sae_par.h"
 
-void msg1Prtln( const char * text, int * status ) {
+void msg1PrtlnAdam( const char * text, int * status ) {
   if (*status != SAI__OK) return;
   subParWrmsg( text, status );
 }

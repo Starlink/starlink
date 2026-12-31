@@ -155,11 +155,11 @@ void XYProfile::extractProfiles( double *xCoords, double *xVector,
         break;
     case X_IMAGE:
         if ( swap_ ) {
-            extractSwapImage( (char *) image, nx, ny, bscale,
+            extractSwapImage( (signed char *) image, nx, ny, bscale,
                               bzero, x0, y0, x1, y1, xCoords, xVector,
                               yCoords, yVector, numValues );
         } else {
-            extractNativeImage( (char *) image, nx, ny,
+            extractNativeImage( (signed char *) image, nx, ny,
                                 bscale, bzero, x0, y0,
                                 x1, y1, xCoords, xVector, yCoords,
                                 yVector, numValues );
@@ -239,7 +239,7 @@ void XYProfile::extractProfiles( double *xCoords, double *xVector,
 /*  Define members that are data type dependent. See XYProfileTemplates.icc for
  *  which ones.
  */
-#define DATA_TYPE char
+#define DATA_TYPE signed char
 #include "XYProfileTemplates.icc"
 #undef DATA_TYPE
 

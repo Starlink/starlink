@@ -533,8 +533,8 @@ exam () { echo 'The EXAM command has been removed.  Please use HDSTRACE instead.
 #
 #  Turn parameter name abbreviation on
 #
-abbrev () { "setenv ADAM_ABBRV" ${1+"$@"}; }
-noabbrev () { "unsetenv ADAM_ABBRV" ${1+"$@"}; }
+abbrev () { ADAM_ABBRV=${1-}; export ADAM_ABBRV; }
+noabbrev () { unset ADAM_ABBRV; }
 #
 # Show that the Figaro commands are now available.
 #

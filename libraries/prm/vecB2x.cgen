@@ -1,7 +1,7 @@
 #include "sae_par.h"
 #include "prm.h"
 
-void CGEN_FUNCTION(vecB2)( char bad, size_t n, const char *argv,
+void CGEN_FUNCTION(vecB2)( char bad, size_t n, const signed char *argv,
                            CGEN_TYPE *resv, size_t *ierr, size_t *nerr,
                            int *status ){
 /*
@@ -13,7 +13,7 @@ void CGEN_FUNCTION(vecB2)( char bad, size_t n, const char *argv,
 *     Convert vectorised _BYTE values to another data type.
 
 *  Synopsis:
-*     void vecB2<T>( char bad, size_t n, const char *argv,
+*     void vecB2<T>( char bad, size_t n, const signed char *argv,
 *                    CGEN_TYPE *resv, size_t *ierr, size_t *nerr,
 *                    int *status )
 

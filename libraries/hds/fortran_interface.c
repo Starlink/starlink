@@ -1598,10 +1598,19 @@ F77_SUBROUTINE(hds_ewild) ( F77_INTEGER_TYPE *iwld,
 /* HDS_EWILD - End a wild card search for HDS container files     */
 /*================================================================*/
 
+/* Local variables.     */
+   HDSWild wild_c;
+
 /* Enter routine.       */
 
+/* The C search context holds the Fortran integer context */
+   wild_c.wild = *iwld;
+
 /* Call pure C routine               */
-   hdsEwild( iwld, status );
+   hdsEwild( &wild_c, status );
+
+/* Export the context */
+   *iwld = wild_c.wild;
 }
 
 F77_SUBROUTINE(hds_find)( CHARACTER(locator1),
@@ -1985,6 +1994,8 @@ F77_SUBROUTINE(hds_wild) ( CHARACTER(fspec),
 
 /* Local variables.     */
    HDSLoc * locator_c = NULL;
+   HDSWild wild_c;
+   HDSWild *wild_ptr = &wild_c;
    char *fspec_c;
    char *mode_c;
 
@@ -1996,8 +2007,14 @@ F77_SUBROUTINE(hds_wild) ( CHARACTER(fspec),
 /* Import FSPEC argument to C string */
    mode_c = cnfCreim( mode, mode_length );
 
+/* The C search context holds the Fortran integer context */
+   wild_c.wild = *iwld;
+
 /* Call pure C routine  */
-   hdsWild( fspec_c, mode_c, iwld, &locator_c, status );
+   hdsWild( fspec_c, mode_c, &wild_ptr, &locator_c, status );
+
+/* Export the context */
+   *iwld = wild_ptr ? wild_ptr->wild : 0;
 
 /* Export returned locator */
    datExportFloc( &locator_c, 1, locator_length, locator, status );

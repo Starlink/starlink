@@ -1,7 +1,7 @@
 dnl    Process this file with autoconf to produce a configure script
 
 dnl    Initialisation: package name and version number
-AC_INIT([hdf5],[1.8.13],[starlink@jiscmail.ac.uk])
+AC_INIT([hdf5],[1.14.6],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([.])
 
 dnl    Require autoconf-2.50 at least
@@ -20,10 +20,24 @@ dnl    To configure HDF5 proper we just run ./configure in the
 dnl    hdf5 sub-directory. Do not invoke AC_CONFIG_SUBDIRS,
 dnl    since that prompts autoreconf to try to reconfigure that directory, and
 dnl    automake to assume it's allowed to play there, too.
+dnl    The libtool in the HDF5 distribution links with -flat_namespace on
+dnl    macOS unless MACOSX_DEPLOYMENT_TARGET names a release later than
+dnl    10.2.  A flat-namespace libhdf5 binds its own symbols to whichever
+dnl    loaded library defines them first, so default the target to the
+dnl    running macOS release.
+case `uname -s` in
+    Darwin)
+        if test -z "$MACOSX_DEPLOYMENT_TARGET"; then
+            MACOSX_DEPLOYMENT_TARGET=`sw_vers -productVersion`
+            export MACOSX_DEPLOYMENT_TARGET
+        fi
+        ;;
+esac
+
 (
     cd hdf5
-    ./configure --prefix=$prefix --enable-threadsafe --disable-hl H5_CFLAGS="-fPIC -Wno-error=implicit-function-declaration"
-)
+    H5_CFLAGS="-fPIC" ./configure --prefix=$prefix --enable-threadsafe --disable-hl
+) || AC_MSG_ERROR([failed to configure nested hdf5 source tree])
 
 dnl    Find required versions of the programs we need for configuration
 LT_INIT

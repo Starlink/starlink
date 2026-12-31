@@ -1,36 +1,57 @@
-#!/bin/sh 
-
-#  Commands used to bootstrap the automake/ directory after tracking a new
-#  revision, generating various files. You may also need to revisit the
-#  bootstrap_timeorder issues. Remember cd into automake before running
-#  this command.
+#!/bin/sh
 #
-#  Note that you should ideally use a build of the vendor autoconf for this
-#  part, not the old Starlink patched version.
+#  Regenerate the generated files in the automake/ directory after the
+#  Starlink changes have been applied to a new vendor import. Run it in
+#  automake/, then commit the modified tracked files.
+#
+#  Use the unmodified GNU tools that generated the vendor release (see the
+#  first lines of configure, Makefile.in and doc/automake.info): for
+#  Automake 1.20 that is GNU Autoconf 2.73 and GNU Automake 1.20, plus
+#  texinfo. Put them first on PATH and set VENDOR to the vendor tag, for
+#  example
+#
+#     VENDOR=v1.20 ../bootstrap_automake
+#
+#  This follows the upstream bootstrap script, except that aclocal and
+#  automake are the unmodified ones rather than the ones in this tree.
+#  The Starlink m4/amversion.m4 gives a Starlink version, which an
+#  unmodified automake refuses, so the vendor copy is used while they run.
 
 if ! test -f "bin/automake.in"; then
   echo "Run this command in automake/"
   exit 1
 fi
-
-#  Cribbed from: http://lifecs.likai.org/2012/06/building-autotools-from-git.html
-#  and used for automake?
+if test -z "$VENDOR"; then
+  echo "Set VENDOR to the vendor tag of the release, for example v1.20"
+  exit 1
+fi
+apiversion=`sed -n 's/^APIVERSION=//p' configure.ac`
 
 run () {
     echo $*
-    eval $*
+    eval $* || exit 1
 }
 
-#  Do this initially.
 git clean -fdx
-run aclocal
-run automake --add-missing
-run autoconf
+chmod u+w m4/amversion.m4 t/testsuite-part.am
+run "perl ./gen-testsuite-part > t/testsuite-part.am"
+run "git show $VENDOR:m4/amversion.m4 > m4/amversion.m4"
+run aclocal-$apiversion -Wall -Werror -I m4 --automake-acdir=m4 --system-acdir=m4/acdir
+run autoconf -Wall -Werror
+run automake-$apiversion -Wall -Werror
+run git checkout -- m4/amversion.m4
 
-run git status
+#  Make the regenerated files newer than m4/amversion.m4, and remove the
+#  Info manual so that make generates it again with the Starlink version.
+touch aclocal.m4; sleep 1; touch configure; sleep 1; touch Makefile.in
+run rm -f doc/automake.info* doc/automake-history.info doc/stamp-vti doc/version.texi
+run ./configure
+run make
 
+#  The amhello example is built with the automake in this tree; keep the
+#  vendor copy.
+run git checkout $VENDOR -- doc/amhello-1.0.tar.gz
+run git status --short --untracked-files=no
 echo
-echo "*** Now run configure and make to regenerate other files if needed ***"
+echo "*** Commit the modified files, then run: git clean -fdx ***"
 echo
-
-exit

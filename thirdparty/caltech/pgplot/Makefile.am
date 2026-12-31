@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-SUBDIRS = src sys drivers fonts cpg pgdispd examples
+SUBDIRS = src sys drivers fonts . cpg pgdispd examples
 
 ## In automake terminology, this is the `bin' prefix to the `SCRIPTS' primary.
 bin_SCRIPTS = pgplot_link pgplot_link_adam
@@ -17,8 +17,15 @@ lib_LTLIBRARIES = libpgplot.la libpgplot_star.la
 # order to make this happen, we list a dummy Fortran file as a
 # source.  This is enough to tell automake to use Fortran in the link.
 libpgplot_la_SOURCES = dummy_fortran.f
-libpgplot_la_LIBADD = src/libpgplot_base.la sys/libpgplot_sys.la drivers/libpgplot_drivers.la
+libpgplot_la_LIBADD = src/libpgplot_base.la sys/libpgplot_sys.la \
+	drivers/libpgplot_drivers.la `starX_link`
 
 libpgplot_star_la_SOURCES = dummy_fortran.f
-libpgplot_star_la_LIBADD = src/libpgplot_star_base.la sys/libpgplot_star_sys.la drivers/libpgplot_star_drivers.la
-
+#
+# On modern macOS/dyld, relying on flat-namespace runtime lookup for the
+# GWM/X11 entry points used by gwmdriv is fragile and can produce null-call
+# crashes at runtime. Record the direct dependencies here so the loader
+# resolves them deterministically.
+libpgplot_star_la_LIBADD = src/libpgplot_star_base.la \
+	sys/libpgplot_star_sys.la drivers/libpgplot_star_drivers.la \
+	`gwm_link` `starX_link`

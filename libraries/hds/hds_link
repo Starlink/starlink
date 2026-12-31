@@ -68,12 +68,10 @@
 
 #.
 
-#  Conly handling. cf ems_link
-      flibs=''
-      ems_opts='Conly'
+#  Conly handling.
+      flibs='-lhds'
       if test "$1" != "Conly"; then
-         flibs="-lhdsf `chr_link` `cnf_link` `starmem_link`"
-         ems_opts=''
+         flibs='-lhdsf -lhds'
       fi
 
 #  Initialise the special options string.
@@ -90,13 +88,7 @@
          special='-Wl,-D -Wl,40800000 -Wl,-T -Wl,30000000'
       fi
 
-#  Echo any special options, followed by the HDS library reference,
-#  followed by the list of options for packages on which HDS depends.
-#  Pass the result through an awk script to remove duplicate library
-#  references.
-#  Note that even though we do not need the fortran interfaces to EMS
-#  in pure C mode, we still need CNF because we use CNF for memory allocation
-      echo "${special}" ${flibs} -lhds -lhds_v4 -lhds_v5 -lhdf5 `ems_link $ems_opts` `chr_link` `one_link` `cnf_link` `chr_link` `starmem_link`\
-           | awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+#  Echo any special options followed by the HDS library reference(s).
+      echo "${special}" ${flibs}
 
 #  End of script.

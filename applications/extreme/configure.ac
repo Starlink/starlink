@@ -28,7 +28,7 @@ STAR_CHECK_PROGS(prolat, sst)
 dnl    Ideally only code produced by flex should be distributed.
 dnl    Not having a lex is serious, so stop (don't use AM_PROG_LEX test
 dnl    that uses the missing script when lex isn't found).
-AC_PROG_LEX
+AC_PROG_LEX([noyywrap])
 if test "$LEX" = ":"; then
   AC_MSG_ERROR([Failed to locate lex or flex])
 fi

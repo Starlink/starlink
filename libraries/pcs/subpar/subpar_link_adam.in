@@ -79,20 +79,6 @@
 
 #-
 
-      echo -lsubpar_adam \
-           -llex_adam \
-           -lams_adam \
-           -lmsp \
-           -lsock \
-           -latimer \
-           -lmisc_adam \
-           @CURSES_LIB@ \
-           -lstring_adam \
-           `hds_link_adam` \
-           `hlp_link_adam` \
-           `psx_link_adam` @LIBS@ \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lsubpar_adam
 
 #  End of script.

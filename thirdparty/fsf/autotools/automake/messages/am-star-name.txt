@@ -1,0 +1,8 @@
+[starlink] Rename the package to Starlink Automake 1.15.1-starlink
+
+Call the package "Starlink Automake", version 1.15.1-starlink, with
+the Starlink bug-reporting address.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray, Peter W. Draper.
+Starlink automake fork commits: de0546715 01df2ea7a.

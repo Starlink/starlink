@@ -19,6 +19,7 @@ dnl    are installed in package-specific directories.
 STAR_DEFAULTS(per-package-dirs)
 
 dnl    Find required versions of the programs we need for configuration
+AC_PROG_CC
 AC_PROG_FC
 LT_INIT
 

@@ -62,7 +62,7 @@
 #  followed by the list of options for packages on which PSX depends.
 #  Pass the result through an awk script to remove duplicate library
 #  references.
-      echo "${special}" -lpsx `ems_link_adam` `cnf_link_adam` \
+      echo "${special}" -lpsx \
       | awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
 
 #  End of script.

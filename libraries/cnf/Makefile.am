@@ -6,6 +6,8 @@ include_HEADERS = CNF_PAR f77.h
 lib_LTLIBRARIES = libcnf.la libcnfrtl.la
 libcnf_la_SOURCES = \
 	$(C_ROUTINES)
+libcnf_la_LIBADD = `starmem_link`
+libcnf_la_LDFLAGS = -no-undefined
 
 libcnfrtl_la_SOURCES = $(RTL_ROUTINES)
 libcnfrtl_la_LIBADD = @FCLIBS@
@@ -79,5 +81,3 @@ c_calls_f_args_LDADD = libcnf.la libcnfrtl.la @FCLIBS@ `starmem_link`
 
 dist_starnews_DATA = cnf.news
 dist_pkgdata_DATA = LICENCE
-
-

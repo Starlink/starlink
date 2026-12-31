@@ -178,15 +178,15 @@ void pdaSumsl( int n, double *d, double *x,
    F77_LOCK( F77_CALL(pda_sumsl)( INTEGER_ARG(&N),
                         DOUBLE_ARRAY_ARG(D),
                         DOUBLE_ARRAY_ARG(X),
-                        F77_EXTERNAL_NAME(CALCF),
-                        F77_EXTERNAL_NAME(CALCG),
+                        SUBROUTINE_ARG(F77_EXTERNAL_NAME(CALCF)),
+                        SUBROUTINE_ARG(F77_EXTERNAL_NAME(CALCG)),
                         INTEGER_ARRAY_ARG(IV),
                         INTEGER_ARG(&LIV),
                         INTEGER_ARG(&LV),
                         DOUBLE_ARRAY_ARG(V),
                         INTEGER_ARRAY_ARG(UIPARM),
                         DOUBLE_ARRAY_ARG(URPARM),
-                        F77_EXTERNAL_NAME(CALCF) ); )
+                        SUBROUTINE_ARG(F77_EXTERNAL_NAME(CALCF)) ); )
 
    F77_IMPORT_DOUBLE_ARRAY( D, d, n );
    F77_FREE_DOUBLE( D );

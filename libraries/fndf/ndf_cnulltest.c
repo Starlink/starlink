@@ -68,7 +68,7 @@ int main( int argc, char *argv[] )
     emsRlse();
 
     /* Create the file */
-    name = "ndf_test";
+    name = "ndf_cnulltest";
     ndfOpen( NULL, name, "write", "new", &indf, &place, &status );
     ndfNewp( "_REAL", 2, dim, &place, &indf, &status );
     ndfMap( indf, "Data", "_real", "write", &pntr, &el, &status );

@@ -476,7 +476,7 @@ void openpar( char *taskname, char *actname, char *mode,
   char type[DAT__SZTYP+1];
   int index;
   int there;
-  int true;
+  int trueval;
 
 /*
  * Construct the filename
@@ -525,7 +525,7 @@ void openpar( char *taskname, char *actname, char *mode,
 
 
 /* Make floc a primary locator */
- 	 datPrmry( 1, floc, &true, status );
+ 	 datPrmry( 1, floc, &trueval, status );
 /* Close the file (It will remain open till floc is annulled) */
 	 datAnnul( &loc, status );
     }
@@ -1491,7 +1491,7 @@ proc_createglobal(node *n)
 value
 init_hds(void)
 {
-    extern node *node_builtin(value (*fn)() );			 /* node.c   */
+    extern node *node_builtin(value (*fn)( node * ) );			 /* node.c   */
 
     value val;
 /*

@@ -5,6 +5,8 @@ AM_FCFLAGS = -I../include
 
 lib_LTLIBRARIES = libdta.la
 
+libdta_la_LIBADD = `hds_link` `ems_link` `cnf_link`
+
 libdta_la_SOURCES = \
         $(PRIVATE_INCLUDES) \
         $(BLOCK_DATA_FILES) \

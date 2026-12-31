@@ -1192,7 +1192,7 @@ builtin_interpret(node *n, int op)
 {
     switch (op) {
       case OP_INTERPRET:
-	return (*(function_part(n->val))) (all_args);
+	return ((value (*)(node *)) function_part(n->val)) (all_args);
 
       case OP_PRINT:
 	outfpstring("\n");

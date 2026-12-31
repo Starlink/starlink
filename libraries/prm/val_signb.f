@@ -125,6 +125,9 @@
 
 *  If the argument values are acceptable...
       ELSE
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+         CALL NUM_CLEARERR()
 
 *  Evaluate the function.
          VAL_SIGNB = NUM_SIGNB( ARG1, ARG2 )

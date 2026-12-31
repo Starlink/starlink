@@ -1,0 +1,10 @@
+[starlink] Add the MONOLITHS primary for ADAM monoliths
+
+Add the MONOLITHS primary for ADAM monoliths.  A monolith is linked
+with $(ALINK); its _TASKS variable lists the tasks, whose .ifl files
+are combined into the monolith .ifl and compiled to .ifc files that are
+installed with links to the monolith (lib/am/monoliths.am).
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 5bbedfca2.

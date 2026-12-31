@@ -44,9 +44,6 @@
 
 #-
 
-      echo -lpgp `psx_link` `gns_link` `err_link` `chr_link` `gks_link` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lpgp
 
 #  End of script.

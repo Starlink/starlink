@@ -5,6 +5,8 @@ AM_FCFLAGS = -I../include
 
 lib_LTLIBRARIES = libfigtio.la
 
+libfigtio_la_LIBADD = `err_link`
+
 libfigtio_la_SOURCES = \
 	$(F_ROUTINES)
 

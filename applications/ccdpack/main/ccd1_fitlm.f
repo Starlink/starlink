@@ -258,8 +258,10 @@
 *  Check the status.
       IF ( STATUS .NE. SAI__OK ) RETURN
 
-*  Establish the numeric error handler
+*  Establish the numeric error handler and clear any numeric errors
+*  left by earlier code.
       CALL NUM_HANDL( NUM_TRAP )
+      CALL NUM_CLEARERR()
 
 *  Initiallize the transformation for the standard list.
       DO 1 I = 1, 6
@@ -420,7 +422,7 @@
 
 *  Check for any numeric errors (overflows have occurred occasionally)
          IF ( .NOT. NUM_WASOK() ) THEN
-            CALL NUM_GETERR()
+            CALL NUM_GETERR( STATUS )
             CALL ERR_REP( 'CCD1_FITLM_NERR',
      :      'CCD1_FITLM: Numeric error during fit.', STATUS )
             STOP = .TRUE.

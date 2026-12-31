@@ -21,6 +21,7 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
 LT_INIT
+AC_PROG_CPP
 
 STAR_CHECK_PROGS([cgeneric])
 

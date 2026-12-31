@@ -62,8 +62,7 @@
 
 #-
 
-      echo -lerr_adam `chr_link_adam` `cnf_link_adam` \
-           `ems_link_adam` `starutil_link` \
+      echo -lerr_adam -lerr_standalone \
            | awk 'BEGIN{RS=" ";FS="\n"}
                   {f[i++]=$1}
                   END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'

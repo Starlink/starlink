@@ -56,15 +56,12 @@
 
 #-
 
-    smemlink="-lstarmem @LIBS@ "
+    smemlink="-lstarmem "
 
     # starMemInit should be reserved for Fortran main only
     # use starMemInit macro from C
     # @libdir@/lib/starMemInit.o"
 
-      echo $smemlink \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo $smemlink
 
 #  End of script.

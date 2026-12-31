@@ -74,7 +74,7 @@ F77_SUBROUTINE(hds_run)( SUBROUTINE(subroutine),
    We do not need to lock because we know that internally these
    are resolved as C functions with a Fortran API. */
       F77_CALL(hds_start)( status );
-      (*subroutine)( status );
+      ( (void (*)( F77_INTEGER_TYPE * )) subroutine )( status );
       F77_CALL(hds_stop)( status );
 
 /* If an error occurred, then report contextual information.  */

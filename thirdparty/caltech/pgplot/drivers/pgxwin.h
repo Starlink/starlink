@@ -118,7 +118,7 @@ int pgx_expose ARGS((PgxWin *pgx, XEvent *event));
 void pgx_start_error_watch ARGS((PgxWin *pgx));
 int pgx_end_error_watch ARGS((PgxWin *pgx));
 
-PgxWin *new_PgxWin ARGS((Display *display, int screen, void *context,char *name,
+PgxWin *new_PgxWin ARGS((Display *display, int screen, void *context,const char *name,
 		    PgxResizeWindowFn resize_fn, PgxNewPixmapFn pixmap_fn));
 PgxWin *del_PgxWin ARGS((PgxWin *pgx));
 

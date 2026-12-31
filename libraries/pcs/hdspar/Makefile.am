@@ -12,6 +12,7 @@ libhdspar_adam_la_SOURCES = \
 	$(F_ROUTINES) \
 	$(C_ROUTINES) \
 	$(PUBLIC_C_INCLUDES)
+libhdspar_adam_la_LIBADD = `subpar_link_adam`
 
 F_ROUTINES = dat_assoc.f \
                dat_cancl.f \
@@ -22,4 +23,3 @@ F_ROUTINES = dat_assoc.f \
                dat_updat.f
 
 C_ROUTINES = hdspar.c
-

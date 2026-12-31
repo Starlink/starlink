@@ -1,6 +1,9 @@
 
-#  All command-line switches are assumed to be for AST, see ast_link command.
+#  NOTE/TODO (macOS ARM link refactor):
+#  ARD historically forwarded command-line options to ast_link (via ast_options).
+#  This script now returns only -lard so dependencies are owned by LIBADD.
+#  We still need a design for propagating AST runtime selection/options without
+#  re-introducing transitive link expansion here.
       ast_options=${1+"$@"}
 
-echo -lard `ast_link $ast_options` `sla_link` `grp_link` `chr_link` `err_link`  `psx_link` \
-| awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+echo -lard

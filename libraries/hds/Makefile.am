@@ -16,7 +16,8 @@ libhds_la_SOURCES = \
 	$(PRIVATE_INCLUDES) \
 	$(C_ROUTINES)
 
-libhds_la_LIBADD = -lhds_v4 -lhds_v5 `chr_link`
+libhds_la_LIBADD = -lhds_v4 -lhds_v5 `ems_link` `chr_link` `one_link` \
+	`cnf_link` `starmem_link`
 
 libhdsf_la_SOURCES = \
 	$(F_ROUTINES) \
@@ -112,4 +113,3 @@ CLEANFILES = DAT_PAR hds_machine.txt CMP_ERR DAT_ERR dat_err.h \
 dist_starnews_DATA = hds.news
 
 EXTRA_DIST = cmp_err.msg dat_err.msg fortran_interface.h
-

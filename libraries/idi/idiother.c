@@ -181,9 +181,9 @@ static int delta [4][16] = {
    { 0, 0, 20, 0,    0, -20, 0, -1,  0, 0, 1, 0,    0, 0, 0, 1 } };
 
 /* Get the window identifiers from the global variables */
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
-gccurs     = (GC) device[display].gccurs_id ;
+gccurs     = device[display].gccurs_id ;
 
 /* Use the currently displayed pixmap */
 conf = device[display].config[device[display].confid];
@@ -954,7 +954,7 @@ void remove_pending( int display, short ev_type )
 int count;
 int j;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 
 /* Inquire the number of events on the event queue */
 count = XEventsQueued( display_id, QueuedAlready );
@@ -1031,7 +1031,7 @@ int is_motion_pending( int display, int x_pos, int y_pos )
 /* Local variables */
 int count;
 
-display_id = (Display*) device[display].vd_id;
+display_id = device[display].vd_id;
 
 /* Inquire the number of events on the event queue */
 count = XEventsQueued( display_id, QueuedAlready );
@@ -1262,7 +1262,7 @@ static unsigned char mask_bits[] = {
    0xff, 0x7f, 0xc0, 0x01, 0xc0, 0x01, 0xc0, 0x01,
    0xc0, 0x01, 0xc0, 0x01, 0xc0, 0x01, 0x00, 0x00};
 
-display_id = (Display*) device[display].vd_id ;
+display_id = device[display].vd_id ;
 w_id       = (Window) device[display].wd_id ;
 screen	   = XDefaultScreen(display_id);
 cmap       = ColormapOfWindow( display );

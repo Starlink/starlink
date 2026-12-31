@@ -106,11 +106,8 @@
 #  include <unistd.h>            /* Make sure we get POSIX versions         */
 #endif
 
-#if STDC_HEADERS
-#  include <string.h>
-#  include <time.h>		 /* C time library			    */
-/* if we start to use sys/time.h, see autoconf AC_HEADER_TIME */
-#endif
+#include <string.h>
+#include <time.h>		 /* C time library			    */
 
 
 #include "f77.h"		 /* C - Fortran interface		    */

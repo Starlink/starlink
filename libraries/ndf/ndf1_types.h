@@ -997,7 +997,7 @@ extern int Ndf_SQLIMI;
 extern int64_t Ndf_SQLIMK;
 extern short int Ndf_SQLIMW;
 extern unsigned short int Ndf_SQLIMUW;
-extern char Ndf_SQLIMB;
+extern signed char Ndf_SQLIMB;
 extern unsigned char Ndf_SQLIMUB;
 
 

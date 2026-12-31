@@ -98,14 +98,14 @@ int main( int argc, char *argv[] ) {
    ndfInit( argc, argv, &status );
 
 /* Try two different techniques                                             */
-   ndfPlace( NULL, "ndf_ptest", &place, &status );
+   ndfPlace( NULL, "ndf_ctest_p", &place, &status );
    ndfNew( "_REAL", 2, lbnd, ubnd, &place, &indf, &status );
    ndfMap( indf, "DATA", "_REAL","WRITE", &pntr, &el, &status );
    ndfUnmap( indf, "DATA", &status);
    ndfDelet( &indf, &status );
 
 /* Create a new file containing an NDF.                                     */
-   ndfOpen( NULL, "ndf_test", "write", "new", &indf, &place, &status );
+   ndfOpen( NULL, "ndf_ctest", "write", "new", &indf, &place, &status );
    ndfNewp( "_integer", 2, dim, &place, &indf, &status );
 
 /* Map the NDF's data array.                                                */
@@ -149,7 +149,7 @@ int main( int argc, char *argv[] ) {
    ndfAnnul( &indf, &status );
 
 /* Re-open the NDF.                                                         */
-   ndfOpen( NULL, "ndf_test.sdf", "update", "old", &indf, &place, &status );
+   ndfOpen( NULL, "ndf_ctest.sdf", "update", "old", &indf, &place, &status );
 
 /* Map its data array for update access. This should cause an error since
    the array is stored in scaled form.                                      */

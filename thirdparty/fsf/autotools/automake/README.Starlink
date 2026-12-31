@@ -1,10 +1,22 @@
-
-This is GNU automake 1.15 with patches to support Fortran, preprocessed
+This is GNU Automake 1.20 with patches to support Fortran, preprocessed
 Fortran and special requirements for the Starlink project.
 
-The "automake" directory contains the modified vendor source. It should be
-updated as appropriate and files regenerated with an unmodified
-autoconf/automake (as same version as from the original distribution) as there
-are no Starlink configuration requirements, they should only be found in this
+The "automake" directory is a submodule holding the Starlink automake
+repository. Its "vendor" branch has one commit for each GNU release, the
+unpacked release tarball, tagged with the release version. Its "master"
+branch merges each vendor tag, applies the Starlink changes as separate
+commits, and then has one commit with the generated files (configure,
+aclocal.m4, Makefile.in and the Info manual) regenerated, so that Automake
+can be built without any autotools installed.
+
+The same Starlink changes are kept on the starlink/fsf (changes intended
+for GNU) and starlink/local branches, which are based on the GNU git
+repository (branch gnu/master), for submission upstream.
+
+To move to a new release: import the release tarball onto "vendor" and tag
+it, merge the tag into "master" keeping only the vendor tree, cherry-pick
+the Starlink changes, and run bootstrap_automake in the automake directory
+with the unmodified tools that generated the release. There are no
+Starlink configuration requirements: they should only be found in this
 directory. The intention is to keep patches against vendor as simple as
 possible.

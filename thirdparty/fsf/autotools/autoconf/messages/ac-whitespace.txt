@@ -1,0 +1,8 @@
+Fortran: whitespace and quoting changes
+
+Whitespace and quoting differences accumulated in the Starlink fork.
+No functional change.
+
+Starlink topic ac-whitespace (obsolete).
+Original authors: various.
+Starlink autoconf fork commits: merge commits.

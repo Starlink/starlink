@@ -53,7 +53,7 @@
 extern Display *GWM_display_id;
 
 /* X error handler */
-extern int (*X_error_handler)();
+extern XErrorHandler X_error_handler;
 
 extern struct wc GWM_wc;
 

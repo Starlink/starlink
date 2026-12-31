@@ -25,7 +25,7 @@ LT_INIT
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES([build], [sae gks])
+STAR_DECLARE_DEPENDENCIES([build], [sae gks chr gns mers psx])
 STAR_DECLARE_DEPENDENCIES([link],  [gks gns graphpar psx mers chr])
 
 dnl    List the sun/ssn/... numbers which document this package and

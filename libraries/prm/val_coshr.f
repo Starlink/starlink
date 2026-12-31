@@ -123,6 +123,9 @@
 
 *  If the argument value is acceptable...
       ELSE
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+         CALL NUM_CLEARERR()
 
 *  Evaluate the function.
          VAL_COSHR = NUM_COSHR( ARG )

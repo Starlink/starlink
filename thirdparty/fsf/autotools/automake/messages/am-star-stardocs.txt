@@ -1,0 +1,10 @@
+[starlink] Add star* installation directories and stardocs rules
+
+Add the stardocs, staretc, starexamples, starhelp and starnews
+installation directories; stardocs_DATA uses
+lib/am/starlink_stardocs.am.  With STAR_DEFAULTS(per-package-dirs),
+allow bin_DATA and install version.dat next to the binaries.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: a0558de78 426f27699 295f76063 f49415f99.

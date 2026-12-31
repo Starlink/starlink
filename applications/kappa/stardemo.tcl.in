@@ -622,23 +622,24 @@ display will not."
 #  Radio buttons to control paging.
       set con4 [frame $con.con4 -relief groove -bd 2]
 
-      set SPEED [scale $con4.speed -from -1.0 -to 0.5 -showvalue 0 -resolution 0.02\
+      set SPEED_SCALE [scale $con4.speed -from -1.0 -to 0.5 -showvalue 0 -resolution 0.02\
                  -orient horizontal -variable LOGSPEED -command SetSpeed \
                  -width 10 -highlightthickness 0 ]
-      SetHelp $SPEED ".  Drag the slider to change the time spent on each page if automatic paging is selected."
-      if { $PAGING } { $SPEED configure -state disabled }
+      SetSpeed $LOGSPEED
+      SetHelp $SPEED_SCALE ".  Drag the slider to change the time spent on each page if automatic paging is selected."
+      if { $PAGING } { $SPEED_SCALE configure -state disabled }
 
       set RB_AUTO [radiobutton $con4.auto -text "Automatic paging" \
                     -anchor nw -value 0 -variable PAGING \
-                    -command "$SPEED configure -state normal"]
+                    -command "$SPEED_SCALE configure -state normal"]
       SetHelp $RB_AUTO ".  Click to make the demonstration display each page for a fixed time before moving on to the next. Pressing any key will cause the next page to be displayed immediately." STARDEMO_PAGING
 
       set RB_MANUAL [radiobutton $con4.manual -text "Manual paging" \
                     -anchor nw -value 1 -variable PAGING \
-                    -command "$SPEED configure -state disabled"]
+                    -command "$SPEED_SCALE configure -state disabled"]
       SetHelp $RB_MANUAL ".  Click to make the demonstration pause indefinitely after each page, moving on only when a key is pressed." STARDEMO_PAGING
 
-      pack [label $con4.lbl -text "Paging:" -justify left] $RB_AUTO $RB_MANUAL $SPEED \
+      pack [label $con4.lbl -text "Paging:" -justify left] $RB_AUTO $RB_MANUAL $SPEED_SCALE \
            -side top -anchor nw -fill both -expand 1 -padx 2m
 
       pack [label $con4.lbl2 -text "Fast" -font $S_FONT] -side left

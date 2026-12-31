@@ -95,13 +95,11 @@
 
 
 /* See if we have IEEE floats */
-#if STDC_HEADERS
-# include <float.h>
-# if FLT_RADIX == 2
+#include <float.h>
+#if FLT_RADIX == 2
 #  if FLT_MANT_DIG == 24
 #    define HAVE_IEEE_FLOATS
 #  endif
-# endif
 #endif
 
 /* Choose the endianness of our ints and floats*/
@@ -178,7 +176,7 @@ static const unsigned char gsd__dbad[8] = { 0xFF, 0xFF, 0xF7, 0xFF,
  */
 
 /* Create the unions with primdat bad values */
-static const union { char b; unsigned char c[1];}
+static const union { signed char b; unsigned char c[1];}
   val1__badb = { VAL__BADB };
 static const union { short w; unsigned char c[2]; }
   val1__badw = { VAL__BADW };

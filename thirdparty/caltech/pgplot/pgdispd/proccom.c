@@ -121,11 +121,12 @@ int pggcurs(short*);
 /* A trivial macro */
 #define min(x,y) (((x) > (y)) ? (y) : (x))
 
-int proccom(buf,len,retbuf,retbuflen)
-unsigned short *buf;	/* the buffer of commands and arguments */
-int len;	/* the length of the buffer */
-unsigned short *retbuf;	/* a buffer for return values */
-int *retbuflen;	/* the length of retbuf */
+int proccom(
+   unsigned short *buf,                  /* the buffer of commands and arguments */
+   int len,                              /* the length of the buffer */
+   unsigned short *retbuf,               /* a buffer for return values */
+   int *retbuflen                        /* the length of retbuf */
+)
 {
 	static short bufcont[7];	/* the buffer contents while we're */
 					/* working on things */
@@ -160,16 +161,10 @@ int *retbuflen;	/* the length of retbuf */
 	/* note that this should be short even in FASTDISP */
 	short *tempim;		/* a pointer to  new image structure */
 #endif
-	void initlgluts();	/* initialize the LUTs */
-	void pgscurs();		/* set the line graphics cursor position */
-	void returnbuf();	/* return the answer to the client */
-	void bmscurs();		/* set the bitmap graphics cursor position */
 	void redrawim();	/* redraw the bitmap graphics window */
 	void drawline();	/* draw a line in the bitmap window */
-	Pixmap XCreatePixmap();
 
 	/*
-        char *malloc();
         */
 
 	if (!len & savedshorts)

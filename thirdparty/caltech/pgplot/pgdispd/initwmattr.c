@@ -14,11 +14,12 @@
 /* The system include files */
 #include <stdio.h>
 
-void initwmattr(wininf,wname,iname,geom)
-struct wininfo wininf;	/* the information about this window */
-char *wname;	/* The name for the window */
-char *iname;	/* the name for the icon */
-struct geometry *geom;	/* The windows geometry.  May be NULL */
+void initwmattr(
+   struct wininfo wininf,                /* the information about this window */
+   char *wname,                          /* The name for the window */
+   char *iname,                          /* the name for the icon */
+   struct geometry *geom                 /* The windows geometry. May be NULL */
+)
 {
 	char winnamebuf[80];	/* a buffer for the window name */
 	char *strptr= &winnamebuf[0];	/* pointer to buffer */

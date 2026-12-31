@@ -1,0 +1,9 @@
+[starlink] Add the startree strictness and make it the default
+
+Add a 'startree' strictness, equivalent to 'foreign', and make it the
+default instead of 'gnu'.  Adds the --startree option and an empty
+check_startree_standards hook.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 9ae0e775f c10d13365 3ee1ec24d.

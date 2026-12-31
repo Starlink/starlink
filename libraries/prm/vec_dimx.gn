@@ -139,6 +139,12 @@
 
 *  Check status.
       IF( STATUS .NE. SAI__OK ) RETURN
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+         IF( '<HTYPE>' .NE. '_UWORD' .AND.
+     :        '<HTYPE>' .NE. '_UBYTE' ) THEN
+            CALL NUM_CLEARERR()
+         ENDIF
 
 *  Initialise the numerical error pointer and the error count.
       IERR = 0

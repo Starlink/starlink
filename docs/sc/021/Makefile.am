@@ -2,9 +2,9 @@
 
 stardocs_DATA = @STAR_LATEX_DOCUMENTATION@ sc21_selected_params.tex
 
-sc21.pdf: $(LATEX_SOURCES)
+sc21.pdf: $(LATEX_FILES)
 
-LATEX_SOURCES = sc21_app_clean.tex sc21_calib.tex sc21_cog.tex \
+LATEX_FILES = sc21_app_clean.tex sc21_calib.tex sc21_cog.tex \
                 sc21_data_files.tex sc21_dimm.tex sc21_examples.tex \
                 sc21_fcfsred.tex sc21_fcfstime.tex sc21_fits.tex \
                 sc21_intro.tex sc21_mapstats.tex sc21_matchfilter.tex \

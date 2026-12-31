@@ -16,6 +16,9 @@ dnl    Sanity-check: name a file in the source directory -- if this
 dnl    isn't found then configure will complain
 AC_CONFIG_SRCDIR(IDL_Load.c)
 
+dnl    Include defaults for Starlink configurations
+STAR_DEFAULTS(per-package-dirs)
+
 dnl    IDL uses a dlopened shareable library.
 AC_DISABLE_STATIC
 AC_ENABLE_SHARED
@@ -24,9 +27,6 @@ LT_INIT([dlopen])
 AC_CHECK_HEADERS([limits.h])
 AC_CHECK_DECLS([PATH_MAX],,,[#include <limits.h>
                          ])
-
-dnl    Include defaults for Starlink configurations
-STAR_DEFAULTS(per-package-dirs)
 
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC

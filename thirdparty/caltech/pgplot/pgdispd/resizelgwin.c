@@ -18,14 +18,12 @@
 #include "figdisp.h"
 #include "globals.h"
 
-void resizelgwin(event)
-XConfigureEvent event;
+void resizelgwin( XConfigureEvent event )
 {
 	int changed=0;	/* whether or not we need to resize the window again */
 	static int lastchanged=0;	/* if we changed last time through */
 	Pixmap temppixmap;	/* pixmap to hold old data */
 
-	Pixmap XCreatePixmap();
 
 	lg.width=lg.imwidth=event.width;
 	lg.height=lg.imheight=event.height;

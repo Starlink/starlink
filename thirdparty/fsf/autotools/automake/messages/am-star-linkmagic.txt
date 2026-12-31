@@ -1,0 +1,14 @@
+[starlink] Add per-language-mix link magic variables
+
+When a program or libtool library mixes languages, add a
+$(LANG1_LANG2_XLINK_MAGIC) variable to its link command, which
+configure can set to the extra options needed, for example to link C
+and Fortran on macOS.  Also put $(target_LDFLAGS) on the link lines in
+program.am and ltlibrary.am.
+
+ltlibrary.am also drops $(EXTRA_%XLTLIBRARY%_DEPENDENCIES), which was
+lost when the fork was merged with newer automake releases.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: 8bd1a1a25 8ad9c9b54.

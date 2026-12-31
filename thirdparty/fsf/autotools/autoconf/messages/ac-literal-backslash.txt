@@ -1,0 +1,10 @@
+Fortran: add AC_FC_LITERAL_BACKSLASH
+
+Check whether the Fortran compiler treats backslashes in string
+literals literally.
+
+* lib/autoconf/fortran.m4 (AC_FC_LITERAL_BACKSLASH): New macro.
+
+Starlink topic ac-literal-backslash (unused).
+Original authors: Norman Gray.
+Starlink autoconf fork commits: 0614997b 96a6628d.

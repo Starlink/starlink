@@ -99,6 +99,11 @@ if test -f component.xml.in; then
     if ${STAR_SUPPRESS_AUTORECONF-false}; then
         echo "Suppressing autoreconf in" `pwd`
     else
+        #  Starlink packages take the libtool macros from the installed
+        #  buildsupport rather than keeping copies in each package, so run
+        #  libtoolize quietly to suppress its advice to keep them in-tree.
+        LIBTOOLIZE="${LIBTOOLIZE-libtoolize} --quiet"
+        export LIBTOOLIZE
         echo autoreconf --install --symlink
         autoreconf --install --symlink || exit 1
     fi

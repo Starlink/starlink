@@ -20,16 +20,16 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 
 dnl    Other options here, such as
 dnl STAR_HAVE_FC_OPEN_READONLY
 STAR_CNF_COMPATIBLE_SYMBOLS
-AC_FC_CHECK_INTRINSICS([SLEEP EXIT])
+AC_FC_CHECK_INTRINSICS([EXIT])
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [cnf ast psx gks sae hds par idi])
+STAR_DECLARE_DEPENDENCIES(build, [cnf ast psx gks sae hds par idi graphpar pgp pgplot ref sgs trn])
 dnl    agi_link_adam depends on {pgp,sgs}_link_adam, which are in
 dnl    graphpar
 STAR_DECLARE_DEPENDENCIES(link,  [ref ast trn sgs pgp pgplot idi hds graphpar])

@@ -137,10 +137,10 @@ EXTRA_DIST = xcatview.in cursa_test.csh.in cursa.csh.in cursa.sh.in \
              catcdsin.in catremote.in UrlReader.class UrlReader.java \
              $(xcatviewsupport_DATA) $(cursasupport_DATA)
 
-CLEANFILES = version.dat catremote catcdsin cursa.cshcursa.sh cursa_test.csh \
+CLEANFILES = version.dat catremote catcdsin cursa.csh cursa.sh cursa_test.csh \
              xcatview catchart.ifc catchartrn.ifc catcoord.ifc catcopy.ifc \
              catgrid.ifc catgscin.ifc catheader.ifc catpair.ifc \
              catphotomfit.ifc catphotomlst.ifc catphotomtrn.ifc \
-             catselect.ifc catsort.ifc cursa catview cursa.ifc cursa.ifl \
+             catselect.ifc catsort.ifc cursa catview cursa.ifc \
              catview.ifc
 

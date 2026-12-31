@@ -57,9 +57,6 @@
 
 #-
 
-      echo -lemsf -lems `cnf_link_adam` @LIBS@ \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lemsf -lems
 
 #  End of script.

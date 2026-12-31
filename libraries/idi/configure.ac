@@ -21,10 +21,9 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
-AC_HEADER_STDC
 AC_PATH_XTRA
 LT_INIT
-AC_C_BIGENDIAN
+AC_C_BIGENDIAN([], [], [], [AC_MSG_ERROR([IDI does not support building universal binaries])])
 
 dnl    Having no X11 is fatal.
 if test "$no_x" = "yes"; then

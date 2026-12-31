@@ -16,6 +16,9 @@
 #  Description:
 #     This shell script is a simple demonstration script to check that
 #     everything has installed correctly.
+#
+#     The packages and data are found under $STARLINK_DIR, or under the
+#     installation directory if STARLINK_DIR is not set.
 
 #  Authors:
 #     AALLAN: Alasdair Allan (Starlink, Keele University)
@@ -47,22 +50,27 @@ onintr cleanup
 set user = `whoami`
 set tmpdir = "/tmp"
 
+# Locate the Starlink installation.
+if ( ! $?STARLINK_DIR ) then
+   setenv STARLINK_DIR "@prefix@"
+endif
+
 # Do variable initialisation.
 mkdir "${tmpdir}/${user}"
 set colfile = "${tmpdir}/${user}/test_col"
 set ripfile = "${tmpdir}/${user}/test_rip"
-set cubfile = "@datadir@/datacube/smirfsdc"
-set wlifile = "@datadir@/datacube/smirfswl"
-set rspfile = "@datadir@/datacube/smirfsrs"
+set cubfile = "${STARLINK_DIR}/share/datacube/smirfsdc"
+set wlifile = "${STARLINK_DIR}/share/datacube/smirfswl"
+set rspfile = "${STARLINK_DIR}/share/datacube/smirfsrs"
 set plotdev = "xwin"
 
 # Do the package setup.
 alias echo 'echo > /dev/null'
-setenv DATACUBE_DIR @bindir@
-setenv KAPPA_DIR @bindir@/../kappa
-setenv CONVERT_DIR @bindir@/../convert
-setenv PGPLOT_DIR @bindir@/..
-setenv FIG_DIR @bindir@/../figaro
+setenv DATACUBE_DIR ${STARLINK_DIR}/bin/datacube
+setenv KAPPA_DIR ${STARLINK_DIR}/bin/kappa
+setenv CONVERT_DIR ${STARLINK_DIR}/bin/convert
+setenv PGPLOT_DIR ${STARLINK_DIR}/bin
+setenv FIG_DIR ${STARLINK_DIR}/bin/figaro
 source ${DATACUBE_DIR}/datacube.csh
 unalias echo
 
@@ -71,7 +79,7 @@ echo " "
 echo "  Datacube file:"
 echo "    ${cubfile}.sdf"
 echo "  White light image:"
-echo "    ${wlifile},sdf"
+echo "    ${wlifile}.sdf"
 echo " "
 
 # Graphics

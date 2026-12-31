@@ -70,10 +70,10 @@ int nbs_gl_defining = 0; /* Currently defining noticeboard contents? */
 item_id nbs_ga_base = NULL; /* Pointer to base of noticeboard currently being
                                defined */
 
-int nbs_ga_alloc_next = 0;
-int nbs_ga_alloc_base = 0;
-int nbs_ga_alloc_last = 0;
-int nbs_ga_alloc_data = 0;
+char *nbs_ga_alloc_base = NULL; /* Start of allocation buffer */
+char *nbs_ga_alloc_next = NULL; /* Next free byte             */
+char *nbs_ga_alloc_last = NULL; /* Byte after last free byte  */
+char *nbs_ga_alloc_data = NULL; /* Next "free byte" for data  */
 
 int nbs_gl_item_total = 0;	/* Current total size of Item_descriptor's */
 int nbs_gl_fixed_total = 0;	/* Current total size of Fixed_info's */

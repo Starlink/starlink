@@ -1,0 +1,10 @@
+Fortran: add AC_FC_HAVE_VOLATILE
+
+Check whether the Fortran compiler supports the VOLATILE statement.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_VOLATILE): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-volatile (generic).
+Original authors: Peter W. Draper.
+Starlink autoconf fork commits: 03d1fda0.

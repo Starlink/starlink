@@ -36,13 +36,14 @@
 #include "messages.h"
 
 
-int getdata(event,rbuf,rbuflen,srcwin,selset)
-XSelectionEvent event;	/* the event we're handling */
-short *rbuf;	/* a return buffer, if needed */
-int *rbuflen;	/* the length of the return buffer.  If it's 0, no return */
+int getdata(
+   XSelectionEvent event,                /* the event we're handling */
+   short *rbuf,                          /* a return buffer, if needed */
+   int *rbuflen,                         /* the length of the return buffer. If it's 0, no return */
+   Window srcwin,                        /* the source of our data */
+   int *selset                           /* whether or not the selection is owned by a user program */
+)
 		/* message should be sent. */
-Window srcwin;	/* the source of our data */
-int *selset;	/* whether or not the selection is owned by a user program */
 {
 	short *buffer;			/* buffer for the data received */
 	/* the max buffer length (in 16-bit words) */
@@ -52,9 +53,6 @@ int *selset;	/* whether or not the selection is owned by a user program */
 	Atom acttype;			/* the actual data type */
 	int actform;			/* the actual data format */
 
-	void returnbuf();		/* return data to the user process */
-	void clearcurs();		/* clear the list of cursor presses */
-	int proccom ();
 
 	if (buflen == -1) buflen= (XMaxRequestSize(display)-10)<<1;
 	if (XGetWindowProperty(display, srcwin, event.property, 0L, buflen,

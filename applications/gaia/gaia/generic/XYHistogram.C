@@ -156,10 +156,10 @@ void XYHistogram::extractHistogram( Histogram *histogram )
         break;
     case X_IMAGE:
         if ( swap_ ) {
-            extractSwapImage( (char *) image, nx, ny, bscale, bzero, 
+            extractSwapImage( (signed char *) image, nx, ny, bscale, bzero, 
                               low, high, x0, y0, x1, y1, histogram );
         } else {
-            extractNativeImage( (char *) image, nx, ny, bscale, bzero, 
+            extractNativeImage( (signed char *) image, nx, ny, bscale, bzero, 
                                 low, high, x0, y0, x1, y1, histogram );
         }
         break;
@@ -604,7 +604,7 @@ void XYHistogram::fitGauss( Histogram *histogram )
 /*  Define members that are data type dependent. See XYHistogramTemplates.icc
  *  for which ones.
  */
-#define DATA_TYPE char
+#define DATA_TYPE signed char
 #include "XYHistogramTemplates.icc"
 #undef DATA_TYPE
 

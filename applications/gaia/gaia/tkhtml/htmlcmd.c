@@ -229,7 +229,7 @@ int HtmlXviewCmd(
     int maxX = htmlPtr->maxX;
     int w = HtmlUsableWidth(htmlPtr);
     int offset = htmlPtr->xOffset;
-    int type = Tk_GetScrollInfo(interp,argc,argv,&fraction,&count);
+    int type = Tk_GetScrollInfo(interp,argc,(CONST84 char **)argv,&fraction,&count);
     switch( type ){
       case TK_SCROLL_ERROR:
         TestPoint(0);
@@ -305,7 +305,7 @@ int HtmlYviewCmd(
     int maxY = htmlPtr->maxY;
     int h = HtmlUsableHeight(htmlPtr);
     int offset = htmlPtr->yOffset;
-    int type = Tk_GetScrollInfo(interp,argc,argv,&fraction,&count);
+    int type = Tk_GetScrollInfo(interp,argc,(CONST84 char **)argv,&fraction,&count);
     switch( type ){
       case TK_SCROLL_ERROR:
         TestPoint(0);

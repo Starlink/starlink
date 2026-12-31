@@ -9,6 +9,7 @@ libmsp_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES)
+libmsp_la_LIBADD = ../sock/libsock.la
 AM_CFLAGS = -I../sock
 
 ## List headers which are to be installed -- these are built first if necessary

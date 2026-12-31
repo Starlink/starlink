@@ -25,7 +25,7 @@ echmono_LDADD = libechomop.la \
 	 `$(srcdir)/ech_coalesce_link_flags \
 	 pda_link_adam pgp_link_adam sla_link_adam one_link_adam \
 	 hlp_link fio_link_adam ndf_link_adam starutil_link \
-	 kaplibs_link_adam ast_link`
+	 kaplibs_link_adam ast_link_adam`
 
 bin_PROGRAMS = echhelp
 
@@ -35,7 +35,7 @@ ech_ftrdb_LDADD = libechomop.la \
 	`$(srcdir)/ech_coalesce_link_flags \
 	hlp_link pgp_link_adam sla_link_adam pda_link one_link_adam \
 	psx_link_adam fio_link_adam ndf_link_adam \
-	kaplibs_link_adam ast_link`
+	kaplibs_link_adam ast_link_adam`
 
 ech_scrn2d_SOURCES = ech_scrn2d.f
 ech_scrn2d_DEPENDENCIES = libechomop.la
@@ -43,7 +43,7 @@ ech_scrn2d_LDADD = libechomop.la \
 	`$(srcdir)/ech_coalesce_link_flags \
 	hlp_link pgp_link_adam sla_link_adam pda_link one_link_adam \
 	psx_link_adam fio_link_adam ndf_link_adam \
-	kaplibs_link_adam ast_link`
+	kaplibs_link_adam ast_link_adam`
 
 echhelp_SOURCES = helpm.c
 echhelp_LDADD = `shl_link` `cnfrtl_link` @FCLIBS@

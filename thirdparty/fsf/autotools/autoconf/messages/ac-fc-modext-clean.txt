@@ -1,0 +1,9 @@
+AC_FC_MODULE_EXTENSION: remove conftest files after the check
+
+Remove the conftest files left behind by the module extension check.
+
+* lib/autoconf/fortran.m4 (AC_FC_MODULE_EXTENSION): Clean up.
+
+Starlink topic ac-fc-modext-clean (generic).
+Original authors: Peter W. Draper.
+Starlink autoconf fork commits: 31af8e09.

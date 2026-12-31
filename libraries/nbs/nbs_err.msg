@@ -46,4 +46,5 @@ INITALLOCFAILED	<couldn't initialise storage allocator>
 NOMOREROOM	<couldn't get memory - increase MAX_DEFN_SIZE if when defining>
 BADVERSION	<noticeboard or definition file had wrong version>
 IMPOSSIBLE	<something impossible happened - system error>
+NOFPOINTER	<couldn't convert a pointer for use from Fortran>
 .END

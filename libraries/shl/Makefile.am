@@ -10,13 +10,18 @@ cinclude_HEADERS = shl.h
 browsehlp_SOURCES = browsehlp.c
 browsehlp_LDADD = libshl.la `err_link` `one_link` `hlp_link` `fio_link`\
 	`psx_link` `cnfrtl_link` @FCLIBS@
-browsehlp_DEPENDENCIES = shl.h
+browsehlp_DEPENDENCIES = shl.h libshl.la
 
 lib_LTLIBRARIES = libshl.la libshl_adam.la
 
 libshl_la_SOURCES = \
 	$(F_ROUTINES) \
 	$(C_ROUTINES)
+
+# SHL routines call into HLP/FIO/ERR/ONE/PSX (and their dependency chain)
+# directly. Link them into libshl so runtime startup does not rely on
+# dynamic lookup from whatever binary happens to load libshl.
+libshl_la_LIBADD = `hlp_link` `one_link` `err_link` `fio_link` `psx_link`
 
 libshl_la_DEPENDENCIES = $(PRIVATE_INCLUDES)
 
@@ -44,7 +49,10 @@ ADAM_C_ROUTINES = cwrapper_adam.c
 C_ROUTINES = shl_standalone.c cwrapper.c
 
 # Testing
-TESTS = testhelp ctesthelp test_pager
+# The test programs read from standard input, so they are run by
+# shl_tests.sh, which supplies it.
+TESTS = shl_tests.sh
+check_SCRIPTS = shl_tests.sh
 
 check_PROGRAMS = ctesthelp test_pager
 check_MONOLITHS = testhelp
@@ -67,9 +75,11 @@ test_pager_LDADD = libshl.la `hlp_link` `err_link` `one_link` `fio_link` `psx_li
 demo.shl: demo.hlp
 	@HLIB@ demo.hlp
 
-EXTRA_DIST = $(PRIVATE_INCLUDES) demo.hlp
+EXTRA_DIST = $(PRIVATE_INCLUDES) demo.hlp shl_tests.sh
 
 CLEANFILES = testhelp demo.shl testhelp.ifc
 
-dist_pkgdata_DATA = LICENCE
+clean-local:
+	-rm -rf shl_tests.dir
 
+dist_pkgdata_DATA = LICENCE

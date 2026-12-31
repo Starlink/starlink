@@ -62,12 +62,7 @@ int make = FALSE;                       /* write "make file"                */
 int hds_fixup = FALSE;			/* Add "/star/include/dat_par"?     */
 int par_fixup = FALSE;			/* Add "/star/include/par_par"?     */
 
-void incl(make_file, module, statement, prefix, sae_par)
-FILE *make_file;
-char module[];
-char statement[];
-char prefix[];
-int *sae_par;
+void incl( FILE *make_file, char module[], char statement[], char prefix[], int *sae_par )
 {
 	int i;
 	char *q1;
@@ -152,9 +147,7 @@ int *sae_par;
 	}
 }
 
-int main(argc, argv)
-int argc;
-char *argv[];
+int main( int argc, char *argv[] )
 {
 	FILE *sub_file, *input_file, *output_file, *make_file;
         int input_std = TRUE, output_std = TRUE;

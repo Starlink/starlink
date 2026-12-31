@@ -56,7 +56,7 @@ static char *(typetostringmap[]) =
  */
 value *VALUENIL = (value *) 0;
 
-value (*INTERPRETNIL)() = (value(*) ()) 0;
+value (*INTERPRETNIL)( struct _node *, int ) = NULL;
 
 
 /******************************************************************************

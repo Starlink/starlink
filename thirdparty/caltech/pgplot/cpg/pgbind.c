@@ -995,7 +995,48 @@ static int write_wrapper(Sysattr *sys, Function *fn)
     break;
   };
   write_symbol(wfile, sys, fn->name+1);
-  fprintf(wfile, "();\n");
+/*
+ * Declare the FORTRAN argument list. Every argument is passed by
+ * reference, LOGICAL arguments via an int, and string lengths are
+ * appended as int values. VMS and Cray pass strings by descriptor, so
+ * their argument lists are left unspecified.
+ */
+  switch(sys->type) {
+  case SYS_VMS:
+  case SYS_CRAY2:
+    fprintf(wfile, "();\n");
+    break;
+  default:
+    putc('(', wfile);
+    if(fn->narg==0)
+      fprintf(wfile, "void");
+    for(i=0; i<fn->narg; i++) {
+      Argument *arg = &fn->args[i];
+      if(i>0)
+	fprintf(wfile, ", ");
+      switch(arg->type) {
+      case DAT_LOG:
+	fprintf(wfile, "int *");
+	break;
+      case DAT_CHR:
+	fprintf(wfile, "char *");
+	if(sys->type == SYS_MS)
+	  fprintf(wfile, ", int");
+	break;
+      default:
+	fprintf(wfile, "%s *", type_name(arg->type));
+	break;
+      };
+    };
+    if(sys->type != SYS_MS) {
+      for(i=0; i<fn->narg; i++) {
+	if(fn->args[i].type == DAT_CHR)
+	  fprintf(wfile, ", int");
+      };
+    };
+    fprintf(wfile, ");\n");
+    break;
+  };
 /*
  * Write the function declaration.
  */

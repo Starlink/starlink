@@ -1,0 +1,9 @@
+[starlink] Rename the package to Starlink Autoconf
+
+Rename the package to "Starlink Autoconf" with the Starlink
+bug-reporting address, so the Starlink build of autoconf is
+distinguishable from the GNU release.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray, Peter W. Draper.
+Starlink autoconf fork commits: 3f9bc8a2.

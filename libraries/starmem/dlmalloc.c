@@ -441,6 +441,13 @@ DEFAULT_MMAP_THRESHOLD       default: 256K
 /* For starmem we want to use the dl prefix for names so that we can
    switch mallocs at runtime - TJ */
 #define USE_DL_PREFIX
+
+/* dlmalloc.h enables HAVE_MREMAP on Linux, and glibc declares mremap
+   only for _GNU_SOURCE, which must be defined before any system header
+   is included. */
+#if defined(linux) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
 #include "dlmalloc.h"
 
 /*------------------------------ internal #includes ---------------------- */

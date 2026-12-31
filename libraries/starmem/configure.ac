@@ -31,7 +31,6 @@ AC_CHECK_LIB([gc],[GC_malloc])
 
 dnl    Look for standard headers rather than assuming availability
 dnl    by operating system
-AC_HEADER_STDC
 
 dnl    Declare the build and use dependencies for this package
 dnl    NONE [gc is a configure dependency]
@@ -40,7 +39,7 @@ dnl    List the sun/ssn/... numbers which document this package and
 dnl    which are present as .tex files in this directory.
 dnl    STAR_LATEX_DOCUMENTATION(sun)
 
-AM_CONFIG_HEADER(config.h mem.h)
+AC_CONFIG_HEADERS([config.h mem.h])
 
 dnl    If you wish to configure extra files, you can add them to this
 dnl    declaration.

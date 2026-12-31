@@ -257,7 +257,7 @@ int tkgwmItemConfigure(Tcl_Interp* interp, Tk_Canvas canvas, Tk_Item* itemPtr,
                                   (const char *)gwmItemPtr->command,
                                   (Tcl_CmdProc *)GwmCanvCmd,
                                   (ClientData)itemPtr,
-                                  (void (*)()) NULL);
+                                  NULL);
 	}
     }
 
@@ -754,11 +754,12 @@ static void itemPosition(GwmItem* itemPtr, double X,
 }
 
 static int
-GwmCanvCmd(clientData, interp, argc, argv)
-    ClientData clientData;              /* Information about gwm canvas item. */
-    Tcl_Interp *interp;                 /* Current interpreter. */
-    int argc;                           /* Number of arguments. */
-    char **argv;                        /* Argument strings. */
+GwmCanvCmd(
+   ClientData clientData,                /* Information about gwm canvas item. */
+   Tcl_Interp *interp,                   /* Current interpreter. */
+   int argc,                             /* Number of arguments. */
+   char **argv                           /* Argument strings. */
+)
 {
     GwmItem* gwmItemPtr = (GwmItem*)clientData;
     int result = TCL_OK;
@@ -1018,9 +1019,10 @@ static void Clear(GwmItem *gwmItemPtr)
 }
 
 static void
- PropChangeHandler(clientData, event)
-    ClientData clientData;              /* Information about gwm canvas item. */
-    XEvent *event;			/* X event structure */
+PropChangeHandler(
+   ClientData clientData,               /* Information about gwm canvas item. */
+   XEvent *event                        /* X event structure */
+)
 {
     GwmItem* gwmItemPtr = (GwmItem*)clientData;
     Bool status;

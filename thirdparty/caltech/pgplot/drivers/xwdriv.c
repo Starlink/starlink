@@ -435,11 +435,7 @@ void xwdriv(ifunc, rbuf, nbuf, chrdsc, lchr, mode)
   int len = chrdsc->dsc$w_length;
   char *chr = chrdsc->dsc$a_pointer;
 #else
-void XWDRIV(ifunc, rbuf, nbuf, chr, lchr, mode, len)
- int   *ifunc, *nbuf, *lchr, *mode;
- int   len;
- float rbuf[];
- char  *chr;
+void XWDRIV( int *ifunc, float rbuf[], int *nbuf, char *chr, int *lchr, int *mode, int len )
 {
 #endif
   static XWdev *xw = NULL; /* The descriptor of the currently selected device */

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <sys/utsname.h>
 
-main(){
+int main(void){
     struct utsname buff;
 
     uname( &buff );
@@ -10,4 +10,5 @@ main(){
 						  buff.machine,
 						  buff.sysname,
 						  buff.release );
+    return 0;
 }

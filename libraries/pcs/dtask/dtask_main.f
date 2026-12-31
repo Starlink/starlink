@@ -21,6 +21,7 @@
 *     or DTASK_DCLTASK as appropriate. ICL_TASK_NAME should be set by
 *     ICL to the name by which it wants the task to register with the
 *     message system.
+*     Close all HDS container files, including the parameter file.
 *     Close down the ERR system (It is expected that all messages have
 *     already been output.
 *     Then, if STATUS and environment variable ADAM_EXIT are set, exit
@@ -143,6 +144,11 @@
          CALL DTASK_DCLTASK ( DEVINIT, DTASK_APPLIC, STATUS )
 
       ENDIF
+
+*   Close HDS, which closes the parameter file and any other container
+*   files still open. This runs whatever the task status, and any error
+*   it reports is output when error reporting is closed.
+      CALL SUBPAR_EXHANDLER( STATUS )
 
 *   Close error reporting
       CALL ERR_STOP ( STATUS )

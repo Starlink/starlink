@@ -63,6 +63,8 @@ int mers1Getenv( int usemsg, const char * param, int * status );
 void err1Bell( int * status );
 void err1Flush ( int usemsg, int * errbel, int * status );
 void err1Prerr( const char * text, int * status );
+void err1PrerrAdam( const char * text, int * status );
+void err1PrerrStand( const char * text, int * status );
 void err1Print( const char * text, const char * prefix,
                 int * errbel, int * status );
 
@@ -83,6 +85,10 @@ void err1TuneEms( MersTune * ems, int * status );
 
 void msg1Form ( const char * param, const char * text, int clean,
                 int useformat, size_t msglen, char * msgstr, int * status );
+void msg1FormAdam ( const char * param, const char * text, int clean,
+                int useformat, size_t msglen, char * msgstr, int * status );
+void msg1FormStand ( const char * param, const char * text, int clean,
+                int useformat, size_t msglen, char * msgstr, int * status );
 int msg1Genv( const char * param, char *msgstr, size_t msglen );
 void msg1Ifget( const char * levstr, int * status );
 int msg1Gref( const char * param, char *refstr, size_t reflen );
@@ -93,6 +99,10 @@ const char * msg1Levstr( msglev_t filter );
 void msg1Outif( msglev_t prior, const char * param, const char * text,
                 int useformat, va_list args, int *status );
 void msg1Prtln( const char * text, int * status );
+void msg1PrtlnAdam( const char * text, int * status );
+void msg1PrtlnStand( const char * text, int * status );
+void msgSyncAdam( int * status );
+void msgSyncStand( int * status );
 void msg1Print( const char * text, const char * prefix, int * status );
 
 msglev_t msg1Gtinf ( void );
@@ -102,6 +112,19 @@ int msg1Gtwsz ( void );
 void msg1Ptwsz( int msgwsz );
 void msg1Ptstm( int msgstm );
 void msg1Ptinf( msglev_t msginf );
+
+/* The routines that depend on the software environment. The standalone
+   versions are used unless another environment's library selects its
+   own with mers1Setenv when it is loaded. */
+typedef struct {
+  void (*err1Prerr)( const char * text, int * status );
+  void (*msg1Form)( const char * param, const char * text, int clean,
+                    int useformat, size_t msglen, char * msgstr,
+                    int * status );
+  void (*msg1Prtln)( const char * text, int * status );
+  void (*msgSync)( int * status );
+} Mers1Env;
+void mers1Setenv( const Mers1Env * env );
 
 
 

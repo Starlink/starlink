@@ -34,6 +34,7 @@
 
 /* The system include files */
 #include <stdio.h>
+#include <stdlib.h>
 
 /* the X Window include files */
 #include <X11/Xlib.h>
@@ -65,10 +66,6 @@ int initlgwin()
 
 	Window foobar;
 
-	Pixmap XCreatePixmap();
-	void initlgluts();	/* initialize the LUTs */
-	char *malloc();
-	void initwmattr();
 
 	/* Initialize the line graphics LUTs */
 	initlgluts();

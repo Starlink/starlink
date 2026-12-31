@@ -69,9 +69,6 @@
 
 #-
 
-      echo -lmsp_adam `sock_link_adam` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+      echo -lmsp_adam
 
 #  End of script.

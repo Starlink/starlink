@@ -61,7 +61,7 @@ int main( int argc, char *argv[] )
     emsRlse();
 
     /* Create the file */
-    name = "ndf_test";
+    name = "ndfCnulltest";
     ndfOpen( NULL, name, "write", "new", &indf, &place, &status );
     ndfNewp( "_REAL", 2, dim, &place, &indf, &status );
     printf("NDF Id is %d\n", indf );

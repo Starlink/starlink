@@ -137,7 +137,7 @@ EOF
 
             $fproto = $proto;
             $fproto =~ s/<X>/B/g;
-            $fproto =~ s/CGEN_TYPE/char/g;
+            $fproto =~ s/CGEN_TYPE/signed char/g;
             print OUTFILE "$fproto\n";
 
             last;

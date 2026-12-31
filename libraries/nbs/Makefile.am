@@ -5,7 +5,7 @@ dist_bin_SCRIPTS = nbs_link nbs_link_adam
 bin_PROGRAMS = nbtrace
 
 nbtrace_SOURCES = nbtrace.c
-nbtrace_LDADD = `$(srcdir)/nbs_link`
+nbtrace_LDADD = libnbs.la
 
 lib_LTLIBRARIES = libnbs.la
 
@@ -17,7 +17,7 @@ libnbs_la_SOURCES = \
 
 # Need to merge the fortran and C bindings into the main library
 
-libnbs_la_LIBADD = libnbsc.la
+libnbs_la_LIBADD = libnbsc.la `ems_link Conly` `cnf_link`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = nbs_err.h NBS_ERR
@@ -50,18 +50,19 @@ nbsc.c: nbs.c
 nbsclow.c: nbslow.c
 	$(LN_S) nbslow.c $@
 
-# Testing
+# Testing.  The time and words programs read their parameters from
+# standard input, so they are built but not run.
 
-TESTS = exercise time words
+TESTS = exercise
 check_PROGRAMS = exercise time words
 exercise_SOURCES = exercise.c
 time_SOURCES = time.c timer.c
 words_SOURCES = words.c
 
 # Because we invoke nbs_link
-exercise_LDADD = `$(srcdir)/nbs_link`
-time_LDADD = `$(srcdir)/nbs_link`
-words_LDADD = `$(srcdir)/nbs_link`
+exercise_LDADD = libnbs.la
+time_LDADD = libnbs.la
+words_LDADD = libnbs.la
 
 CLEANFILES = exercise.lis NBS_ERR
 
@@ -69,7 +70,6 @@ dist_starnews_DATA = nbs.news
 dist_pkgdata_DATA = LICENCE
 
 EXTRA_DIST = nbs_err.msg
-
 
 
 

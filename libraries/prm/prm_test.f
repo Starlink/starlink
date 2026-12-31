@@ -72,6 +72,7 @@
       EXTERNAL NUM_TRAP          ! Numerical error handler
       EXTERNAL NUM_WASOK
       INTEGER VAL_DTOI           ! Convert D to I
+      REAL VAL_ADDR              ! Add two REAL values
       LOGICAL NUM_WASOK
 
 *  Local Variables:
@@ -86,6 +87,10 @@
       INTEGER NUM_ERR            ! Numerical error status
       INTEGER STATUS             ! Status variable
       LOGICAL OK                 ! Test succeeded?
+      REAL RA( 1 )               ! First VEC_ argument
+      REAL RB( 1 )               ! Second VEC_ argument
+      REAL RC( 1 )               ! VEC_ result
+      REAL RJUNK                 ! Result of an unchecked division
 
 *  Internal References:
       INCLUDE 'NUM_DEC'          ! Declare NUM_ functions
@@ -151,6 +156,48 @@
           OK = .FALSE.
       END IF
       CALL NUM_REVRT
+
+*  Check that a VAL_ arithmetic routine returns the result of the
+*  operation.
+      STATUS = SAI__OK
+      IF ( VAL_ADDR( .FALSE., 1.0, 2.0, STATUS ) .EQ. 3.0 .AND.
+     :     STATUS .EQ. SAI__OK ) THEN
+         WRITE( *, * ) ' VAL_ arithmetic routines OK.'
+      ELSE
+         WRITE( *, * )
+     :    ' Error: VAL_ADDR does not return 1.0 + 2.0'
+         OK = .FALSE.
+      END IF
+
+*  Leave a floating-point exception flag set by a division by zero that
+*  is not checked, and check that a following VEC_ routine does not
+*  report it as an error of its own.
+      RJUNK = REAL( I1 ) / REAL( I0 )
+      WRITE( *, * ) ' Unchecked division by zero gives ', RJUNK
+      RA( 1 ) = 2.0
+      RB( 1 ) = 3.0
+      STATUS = SAI__OK
+      CALL VEC_MULR( .FALSE., 1, RA, RB, RC, IERR, NERR, STATUS )
+      IF ( STATUS .EQ. SAI__OK .AND. RC( 1 ) .EQ. 6.0 ) THEN
+         WRITE( *, * ) ' VEC_ ignores earlier exceptions OK.'
+      ELSE
+         WRITE( *, * )
+     :    ' Error: VEC_MULR reported an earlier exception'
+         OK = .FALSE.
+      END IF
+
+*  Check that an overflow within a VEC_ routine is still reported.
+      RA( 1 ) = VAL__MAXR
+      RB( 1 ) = 2.0
+      STATUS = SAI__OK
+      CALL VEC_MULR( .FALSE., 1, RA, RB, RC, IERR, NERR, STATUS )
+      IF ( STATUS .EQ. PRM__FPERR .AND. RC( 1 ) .EQ. VAL__BADR ) THEN
+         WRITE( *, * ) ' VEC_ overflow detection OK.'
+      ELSE
+         WRITE( *, * )
+     :    ' Error: VEC_MULR did not report an overflow'
+         OK = .FALSE.
+      END IF
 
 *  Say whether the test program succeeded or failed.
       WRITE( *, * )

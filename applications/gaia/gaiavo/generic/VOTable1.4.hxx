@@ -4614,7 +4614,8 @@ namespace votable_14
     enum value
     {
       cxx_1_3,
-      cxx_1_4
+      cxx_1_4,
+      cxx_1_5
     };
 
     version (value v);
@@ -4660,8 +4661,8 @@ namespace votable_14
     _xsd_version_convert () const;
 
     public:
-    static const char* const _xsd_version_literals_[2];
-    static const value _xsd_version_indexes_[2];
+    static const char* const _xsd_version_literals_[3];
+    static const value _xsd_version_indexes_[3];
   };
 }
 

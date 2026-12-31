@@ -107,9 +107,7 @@
 #include "mers.h"
 #include "export.h"
 
-int probe_ndf( argc, argv)
-int argc;
-void *argv[];
+int probe_ndf( int argc, void *argv[] )
 {
 /*
 ** Declare variables

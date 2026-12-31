@@ -50,6 +50,7 @@
 #if !defined NBSLOW_MACROS
 
 /* Variable types */
+#include <stdint.h>
 #include "nbs_mac.h"
 
 /* Depending on whether c_string macro is defined or not, define macros
@@ -149,16 +150,16 @@ void NBS_WRITE_FILE( RW_CHARACTER(), RW_BYTE_ARRAY(), int, int, int,
 void NBS_OPEN_FILE( RW_CHARACTER(), FILE**, W_INTEGER(), W_INTEGER(),
 		    W_INTEGER(), W_INTEGER() TRAIL(arg) );
 void NBS_READ_FILE ( FILE *, int, RW_BYTE_ARRAY(), W_INTEGER());
-void NBS_CLOSE_FILE( RW_POINTER() );
+void NBS_CLOSE_FILE( FILE * );
 void NBS_OPEN_WRITE( char*, FILE**, int*);
 void NBS_UPDATE_FILE(FILE*, char*, int, int*);
 char *NBS_CREATE_SECTION ( RW_CHARACTER(), int,
                            W_INTEGER() TRAIL(arg) );
 char *NBS_MAP_SECTION( RW_CHARACTER(), W_INTEGER() TRAIL(arg) );
-void NBS_UNMAP_SECTION ( RW_POINTER(), int, W_INTEGER() );
-void NBS_RELOCATE_POINTERS( item_id, int, int, int, int);
-void NBS_RELOCATE_ITEM( item_id, int, int, int, int );
-char *NBS_RELOCATE_ADDRESS( char *, int, int );
+void NBS_UNMAP_SECTION ( char *, int, W_INTEGER() );
+void NBS_RELOCATE_POINTERS( item_id, intptr_t, intptr_t, intptr_t, int);
+void NBS_RELOCATE_ITEM( item_id, intptr_t, intptr_t, intptr_t, int );
+char *NBS_RELOCATE_ADDRESS( char *, intptr_t, int );
 #ifdef c_string
 char *NBS_STRIMP ( char *, RW_CHARACTER(), int TRAIL(arg) );
 void NBS_STREXP( RW_CHARACTER(), char *, int TRAIL(arg) );

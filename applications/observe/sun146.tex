@@ -57,7 +57,7 @@ The programme {\bf{observe}} is designed to allow you to get a quick
 overview of the observability of a star through the year from the
 geographical location selected. You will be prompted for the RA and Dec
 of the star, the telescope (you can also specify arbitrary locations),
-and the year. On the selected GKS graphics device a plot will be drawn
+and the year. On the selected PGPLOT graphics device a plot will be drawn
 that tells you, for all dates of the year, the star rising and setting
 times and the times that it is 30\degrees\ above the  horizon, the
 times of astronomical twilight, the phase and rising and setting  times
@@ -71,22 +71,21 @@ calculations, a fact which is to some extent conveyed by the programme
 output. Nevertheless, we have verified that the routines are good for
 their purpose.
 
-As mentioned above, all standard Starlink graphics devices are
-supported.  However, the graphical output created by {\bf{observe}} is
+Any PGPLOT graphics device may be used.  However, the graphical output created by {\bf{observe}} is
 sufficiently complicated and the device drivers have sufficiently
 different effects that plotting to a laser printer is almost certainly
-the best option. We recommend that the GKS landscape postscript device
-{\tt{ps\_l}} is chosen.  The following command will then print the
+the best option. We recommend that the PGPLOT landscape postscript device
+{\tt{/ps}} is chosen.  The following command will then print the
 output file ({\tt{\%}} is the shell prompt):
 
 \begin{terminalv}
-% lpr -Pstar_post gks74.ps
+% lpr -Pstar_post pgplot.ps
 \end{terminalv}
 
 where {\tt{star\_post}} is the name of the postscript printer.
-(Subsequent plots to this device produce filenames \texttt{gks74.ps.1},
-{\em{etc}}). You can also look at this output file on an X-terminal
-using {\bf{ghostview}} in landscape mode.
+(Each plot to this device overwrites \texttt{pgplot.ps}; give a
+device such as \texttt{plot1.ps/ps} to name the file.)  You can also
+look at this output file with a postscript viewer in landscape mode.
 
 The programme {\bf{observe}} was originally created by Manfred Gottwald,
 then of the EXOSAT Observatory. We have increased the quantity of
@@ -217,13 +216,13 @@ RA - Object coordinates (hh mm ss) /'02 16 48.'/ >
 DEC - Object coordinates (dd mm ss) /'-3 12 0'/ >
 YEAR - Year of observation /1994/ >
 Calculating rise times etc.
-DEVICE - Output graphics device (e.g. ps_l) /'ps_l'/ >
+DEVICE - Output graphics device (e.g. /ps) /'/ps'/ >
 Plotting Visibility graph.
 TEXTF - Want text file output? /TRUE/ >
 OUT - Text file name /@0/ > outputfile
 AGAIN - New telescope (T); New Star (S); Both (B) or QUIT (Q) > q
 >
-> lpr -Pstar_post gks74.ps
+> lpr -Pstar_post pgplot.ps
 \end{terminalv}
 \end{small}
 

@@ -50,6 +50,9 @@
 # V0.10 and later.
 #
       kappa
+
+#  Make tasks exit with a non-zero status when they report an error.
+      setenv ADAM_EXIT 1
       set version = `grep "(Version" $KAPPA_DIR/kappa.csh | awk '{print $10}' | sed -e 's/)"//'`
       set keys = `echo $version | awk -f $BENCH_DIR/bch_ckver.awk`
       set major = $keys[1]
@@ -86,8 +89,11 @@
 # Detail enhancement.
 #
         histeq in=ccdframec out=$temp1 \\
+        if ( $status != 0 ) goto failed
         laplace in=ccdframec number=3 out=$temp2
+        if ( $status != 0 ) goto failed
         shadow in=ccdframec out=$temp3
+        if ( $status != 0 ) goto failed
         if ( ! -e ${temp1}.sdf || ! -e ${temp2}.sdf || ! -e ${temp3}.sdf ) then
           goto abort_script
         endif
@@ -96,9 +102,13 @@
 # Arithmetic.
 #
         pow in=ccdframec out=$temp1 power=2.5
+        if ( $status != 0 ) goto failed
         maths exp='2.5*log10(ia/ib)' ia=ccdframec ib=$temp1 out=$temp2
+        if ( $status != 0 ) goto failed
         cdiv in=$temp2 scalar=3.75 out=$temp3
+        if ( $status != 0 ) goto failed
         exp10 in=$temp3 out=$temp4
+        if ( $status != 0 ) goto failed
         if ( ! -e ${temp1}.sdf || ! -e ${temp2}.sdf || ! -e ${temp3}.sdf || \
              ! -e ${temp4}.sdf ) then
           goto abort_script
@@ -108,8 +118,11 @@
 # Configuration change
 #
         rotate in=ccdframec out=$temp1 angle=30 
+        if ( $status != 0 ) goto failed
         flip in=$temp1 out=$temp2 dim=2
+        if ( $status != 0 ) goto failed
         slide in=$temp2 out=$temp3 abs=\[100,100\] \\      
+        if ( $status != 0 ) goto failed
         if ( ! -e ${temp1}.sdf || ! -e ${temp2}.sdf || ! -e ${temp3}.sdf ) then
           goto abort_script
         endif
@@ -118,9 +131,13 @@
 # Compression and expansion.
 #
         compave in=ccdframec out=$temp1 compress=3
+        if ( $status != 0 ) goto failed
         compick in=ccdframec out=$temp2 compress=2
+        if ( $status != 0 ) goto failed
         pixdupe in=$temp1 out=$temp3 expand=2
+        if ( $status != 0 ) goto failed
         sqorst in=$temp2 out=$temp4 mode="bounds" lbound=\[1,1\] ubound=\[465,543\]
+        if ( $status != 0 ) goto failed
         if ( ! -e ${temp1}.sdf || ! -e ${temp2}.sdf || ! -e ${temp3}.sdf || \
              ! -e ${temp4}.sdf ) then
           goto abort_script
@@ -130,9 +147,13 @@
 # Filtering.
 #
         block in=ccdframec out=$temp1 box=3
+        if ( $status != 0 ) goto failed
         gausmooth in=ccdframec out=$temp2 fwhm=5.0 box=8
+        if ( $status != 0 ) goto failed
         median in=ccdframec out=$temp3 mode=6 numit=3
+        if ( $status != 0 ) goto failed
         surfit in=ccdframec out=$temp4 knots=6
+        if ( $status != 0 ) goto failed
         if ( ! -e ${temp1}.sdf || ! -e ${temp2}.sdf || ! -e ${temp3}.sdf || \
              ! -e ${temp4}.sdf ) then
           goto abort_script
@@ -142,9 +163,13 @@
 # Statistics.
 #
         stats ccdframec clip='[3.0,2.8,2.5]'
+        if ( $status != 0 ) goto failed
         numb in=ccdframec value=0
+        if ( $status != 0 ) goto failed
         histat ndf=ccdframec \\  
+        if ( $status != 0 ) goto failed
         histogram in=ccdframec device=\! \\    
+        if ( $status != 0 ) goto failed
         if ( ! -e stats.sdf || ! -e numb.sdf || ! -e histat.sdf || \
              ! -e histogram.sdf ) then 
           goto abort_script
@@ -156,10 +181,16 @@
       end
       goto end_script
 #
+# A task reported an error, so record it and clean up.
+#
+failed:
+      echo "`date` : KAPPA benchmark failed: a task reported an error" >> status_file
+      goto end_script
+#
 # An application has failed, flag an error and abort the script.
 #
 abort_script:
-      echo "`date` : KAPPA benchmark failed" > status_file
+      echo "`date` : KAPPA benchmark failed" >> status_file
 #
 # Remove the input file and the application .sdf files.
 #

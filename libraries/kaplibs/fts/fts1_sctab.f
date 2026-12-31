@@ -379,7 +379,7 @@
      :                    ACTSIZ, %VAL( CNF_PVAL( BFPNTR ) ),
      :                    OFFSET, CURREC,
      :                    %VAL( CNF_PVAL( RCPNTR ) ), STATUS,
-     :                    %VAL( DIMS( 1 ) + 1 ) )
+     :                    %VAL( CNF_CVAL( DIMS( 1 ) + 1 ) ) )
 
 *  Check for option not to create file.
          IF ( STATUS .EQ. PAR__NULL ) THEN

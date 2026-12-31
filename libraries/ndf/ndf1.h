@@ -715,6 +715,14 @@ void ndf1Getap( char *appn,
                 size_t appn_length,
                 int *status );
 
+void ndf1GetapAdam( char *appn,
+                    size_t appn_length,
+                    int *status );
+
+void ndf1GetapStand( char *appn,
+                     size_t appn_length,
+                     int *status );
+
 void ndf1Gtarg( int iarg,
                 char *arg,
                 size_t arg_length,
@@ -837,6 +845,14 @@ void ndf1Hwdef( NdfDCB *dcb,
 void ndf1Hwenv( NdfDCB *dcb,
                 const char *appn,
                 int *status );
+
+void ndf1HwenvAdam( NdfDCB *dcb,
+                    const char *appn,
+                    int *status );
+
+void ndf1HwenvStand( NdfDCB *dcb,
+                     const char *appn,
+                     int *status );
 
 void ndf1Hwrt( NdfDCB *dcb,
                const char *appn,
@@ -1566,6 +1582,12 @@ void ndf1Zscal( int intype,
                 double *zero,
                 void *pout,
                 int *status );
+
+/* Functions that supply the parts of NDF history that depend on the
+   software environment. */
+typedef void (*Ndf1GetapFun)( char *appn, size_t appn_length, int *status );
+typedef void (*Ndf1HwenvFun)( NdfDCB *dcb, const char *appn, int *status );
+void ndf1Setenv( Ndf1GetapFun getap, Ndf1HwenvFun hwenv );
 
 /* Now include the expanded generic prototypes. */
 #include "ndf1_cgen.h"

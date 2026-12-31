@@ -10,7 +10,7 @@ dist_noinst_HEADERS = $(PRIVATE_INCLUDES)
 dist_noinst_DATA = figdisp.icon nocursor.icon
 AM_CFLAGS = -DPGDISP
 
-C_ROUTINES = cleanup.c getcolors.c handlexevent.c initlock.c ntoh.c    \
+C_ROUTINES = cleanup.c getcolors.c handlexevent.c initlock.c    \
 resdb.c updatelgtitle.c exposelgwin.c getdata.c initlgluts.c	       \
 initwmattr.c pgdisp.c resizelgwin.c waitevent.c figcurs.c getvisuals.c \
 initlgwin.c mainloop.c proccom.c returnbuf.c

@@ -12,6 +12,7 @@ check_PROGRAMS = starx_test
 
 # Because we invoke starX_link
 starx_test_SOURCES = starx_test.c
+starx_test_CPPFLAGS = $(X_CFLAGS)
 
 # Specify an explicit dependency rather than assume
 # that everything on LDADD is a dependency [since the back ticks confuse]

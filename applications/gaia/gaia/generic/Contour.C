@@ -417,11 +417,11 @@ int Contour::drawContours()
             break;
          case X_IMAGE:
             if ( swap_ ) {
-               ndrawn = scanSwapImageNDF( (char *) image, nx, ny,
+               ndrawn = scanSwapImageNDF( (signed char *) image, nx, ny,
                                        lplot, cval, xlower, ylower, xsize,
                                        ysize, done );
             } else {
-               ndrawn = scanNativeImageNDF( (char *) image, nx, ny,
+               ndrawn = scanNativeImageNDF( (signed char *) image, nx, ny,
                                          lplot, cval, xlower, ylower, xsize,
                                          ysize, done );
             }
@@ -595,7 +595,7 @@ void Contour::contPlot( const AstPlot *plot, const int npts,
 //  Define members that are data type dependent. See
 //  ContourTemplates.icc for which ones.
 
-#define DATA_TYPE char
+#define DATA_TYPE signed char
 #define DATA_FORMAT NDF
 #include "ContourTemplates.icc"
 #undef DATA_TYPE

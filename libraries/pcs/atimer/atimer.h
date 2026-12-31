@@ -12,7 +12,7 @@ void atimer_settimr
 (
 int delay,             /* time in millisecs (given) */
 int timerid,           /* timer request identifier (given) */
-void (*func)(),        /* address of associated routine (given) */
+void (*func)(int),     /* address of associated routine (given) */
 int *status            /* global status (given and returned) */
 );
 

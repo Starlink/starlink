@@ -16,7 +16,7 @@ libone_la_CFLAGS = $(AM_CFLAGS) -prefer-pic
 libone_la_FCFLAGS = $(AM_FCFLAGS) -prefer-pic
 endif
 
-libone_la_LIBADD = `psx_link`
+libone_la_LIBADD = `psx_link` `ems_link` `cnf_link` `starutil_link`
 
 include_MESSAGES = ONE_ERR one_err.h
 
@@ -49,5 +49,3 @@ EXTRA_DIST = one_err.msg
 CLEANFILES = fac_1522_err one_err.h ONE_ERR
 
 dist_pkgdata_DATA = LICENCE
-
-

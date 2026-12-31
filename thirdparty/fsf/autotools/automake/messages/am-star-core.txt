@@ -1,0 +1,11 @@
+[starlink] Trace STAR_* macros and add Starlink rules
+
+Trace the starconf STAR_* macros in configure.ac and record what was
+seen.  handle_starlink includes lib/am/starlink.am, which provides
+rules for LaTeX and XML documentation, compiling .ifl files to .ifc,
+version.dat, and a suppressed all-am target for STAR_SUPPRESS_BUILD_IF.
+Also warn when files listed in STAR_PREDIST_SOURCES are distributed.
+
+Starlink-specific: not intended for upstream.
+Original authors: Norman Gray.
+Starlink automake fork commits: c10d13365 685a3164b 2a6d845f8.

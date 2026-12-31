@@ -177,7 +177,7 @@ proc_read(node * n)
     node *file, *arg0, *arg1;
     char *filename;
     char buf[ICL_BUFSIZE];
-    value assign_helper();
+    value assign_helper(node *var, value val);
 
     if (isexc(nargs_should_be(2)))
 	return exception("TOOFEWPARS  READ: file and variable required");
@@ -847,7 +847,7 @@ proc_close(node * n)
 value
 init_fileio(void)
 {
-    extern node *node_builtin (value (*fn)() );			/* node.c   */
+    extern node *node_builtin (value (*fn)( node * ) );			/* node.c   */
     value val;
 
     if ((isexc(val = store_symbol("CREATE", SYM_BUILTIN,

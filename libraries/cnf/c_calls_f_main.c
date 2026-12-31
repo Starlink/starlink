@@ -11,6 +11,18 @@
 void FC_MAIN () {}
 #endif
 
+/* Fortran routines defined in c_calls_f_sub.f */
+F77_SUBROUTINE(ti)( INTEGER_ARRAY(ia), INTEGER(ni), INTEGER(i) );
+F77_SUBROUTINE(tr)( REAL_ARRAY(ra), INTEGER(nr), REAL(r) );
+F77_SUBROUTINE(td)( DOUBLE_ARRAY(da), INTEGER(nd), DOUBLE(d) );
+F77_SUBROUTINE(tl)( LOGICAL_ARRAY(la), INTEGER(nl), LOGICAL(l) );
+F77_SUBROUTINE(tb)( BYTE_ARRAY(ba), INTEGER(nb), BYTE(b) );
+F77_SUBROUTINE(tw)( WORD_ARRAY(wa), INTEGER(nw), WORD(w) );
+F77_SUBROUTINE(tub)( UBYTE_ARRAY(uba), INTEGER(nub), UBYTE(ub) );
+F77_SUBROUTINE(tuw)( UWORD_ARRAY(uwa), INTEGER(nuw), UWORD(uw) );
+F77_SUBROUTINE(tc1)( CHARACTER(c1f) TRAIL(c1f) );
+F77_SUBROUTINE(tc2)( CHARACTER_ARRAY(caf), INTEGER(nc) TRAIL(caf) );
+
 #define NI 10
 #define NR 10
 #define ND 10

@@ -7,6 +7,7 @@ libmessys_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
 	$(include_MESSAGES) \
 	$(F_ROUTINES)
+libmessys_adam_la_LIBADD = `ams_link_adam`
 
 F_ROUTINES = messys.f
 

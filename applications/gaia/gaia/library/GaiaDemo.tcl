@@ -437,10 +437,8 @@ itcl::class gaia::GaiaDemo {
                }
 	   }
 
-           #  Demo runs until stopped.
-           if { $itk_option(-rolling) } {
-	       set running_ 1
-	   } else {
+           #  A rolling demo runs until stopped.
+           if { ! $itk_option(-rolling) } {
 	       set running_ 0
 	   }
 	   really_stop_

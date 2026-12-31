@@ -82,55 +82,42 @@ if { [info exists ::env(http_proxy)] } {
 ::http::config -proxyhost $proxy
 ::http::config -proxyport $port
 
-#  Proc to do the query. Needed as can be recursive if redirected.
-proc get {query outfile} {
-
-   #  Open the result file.
-   set fid [::open $outfile w]
-
-   #  Download the response.
-   if { [catch {set response [::http::geturl $query -strict 0] } msg] } {
-
-      #  Failed, so delete file and exit with an error.
-      catch {
-         ::close $fid
-         ::file delete $outfile
-      }
-      puts stderr "$msg"
-      return 1
+#  Fetch a URL and return the body of the response as raw bytes. A
+#  non-empty query is sent by POST. Redirects are followed, and an HTTP
+#  error status or a redirect loop raises an error.
+proc fetch {url {query {}} {redirects 0}} {
+   set options [list -strict 0 -binary 1]
+   if { $query != {} } {
+      lappend options -query $query
    }
-
-   #  Check for a moved response and handle the re-direct.
-   if { [::http::ncode $response] == 302 || [::http::ncode $response] == 303 } {
-      array set meta [eval set $response\(meta\)]
-      set location $meta(Location)
-
-      if { [string first "http://" $location] == -1 } {
-
-         #  Need to rebuild the query (usual case).
-         array set parts [::uri::split $query]
-         if { $parts(port) != {} } {
-            set newquery "$parts(scheme)://$parts(host):$parts(port)${location}"
-         } else {
-            set newquery "$parts(scheme)://$parts(host)${location}"
-         }
-      } else {
-
-         #  Funny location is already a URL, probably broken, but try it
-         #  anyway.
-         set newquery $location
+   set token [::http::geturl $url {*}$options]
+   set code [::http::ncode $token]
+   set status [::http::code $token]
+   set body [::http::data $token]
+   set location {}
+   foreach {key value} [::http::meta $token] {
+      if { [string tolower $key] eq "location" } {
+         set location $value
       }
-
-      catch {::close $fid}
-      get $newquery $outfile
-      return
    }
+   ::http::cleanup $token
 
-   #  Get content and copy to the file.
-   puts $fid [::http::data $response]
-
-   catch {::close $fid}
-   return 0
+   if { $code in {301 302 303 307 308} && $location != {} } {
+      if { $redirects >= 10 } {
+         error "Too many redirects from $url"
+      }
+      if { $code == 303 } {
+         set query {}
+      }
+      return [fetch [::uri::resolve $url $location] $query [incr redirects]]
+   }
+   if { $code eq {} || $code < 200 || $code > 299 } {
+      if { $status eq {} } {
+         set status "No HTTP response"
+      }
+      error "$status from $url"
+   }
+   return $body
 }
 
 #  Construct the initial query from the endpoint and parameters.
@@ -149,8 +136,15 @@ if { ! [string match "*image/fits*" $query] } {
    set query ${query}&FORMAT=image/fits
 }
 
-#  Do it.
-if { [get $query $outfile] == 1 } {
+#  Do the query. On failure remove the output file, so that GAIA knows
+#  there is no result, and report why.
+if { [catch {fetch $query} result] } {
+   catch {::file delete $outfile}
+   puts stderr $result
    exit 1
 }
+set fid [::open $outfile w]
+fconfigure $fid -translation binary
+puts -nonewline $fid $result
+::close $fid
 exit

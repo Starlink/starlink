@@ -33,7 +33,7 @@ dnl    use the -l flag for maximum compatibility with the original lex.
 dnl    Also ideally only code produced by flex should be distributed.
 dnl    Not having a lex is serious, so stop (don't use AM_PROG_LEX test
 dnl    that uses the missing script when lex isn't found).
-AC_PROG_LEX
+AC_PROG_LEX([noyywrap])
 
 if test "$LEX" = ":"; then
   AC_MSG_ERROR([Failed to locate lex or flex])
@@ -50,7 +50,6 @@ if test "$LEX" != flex; then
    AC_MSG_WARN([for distribution.])
 fi
 
-AC_HEADER_STDC
 LT_INIT
 
 # icl_io.c
@@ -107,7 +106,7 @@ STAR_DECLARE_DEPENDENCIES([build],[pcs cnf sae nbs],[link])
 STAR_DECLARE_DEPENDENCIES([link],[pcs cnf hlp nbs hds])
 
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 dnl    If you wish to configure extra files, you can add them to this
 dnl    declaration.

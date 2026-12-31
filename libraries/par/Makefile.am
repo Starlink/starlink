@@ -6,6 +6,7 @@ lib_LTLIBRARIES = libpar_adam.la
 libpar_adam_la_SOURCES = \
 	$(F_ROUTINES) $(C_ROUTINES) \
 	$(include_HEADERS) $(include_MESSAGES)
+libpar_adam_la_LIBADD = `err_link_adam` `subpar_link_adam` `chr_link_adam`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = par_err.h PAR_ERR

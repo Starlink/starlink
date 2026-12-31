@@ -96,6 +96,7 @@
 #include <string.h>
 #include <signal.h>
 #include <errno.h>
+#include <stdbool.h>
 #include "sae_par.h"
 #include "adam_defns.h"             /* adam constants */
 #include "dtask_err.h"              /* dtask codes */
@@ -135,7 +136,7 @@ struct a_t_trans {                   /* holds details of a transaction */
 
 /*   File global variables */
 
-typedef enum { false, true } BOOL;       /* FORTRAN BOOLEAN type */
+typedef bool BOOL;
 
 static char taskname[MESSYS__TNAME];  /* this task's name */
 

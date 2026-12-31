@@ -12,7 +12,7 @@
 typedef struct  kps1LftData<T> {
    const <CTYPE> *data;
    const <CTYPE> *var;
-   const char *mask;
+   const signed char *mask;
    const int64_t *dims;
    const int64_t *ranges;
    double *as;
@@ -355,7 +355,7 @@ static void kps1Lft_work<T>( void *job_data_ptr, int *status ){
 /* Local Variables: */
    const <CTYPE> *pv;
    const <CTYPE> *pd;
-   const char *pm;
+   const signed char *pm;
    const int64_t *ranges;
    const int64_t *dims;
    const int64_t *prange0;

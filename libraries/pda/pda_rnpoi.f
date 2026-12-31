@@ -60,6 +60,9 @@
 *        Remove "      INCLUDE 'SAE_PAR'".
 *        Remove STATUS argument. "SAVE" statement added since Linux
 *        really does clobber previous values.
+*     21-DEC-2026 (TIMJ):
+*        Save OMEGA, C, C0 to C3, and the PP table, which are only
+*        recomputed when MU changes.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -134,6 +137,7 @@
 
 * Ensure the following variables retain their values between calls.
       SAVE MUPREV, MUOLD, M, L, P, Q, P0, S, D
+      SAVE OMEGA, C, C0, C1, C2, C3, PP
 
 *  Local Data:
       DATA A0, A1, A2 / -0.5, 0.3333333, -0.2500068 /

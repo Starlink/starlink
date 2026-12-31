@@ -62,12 +62,9 @@
 #  include <floatingpoint.h>
 #endif
 
-void hand( int );
+extern void hand( int );
+extern jmp_buf here;
 extern F77_SUBROUTINE(dipso)( INTEGER(n) );
-
-
-/*  Global Variables: */
-jmp_buf here;
 
 /*  Entry Point: */
 
@@ -116,45 +113,4 @@ jmp_buf here;
       F77_CALL(dipso)( INTEGER_ARG( &n ) );
 
       return 0;
-}
-
-
-
-
-/*+
-*  Name:
-*     hand
-
-*  Purpose:
-*     Called when a floating point exception or interupt occurs.
-
-*  Language:
-*     ANSI C
-
-*  Description:
-*     This function is called when a floating point exception or interupt
-*     signal is detected. It just jumps back to the location defined by
-*     the global variable "here", returning the signal value.
-
-*  Authors:
-*     DSB: David Berry (STARLINK)
-*     {enter_new_authors_here}
-
-*  History:
-*     20-SEP-1994 (DSB):
-*        Original version.
-*     {enter_changes_here}
-
-*  Bugs:
-*     {note_any_bugs_here}
-
-*-
-*/
-/*  Entry point: */
-void hand( int sig ){
-
-/*  Jump back to the "setjmp" call which defined the global variable
- *  "here", returning the signal identifier. */
-      longjmp( here, sig);
-
 }

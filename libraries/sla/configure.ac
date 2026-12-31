@@ -33,7 +33,7 @@ STAR_DEFAULTS
 
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 LT_INIT
 
 dnl    If --with-pic=no is set we should honour that.

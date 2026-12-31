@@ -20,6 +20,7 @@ STAR_DEFAULTS
 dnl    Find required versions of the programs we need for configuration
 LT_INIT
 AC_PROG_MAKE_SET
+AC_PROG_FC
 
 dnl    To configure CFITSIO proper we just run ./configure in the
 dnl    cfitsio sub-directory. Do not invoke AC_CONFIG_SUBDIRS,
@@ -27,7 +28,7 @@ dnl    since that prompts autoreconf to try to reconfigure that directory, and
 dnl    automake to assume it's allowed to play there, too.
 (
     cd cfitsio
-    ./configure --prefix=$prefix
+    ./configure --prefix=$prefix FC="$FC"
 )
 
 dnl    Check for libraries needed for network services. These are added 

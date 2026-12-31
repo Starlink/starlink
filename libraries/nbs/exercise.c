@@ -58,6 +58,7 @@
 
 #include <time.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "ems.h"
 
@@ -65,6 +66,8 @@
 
 #include "sae_par.h"
 #include "nbs_err.h"
+#include "nbs_typ.h"
+#include "nbs.h"
 
 /* Utility types */
 
@@ -111,7 +114,7 @@ enum REPORT_FUNCTION
 /* Prototypes */
 void report(enum REPORT_FUNCTION function, char * message);
 char * errtext( int status );
-int trigger( int id, int * status );
+int trigger( item_id id, int * status );
 
 /* Static variables */
 
@@ -131,8 +134,9 @@ main ()
 
 /* Static IDs and item IDs */
 
-int topsid,sid,strucsid,primsid,dumsid;
-int e1,e2d,e3d,e2n,e3n,strucid,primid,dumid;
+item_id topsid,sid,strucsid,primsid,dumsid;
+item_id e1,e2d,e3d,e2n,e3n,strucid,primid,dumid;
+data_id ptr;
 
 /* Ordinary variables */
 
@@ -652,11 +656,11 @@ report (expect_ok,"nbc_get_shape");
 
 nbc_get_modified (primid,&i,&status);
 report (expect_ok,"nbc_get_modified");
-nbc_get_modified_pointer (primid,&i,&status);
+nbc_get_modified_pointer (primid,&ptr,&status);
 report (expect_ok,"nbc_get_modified_pointer");
 nbc_get_updated (primid,&i,&status);
 report (expect_ok,"nbc_get_updated");
-nbc_get_pointer (primid,&i,&status);
+nbc_get_pointer (primid,&ptr,&status);
 report (expect_ok,"nbc_get_pointer");
 nbc_get_name (primid,d256,&status);
 report (expect_ok,"nbc_get_name");
@@ -666,7 +670,7 @@ nbc_get_size (primid,&i,&i,&status);
 report (expect_ok,"nbc_get_size");
 nbc_get_primitive (primid,&i,&status);
 report (expect_ok,"nbc_get_primitive");
-nbc_get_parent (primid,&i,&status);
+nbc_get_parent (primid,&dumid,&status);
 report (expect_ok,"nbc_get_parent");
 nbc_get_children (strucid,&i,&status);
 report (expect_ok,"nbc_get_children");
@@ -698,12 +702,12 @@ report (expect_ok,"nbc_inc_modified after timeout");
 
 nbc_get_modified (0,&i,&status);
 report (expect_nilid,"nbc_get_modified");
-nbc_get_modified_pointer (0,&i,&status);
+nbc_get_modified_pointer (0,&ptr,&status);
 report (expect_nilid,"nbc_get_modified_pointer");
 
-nbc_get_pointer (0,&i,&status);
+nbc_get_pointer (0,&ptr,&status);
 report (expect_nilid,"nbc_get_pointer");
-nbc_get_pointer (strucid,&i,&status);
+nbc_get_pointer (strucid,&ptr,&status);
 report (expect_notprimitive,"nbc_get_pointer");
 
 nbc_get_name (0,d256,&status);
@@ -720,7 +724,7 @@ report (expect_notprimitive,"nbc_get_size");
 nbc_get_primitive (0,&i,&status);
 report (expect_nilid,"nbc_get_primitive");
 
-nbc_get_parent (0,&i,&status);
+nbc_get_parent (0,&dumid,&status);
 report (expect_nilid,"nbc_get_parent");
 
 nbc_get_children (0,&i,&status);
@@ -732,9 +736,9 @@ nbc_get_info (0,"doesnt_exist",&i,&status);
 report (expect_nilid,"nbc_get_info");
 nbc_get_info (primid,"doesnt_exist",&i,&status);
 report (expect_badoption,"nbc_get_info");
-nbc_get_cinfo (0,"doesnt_exist",&i,&status);
+nbc_get_cinfo (0,"doesnt_exist",msg,&status);
 report (expect_nilid,"nbc_get_cinfo");
-nbc_get_cinfo (primid,"doesnt_exist",&i,&status);
+nbc_get_cinfo (primid,"doesnt_exist",msg,&status);
 report (expect_badoption,"nbc_get_cinfo");
 
 /******************************************************************************/
@@ -754,7 +758,7 @@ report (expect_ok,"nbc_lose_noticeboard e3n");
 
  report (report_close, NULL);
 
- return EXIT_SUCCESS;
+ return error_count == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /******************************************************************************/
@@ -764,9 +768,7 @@ report (expect_ok,"nbc_lose_noticeboard e3n");
 /******************************************************************************/
 
 void
-report (function,message)
-enum REPORT_FUNCTION function;
-char *message;
+report( enum REPORT_FUNCTION function, char *message )
 {
 static FILE *file;
 int error,output;
@@ -835,8 +837,7 @@ if ( status > (int) expect_ok )
 /******************************************************************************/
 /******************************************************************************/
 
-char *errtext (status)
-int status;
+char *errtext( int status )
 {
 static int bufptr = 0;
 static char buffer[2][257];
@@ -912,9 +913,7 @@ return buffer[bufptr];
 /******************************************************************************/
 /******************************************************************************/
 
-int trigger (id,status)
-int id;
-int *status;
+int trigger( item_id id, int *status )
 {
   return 0;
 }

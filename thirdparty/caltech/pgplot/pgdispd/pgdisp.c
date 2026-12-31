@@ -43,21 +43,10 @@
 #undef DEFINE_GLOBALS
 #undef INC_HEADER_RCS
 
-int initlock();
-int getvisuals();
-int initlgwin();
-int mainloop();
 
-int main(argc,argv)
-int argc;
-char **argv;
+int main( int argc, char **argv )
 {
-	Display *XOpenDisplay();
 
-	void cleanup();	/* clean up before exiting */
-	void parsedisp();
-	void mergeops();
-	void extractops();
 
 	/* Initialize stuff for the resource manager */
 	XrmInitialize();

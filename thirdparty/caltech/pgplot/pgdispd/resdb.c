@@ -252,13 +252,11 @@ static XrmDatabase comdb=NULL;
 /* The name of the program */
 static char prog[80];
 
-static char *GetHomeDir();
+static char *GetHomeDir( char *dest );
 
 /* The parseops routine parses command line arguments */
 
-void parsedisp(argc, argv)
-int *argc;
-char **argv;
+void parsedisp( int *argc, char **argv )
 {
 	/* the name of the display */
 	char dispname[256];
@@ -266,7 +264,7 @@ char **argv;
 	char *strtype[20];
 	char *progname;
 
-	void Usage();
+	void Usage( char *prog );
 
 	dispname[0] = '\0';
 
@@ -1022,8 +1020,7 @@ static char *usemsg[]={
 "\t[-increaseLUTWrap key] [-decreaseLUTWrap key] [-box key] [-mouseMode key]\n",
 "",
 };
-void Usage(prog)
-char *prog;
+void Usage( char *prog )
 {
 	int i=0;
 
@@ -1037,13 +1034,10 @@ char *prog;
 #ifndef VMS
 /* striaght from the X manual */
 
-static char *GetHomeDir(dest)
-char *dest;
+static char *GetHomeDir( char *dest )
 {
 	int uid;
 
-	extern char *getenv();
-	extern struct passwd *getpwuid();
 	struct passwd *pw;
 	register char *ptr;
 

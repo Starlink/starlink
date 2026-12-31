@@ -1,0 +1,10 @@
+Fortran: reorder and extend the compiler search lists
+
+Look for lf95 before f95, since some Lahey installations put an
+unrelated f95 on the PATH, and add 'f77 -old_f77' for DIGITAL Fortran.
+
+* lib/autoconf/fortran.m4 (_AC_F95_FC, _AC_F77_FC): Reorder and extend.
+
+Starlink topic ac-compiler-list (generic).
+Original authors: Norman Gray, Peter W. Draper.
+Starlink autoconf fork commits: 2e47ed6f deb807ac.

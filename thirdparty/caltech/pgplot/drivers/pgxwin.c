@@ -4099,11 +4099,11 @@ static void pgx_pixmap_to_window(pgx, p_coord, w_coord)
  *                       on error.
  */
 #ifdef __STDC__
-PgxWin *new_PgxWin(Display *display, int screen, void *context, char *name,
+PgxWin *new_PgxWin(Display *display, int screen, void *context, const char *name,
 		   PgxResizeWindowFn resize_fn, PgxNewPixmapFn pixmap_fn)
 #else
 PgxWin *new_PgxWin(display, screen, context, name, resize_fn, pixmap_fn)
-     Display *display; int screen; void *context; char *name;
+     Display *display; int screen; void *context; const char *name;
      PgxResizeWindowFn resize_fn; PgxNewPixmapFn pixmap_fn;
 #endif		   
 {

@@ -1,0 +1,11 @@
+Fortran: add AC_FC_HAVE_TYPELESS_BOZ
+
+Check whether the Fortran compiler supports typeless BOZ constants
+X'...' with bit assignment to any type.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_TYPELESS_BOZ): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-typeless-boz (generic).
+Original authors: Peter W. Draper, David Berry.
+Starlink autoconf fork commits: 03d1fda0 bacc0796.

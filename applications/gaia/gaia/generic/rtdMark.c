@@ -95,7 +95,9 @@ typedef struct MarkItem  {
  */
 
 static Tk_CustomOption tagsOption = {
-    Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc, (ClientData) NULL
+    (Tk_OptionParseProc *) Tk_CanvasTagsParseProc,
+    (Tk_OptionPrintProc *) Tk_CanvasTagsPrintProc,
+    (ClientData) NULL
 };
 
 static Tk_ConfigSpec configSpecs[] = {
@@ -350,7 +352,7 @@ static int ConfigureMark( Tcl_Interp *interp, Tk_Canvas canvas,
 
     tkwin = Tk_CanvasTkwin(canvas);
     if (Tk_ConfigureWidget(interp, tkwin, configSpecs, objc,
-                           (char CONST **)objv, (char *) markPtr,
+                           (CONST84 char **) objv, (char *) markPtr,
                            flags|TK_CONFIG_OBJS) != TCL_OK) {
         return TCL_ERROR;
     }

@@ -65,35 +65,35 @@ F77_SUBROUTINE(aio_crefco)( CHARACTER(type), CHARACTER(fmt),
   else if ( ! strncmp( type, "_INTEGER", 8 ) )
     {
     fcoref->type = AIO_T_INTEGER;
-    fcoref->func = F77_EXTERNAL_NAME(aio_itoc);
+    fcoref->func.num = F77_EXTERNAL_NAME(aio_itoc);
     fcoref->size = sizeof(F77_INTEGER_TYPE);
     }
 
   else if ( ! strncmp( type, "_REAL", 5 ) )
     {
     fcoref->type = AIO_T_REAL;
-    fcoref->func = F77_EXTERNAL_NAME(aio_rtoc);
+    fcoref->func.num = F77_EXTERNAL_NAME(aio_rtoc);
     fcoref->size = sizeof(F77_REAL_TYPE);
     }
 
   else if ( ! strncmp( type, "_DOUBLE", 7 ) )
     {
     fcoref->type = AIO_T_DOUBLE;
-    fcoref->func = F77_EXTERNAL_NAME(aio_dtoc);
+    fcoref->func.num = F77_EXTERNAL_NAME(aio_dtoc);
     fcoref->size = sizeof(F77_DOUBLE_TYPE);
     }
 
   else if ( ! strncmp( type, "_LOGICAL", 8 ) )
     {
     fcoref->type = AIO_T_LOGICAL;
-    fcoref->func = F77_EXTERNAL_NAME(aio_ltoc);
+    fcoref->func.num = F77_EXTERNAL_NAME(aio_ltoc);
     fcoref->size = sizeof(F77_LOGICAL_TYPE);
     }
 
   else if ( ! strncmp( type, "_CHAR", 5 ) )
     {
     fcoref->type = AIO_T_CHAR;
-    fcoref->func = F77_EXTERNAL_NAME(aio_ctoc);
+    fcoref->func.chr = F77_EXTERNAL_NAME(aio_ctoc);
     fcoref->size = atoi( type + 6 );
     }
 

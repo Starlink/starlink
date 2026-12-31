@@ -53,11 +53,7 @@ void xmdriv(ifunc, rbuf, nbuf, chrdsc, lchr)
   int len = chrdsc->dsc$w_length;
   char *chr = chrdsc->dsc$a_pointer;
 #else
-void XMDRIV(ifunc, rbuf, nbuf, chr, lchr, len)
- int   *ifunc, *nbuf, *lchr;
- int   len;
- float rbuf[];
- char  *chr;
+void XMDRIV( int *ifunc, float rbuf[], int *nbuf, char *chr, int *lchr, int len )
 {
 #endif
   int i;

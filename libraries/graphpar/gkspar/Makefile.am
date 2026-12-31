@@ -6,6 +6,8 @@ lib_LTLIBRARIES = libgkspar_adam.la
 
 libgkspar_adam_la_SOURCES = $(F_ROUTINES) $(BLOCKDATA_ROUTINES) \
         $(PRIVATE_INCLUDES)
+libgkspar_adam_la_LIBADD = `gks_link` `gns_link_adam` `par_link_adam` \
+	`subpar_link_adam` `err_link_adam` `ems_link_adam` `chr_link_adam`
 
 F_ROUTINES = gks1_activ.f gks1_chkid.f gks1_getgd.f gks_assoc.f	       \
 gks_gstat.f gks1_ass.f gks1_deas.f gks1_stop.f gks_cancl.f gks_reset.f \
@@ -21,10 +23,11 @@ BLOCKDATA_ROUTINES = gks1_blk.f
 
 # gks_test is ADAM monolith
 
-TESTS = gkspar_test gks_test
+TESTS = gkspar_test gks_test.sh
 
 check_PROGRAMS = gkspar_test
 check_MONOLITHS = gks_test
+check_SCRIPTS = gks_test.sh
 
 # Not sure why pthread is needed on linux. Need to investigate
 # no variable gks_test_TASKS -- gks_test is an ATASK
@@ -38,4 +41,9 @@ gkspar_test_LDADD = libgkspar_adam.la `$(srcdir)/gks_link_adam` `par_link_adam` 
 
 CLEANFILES = gks_test gks_test.ifc
 
+clean-local:
+	-rm -rf gks_test.dir
 
+
+
+EXTRA_DIST = gks_test.sh

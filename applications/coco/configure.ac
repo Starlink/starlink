@@ -18,7 +18,7 @@ STAR_DEFAULTS
  
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
-AC_PROG_FPP
+AC_FC_PP_SRCEXT([F])
 
 dnl    Use libtool for linking since it will try to use the -rpath option
 LT_INIT

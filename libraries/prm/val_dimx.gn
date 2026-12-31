@@ -127,6 +127,12 @@
 
 *  If the argument values are acceptable...
       ELSE
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+         IF( '<HTYPE>' .NE. '_UWORD' .AND.
+     :        '<HTYPE>' .NE. '_UBYTE' ) THEN
+               CALL NUM_CLEARERR()
+            ENDIF
 
 *  Evaluate the function.
          VAL_DIM<T> = NUM_DIM<T>( ARG1, ARG2 )

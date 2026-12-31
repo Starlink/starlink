@@ -262,10 +262,8 @@ typedef struct ContextStruct {
 #define WIFEXITED(stat_val) (((stat_val) & 255) == 0)
 #endif
 
-#if STDC_HEADERS
-#  include <string.h>
-#  include <ctype.h>
-#endif
+#include <string.h>
+#include <ctype.h>
 
 #include <errno.h>
 #include "ems.h"

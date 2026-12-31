@@ -2,7 +2,7 @@
 <!DOCTYPE component SYSTEM "componentinfo.dtd">
 
 <component id="autoconf" buildsupport="yes" support="U">
-  <version>starlink-2.69</version>
+  <version>starlink-2.73</version>
   <path>thirdparty/fsf/autotools/autoconf</path>
   <description>Starlink autoconf</description>
   <!-- <abstract><p></p></abstract> -->

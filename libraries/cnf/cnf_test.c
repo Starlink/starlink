@@ -5,6 +5,7 @@
 *  Also we include both files to check the #ifdef mechanism.
 */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <f77.h>                 /* CNF macros and prototypes               */
 #include  <cnf.h>                 /* CNF macros and prototypes               */
@@ -13,7 +14,8 @@ int main()
 {
    /* include trailing spaces */
    char input[] = "Twenty six characters long     ";
-   char *string, *string2, nullstring, nullstring2;
+   char *string, *string2;
+   const char *nullstring;
    int clength,flength;
    void * dummy;
 

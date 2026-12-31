@@ -90,7 +90,7 @@ int file_opened=FALSE;
 int ndims;
 int slice;
 hdsdim starts[DAT__MXDIM];
-int true=TRUE;
+int trueval=TRUE;
 
    if ( ( (tempstr = (char *)calloc(strlen(object)+2,sizeof(char))) != NULL )
 	&& ( (name = (char *)malloc(strlen(object))) != NULL ) ) {
@@ -127,14 +127,14 @@ int true=TRUE;
                } else {
                   datCell( tmploc, ndims, starts, &botloc, status );
                }
-               datPrmry( TRUE , &botloc, &true, status );
+               datPrmry( TRUE , &botloc, &trueval, status );
                datAnnul( &tmploc, status );
 
             } else {
 /* Whole component required */
                if( file_opened ) {
                   datFind( *loc, name, &botloc, status );
-                  datPrmry( TRUE , &botloc, &true, status );
+                  datPrmry( TRUE , &botloc, &trueval, status );
                } else {
 		 hdsOpen( name, (char *)acmode, &botloc, status );
                }
@@ -149,7 +149,7 @@ int true=TRUE;
                datAnnul( loc, status );
             }
             datClone( botloc, loc, status );
-            datPrmry( TRUE, loc, &true, status );
+            datPrmry( TRUE, loc, &trueval, status );
             datAnnul( &botloc, status );
          }
       }

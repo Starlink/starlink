@@ -1,3 +1,5 @@
+#include <X11/Xlib.h>
+
 /* idienv.c */
 
 #define getdev idi__getdev
@@ -68,7 +70,7 @@ void update_keys ( int display );
 #define local_init idi__local_init
 void local_init ( int display );
 #define disp_init idi__disp_init
-void disp_init ( int display, char wind[], int xdisp, int xwind, int* depth,
+void disp_init ( int display, char wind[], Display *xdisp, int xwind, int* depth,
                  int* lutlen, int* idierr );
 #define acq_disp idi__acq_disp
 void acq_disp ( int display );
@@ -375,6 +377,7 @@ void vdm_cr_g ( char device[], int xoff, int yoff, int xdim, int ydim,
 void vdm_cr_i ( char device[], int xoff, int yoff, int xdim, int ydim,
                 char wind[], int* status );
 void vdm_del_x ( char device[], char wind[], int* status );
+Display *vdm_disp_x ( char wind[] );
 void vdm_inq_x ( char device[], char wind[], int* xoff, int* yoff, int* xdim,
                  int* ydim, int* status );
 void vdm_mod_x ( char device[], char wind[], int vis, int dxoff, int dyoff,

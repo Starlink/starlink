@@ -1,0 +1,11 @@
+Fortran: add AC_FC_HAVE_OLD_TYPELESS_BOZ
+
+Check whether the Fortran compiler supports VMS-style typeless BOZ
+constants '...'X.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_OLD_TYPELESS_BOZ): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-old-typeless-boz (generic).
+Original authors: Peter W. Draper, David Berry.
+Starlink autoconf fork commits: 03d1fda0 6502d462 bacc0796.

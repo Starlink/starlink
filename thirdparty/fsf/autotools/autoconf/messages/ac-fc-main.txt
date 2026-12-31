@@ -1,0 +1,12 @@
+AC_FC_MAIN: define HAVE_F77_MAIN or HAVE_FC_MAIN for a non-C main
+
+Define HAVE_F77_MAIN or HAVE_FC_MAIN when the Fortran libraries
+provide their own main routine, so that C code can avoid defining a
+second one.
+
+* lib/autoconf/fortran.m4 (AC_F77_MAIN, AC_FC_MAIN): Define
+HAVE_<F77|FC>_MAIN.
+
+Starlink topic ac-fc-main (generic).
+Original authors: Peter W. Draper.
+Starlink autoconf fork commits: 7b26fd9a.

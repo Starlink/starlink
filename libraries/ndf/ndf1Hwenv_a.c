@@ -13,17 +13,17 @@
 
 #define MXOUT 2*NDF__SZHMX /* Output buffer size in characters */
 
-void ndf1Hwenv( NdfDCB *dcb, const char *appn, int *status ){
+void ndf1HwenvAdam( NdfDCB *dcb, const char *appn, int *status ){
 /*
 *+
 *  Name:
-*     ndf1Hwenv
+*     ndf1HwenvAdam
 
 *  Purpose:
 *     Write default history text derived from the ADAM environment.
 
 *  Synopsis:
-*     void ndf1Hwenv( NdfDCB *dcb, const char *appn, int *status )
+*     void ndf1HwenvAdam( NdfDCB *dcb, const char *appn, int *status )
 
 *  Description:
 *     This function writes default history text to the current history
@@ -322,7 +322,7 @@ void ndf1Hwenv( NdfDCB *dcb, const char *appn, int *status ){
    }
 
 /* Call error tracing function and exit. */
-   if( *status != SAI__OK ) ndf1Trace( "ndf1Hwenv", status );
+   if( *status != SAI__OK ) ndf1Trace( "ndf1HwenvAdam", status );
 
 }
 

@@ -27,8 +27,8 @@ STAR_CNF_COMPATIBLE_SYMBOLS
 STAR_PRM_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES(build, [hds grp ndf par prm psx cnf sae])
-STAR_DECLARE_DEPENDENCIES(link,  [grp ndf one] )
+STAR_DECLARE_DEPENDENCIES(build, [hds grp ndf par prm psx cnf sae atl ast mers ems pcs chr ary one])
+STAR_DECLARE_DEPENDENCIES(link,  [grp ndf one hds ast mers ems pcs chr ary atl psx cnf])
 
 dnl    List the sun/ssn/... numbers which document this package and
 dnl    which are present as .tex files in this directory.

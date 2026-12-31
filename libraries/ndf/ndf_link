@@ -52,16 +52,8 @@
 
 #.
 
-#  All command-line switches are assumed to be for AST.
-      ast_options=${1+"$@"}
-
-#  Echo the NDF library reference, followed by the list of options for
-#  packages on which the NDF library depends. Pass the result through an
-#  awk script to remove duplicate library references.
-      echo -lndf `ary_link` `hds_link` `err_link` `ems_link` \
-           `prm_link` `ast_link -ems $ast_options` \
-           | awk 'BEGIN{RS=" ";FS="\n"}
-                  {if($1)f[i++]=$1}
-                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+#  Echo only the NDF library reference. Dependencies are now encoded in
+#  libndf itself via LIBADD.
+      echo -lndf
 
 #  End of script.

@@ -36,6 +36,9 @@
 {-
 {.
 
+{  Start-up.
+figaro
+
 print ' '
 print 'Running TWODSPEC test'
 print ' '

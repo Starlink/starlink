@@ -664,17 +664,17 @@
 #define CHARACTER_ARG(X) X
 #define TRAIL_ARG(X)     ,X##_length
 
-#define SUBROUTINE_ARG(X)  X
-#define INTEGER_FUNCTION_ARG(X)  X
-#define REAL_FUNCTION_ARG(X)  X
-#define DOUBLE_FUNCTION_ARG(X)  X
-#define LOGICAL_FUNCTION_ARG(X)  X
-#define CHARACTER_FUNCTION_ARG(X)  X
-#define BYTE_FUNCTION_ARG(X)  X
-#define WORD_FUNCTION_ARG(X)  X
-#define UBYTE_FUNCTION_ARG(X)  X
-#define UWORD_FUNCTION_ARG(X)  X
-#define POINTER_FUNCTION_ARG(X)  X
+#define SUBROUTINE_ARG(X)  ((void (*)())(X))
+#define INTEGER_FUNCTION_ARG(X)  ((F77_INTEGER_TYPE (*)())(X))
+#define REAL_FUNCTION_ARG(X)  ((F77_REAL_TYPE (*)())(X))
+#define DOUBLE_FUNCTION_ARG(X)  ((F77_DOUBLE_TYPE (*)())(X))
+#define LOGICAL_FUNCTION_ARG(X)  ((F77_LOGICAL_TYPE (*)())(X))
+#define CHARACTER_FUNCTION_ARG(X)  ((F77_CHARACTER_TYPE (*)())(X))
+#define BYTE_FUNCTION_ARG(X)  ((F77_BYTE_TYPE (*)())(X))
+#define WORD_FUNCTION_ARG(X)  ((F77_WORD_TYPE (*)())(X))
+#define UBYTE_FUNCTION_ARG(X)  ((F77_UBYTE_TYPE (*)())(X))
+#define UWORD_FUNCTION_ARG(X)  ((F77_UWORD_TYPE (*)())(X))
+#define POINTER_FUNCTION_ARG(X)  ((F77_POINTER_TYPE (*)())(X))
 
 #define INTEGER_ARRAY_ARG(X)   (F77_INTEGER_TYPE *)X
 #define REAL_ARRAY_ARG(X)      (F77_REAL_TYPE *)X
@@ -707,7 +707,7 @@
 #define F77_IMPORT_INTEGER8(F,C) C=F
 #define F77_IMPORT_INTEGER8_ARRAY(F,C,N)
 #define INTEGER8_ARG(X)   X
-#define INTEGER8_FUNCTION_ARG(X)  X
+#define INTEGER8_FUNCTION_ARG(X)  ((F77_INTEGER8_TYPE (*)())(X))
 #define INTEGER8_ARRAY_ARG(X)   (F77_INTEGER8_TYPE *)X
 
 /* ------------------------ Non-ansi section ------------------------------ */

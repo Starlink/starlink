@@ -14,15 +14,56 @@ libkpg_la_SOURCES = \
 	$(C_ROUTINES) \
 	$(BUILT_C_ROUTINES)
 
+# kpg1Rnorm/kpg1Fit1d use GSL directly, KPG uses NUM_* symbols from
+# libprm_a, and many KPG/IRA entry points call AST directly. KPG1_ENV0x
+# also calls PSX/CHR entry points. Link these explicitly so macOS does
+# not depend on transitive/flat-namespace lookup.
+libkpg_la_LIBADD = -lgsl -lgslcblas `prm_link` -last `psx_link` `chr_link` \
+	`pda_link` `ndf_link` `fio_link` `grp_link` `trn_link` `cat_link` \
+	`sla_link` `thr_link` `atl_link` `ndg_link` ../ccg/libccg_convenience.la \
+	../fts/libfts_convenience.la ../ira/libira.la
+
+# The ADAM libraries add the ADAM routines to the standalone libraries.
 libkpg_adam_la_SOURCES = \
+	$(PUBLIC_INCLUDES) \
+	$(PRIVATE_INCLUDES) \
+	$(include_MESSAGES) \
 	$(ADAM_F_ROUTINES) \
 	$(ADAM_C_ROUTINES)
+
+# ADAM KPG routines (e.g. kpg1_gtobj) call CFITSIO entry points directly.
+# Link CFITSIO explicitly to avoid runtime NULL calls on macOS.
+libkpg_adam_la_LIBADD = libkpg.la ../aif/libaif_adam.la -lcfitsio -lgsl -lgslcblas \
+	`ndf_link_adam` `par_link_adam` `fio_link_adam` `grp_link_adam` \
+	`trn_link_adam` `cat_link_adam` `atl_link_adam` `ndg_link_adam` \
+	`subpar_link_adam` `lpg_link_adam` `hdspar_link_adam` \
+	`prm_link_adam` `psx_link_adam` `chr_link_adam` `pda_link_adam` \
+	`thr_link_adam` `ast_link_adam` \
+	../ira/libira_adam.la ../fts/libfts_adam_convenience.la
 
 libkpg_grf_adam_la_SOURCES = \
 	$(ADAM_GRAPHIC_F_ROUTINES)
 
+# Graphics ADAM entry points (e.g. kpg1_plota) call PAR directly and use
+# AGP/PGPLOT/AST stacks. Link these explicitly to avoid runtime NULL calls
+# from unresolved flat-namespace symbols on macOS.
+libkpg_grf_adam_la_DEPENDENCIES = libkpg_grf.la libkpg_adam.la
+libkpg_grf_adam_la_LIBADD = libkpg_grf.la libkpg_adam.la `par_link_adam` \
+	`agp_link_adam` `pgplot_link_adam` `ast_link_adam`
+
 libkpg_grf_la_SOURCES = \
 	$(GRAPHIC_F_ROUTINES)
+
+# Non-ADAM graphics support also calls AGP/PGPLOT/AST directly. It uses
+# the Starlink build of PGPLOT, as AGP does.
+#
+# The GRF_ routines and the AST graphics module in ../kapgrf are left to
+# the program, which links libkapgrf through kaplibs_link.  AST uses the
+# first astG* functions the dynamic linker finds, and the libraries here
+# link AST's null modules, so libkapgrf must be a direct dependency of the
+# program rather than of a library.
+libkpg_grf_la_LIBADD = libkpg.la `agp_link` `pgplot_link -star` \
+	`ast_link -ems`
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)

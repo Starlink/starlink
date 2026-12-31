@@ -95,12 +95,12 @@ string_op(int yaccopcode)
 
 /******************************************************************************
  *
- *	N O D E B U I L D ( value (*interpreter)(), value val, int nsub)
+ *	N O D E B U I L D ( value (*interpreter)( node *, int ), value val, int nsub)
  *
  ******************************************************************************
  */
 static node
-*nodebuild(value(*interpreter) (), value val, int nsub)
+*nodebuild(value (*interpreter)( node *, int ), value val, int nsub)
 {
     node *new = (node *) malloc(sizeof(node));
 
@@ -123,24 +123,24 @@ static node
 
 /******************************************************************************
  *
- *	N O D E 0 (value (*interpreter)(), value val)
+ *	N O D E 0 (value (*interpreter)( node *, int ), value val)
  *
  ******************************************************************************
  */
 node *
-node0(value(*interpreter) (), value val)
+node0(value (*interpreter)( node *, int ), value val)
 {
     return (nodebuild(interpreter, val, 0));
 }
 
 /******************************************************************************
  *
- *	N O D E 1 (value (*interpreter)(), value val, node *n0)
+ *	N O D E 1 (value (*interpreter)( node *, int ), value val, node *n0)
  *
  ******************************************************************************
  */
 node *
-node1(value(*interpreter) (), value val, node *n0)
+node1(value (*interpreter)( node *, int ), value val, node *n0)
 {
     node *new = nodebuild(interpreter, val, 1);
 
@@ -153,12 +153,12 @@ node1(value(*interpreter) (), value val, node *n0)
 
 /******************************************************************************
  *
- *	N O D E 2 (value (*interpreter)(), value val, node *n0, node *n1)
+ *	N O D E 2 (value (*interpreter)( node *, int ), value val, node *n0, node *n1)
  *
  ******************************************************************************
  */
 node *
-node2(value(*interpreter) (), value val, node *n0, node *n1)
+node2(value (*interpreter)( node *, int ), value val, node *n0, node *n1)
 {
     node *new = nodebuild(interpreter, val, 2);
 
@@ -172,13 +172,13 @@ node2(value(*interpreter) (), value val, node *n0, node *n1)
 
 /******************************************************************************
  *
- *	N O D E 3 (value (*interpreter)(), value val, node *n0, node *n1,
+ *	N O D E 3 (value (*interpreter)( node *, int ), value val, node *n0, node *n1,
  *		   node *n2)
  *
  ******************************************************************************
  */
 node *
-node3(value(*interpreter) (), value val, node *n0, node *n1, node *n2)
+node3(value (*interpreter)( node *, int ), value val, node *n0, node *n1, node *n2)
 {
     node *new = nodebuild(interpreter, val, 3);
 
@@ -193,13 +193,13 @@ node3(value(*interpreter) (), value val, node *n0, node *n1, node *n2)
 
 /******************************************************************************
  *
- *	N O D E 4 (value (*interpreter)(), value val, node *n0, node *n1,
+ *	N O D E 4 (value (*interpreter)( node *, int ), value val, node *n0, node *n1,
  *		   node *n2, node *n3)
  *
  ******************************************************************************
  */
 node *
-node4(value(*interpreter) (), value val, node *n0, node *n1, node *n2,
+node4(value (*interpreter)( node *, int ), value val, node *n0, node *n1, node *n2,
       node *n3)
 {
     node *new = nodebuild(interpreter, val, 4);
@@ -324,7 +324,7 @@ node_value(value v)
       case TYPE_STRING:
 	return node_string(string_part(v));
       case TYPE_FILE:
-	return node0((value(*) ()) 0, value_file(file_part(v)));
+	return node0(NULL, value_file(file_part(v)));
       case TYPE_EXCEPTION:
 	return node0(except_interpret, exception(string_part(v)));
       case TYPE_UNDEFINED:
@@ -379,9 +379,9 @@ node_comment(node * n, char *s)
  ******************************************************************************
  */
 node *
-node_builtin(value(*fn) ())
+node_builtin(value (*fn)( node * ))
 {
-    return node0(builtin_interpret, value_function(fn));
+    return node0(builtin_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -391,9 +391,9 @@ node_builtin(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_func(value(*fn) ())
+node_func(value (*fn)( void ))
 {
-    return node0(func_interpret, value_function(fn));
+    return node0(func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -403,9 +403,9 @@ node_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_nonary_func(value(*fn) ())
+node_nonary_func(value (*fn)( void ))
 {
-    return node0(nonary_func_interpret, value_function(fn));
+    return node0(nonary_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -415,9 +415,9 @@ node_nonary_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_unary_func(value(*fn) ())
+node_unary_func(value (*fn)( value ))
 {
-    return node0(unary_func_interpret, value_function(fn));
+    return node0(unary_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -427,9 +427,9 @@ node_unary_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_unary_numeric_func(value(*fn) ())
+node_unary_numeric_func(value (*fn)( value ))
 {
-    return node0(unary_numeric_func_interpret, value_function(fn));
+    return node0(unary_numeric_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -439,9 +439,9 @@ node_unary_numeric_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_binary_numeric_func(value(*fn) ())
+node_binary_numeric_func(value (*fn)( value, value ))
 {
-    return node0(binary_numeric_func_interpret, value_function(fn));
+    return node0(binary_numeric_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -451,9 +451,9 @@ node_binary_numeric_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_unary_string_func(value(*fn) ())
+node_unary_string_func(value (*fn)( char * ))
 {
-    return node0(unary_string_func_interpret, value_function(fn));
+    return node0(unary_string_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -463,9 +463,9 @@ node_unary_string_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_binary_string_func(value(*fn) ())
+node_binary_string_func(value (*fn)( char *, char * ))
 {
-    return node0(binary_string_func_interpret, value_function(fn));
+    return node0(binary_string_func_interpret, value_function((value (*)()) fn));
 }
 
 /******************************************************************************
@@ -475,9 +475,9 @@ node_binary_string_func(value(*fn) ())
  ******************************************************************************
  */
 node *
-node_unary_integer_func(int (*fn) ())
+node_unary_integer_func(int (*fn)( int ))
 {
-    return node0(unary_integer_func_interpret, value_integer_function(fn));
+    return node0(unary_integer_func_interpret, value_integer_function((int (*)()) fn));
 }
 
 /******************************************************************************
@@ -487,7 +487,7 @@ node_unary_integer_func(int (*fn) ())
  ******************************************************************************
  */
 node *
-node_binary_integer_func(int (*fn) ())
+node_binary_integer_func(int (*fn)( int, int ))
 {
-    return node0(binary_integer_func_interpret, value_integer_function(fn));
+    return node0(binary_integer_func_interpret, value_integer_function((int (*)()) fn));
 }

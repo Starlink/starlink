@@ -100,7 +100,9 @@ typedef struct BoxEllItem  {
  */
 
 static Tk_CustomOption tagsOption = {
-     Tk_CanvasTagsParseProc, Tk_CanvasTagsPrintProc, (ClientData) NULL
+     (Tk_OptionParseProc *) Tk_CanvasTagsParseProc,
+     (Tk_OptionPrintProc *) Tk_CanvasTagsPrintProc,
+     (ClientData) NULL
 };
 
 static Tk_ConfigSpec configSpecs[] = {
@@ -211,10 +213,10 @@ static void   ComputeBoxEllGeom _ANSI_ARGS_((Tk_Canvas canvas,
 Tk_ItemType rtdEllipseType = {
     "rtd_ellipse",                /* name */
     sizeof(BoxEllItem),           /* itemSize */
-    CreateBoxEll,                 /* createProc */
+    (Tk_ItemCreateProc *) CreateBoxEll,                 /* createProc */
     configSpecs,                  /* configSpecs */
-    ConfigureBoxEll,              /* configureProc */
-    BoxEllCoords,                 /* coordProc */
+    (Tk_ItemConfigureProc *) ConfigureBoxEll,              /* configureProc */
+    (Tk_ItemCoordProc *) BoxEllCoords,                 /* coordProc */
     DeleteBoxEll,                 /* deleteProc */
     DisplayBoxEll,                /* displayProc */
     0,                            /* alwaysRedraw */
@@ -239,10 +241,10 @@ Tk_ItemType rtdEllipseType = {
 Tk_ItemType rtdRotBoxType = {
     "rtd_rotbox",                 /* name */
     sizeof(BoxEllItem),           /* itemSize */
-    CreateBoxEll,                 /* createProc */
+    (Tk_ItemCreateProc *) CreateBoxEll,                 /* createProc */
     configSpecs,                  /* configSpecs */
-    ConfigureBoxEll,              /* configureProc */
-    BoxEllCoords,                 /* coordProc */
+    (Tk_ItemConfigureProc *) ConfigureBoxEll,              /* configureProc */
+    (Tk_ItemCoordProc *) BoxEllCoords,                 /* coordProc */
     DeleteBoxEll,                 /* deleteProc */
     DisplayBoxEll,                /* displayProc */
     0,                            /* alwaysRedraw */

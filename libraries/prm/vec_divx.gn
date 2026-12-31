@@ -134,6 +134,9 @@
 
 *  Check status.
       IF( STATUS .NE. SAI__OK ) RETURN
+*  Clear any floating-point exception flags left set by earlier code, so
+*  that only exceptions raised by this routine are reported.
+      CALL NUM_CLEARERR()
 
 *  Initialise the numerical error pointer and the error count.
       IERR = 0

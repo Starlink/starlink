@@ -1,25 +1,74 @@
-#!/bin/csh
+#!/bin/sh
 #+
-#   tsp_test
-#
-#  TSP test program
+#  Name:
+#     tsp_test
+
+#  Purpose:
+#     Automake test script for TSP.
+
+#  Description:
+#     Runs the TSP plotting tasks from the build directory on the
+#     example data, plotting to the landscape PostScript device, and
+#     checks that each task succeeds and writes a PostScript file.
+
+#  Exit Value:
+#     Zero for success, non-zero for failure.
 #-
 
-echo "Running pplot..."
-tsp_pplot ${TSP_DIR}/sn1987a AUTO LABEL='"SN 1987A"' BINERR=0.1 DEVICE=xwindows
+srcdir=`cd ${srcdir-.} && pwd` || exit 1
+tasks="pplot fplot quplot tsplot phaseplot"
 
-echo "Running fplot..."
-tsp_fplot ${TSP_DIR}/sn1987a AUTO LABEL='"SN 1987A"' BINSIZE=4 DEVICE=xwindows
+#  The tasks are links to the monolith, which finds their interface
+#  files in its own directory.
+for task in $tasks; do
+   rm -f $task
+   ln -s tsp_mon $task || exit 1
+done
 
-echo "Running quplot..."
-tsp_quplot ${TSP_DIR}/sn1987a AUTO BINERR=0.1 LABEL='"SN 1987A"' DEVICE=xwindows
+work=tsp_test.dir
+rm -rf $work
+mkdir $work $work/adam || exit 1
+cd $work || exit 1
 
-echo "Running tsplot..."
-tsp_tsplot ${TSP_DIR}/exo DEVICE=xwindows WHOLE NPLOTS=2 NOERRORS CHAN1=3 ITEM1=Flux BIN1=-1 AUTO1 PLABEL1="Red" LABEL='"WW Hor"' CHAN2=6 ITEM2=Flux BIN2=-1 AUTO2 PLABEL2="Blue"
+#  Make the tasks exit with a non-zero status when they report an
+#  error, and keep their parameter files out of the user's ADAM
+#  directory.
+ADAM_EXIT=1
+ADAM_USER=`pwd`/adam
+export ADAM_EXIT ADAM_USER
 
-echo "Running phaseplot..."
-tsp_phaseplot ${TSP_DIR}/exo DEVICE=xwindows WHOLE NPLOTS=2 NOERRORS CHAN1=3 ITEM1=Flux BIN1=-1 AUTO1 PLABEL1="Red" LABEL='"WW Hor"' CHAN2=6 ITEM2=Flux BIN2=-1 AUTO2 PLABEL2="Blue" EPOCH=0.0 PERIOD=0.080199 PHSTART=0.0 PHEND=2.0  
+status=0
+run() {
+   task=$1
+   shift
+   echo "Running $task..."
+   rm -f gks74.ps*
+   if ! ../$task "$@" DEVICE=ps_l < /dev/null; then
+      echo "$task failed"
+      status=1
+   elif ! head -1 gks74.ps 2>/dev/null | grep '^%!PS' > /dev/null; then
+      echo "$task did not write a PostScript plot"
+      status=1
+   fi
+}
 
-echo "TSP test completed"
+run pplot $srcdir/sn1987a AUTO LABEL='"SN 1987A"' BINERR=0.1
+run fplot $srcdir/sn1987a AUTO LABEL='"SN 1987A"' BINSIZE=4
+run quplot $srcdir/sn1987a AUTO BINERR=0.1 LABEL='"SN 1987A"'
+run tsplot $srcdir/exo WHOLE NPLOTS=2 NOERRORS CHAN1=3 ITEM1=Flux \
+    BIN1=-1 AUTO1 PLABEL1="Red" LABEL='"WW Hor"' CHAN2=6 ITEM2=Flux \
+    BIN2=-1 AUTO2 PLABEL2="Blue"
+run phaseplot $srcdir/exo WHOLE NPLOTS=2 NOERRORS CHAN1=3 ITEM1=Flux \
+    BIN1=-1 AUTO1 PLABEL1="Red" LABEL='"WW Hor"' CHAN2=6 ITEM2=Flux \
+    BIN2=-1 AUTO2 PLABEL2="Blue" EPOCH=0.0 PERIOD=0.080199 PHSTART=0.0 \
+    PHEND=2.0
 
-#.
+cd ..
+for task in $tasks; do
+   rm -f $task
+done
+if test $status -eq 0; then
+   rm -rf $work
+   echo "TSP test completed"
+fi
+exit $status

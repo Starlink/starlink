@@ -22,7 +22,10 @@
 
 
 CONFIG_CPT=test -f config.status \
-  || ./configure >configure-output.log 2>configure-output.log.err \
+  || { case "`uname -s`" in Darwin) \
+       STARCONF_CFG_LDFLAGS=`echo " $$LDFLAGS " | sed -e 's/ -Wl,-dead_strip_dylibs / /g' -e 's/^ //' -e 's/  */ /g' -e 's/ $$//'`; \
+     ;; *) STARCONF_CFG_LDFLAGS="$$LDFLAGS"; ;; esac; \
+     LDFLAGS="$$STARCONF_CFG_LDFLAGS" ./configure >configure-output.log 2>configure-output.log.err; } \
   || { cat configure-output.log.err; false; }
 MAKE_CPT=(make && make install) >make.log 2>make.log.err \
   || { cat make.log.err; false; }
@@ -60,6 +63,7 @@ $(MANIFESTS)/agi: \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/gks \
 		$(MANIFESTS)/gns \
+		$(MANIFESTS)/graphpar \
 		$(MANIFESTS)/gwm \
 		$(MANIFESTS)/hdf5 \
 		$(MANIFESTS)/hds \
@@ -72,13 +76,20 @@ $(MANIFESTS)/agi: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pgp \
+		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
+		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sgs \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
-		$(MANIFESTS)/starx
+		$(MANIFESTS)/starx \
+		$(MANIFESTS)/tcl \
+		$(MANIFESTS)/tk \
+		$(MANIFESTS)/trn
 	cd libraries/agi \
 	  && $(MAKE_CPT)
 
@@ -102,6 +113,7 @@ $(MANIFESTS)/ard: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil
@@ -148,6 +160,7 @@ $(MANIFESTS)/astrom: \
 
 $(MANIFESTS)/atl: \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
@@ -166,6 +179,7 @@ $(MANIFESTS)/atl: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil
@@ -279,6 +293,7 @@ $(MANIFESTS)/blt: \
 
 $(MANIFESTS)/cat: \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
@@ -296,6 +311,7 @@ $(MANIFESTS)/cat: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil
@@ -372,8 +388,10 @@ $(MANIFESTS)/ccdpack: \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/blt \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
@@ -524,6 +542,7 @@ $(MANIFESTS)/convert: \
 		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/cvg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/figaro \
@@ -576,6 +595,7 @@ $(MANIFESTS)/convert: \
 $(MANIFESTS)/ctg: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
@@ -595,6 +615,7 @@ $(MANIFESTS)/ctg: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/sst \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
@@ -710,6 +731,8 @@ $(MANIFESTS)/cursa: \
 $(MANIFESTS)/cvg: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
@@ -730,6 +753,7 @@ $(MANIFESTS)/cvg: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil
@@ -1021,9 +1045,12 @@ $(MANIFESTS)/esp: \
 $(MANIFESTS)/extractor: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
+		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/hdf5 \
@@ -1194,14 +1221,17 @@ $(MANIFESTS)/fluxes: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/erfa \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/gks \
 		$(MANIFESTS)/gns \
+		$(MANIFESTS)/graphpar \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/gsl \
 		$(MANIFESTS)/gwm \
@@ -1221,16 +1251,23 @@ $(MANIFESTS)/fluxes: \
 		$(MANIFESTS)/pal \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pda \
+		$(MANIFESTS)/pgp \
+		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
+		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sgs \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/snx \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
 		$(MANIFESTS)/starx \
+		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/thr \
+		$(MANIFESTS)/tk \
 		$(MANIFESTS)/trn
 	cd applications/fluxes \
 	  && $(MAKE_CPT)
@@ -1296,7 +1333,8 @@ $(MANIFESTS)/gks: \
 		$(MANIFESTS)/messgen \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/star2html \
-		$(MANIFESTS)/starmem
+		$(MANIFESTS)/starmem \
+		$(MANIFESTS)/starx
 	cd libraries/gks \
 	  && $(MAKE_CPT)
 
@@ -1311,7 +1349,8 @@ $(MANIFESTS)/gns: \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
-		$(MANIFESTS)/starutil
+		$(MANIFESTS)/starutil \
+		$(MANIFESTS)/starx
 	cd libraries/gns \
 	  && $(MAKE_CPT)
 
@@ -1611,6 +1650,8 @@ $(MANIFESTS)/iras90: \
 		$(MANIFESTS)/ard \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
@@ -1697,13 +1738,16 @@ $(MANIFESTS)/irq: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/gks \
 		$(MANIFESTS)/gns \
+		$(MANIFESTS)/graphpar \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/gsl \
 		$(MANIFESTS)/gwm \
@@ -1724,17 +1768,24 @@ $(MANIFESTS)/irq: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pda \
+		$(MANIFESTS)/pgp \
+		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
+		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sgs \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/snx \
 		$(MANIFESTS)/sst \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
 		$(MANIFESTS)/starx \
+		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/thr \
+		$(MANIFESTS)/tk \
 		$(MANIFESTS)/trn
 	cd libraries/irq \
 	  && $(MAKE_CPT)
@@ -1754,8 +1805,10 @@ $(MANIFESTS)/jcmtdr: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/figaro \
 		$(MANIFESTS)/fio \
@@ -1822,13 +1875,16 @@ $(MANIFESTS)/kaplibs: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/gks \
 		$(MANIFESTS)/gns \
+		$(MANIFESTS)/graphpar \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/gsl \
 		$(MANIFESTS)/gwm \
@@ -1848,17 +1904,24 @@ $(MANIFESTS)/kaplibs: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pda \
+		$(MANIFESTS)/pgp \
+		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
+		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sgs \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/snx \
 		$(MANIFESTS)/sst \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
 		$(MANIFESTS)/starx \
+		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/thr \
+		$(MANIFESTS)/tk \
 		$(MANIFESTS)/trn
 	cd libraries/kaplibs \
 	  && $(MAKE_CPT)
@@ -2010,10 +2073,14 @@ $(MANIFESTS)/libtool:
 $(MANIFESTS)/lpg: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
+		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/hdf5 \
@@ -2024,12 +2091,14 @@ $(MANIFESTS)/lpg: \
 		$(MANIFESTS)/htx \
 		$(MANIFESTS)/mers \
 		$(MANIFESTS)/ndf \
+		$(MANIFESTS)/ndg \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/sst \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
@@ -2085,6 +2154,7 @@ $(MANIFESTS)/match:
 	  && $(MAKE_CPT)
 
 $(MANIFESTS)/mers: \
+		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/messgen \
@@ -2121,7 +2191,8 @@ $(MANIFESTS)/ncar: \
 		$(MANIFESTS)/gwm \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/star2html \
-		$(MANIFESTS)/starmem
+		$(MANIFESTS)/starmem \
+		$(MANIFESTS)/starx
 	cd thirdparty/knoxville/ncar \
 	  && $(MAKE_CPT)
 
@@ -2154,9 +2225,12 @@ $(MANIFESTS)/ndf: \
 $(MANIFESTS)/ndg: \
 		$(MANIFESTS)/ary \
 		$(MANIFESTS)/ast \
+		$(MANIFESTS)/atl \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
+		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/hdf5 \
@@ -2173,6 +2247,7 @@ $(MANIFESTS)/ndg: \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil
@@ -2355,14 +2430,20 @@ $(MANIFESTS)/perl:
 	  && $(MAKE_CPT)
 
 $(MANIFESTS)/pgp: \
+		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/gks \
+		$(MANIFESTS)/gns \
 		$(MANIFESTS)/gwm \
+		$(MANIFESTS)/mers \
 		$(MANIFESTS)/messgen \
+		$(MANIFESTS)/psx \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/star2html \
-		$(MANIFESTS)/starmem
+		$(MANIFESTS)/starmem \
+		$(MANIFESTS)/starutil \
+		$(MANIFESTS)/starx
 	cd libraries/pgp \
 	  && $(MAKE_CPT)
 
@@ -2376,6 +2457,7 @@ $(MANIFESTS)/pgplot: \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
+		$(MANIFESTS)/starx \
 		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/tk
 	cd thirdparty/caltech/pgplot \
@@ -2795,7 +2877,8 @@ $(MANIFESTS)/sgs: \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
-		$(MANIFESTS)/starutil
+		$(MANIFESTS)/starutil \
+		$(MANIFESTS)/starx
 	cd libraries/sgs \
 	  && $(MAKE_CPT)
 
@@ -2858,6 +2941,7 @@ $(MANIFESTS)/smurf: \
 		$(MANIFESTS)/generic \
 		$(MANIFESTS)/gks \
 		$(MANIFESTS)/gns \
+		$(MANIFESTS)/graphpar \
 		$(MANIFESTS)/grp \
 		$(MANIFESTS)/gsd \
 		$(MANIFESTS)/gsl \
@@ -2881,8 +2965,11 @@ $(MANIFESTS)/smurf: \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
 		$(MANIFESTS)/pda \
+		$(MANIFESTS)/pgp \
+		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
 		$(MANIFESTS)/psx \
+		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sgs \
 		$(MANIFESTS)/shl \
@@ -2893,7 +2980,9 @@ $(MANIFESTS)/smurf: \
 		$(MANIFESTS)/starmem \
 		$(MANIFESTS)/starutil \
 		$(MANIFESTS)/starx \
+		$(MANIFESTS)/tcl \
 		$(MANIFESTS)/thr \
+		$(MANIFESTS)/tk \
 		$(MANIFESTS)/trn
 	cd applications/smurf \
 	  && $(MAKE_CPT)
@@ -2911,7 +3000,8 @@ $(MANIFESTS)/snx: \
 		$(MANIFESTS)/sgs \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \
-		$(MANIFESTS)/starutil
+		$(MANIFESTS)/starutil \
+		$(MANIFESTS)/starx
 	cd libraries/snx \
 	  && $(MAKE_CPT)
 
@@ -3201,8 +3291,10 @@ $(MANIFESTS)/surf: \
 		$(MANIFESTS)/ast \
 		$(MANIFESTS)/atl \
 		$(MANIFESTS)/cat \
+		$(MANIFESTS)/cfitsio \
 		$(MANIFESTS)/chr \
 		$(MANIFESTS)/cnf \
+		$(MANIFESTS)/ctg \
 		$(MANIFESTS)/ems \
 		$(MANIFESTS)/fio \
 		$(MANIFESTS)/generic \
@@ -3227,6 +3319,7 @@ $(MANIFESTS)/surf: \
 		$(MANIFESTS)/one \
 		$(MANIFESTS)/par \
 		$(MANIFESTS)/pcs \
+		$(MANIFESTS)/pda \
 		$(MANIFESTS)/pgp \
 		$(MANIFESTS)/pgplot \
 		$(MANIFESTS)/prm \
@@ -3234,6 +3327,7 @@ $(MANIFESTS)/surf: \
 		$(MANIFESTS)/ref \
 		$(MANIFESTS)/sae \
 		$(MANIFESTS)/sgs \
+		$(MANIFESTS)/sla \
 		$(MANIFESTS)/snx \
 		$(MANIFESTS)/star2html \
 		$(MANIFESTS)/starmem \

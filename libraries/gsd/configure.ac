@@ -19,7 +19,6 @@ STAR_DEFAULTS
 
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_FC
-AC_HEADER_STDC
 AC_C_BIGENDIAN
 LT_INIT
 
@@ -44,7 +43,7 @@ STAR_LATEX_DOCUMENTATION(sun229)
 dnl    There is no .msg file in this directory. 
 
 dnl   Header checks. 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 dnl    If you wish to configure extra files, you can add them to this
 dnl    declaration.

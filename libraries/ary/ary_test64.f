@@ -94,7 +94,8 @@
       CALL ERR_MARK()
 
 *  Create a new container file.
-      CALL HDS_NEW( 'ary_test', 'ARY_TEST', 'NDF', 0, DIM, LOC, STATUS )
+      CALL HDS_NEW( 'ary_test64', 'ARY_TEST', 'NDF', 0, DIM, LOC,
+     :              STATUS )
 
 *  Create an array inside it.
       CALL ARY_PLACE( LOC, 'ARRAY', PLACE, STATUS )
@@ -111,7 +112,7 @@
       CALL HDS_CLOSE( LOC, STATUS )
 
 *  Re-open the file.
-      CALL HDS_OPEN( 'ary_test', 'UPDATE', LOC, STATUS )
+      CALL HDS_OPEN( 'ary_test64', 'UPDATE', LOC, STATUS )
 
 *  Find and map the array.
       CALL ARY_FIND( LOC, 'ARRAY', IARY, STATUS )
@@ -138,7 +139,7 @@
 
 *  Create an HDS file and create a new _WORD 2D simple array in it. Fill the
 *  array with integers equal to the element index.
-      CALL HDS_NEW( 'ary_test2', 'TEST', 'TEST', 0, 0, LOC, STATUS )
+      CALL HDS_NEW( 'ary_test64_2', 'TEST', 'TEST', 0, 0, LOC, STATUS )
       CALL ARY_PLACE( LOC, 'TEST', PLACE, STATUS )
 
       LBND( 1 ) = -100
@@ -216,7 +217,7 @@
 *  Close the HDS file and then re-open it.
       CALL ARY_ANNUL( IARY, STATUS )
       CALL DAT_ANNUL( LOC, STATUS )
-      CALL HDS_OPEN( 'ary_test2', 'WRITE', LOC, STATUS )
+      CALL HDS_OPEN( 'ary_test64_2', 'WRITE', LOC, STATUS )
 
 *  Import the array and check that it has SCALED storage form, and check
 *  the mapped array values are correct.
@@ -294,7 +295,7 @@
       CALL ARY_UNMAP( IARY2, STATUS )
 
 *  Create a delta compressed copy of the array, stroring it in an HDS file.
-      CALL HDS_NEW( 'ary_test3', 'TEST', 'TEST', 0, 0, LOC, STATUS )
+      CALL HDS_NEW( 'ary_test64_3', 'TEST', 'TEST', 0, 0, LOC, STATUS )
       CALL ARY_PLACE( LOC, 'TEST', PLACE, STATUS )
       CALL ARY_DELTA( IARY2, 0, ' ', 0.0, PLACE, ZRAT, IARY, STATUS )
       IF( ABS( ZRAT - 3.827846 ) .GT. 1.0E-4 .AND.
@@ -365,7 +366,7 @@
 *  Close the HDS file and then re-open it.
       CALL ARY_ANNUL( IARY, STATUS )
       CALL DAT_ANNUL( LOC, STATUS )
-      CALL HDS_OPEN( 'ary_test3', 'WRITE', LOC, STATUS )
+      CALL HDS_OPEN( 'ary_test64_3', 'WRITE', LOC, STATUS )
 
 *  Import the array and check that it has DELTA storage form, and check
 *  the mapped array values are correct.

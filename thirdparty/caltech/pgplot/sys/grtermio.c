@@ -29,9 +29,7 @@
  * ldev      I    Number of valid characters in cdev
  * groter    O    The open channel number (-1 indicates an error)
  */
-int GROTER(cdev, ldev, cdev_len)
-     char *cdev; int *ldev;
-     int cdev_len;
+int GROTER( char *cdev, int *ldev, int cdev_len )
 {
   int fd;        /* The returned file descriptor */
   char name[64]; /* A copy of the given terminal device name */
@@ -60,8 +58,7 @@ int GROTER(cdev, ldev, cdev_len)
  *
  * fd        I    The channel number to be closed
  */
-void GRCTER(fd)
-     int *fd;
+void GRCTER( int *fd )
 {
   close(*fd);
   return;
@@ -74,8 +71,7 @@ void GRCTER(fd)
  * cbuf      I    Character array of data to be written
  * lbuf      I/O  The number of bytes to write, set to zero on return
  */
-void GRWTER(fd, cbuf, lbuf, cbuf_len)
-     int *fd; char *cbuf; int *lbuf; int cbuf_len;
+void GRWTER( int *fd, char *cbuf, int *lbuf, int cbuf_len )
 {
    int nwritten = write (*fd, cbuf, *lbuf);
    if (nwritten != *lbuf)
@@ -93,9 +89,7 @@ void GRWTER(fd, cbuf, lbuf, cbuf_len)
  * cbuf      O    Character array of data read
  * lbuf    I/O    The number of bytes to read, on return number read
  */
-void GRPTER(fd, cprom, lprom, cbuf, lbuf, cprom_len, cbuf_len)
-     int *fd; char *cprom; int *lprom; char *cbuf; int *lbuf;
-     int cprom_len; int cbuf_len;
+void GRPTER( int *fd, char *cprom, int *lprom, char *cbuf, int *lbuf, int cprom_len, int cbuf_len )
 {
   char *buff = cbuf;   /* C pointer to FORTRAN string */
   int ndone=0;         /* The number of characters read */

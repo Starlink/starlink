@@ -10,7 +10,7 @@
 *     Starlink ANSI C
 
 *  Invocation:
-*     err1Prerr( const char * text, int * status );
+*     err1PrerrAdam( const char * text, int * status );
 
 *  Description:
 *     This uses subParWrerr to send a message to the user.
@@ -84,7 +84,7 @@
 #include <unistd.h>
 #include <stdio.h>
 
-void err1Prerr( const char * text, int * status ) {
+void err1PrerrAdam( const char * text, int * status ) {
 
   int errstat = 0;          /* status from printf */
   int lstat = SAI__OK;      /* Local status */

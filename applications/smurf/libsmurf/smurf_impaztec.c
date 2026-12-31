@@ -246,7 +246,7 @@ void smurf_impaztec( int *status ) {
   dim_t j;                     /* loop counter */
   HDSLoc *jcmtstateloc = NULL; /* HDS locator to JCMTSTATE structure */
   int leng=0;                  /* used to count the length of a string */
-  int lbnd[3];                 /* Dimensions of the DATA component */
+  hdsdim lbnd[3];              /* Dimensions of the DATA component */
   double lst_coord=0;          /* LST derived from the coordinates ra,az,el
                                   for the current frame */
   double lst_coord_prev=0;     /* as above for the frame previous */
@@ -260,6 +260,7 @@ void smurf_impaztec( int *status ) {
   double *mjuldate=NULL;       /* modified Julian date each sample */
   int month;                   /* month of beginning of observation */
   dim_t nbolos;               /* number of bolometers in netCDF data format */
+  size_t nclen;               /* length of a netCDF dimension */
   char ncfile[MAXSTRING];      /* input NetCDF file name */
   int ncid;                    /* id of netCDF file */
   int ncol;                    /* number of bolometers in column  */
@@ -269,7 +270,7 @@ void smurf_impaztec( int *status ) {
   int nflat;                   /* number of flat coeffs per bol  */
   int nframes;                 /* number of time steps in netCDF data format */
   int ngframes=0;              /* number of good frames */
-  int nmap=0;                  /* Number of elements mapped */
+  size_t nmap=0;               /* Number of elements mapped */
   int nrow;                    /* number of bolometers in row */
   int numsamples;              /* number of samples  */
   double obslam;               /* wavelength */
@@ -297,7 +298,7 @@ void smurf_impaztec( int *status ) {
   double *trackdemandc1 = NULL;
   double *trackdemandc2 = NULL;
   char tracksys[MAXSTRING];
-  int ubnd[3];                 /* Dimensions of the DATA component */
+  hdsdim ubnd[3];              /* Dimensions of the DATA component */
   int varid_h1b1;              /* netCDF variable id of bolo h1b1 signal */
 
   double x_min = 0;            /* Maximum extent of pointing offsets */
@@ -359,9 +360,12 @@ void smurf_impaztec( int *status ) {
              "Reading netcdf file", status);
 
     /* Get the data dimensionality */
-    nc_inq_dimlen(ncid,0,&nbolos);
-    nc_inq_dimlen(ncid,3,&framespersecond);
-    nc_inq_dimlen(ncid,4,&seconds);
+    nc_inq_dimlen(ncid,0,&nclen);
+    nbolos = nclen;
+    nc_inq_dimlen(ncid,3,&nclen);
+    framespersecond = nclen;
+    nc_inq_dimlen(ncid,4,&nclen);
+    seconds = nclen;
     nframes = framespersecond*seconds;
 
     /* Allocate temporary memory for the bolometer signals */
@@ -430,7 +434,7 @@ void smurf_impaztec( int *status ) {
     nc_get_att_text ( ncid, NC_GLOBAL, "start_time", time_str );
     curtok = strtok ( time_str, ":");
     hour = atoi ( curtok );
-    while( !curtok[leng]=='\0' ) { leng++; }
+    while( curtok[leng] != '\0' ) { leng++; }
     if(leng==1) { dateobs[11]='0'; dateobs[12]=curtok[0]; }
     else if(leng<1) { dateobs[11]='0'; dateobs[12]='0'; }
     else { dateobs[11]=curtok[leng-2]; dateobs[12]=curtok[leng-1]; }
@@ -449,7 +453,7 @@ void smurf_impaztec( int *status ) {
     /* Use simulator routine to calculate array of UT for each
        timeslice. NOTE: this is UT1, not UTC. Also DUT1 passed in as 0
        since we don't have any way of inputting it. */
-    sc2sim_calctime( telpos[0]*DD2R, djm, dut1, steptime, nframes,
+    sc2sim_calctime( telpos[0]*PAL__DD2R, djm, dut1, steptime, nframes,
                      mjuldate, tempbuff, status );
 
     /* RA + Dec at centre of map */
@@ -593,7 +597,7 @@ void smurf_impaztec( int *status ) {
 
     for (i=0; i< nframes; i++) {
       double hourangle;
-      double phi = DD2R * telpos[1];
+      double phi = PAL__DD2R * telpos[1];
 
       /* Calculate hour angle */
       hourangle = tel_lst[i] - ra_app[i];

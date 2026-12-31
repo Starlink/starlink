@@ -50,7 +50,7 @@ NOSHARE int                  screen;
 NOSHARE unsigned long int    black, white;
 NOSHARE unsigned int	    cur_id;
 
-Colormap ColormapOfWindow();
-Visual *VisualOfWindow();
+Colormap ColormapOfWindow( int display );
+Visual *VisualOfWindow( int display );
 
 

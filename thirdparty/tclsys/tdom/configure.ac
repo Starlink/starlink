@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision: 19895 $)
 
 dnl    Initialisation: package name and version number
-AC_INIT(tdom, 0.8.3, starlink@jiscmail.ac.uk)
+AC_INIT(tdom, 0.9.6, starlink@jiscmail.ac.uk)
 
 dnl    Require autoconf-2.50 at least
 AC_PREREQ(2.50)
@@ -11,7 +11,7 @@ AM_INIT_AUTOMAKE(1.8.2-starlink)
 
 dnl    Sanity-check: name a file in the source directory -- if this
 dnl    isn't found then configure will complain
-AC_CONFIG_SRCDIR([tdom/configure.in])
+AC_CONFIG_SRCDIR([tdom/configure.ac])
 
 dnl    We may want to invoke make recursively
 AC_PROG_MAKE_SET
@@ -44,9 +44,17 @@ for ac_arg in $ac_configure_args; do
    esac
 done
 export star_extra_items
+
+dnl    TEA uses Tcl's exec_prefix unless --exec-prefix is given, so pass
+dnl    one explicitly to keep the installation under $prefix.
+star_exec_prefix=$exec_prefix
+if test "$star_exec_prefix" = "NONE"; then
+   star_exec_prefix=$prefix
+fi
 (
    cd tdom; \
    cmd="./configure --prefix=$prefix \
+                    --exec-prefix=$star_exec_prefix \
                     --srcdir=. \
                     $star_extra_items \
                     --cache-file=../config.cache \

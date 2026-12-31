@@ -139,6 +139,7 @@
 #  Sometimes the TCL_LIBS and TK_LIBS will include repeated information
 #  that must remain so we do not include them in the library reduction
       all="`ard_link_adam` `kaplibs_link_adam ${kaplibs_opts}` \
+           `irq_link_adam` \
            `atl_link_adam` `shl_link_adam` `one_link_adam` `ref_link_adam`"
 
       uniq=`echo $all \

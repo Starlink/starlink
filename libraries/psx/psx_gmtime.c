@@ -116,9 +116,7 @@
 
 /* Global Constants:		.					    */
 
-#if STDC_HEADERS
-#  include <time.h>		 /* C time library			    */
-#endif
+#include <time.h>		 /* C time library			    */
 #include "f77.h"		 /* C - Fortran interface		    */
 #include "sae_par.h"		 /* ADAM constants			    */
 #include "psx_err.h"             /* PSX errors                              */

@@ -77,6 +77,19 @@ CONFIGURE_ARGS="$ac_configure_args"
 export CONFIGURE_ARGS
 AC_SUBST(CONFIGURE_ARGS)
 
+dnl    On macOS the libraries of the Tcl packages are named by their
+dnl    run-time search path (@rpath).  The libraries, installed in lib,
+dnl    and the programs, installed in bin/gaia, search the lib directory
+dnl    relative to their own location, so the installation can be moved.
+AC_CANONICAL_HOST
+TEA_LDFLAGS=""
+case "$host_os" in
+   darwin*)
+      TEA_LDFLAGS="LDFLAGS='$LDFLAGS -Wl,-rpath,@loader_path -Wl,-rpath,@loader_path/../../lib'"
+      ;;
+esac
+AC_SUBST(TEA_LDFLAGS)
+
 dnl    Make sure configure is ran in sub-directories.
 test -f "gaia/Makefile" && rm -f "gaia/Makefile"
 test -f "gaia3d/Makefile" && rm -f "gaia3d/Makefile"

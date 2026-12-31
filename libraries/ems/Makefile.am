@@ -16,6 +16,8 @@ libems_la_SOURCES = \
 	$(include_MESSAGES) \
 	$(PRIVATE_INCLUDES) \
 	$(C_ROUTINES)
+libems_la_LIBADD = `cnf_link` `starmem_link`
+libems_la_LDFLAGS = -no-undefined
 
 libemsf_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
@@ -24,7 +26,8 @@ libemsf_la_SOURCES = \
 	$(CF_ROUTINES) \
 	$(PLATFORM_CF)
 
-libemsf_la_LIBADD = libems.la
+libemsf_la_LIBADD = libems.la `cnf_link`
+libemsf_la_LDFLAGS = -no-undefined
 
 include_HEADERS = $(PUBLIC_INCLUDES)
 include_MESSAGES = ems_err.h EMS_ERR
@@ -92,4 +95,3 @@ CLEANFILES = EMS_ERR ems_err.h
 
 dist_starnews_DATA = ems.news
 dist_pkgdata_DATA = LICENCE
-

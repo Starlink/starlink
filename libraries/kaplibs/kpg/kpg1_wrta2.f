@@ -619,8 +619,9 @@
 *  Atemmpt to get the formatted value from the KeyMap.
                      GOTVAL = AST_MAPGET0C( KEYMAP, KEY,
      :                                    %VAL( CNF_PVAL( IPTEXT ) ),
-     :                                    VLEN, STATUS, %VAL(LEN(KEY)),
-     :                                    %VAL(MAXLEN) )
+     :                                    VLEN, STATUS,
+     :                                 %VAL( CNF_CVAL( LEN( KEY ) ) ),
+     :                                 %VAL( CNF_CVAL( MAXLEN ) ) )
 
 *  If the KeyMap uses the scheme based on vector-values...
                   ELSE
@@ -634,8 +635,9 @@
                      IF( I .LE. KMLEN( J ) ) THEN
                         GOTVAL = AST_MAPGETELEMC( KEYMAP, KEY, I,
      :                                       %VAL( CNF_PVAL( IPTEXT ) ),
-     :                                       STATUS, %VAL( LEN( KEY ) ),
-     :                                       %VAL( MAXLEN ) )
+     :                                       STATUS,
+     :                                 %VAL( CNF_CVAL( LEN( KEY ) ) ),
+     :                                 %VAL( CNF_CVAL( MAXLEN ) ) )
                      ELSE
                         GOTVAL = .FALSE.
                      END IF
@@ -644,11 +646,13 @@
 *  If no value was obtained, fill the value with spaces.
                   IF( .NOT. GOTVAL ) CALL CHR_FILL( ' ',
      :                                       %VAL( CNF_PVAL(IPTEXT) ),
-     :                                       %VAL( 1 ), %VAL( MAXLEN ) )
+     :                                 %VAL( CNF_CVAL( 1 ) ),
+     :                                 %VAL( CNF_CVAL( MAXLEN ) ) )
 
 *  Store the value.
                   CALL CAT_PUT0C( KMCOL( J ), %VAL( CNF_PVAL(IPTEXT) ),
-     :                            .NOT. GOTVAL, STATUS, %VAL( MAXLEN ) )
+     :                            .NOT. GOTVAL, STATUS,
+     :                            %VAL( CNF_CVAL( MAXLEN ) ) )
                END IF
             END DO
          END IF

@@ -14,7 +14,8 @@ libndf_la_SOURCES = \
 	$(STANDALONE_C_ROUTINES) \
 	$(PRIVATE_INCLUDES)
 
-libndf_la_LIBADD = `psx_link`
+libndf_la_LIBADD = `psx_link` `ary_link` `hds_link` `err_link` `ems_link` \
+	`chr_link` `prm_link` `ast_link -ems`
 
 libndf_adam_la_SOURCES = \
 	$(PUBLIC_INCLUDES) \
@@ -172,6 +173,8 @@ ndf_ctest_SOURCES = ndf_ctest.c
 ndf_ftest_SOURCES = ndf_ftest.f
 ndf_cnulltest_SOURCES = ndf_cnulltest.c
 
+CLEANFILES = ndf_cnulltest.sdf
+
 # LDADD is the expansion of ref_link, with -lref replaced by libref.la
 ndf_ctest_LDADD = libndf.la `$(srcdir)/ndf_link` `cnfrtl_link`  @FCLIBS@
 ndf_ftest_LDADD = libndf.la `$(srcdir)/ndf_link`
@@ -196,4 +199,3 @@ EXTRA_DIST = $(PRIVATE_INCLUDES)
 
 .gcdikrl.f:
 	$(FGENERIC)  -t gcdikrl $<
-

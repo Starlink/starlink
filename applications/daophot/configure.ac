@@ -16,12 +16,13 @@ AC_CONFIG_SRCDIR([daophot.f])
 
 dnl    Include defaults for Starlink configurations
 STAR_DEFAULTS(per-package-dirs)
-STAR_MONOLITHS
 
 dnl    Find required versions of the programs we need for configuration
 AC_PROG_CC
 AC_PROG_FC
 LT_INIT
+
+STAR_MONOLITHS
 
 dnl    Some code requires the G95 flag -fsloppy-char, see if the current
 dnl    compiler supports this (could improve this check by including

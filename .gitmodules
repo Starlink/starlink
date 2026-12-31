@@ -15,7 +15,7 @@
 	url = https://github.com/Perl/perl5.git
 [submodule "applications/smurf/libacsis/specwrite"]
 	path = applications/smurf/libacsis/specwrite
-	url = https://github.com/eaobservatory/acsis-libspecwrite.git
+	url = ../acsis-libspecwrite.git
 [submodule "thirdparty/heasarc/cfitsio/cfitsio"]
 	path = thirdparty/heasarc/cfitsio/cfitsio
 	url = ../cfitsio.git

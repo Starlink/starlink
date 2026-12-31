@@ -7,10 +7,10 @@ INTERFACE OBSERVE
    ENDPARAMETER
    PARAMETER DEVICE
       TYPE '_CHAR'
-      PROMPT 'Output graphics device (e.g. ps_l)'
+      PROMPT 'Output graphics device (e.g. /ps)'
       HELP 'Enter a device name or type "?" (with quotes) for a full list'
       PPATH 'CURRENT,DEFAULT'
-      DEFAULT 'ps_l'
+      DEFAULT '/ps'
    ENDPARAMETER
    PARAMETER NUMBER
       TYPE '_INTEGER'

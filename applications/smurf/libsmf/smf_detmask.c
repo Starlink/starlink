@@ -139,8 +139,8 @@ void smf_detmask( const char *type, const void *in, int len, int ndim,
                     (int *) out, status );
 
    } else if( !strncmp( type, "_CHAR", 5 ) ) {
-      smf_detmaskB( (const char *) in, len, ndim, dims_in, maxis, mask,
-                    (char *) out, status );
+      smf_detmaskB( (const signed char *) in, len, ndim, dims_in, maxis, mask,
+                    (signed char *) out, status );
 
    } else if( *status == SAI__OK ) {
       *status = SAI__ERROR;

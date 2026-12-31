@@ -1,0 +1,10 @@
+Fortran: add AC_FC_HAVE_PERCENTVAL
+
+Check whether the Fortran compiler supports the %VAL extension.
+
+* lib/autoconf/fortran.m4 (AC_FC_HAVE_PERCENTVAL): New macro.
+* doc/autoconf.texi: Document it.
+
+Starlink topic ac-percentval (unused).
+Original authors: Norman Gray, Peter W. Draper.
+Starlink autoconf fork commits: 0f0667af 3f08eb32.

@@ -14,6 +14,7 @@ libpda_la_SOURCES = \
         $(GEN_F_ROUTINES) \
 	$(C_ROUTINES) \
         $(include_MESSAGES)
+libpda_la_LIBADD = `ems_link`
 
 include_HEADERS = $(PUBLIC_F_INCLUDES)
 cinclude_HEADERS = $(PUBLIC_C_INCLUDES)
@@ -127,8 +128,11 @@ BUILT_SOURCES = $(include_MESSAGES)
 # We can test for the presence of PGPLOT (and NAG) but how
 # do we make the test conditional on the presence of these libraries
 
+#  Subplex reads its problem from standard input, so it is run by a
+#  script that supplies Subplex.in.
 TESTS = pda_test Covartest Lintest Nonlin2test Normtest \
-	Randtest Sf2dtest Sf2dtest2 Simann Sorttest Sumsl SumslC Subplex
+	Randtest Sf2dtest Sf2dtest2 Simann Sorttest Sumsl SumslC Subplex.sh
+check_SCRIPTS = Subplex.sh
 
 check_PROGRAMS = pda_test Covartest Lintest Nonlin2test Normtest \
 	Randtest Sf2dtest Sf2dtest2 Simann Sorttest Sumsl SumslC Subplex
@@ -168,6 +172,6 @@ dist_starnews_DATA = pda.news
 dist_pkgdata_DATA = Subplex_README
 
 # Files for distribution that are not picked up elsewhere.
-EXTRA_DIST = pda_err.msg
+EXTRA_DIST = pda_err.msg Subplex.sh Subplex.in
 
 CLEANFILES = PDA_ERR

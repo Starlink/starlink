@@ -1,0 +1,10 @@
+AC_PATH_X: search /opt/X11/include
+
+Look for X11 headers in /opt/X11/include, where XQuartz installs
+them on macOS.
+
+* lib/autoconf/libs.m4 (_AC_PATH_X_DIRECT): Search /opt/X11/include.
+
+Starlink topic ac-x11-opt (obsolete).
+Original authors: Tim Jenness.
+Starlink autoconf fork commits: b71b2ac4.

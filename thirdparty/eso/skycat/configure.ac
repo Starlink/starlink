@@ -18,6 +18,18 @@ dnl    Look for --disable-shared etc. and pass on when configuring.
 star_extra_items="$ac_configure_args"
 export star_extra_items
 
+dnl    On macOS the Skycat libraries are named by their run-time search
+dnl    path (@rpath).  The libraries, installed in lib, and the programs,
+dnl    installed in bin, search the lib directory relative to their own
+dnl    location, so the installation can be moved.
+AC_CANONICAL_HOST
+star_tea_ldflags=""
+case "$host_os" in
+   darwin*)
+      star_tea_ldflags="LDFLAGS='$LDFLAGS -Wl,-rpath,@loader_path -Wl,-rpath,@loader_path/../lib'"
+      ;;
+esac
+
 dnl    To configure run ./configure in the subdirectory.
 dnl    Do not invoke AC_CONFIG_SUBDIRS, since that prompts autoreconf
 dnl    to try to reconfigure that directory, and automake to assume
@@ -28,6 +40,7 @@ dnl    it's allowed to play there, too.
         cmd="./configure --prefix=$prefix \
                          --with-cfitsio=$prefix \
                          $star_extra_items \
+                         $star_tea_ldflags \
                          --cache-file=../config.cache"; \
         echo $cmd; \
         eval $cmd; )

@@ -79,10 +79,8 @@
 #  All command-line switches are assumed to be for NDF.
 ndf_options=${1+"$@"}
 
-#  Echo the NDG library reference, followed by the list of options for
-#  packages on which the NDG library depends.  Pass the result through an
-#  awk script to remove duplicate library references.
-echo -lndg `grp_link` `chr_link` `ndf_link $ndf_options` `atl_link` `one_link` \
-| awk '{for(f=NF;f;f--)if(!w[$f]++)l=$f" "l;print l}'
+#  Echo only the NDG library reference. NDG's own link dependencies are now
+#  carried in the shared library metadata via LIBADD.
+echo -lndg
 
 #  End of script.

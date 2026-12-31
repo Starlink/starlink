@@ -54,11 +54,14 @@ prohlp=	@PROHLP@
 
 hdstools.hlp: $(hdstools_mon_TASKS:=.f) hdstools_master.hlp
 	PATH="$(PATH):$(STARLINK)/bin/sst"; \
+	ADAM_USER="`pwd`/.adam"; \
+	export ADAM_USER; \
+	mkdir -p "$$ADAM_USER"; \
 	export PATH ; \
 	for f in $(hdstools_mon_TASKS:=.f); do \
-	   $(prohlp) in=$${f} out=$${f}.help ;\
+	   $(prohlp) in=$${f} out=$${f}.help || exit $$? ;\
 	done
-	cat hdstools_master.hlp *.help > hdstools.hlp
+	cat hdstools_master.hlp $(hdstools_mon_TASKS:=.f.help) > hdstools.hlp
 	rm $(hdstools_mon_TASKS:=.f.help)
 
 #  Rule for building the help library from the help source.
@@ -88,6 +91,10 @@ htest: htest.in
 	$(srcdir)/htest.in >htest.tmp
 	mv htest.tmp htest
 	chmod 0755 htest
+
+# The ADAM_USER directory used while generating hdstools.hlp.
+clean-local:
+	rm -rf .adam
 
 CLEANFILES = hdstools.hlp htest hdstools.shl hdelete.ifc hdir.ifc \
              hdisplay.ifc hfill.ifc hget.ifc hhelp.ifc hmodify.ifc \

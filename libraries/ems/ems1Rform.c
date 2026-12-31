@@ -149,7 +149,7 @@ void ems1Rform( const char *text, const int maxlen, int *iposn, char *string,
 
         /*  Check whether the entire given substring will fit into the
          *  returned string. */
-        if ( ilast > iplen ) {
+        if ( ilast >= iplen - 1 ) {
 
             /*  The given substring can fit into the returned string, assign
              *  the returned string and update the returned pointer. */
