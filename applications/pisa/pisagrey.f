@@ -72,6 +72,7 @@
 
 *  Authors:
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -79,6 +80,10 @@
 *        Original version.
 *     07-SEP-2004 (PDRAPER):
 *        Changed to use CNF_PVAL.
+*     30-DEC-2026 (TIMJ):
+*        Return the error if the device cannot be opened, and report a
+*        null device. End the error and the NDF context after an abort,
+*        too.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -120,8 +125,7 @@
 
       INTEGER
      :  PICID,                   ! Graphics' database identifier on input
-     :  PICIDI,                  ! DATA image picture identifier
-     :  TSTAT                    ! Temporary status
+     :  PICIDI                   ! DATA image picture identifier
 
       INTEGER
      :  NVAL,                    ! the number of values returned by get1r
@@ -137,6 +141,7 @@
       INTEGER XORIG
       INTEGER YORIG
       INTEGER IPWORK
+      INTEGER ISTAT              ! Status before the NDFs are closed
       REAL TR( 6 )
       INTEGER NDIM
       REAL DRANGE( 2 )
@@ -152,7 +157,7 @@
 *  Get the NDF.
       CALL NDF_BEGIN
       CALL NDF_ASSOC( 'IN', 'READ', IDIN, STATUS )
-      IF ( STATUS .NE. SAI__OK ) GO TO 999
+      IF ( STATUS .NE. SAI__OK ) GO TO 970
 
 *  Map in the data.
       CALL NDF_MAP( IDIN, 'Data', '_REAL', 'READ', IPIN, EL, STATUS )
@@ -180,6 +185,7 @@
             CALL ERR_ANNUL( STATUS )
             PLTITL = ' '
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 960
          END IF
 
@@ -190,6 +196,7 @@
             CALL ERR_ANNUL( STATUS )
             ABSLAB = 'X'
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 960
          END IF
 
@@ -199,6 +206,7 @@
             CALL ERR_ANNUL( STATUS )
             ORDLAB = 'Y'
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 960
          END IF
 
@@ -227,8 +235,14 @@
          IF ( STATUS .EQ. PAR__ABORT ) GOTO 960
       END IF
 
-*  Get device.
+*  Get device. The parameter system reports the null value of any other
+*  parameter, but not that of a device.
+      IF ( STATUS .NE. SAI__OK ) GOTO 960
       CALL AGI_ASSOC( 'DEVICE', 'WRITE', PICID, STATUS )
+      IF ( STATUS .EQ. PAR__NULL ) THEN
+         CALL ERR_REP( 'PISAGREY_NODEV',
+     :     'PISAGREY: Null value given for parameter DEVICE.', STATUS )
+      END IF
       CALL AGI_BEGIN
 
 *  Activate PGPLOT and get the current zone.
@@ -363,26 +377,26 @@
 
 *  Tidy the graphics database operations.
  960  CONTINUE
-      IF ( STATUS .NE. SAI__OK ) THEN
-         TSTAT = STATUS
-         STATUS = SAI__OK
 
-*  Reset the current picture.
-         CALL AGI_SELP( PICID, STATUS )
-         IF ( STATUS .EQ. SAI__OK ) STATUS = TSTAT
-      ELSE
-         CALL AGI_SELP( PICID, STATUS )
-      END IF
+*  Close down PGPLOT and AGI, and make the input picture current again.
+*  An error that happened before is kept.
+      CALL AGP_DEASS( 'DEVICE', .FALSE., STATUS )
 
-*  Close any NDFs.
+*  Close any NDFs, in an error context of its own that starts without an
+*  error. NDF_END reports an error if it is given a bad status for which
+*  there is no report.
+ 970  CONTINUE
+      ISTAT = STATUS
+      CALL ERR_MARK
+      STATUS = SAI__OK
       CALL NDF_END( STATUS )
 
-*  Close down PGPLOT and AGI.
-      CALL AGP_DEACT( STATUS )
-      CALL AGI_END( -1 , STATUS )
-      CALL AGI_ANNUL( PICID, STATUS )
-
- 999  CONTINUE
+*  An error that happened before takes precedence.
+      IF ( ISTAT .NE. SAI__OK ) THEN
+         IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         STATUS = ISTAT
+      END IF
+      CALL ERR_RLSE
 
       END
 * $Id$
