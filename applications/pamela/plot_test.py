@@ -2198,7 +2198,7 @@ class PlotTaskTest(PlotTest):
     @needs("gs")
     def test_automatic_range(self) -> None:
         """A bad pixel does not count for the automatic range of an image."""
-        for task in (REGPIC_IMAGE,):
+        for task in (REGPIC_IMAGE, TRACK_IMAGE):
             parameters = [
                 "auto=yes" if item == "auto=no" else item
                 for item in task.parameters

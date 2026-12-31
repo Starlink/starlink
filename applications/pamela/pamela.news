@@ -93,6 +93,9 @@ PAMELA - Reduction of two-dimensional spectra
   REGPIC with GREY=NO works if the last columns of the frame are bad.  It did
   not end.  With AUTO=YES it could crash if there was no good pixel at all.
 
+  TRACK with AUTO=YES leaves bad pixels out of the range of the image.  With
+  one of them the image was blank.
+
   PPLOT with DIRN=Y draws the error of each row.  It added those of all rows
   below it, so that the errors grew along the profile.
 

@@ -611,22 +611,32 @@ C
          FPLOT = .TRUE.
          IF(REPLY.EQ.'N') FPLOT = .FALSE.
       END IF
-      IF(AUTO) THEN
-         DATMIN = DATA(1, 1)
-         DATMAX = LOW
-         DO IY = 1, NYS
-            DO IX = 1, NXS
-               DATMIN = MIN(DATMIN, DATA(IX,IY))
-               DATMAX = MAX(DATMAX, DATA(IX,IY))
-            END DO
-         END DO
-         CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.1, 
-     &        2, DATMIN, DATMAX, LOW)
-         CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.98, 
-     &        2, DATMIN, DATMAX, HIGH)      
-      END IF
 
       IF(FPLOT) THEN
+         IF(AUTO) THEN
+            DATMIN =  1.E30
+            DATMAX = -1.E30
+            DO IY = 1, NYS
+               DO IX = 1, NXS
+                  IF(DATA(IX,IY).NE.VAL__BADR) THEN
+                     DATMIN = MIN(DATMIN, DATA(IX,IY))
+                     DATMAX = MAX(DATMAX, DATA(IX,IY))
+                  END IF
+               END DO
+            END DO
+            IF(DATMIN.LE.DATMAX) THEN
+               CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.1,
+     &              2, DATMIN, DATMAX, LOW)
+               CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.98,
+     &              2, DATMIN, DATMAX, HIGH)
+            ELSE
+C
+C     There is no good pixel
+C
+               LOW  = 0.
+               HIGH = 0.
+            END IF
+         END IF
          LIMITS(1) = REAL(XLO) - 0.5
          LIMITS(2) = REAL(XHI) + 0.5
          LIMITS(3) = REAL(YLO) - 0.5
