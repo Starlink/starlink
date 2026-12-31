@@ -1,29 +1,6 @@
-1 KAPPA_Version_2.6
-
-2 New_applications
-
-   o  COMPLEX
-
-      -  Converts between representations of complex data, such as
-      extracting or combining real and imaginary parts.
-
-   o  MOCGEN
-
-      -  Creates a description of selected regions in an image using
-      the IVOA's Multi-Order Coverage (MOC) scheme.
-
-   o  PIXBIN
-
-      -  Places each input pixel into a bin defined by one or more
-      index NDFs, and creates an output NDF holding all the values
-      in each bin.
+1 KAPPA_Version_2.7
 
 2 General_changes
-
-     The following applications now support huge NDFs: ADD, CADD,
-     CDIV, CMULT, CSUB. COLLAPSE, DIV, MFITTREND, MSTATS, MULT,
-     NDFCOPY, NDFTRACE, NUMB, PERMAXES, STATS, and SUB.  Huge means
-     more than 2,147,483,647 elements in an array component.
 
      Graphics are now drawn by Giza, a library that takes the place of
      PGPLOT.  There are new devices for PDF files, pdf_l and pdf_p, and
@@ -133,17 +110,6 @@
 
 2 Modified_applications
 
-   o  ARDMASK
-
-      -  It can now process complex data.
-
-   o  CHPIX
-
-      -  It is easier now to make several edits by supplying the NDF
-      sections and fill values in a text file.  This is made possible
-      new parameters called MODE and FILE.  The default for MODE
-      preserves the historic interactive behaviour.
-
    o  CLINPLOT
 
       -  The axes and grids of the spectra are a slightly lighter gray
@@ -161,12 +127,6 @@
       the palette, as before.
 
    o  DISPLAY
-
-      -  Parameter KEYPOS(2) accepts negative values to instruct
-      DISPLAY to plot the key aligned with the image.  Thus setting
-      KEY=TRUE and KEYPOS=[0,-1] will draw the colour-table ramp so
-      that it  abuts the image with its vertical extent matching the
-      image, as commonly needed for journal graphics.
 
       -  Bad pixels are drawn in exactly the color given by Parameter
       BADCOL.  In the output NDF they have the nearest color in the
@@ -186,6 +146,54 @@
       size and the shape of the window.  The graphics database starts
       again with a BASE picture of that shape.  "gdclear current" still
       changes neither.
+
+1 KAPPA_Version_2.6
+
+2 New_applications
+
+   o  COMPLEX
+
+      -  Converts between representations of complex data, such as
+      extracting or combining real and imaginary parts.
+
+   o  MOCGEN
+
+      -  Creates a description of selected regions in an image using
+      the IVOA's Multi-Order Coverage (MOC) scheme.
+
+   o  PIXBIN
+
+      -  Places each input pixel into a bin defined by one or more
+      index NDFs, and creates an output NDF holding all the values
+      in each bin.
+
+2 General_changes
+
+     The following applications now support huge NDFs: ADD, CADD,
+     CDIV, CMULT, CSUB. COLLAPSE, DIV, MFITTREND, MSTATS, MULT,
+     NDFCOPY, NDFTRACE, NUMB, PERMAXES, STATS, and SUB.  Huge means
+     more than 2,147,483,647 elements in an array component.
+
+2 Modified_applications
+
+   o  ARDMASK
+
+      -  It can now process complex data.
+
+   o  CHPIX
+
+      -  It is easier now to make several edits by supplying the NDF
+      sections and fill values in a text file.  This is made possible
+      new parameters called MODE and FILE.  The default for MODE
+      preserves the historic interactive behaviour.
+
+   o  DISPLAY
+
+      -  Parameter KEYPOS(2) accepts negative values to instruct
+      DISPLAY to plot the key aligned with the image.  Thus setting
+      KEY=TRUE and KEYPOS=[0,-1] will draw the colour-table ramp so
+      that it  abuts the image with its vertical extent matching the
+      image, as commonly needed for journal graphics.
 
    o  LINPLOT
 
