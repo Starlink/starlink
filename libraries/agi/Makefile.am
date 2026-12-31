@@ -46,11 +46,11 @@ libagp_la_LIBADD = agp/libagp_base.la `ast_link -ems` `ref_link` `trn_link` \
 libagp_adam_la_LIBADD = libagp.la `ref_link_adam` `trn_link_adam` \
                         `pgplot_link_adam` `ast_link_adam` `par_link_adam`
 
-COMMON_F_ROUTINES = agi1_cinit.f  agi1_fdb.f agi1_fetcu.f \
+COMMON_F_ROUTINES = agi1_cinit.f agi1_erpic.f agi1_fdb.f agi1_fetcu.f \
               agi1_finit.f agi1_fname.f agi1_fnext.f agi1_fpar.f \
               agi1_fpic.f agi1_fpst.f agi1_fretn.f agi1_fwork.f \
               agi1_init.f agi1_ipic.f agi1_odb.f \
-              agi1_opic.f agi1_owork.f agi1_pnew.f agi1_rarpr.f \
+              agi1_opic.f agi1_owork.f agi1_pdel.f agi1_pnew.f agi1_rarpr.f \
               agi1_rparc.f agi1_rpari.f agi1_rpars.f agi1_rpic.f \
               agi1_searp.f agi1_warpr.f agi1_wcach.f agi1_wpact.f \
               agi1_wparc.f agi1_wpari.f agi1_wpars.f agi1_wpic.f \
@@ -58,7 +58,7 @@ COMMON_F_ROUTINES = agi1_cinit.f  agi1_fdb.f agi1_fetcu.f \
               agi_end.f agi_gtref.f agi_ibase.f agi_icom.f \
               agi_icurp.f agi_ilab.f agi_imore.f agi_iname.f \
               agi_ipobs.f agi_isamd.f agi_isamp.f agi_itobs.f \
-              agi_iwoco.f agi_more.f agi_nupic.f agi_open.f \
+              agi_iwoco.f agi_more.f agi_nbase.f agi_nupic.f agi_open.f \
               agi_pdel.f agi_ptref.f agi_rcf.f agi_rcfp.f \
               agi_rcl.f agi_rclp.f agi_rcp.f agi_rcpp.f \
               agi_rcs.f agi_rcsp.f agi_selp.f agi_slab.f \

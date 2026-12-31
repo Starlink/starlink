@@ -68,6 +68,7 @@
 *     Jnauary 1993  Clear out cache if header block has changed
 *     30-DEC-2026 (TIMJ):
 *        Return zero in CURPIC if the device cannot be opened.
+*        Use AGI_1ERPIC.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -111,7 +112,7 @@
 
 
 *  Local Variables:
-      LOGICAL FOUND, HFOUND, YESNO
+      LOGICAL FOUND, HFOUND
 
       INTEGER BASMID, IHEAD, I, J, MEMID
 
@@ -201,37 +202,8 @@
      :                       'Deleting previous database entries.',
      :                       STATUS )
 
-*   Recursively erase the structures
-               CALL DAT_THERE( WKSLOC, AGI__ACNAM, YESNO, STATUS )
-               IF ( YESNO ) THEN
-                  CALL DAT_ERASE( WKSLOC, AGI__ACNAM, STATUS )
-               ENDIF
-
-               CALL DAT_THERE( WKSLOC, AGI__PCNAM, YESNO, STATUS )
-               IF ( YESNO ) THEN
-                  CALL DAT_ERASE( WKSLOC, AGI__PCNAM, STATUS )
-               ENDIF
-
-               CALL DAT_THERE( WKSLOC, AGI__LANAM, YESNO, STATUS )
-               IF ( YESNO ) THEN
-                  CALL DAT_ERASE( WKSLOC, AGI__LANAM, STATUS )
-               ENDIF
-
-               CALL DAT_THERE( WKSLOC, AGI__IDNAM, YESNO, STATUS )
-               IF ( YESNO ) THEN
-                  CALL DAT_ERASE( WKSLOC, AGI__IDNAM, STATUS )
-               ENDIF
-
-*   Update the header block to indicate the database has been cleared
-               IF ( HFOUND ) THEN
-                  IHEAD = IHEAD + 1
-               ELSE
-                  IHEAD = 0
-               ENDIF
-               CALL AGI_1WPARI( WKSLOC, AGI__HENAM, IHEAD, STATUS )
-
-*   Indicate that the database has been updated
-               FLUSH = .TRUE.
+*   Erase all pictures and labels
+               CALL AGI_1ERPIC( AGINAM, WKSLOC, STATUS )
             ENDIF
          ENDIF
 

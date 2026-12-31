@@ -10,6 +10,11 @@
   o A new routine AGI_TRUNC has been added which will reduce the AGI
   database file size by removing unused space.
 
+  o A new routine AGI_NBASE has been added for applications that give a
+  device a page of another size. It deletes all the pictures of the device
+  as AGI_PDEL does, and creates a base picture of the new size, so that the
+  next application does not say "Display has changed size".
+
   o AGP now uses Giza in place of PGPLOT. There are new devices for PDF
   files, pdf_l and pdf_p, and for SVG files, svg_l and svg_p. The
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,

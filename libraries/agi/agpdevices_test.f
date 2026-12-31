@@ -2224,6 +2224,11 @@
      :            'xwindows xwindows2 xwindows3 xwindows4"',
      :            'the windows are others', NFAIL )
 
+*  A new page of another size can have a base picture of that size. The
+*  other windows keep theirs.
+      CALL NEWBAS( 'x2windows', 'AGI_3801_2', NFAIL )
+      CALL OKWIND( 'x3windows', 'AGI_3802_3', 780.0, 512.0, NFAIL )
+
 *  A window that cannot be opened leaves the current picture as it was.
 *  There is no window program that could open it once this one has ended.
       CALL SHELL( 'giza-window stop',
@@ -2300,6 +2305,174 @@
          NFAIL = NFAIL + 1
       END IF
       CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE NEWBAS( DEVICE, AGIDEV, NFAIL )
+
+*  Give a device a page of another size, and check that AGI_NBASE leaves
+*  only a base picture of that size, which the next program finds. It does
+*  nothing if another picture is the current one, and AGI_PDEL keeps the
+*  size.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'DAT_PAR'
+      INCLUDE 'AGI_PAR'
+      INCLUDE 'AGI_ERR'
+      INCLUDE 'agi_pfree'
+
+      CHARACTER DEVICE*(*)
+      CHARACTER AGIDEV*(*)
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER ID2
+      INTEGER ID3
+      INTEGER IDB
+      INTEGER STATUS
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+
+*  There is no picture to be replaced.
+      CALL AGI_NBASE( STATUS )
+      IF( STATUS .NE. AGI__NOCUP ) THEN
+         PRINT *, 'FAIL: there is a base picture without a device'
+         NFAIL = NFAIL + 1
+      END IF
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+
+*  Two pictures, the second of which is in the first and has a label.
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      CALL PGSVP( 0.0, 0.5, 0.0, 0.5 )
+      CALL AGP_SVIEW( 'FRAME', 'Test', ID2, STATUS )
+      CALL PGSVP( 0.1, 0.4, 0.1, 0.4 )
+      CALL AGP_SVIEW( 'DATA', 'Test', ID3, STATUS )
+      CALL AGI_SLAB( ID3, 'LABEL', STATUS )
+      CALL CHKPIC( AGIDEV, 3, 780.0, 512.0, STATUS, NFAIL )
+
+*  The current picture is not the base picture.
+      CALL AGI_NBASE( STATUS )
+      CALL CHKPIC( AGIDEV, 3, 780.0, 512.0, STATUS, NFAIL )
+
+*  The device adds to its page until this has been cleared.
+      CALL PGASK( .FALSE. )
+      CALL PGPAGE
+      CALL PGPAGE
+      CALL PGPAP( 10.0, 0.5 )
+      CALL PGPAGE
+      CALL AGI_IBASE( IDB, STATUS )
+      CALL AGI_SELP( IDB, STATUS )
+      CALL AGI_NBASE( STATUS )
+      CALL CHKPIC( AGIDEV, 1, 850.0, 425.0, STATUS, NFAIL )
+
+*  Only the identifier of the current picture is left.
+      CALL AGI_ICURP( ID, STATUS )
+      IF( ID .NE. IDB ) THEN
+         PRINT *, 'FAIL: the current picture is ', ID, ' and not ', IDB
+         NFAIL = NFAIL + 1
+      END IF
+      IF( CNUMID .NE. 1 ) THEN
+         PRINT *, 'FAIL: there are ', CNUMID, ' picture identifiers'
+         NFAIL = NFAIL + 1
+      END IF
+
+*  Pictures can be drawn in it, with the coordinates of the new page.
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      CALL PGSVP( 0.0, 0.5, 0.0, 1.0 )
+      CALL AGP_SVIEW( 'FRAME', 'Test', ID2, STATUS )
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID2, STATUS )
+      CALL AGI_ANNUL( IDB, STATUS )
+      CALL CHKPIC( AGIDEV, 2, 850.0, 425.0, STATUS, NFAIL )
+
+*  The next program finds a device that has not changed its size.
+      CALL AGI_OPEN( DEVICE, 'READ', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL CHKPIC( AGIDEV, 2, 850.0, 425.0, STATUS, NFAIL )
+
+*  All pictures are deleted on a page that has its size already.
+      CALL AGI_IBASE( IDB, STATUS )
+      CALL AGI_SELP( IDB, STATUS )
+      CALL AGI_NBASE( STATUS )
+      CALL CHKPIC( AGIDEV, 1, 850.0, 425.0, STATUS, NFAIL )
+      CALL AGI_PDEL( STATUS )
+      CALL CHKPIC( AGIDEV, 1, 850.0, 425.0, STATUS, NFAIL )
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( IDB, STATUS )
+
+*  Nothing is deleted after an error.
+      STATUS = SAI__ERROR
+      CALL AGI_NBASE( STATUS )
+      IF( STATUS .NE. SAI__ERROR ) NFAIL = NFAIL + 1
+      STATUS = SAI__OK
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE CHKPIC( AGIDEV, N, WIDTH, HEIGHT, STATUS, NFAIL )
+
+*  Check the number of the pictures of a device in the database, and the
+*  size of its base picture in pixels and in the coordinates of AGI.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'DAT_PAR'
+      INCLUDE 'AGI_PAR'
+
+      CHARACTER AGIDEV*(*)
+      INTEGER N
+      REAL WIDTH
+      REAL HEIGHT
+      INTEGER STATUS
+      INTEGER NFAIL
+
+      CHARACTER COMENT*(AGI__CMAX)
+      CHARACTER PICNAM*(AGI__SZNAM)
+      INTEGER I
+      INTEGER MEMID
+      LOGICAL FOUND
+      REAL NDC( 4 )
+      REAL SIZE( 4 )
+      REAL WORLD( 4 )
+
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: the pictures of ', AGIDEV, ' are not found:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+         RETURN
+      END IF
+
+      FOUND = .TRUE.
+      I = 0
+      DO WHILE( FOUND .AND. STATUS .EQ. SAI__OK )
+         I = I + 1
+         CALL AGI_1RPIC( AGIDEV, I, PICNAM, COMENT, SIZE, NDC, WORLD,
+     :                   MEMID, FOUND, STATUS )
+      END DO
+      IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+      IF( I .NE. N + 1 ) THEN
+         PRINT *, 'FAIL: ', AGIDEV, ' has ', I - 1, ' pictures, not ', N
+         NFAIL = NFAIL + 1
+      END IF
+
+      CALL AGI_1RPIC( AGIDEV, 1, PICNAM, COMENT, SIZE, NDC, WORLD,
+     :                MEMID, FOUND, STATUS )
+      IF( .NOT. FOUND .OR. PICNAM .NE. 'BASE' .OR.
+     :    SIZE( 2 ) .NE. WIDTH .OR. SIZE( 4 ) .NE. HEIGHT .OR.
+     :    NDC( 2 ) .NE. 1.0 .OR.
+     :    ABS( NDC( 4 ) - HEIGHT/WIDTH ) .GT. 1.0E-5 .OR.
+     :    ABS( WORLD( 2 ) - WIDTH/HEIGHT ) .GT. 1.0E-5 .OR.
+     :    WORLD( 4 ) .NE. 1.0 ) THEN
+         PRINT *, 'FAIL: the base picture of ', AGIDEV, ' is ', PICNAM,
+     :            SIZE, NDC, WORLD
+         NFAIL = NFAIL + 1
+      END IF
 
       END
 
