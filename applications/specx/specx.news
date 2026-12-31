@@ -66,6 +66,10 @@
  CHANNEL-MAPS another range, and all of them a header on the stack. A map
  can be opened again if OPEN-MAP-FILE has been stopped.
 
+ RESTART works with an open map. It ended with an error if there was also a
+ map in the dump file, and left SPECX without either. If the name of the dump
+ file is wrong, the map stays open.
+
  EXIT goes on after Control-C, and saves the state of SPECX. If a window does
  not answer, a second Control-C goes back to the prompt.
 

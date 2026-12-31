@@ -83,6 +83,8 @@
 *        Add SWITCH-DATE
 *     12 Apr 2004 (timj)
 *        Must use different dummy arguments for DASMERGE else things break
+*     31 Dec 2026 (timj)
+*        RESTART opens the map of the dump file with no other map open.
 C-----------------------------------------------------------------------
 
       LOGICAL FUNCTION DO_COMMAND (PROCEDURE, COMMAND, IFAIL)
@@ -129,6 +131,7 @@ C-----------------------------------------------------------------------
 *------------
       LOGICAL   DUMP_OK
       LOGICAL   SXGGREYOK
+      LOGICAL   USE_OLD_MAP
 
       REAL      XF
 
@@ -195,11 +198,18 @@ C---------------
         CALL GEN_GETSTR ('Dump file name?',NAMEFD,'A',NAMEFD,JDEF)
         CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
         IF (IFAIL.NE.0) RETURN
+C       (An interrupt of the user waits until the flags match the files.
+C       MAP_OPEN comes from the dump file, but that map is not open yet)
+        CALL HOLD_SIGNALS
         CALL RDUMP      (NAMEFD,IFAIL)
+        IF (IFAIL.EQ.0) THEN
+          USE_OLD_MAP = MAP_OPEN
+          MAP_OPEN    = .FALSE.
+          CALL FSYRES   (IFAIL)
+        END IF
+        CALL RELEASE_SIGNALS
         IF (IFAIL.NE.0) RETURN
-        CALL FSYRES     (IFAIL)
-        IF (IFAIL.NE.0) RETURN
-        IF (MAP_OPEN)   CALL OPEN_SPECX_MAP (IFAIL)
+        IF (USE_OLD_MAP) CALL OPEN_SPECX_MAP (IFAIL)
 
 C---------------
 C  DUMP : ( Common blocks onto perm.file )
