@@ -1,12 +1,17 @@
 
 # Want to make sure we are testing the local versions of the libraries
 # and the actual link script.
-# AST uses the first graphics module that the dynamic linker finds, so the
-# one for KAPLIBS comes before the libraries that need the rest of AST and
-# with it the modules that draw nothing.
+# AST uses the first graphics module that the dynamic linker finds, and its
+# own ones draw nothing. So the order of the libraries matters:
+# - The module for KAPLIBS comes after the libraries that use it. The linker
+#   of some Linux systems leaves out a library that nothing before it needs
+#   (--as-needed).
+# - AST comes after that module, and has to be named for that. On macOS,
+#   libtool would otherwise put it directly after the first library that
+#   depends on it, and so before the module.
 libs=" `./kaplibs_link_adam -nogks -nokapgrf` "
 for l in kpg/kpg_grf_adam kpg/kpg_grf kpg/kpg_adam kpg/kpg \
          aif/aif_adam aif/aif; do
   libs=`echo "$libs" | sed "s, -l${l#*/} , ${l%/*}/lib${l#*/}.la ,"`
 done
-echo kapgrf/libkapgrf.la $libs
+echo $libs kapgrf/libkapgrf.la `ast_link_adam`
