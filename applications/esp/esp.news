@@ -55,6 +55,13 @@ The following bugs have been fixed:
    90 points included a point without a value. They change by a few percent
    as a rule, but could also be infinite.
 
+ * The pixel size was wrong if an image had sky co-ordinates, but another
+   co-ordinate frame was the current one: 206265 arc seconds, if this was
+   PIXEL or GRID. So were the radii, scale lengths and widths in arc
+   seconds, and the sizes of the filters of CORR, SELFC, SELFCW, SKEW and
+   TOPPED, unless the parameter PSIZE was given. The pixel size could also
+   be wrong if the pixel origin was far away from the image.
+
  * ELLFOU fitted the right ellipses, but measured the counts along their
    mirror images, turned by the position angle in the opposite direction.
    So the counts, their deviations, the PPU and the Fourier descriptors

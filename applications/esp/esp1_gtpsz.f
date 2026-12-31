@@ -45,6 +45,9 @@
 *        calculating the value directly in ESP.
 *     3-JAN-2012 (DSB):
 *        KPG1_SCALE requires double precision (not integer) bounds.
+*     31-DEC-2026 (TIMJ):
+*        Use the SKY frame even if it is not the current one, and give
+*        KPG1_SCALE the bounds in GRID co-ordinates.
 
 *  Copyright:
 *     Copyright (C) 2011-2012 Science & Technology Facilities Council.
@@ -71,14 +74,13 @@
       INTEGER STATUS
 
 *  Local variables:
+      INTEGER DIM(2)                  ! Dimensions of NDF
       INTEGER IWCS                    ! AST pointer to WCS component of NDF
       INTEGER JGRID                   ! Index of GRID-domain frame in frameset
       INTEGER JSKY                    ! Index of SKY-domain frame in frameset
-      INTEGER LBND(2)                 ! Lower bounds of NDF
       INTEGER NDIM                    ! Number of dimensions of NDF
       INTEGER SKYFRM                  ! AST pointer to SkyFrame
       INTEGER STATE                   ! Initial state of PSIZE parameter
-      INTEGER UBND(2)                 ! Upper bounds of NDF
       LOGICAL INOKAY                  ! Have we got a good value for PSIZE?
       DOUBLE PRECISION DLBND(2)       ! Double precision lower bounds
       DOUBLE PRECISION DUBND(2)       ! Double precision upper bounds
@@ -128,12 +130,16 @@
 *      If there is a sky frame, use it to work out pixel size.
          IF (SKYFRM.NE.AST__NULL .AND. JGRID.NE.AST__NOFRAME) THEN
 
-*         Get the double precision pixel coordinate bounds of the NDF
-            CALL NDF_BOUND( INDF, 2, LBND, UBND, NDIM, STATUS )
-            DLBND( 1 ) = DBLE( LBND( 1 ) ) - 1.0D0
-            DUBND( 1 ) = DBLE( UBND( 1 ) )
-            DLBND( 2 ) = DBLE( LBND( 2 ) ) - 1.0D0
-            DUBND( 2 ) = DBLE( UBND( 2 ) )
+*         KPG1_SCALE uses the current frame, which can be any other one.
+*         IWCS is a copy, so this does not change the NDF.
+            CALL AST_SETI(IWCS,'CURRENT',JSKY,STATUS)
+
+*         Get the bounds of the NDF in the base frame, which is GRID.
+            CALL NDF_DIM(INDF,2,DIM,NDIM,STATUS)
+            DLBND( 1 ) = 0.5D0
+            DUBND( 1 ) = DBLE( DIM( 1 ) ) + 0.5D0
+            DLBND( 2 ) = 0.5D0
+            DUBND( 2 ) = DBLE( DIM( 2 ) ) + 0.5D0
 
             CALL KPG1_SCALE( IWCS, DLBND, DUBND, SCALE, VALUE,
      :           UNIT, STATUS )

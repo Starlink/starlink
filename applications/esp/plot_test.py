@@ -17,6 +17,7 @@ import argparse
 import functools
 import math
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -835,6 +836,35 @@ class EspTest(PlotTest):
         ]
         # Only the position in pixel co-ordinates has changed.
         self.assertEqual(different, [([169.5, -20.5], [69.5, 29.5])])
+
+    def test_pixel_size(self) -> None:
+        """The pixel size is that on the sky, whatever the current frame and origin are."""
+        session = self.session()
+        galaxy = Path(__file__).resolve().parent / "ic3374c.sdf"
+        cases = (
+            ("sky", (0, 0), "12:36:38.4 62:13:07"),
+            ("pixel", (0, 0), "92.6 95.6"),
+            ("grid", (0, 0), "93.1 96.1"),
+            ("sky", (200000, -300000), "12:36:38.4 62:13:07"),
+        )
+        for number, (frame, shift, center) in enumerate(cases):
+            with self.subTest(frame=frame, shift=shift):
+                image = f"image{number}"
+                shutil.copy(galaxy, session.plots / f"{image}.sdf")
+                lower = ",".join(str(1 + offset) for offset in shift)
+                session.kappa("setorigin", image, f"origin=[{lower}]")
+                session.kappa("wcsframe", image, frame)
+                text = esp(
+                    session,
+                    *("ellpro", f"in={image}", "cursor=no", "mode=true", "autol=no"),
+                    *(f'origin="{center}"', "frzori=yes", "back=760", "sigma=12"),
+                    *("zerop=27.5", "ardfil=!", "rlim=20", "outcat=!", "again=no"),
+                    *("device=!", f"out={image}.dat"),
+                )
+                self.assertRegex(text, r"pixels are +0\.961 arcseconds")
+                results = (session.plots / f"{image}.dat").read_text().splitlines()
+                line = results.index("## Pixel size (arc secs): ") + 1
+                self.assertAlmostEqual(float(results[line]), 0.9608, delta=0.0002)
 
     def test_other_image(self) -> None:
         """An image can be measured on the display of another one."""
