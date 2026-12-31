@@ -222,6 +222,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
       INTEGER    ISTAT
       INTEGER    LP
       INTEGER    LT
+      CHARACTER*16 ANSWER
       CHARACTER*16 DPROMPT
       CHARACTER  PROMPT*512
 
@@ -268,17 +269,17 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
 *     Request input
 
-      CALL GEN_GETSTR (PROMPT, TERMDEV, ' ', TERMDEV, ISTAT)
+      CALL GEN_GETSTR (PROMPT, TERMDEV, ' ', ANSWER, ISTAT)
 
-*     Minimum match with graphcap
+*     Minimum match with graphcap (TERMDEV stays as it is without one)
 
       IOK = 0
-      LT  = GEN_ILEN (TERMDEV)
+      LT  = GEN_ILEN (ANSWER)
       DO IDEV = 1, NDEVS
         IF (SXG_INQTERM(IDEV)) THEN
           CALL SXG_GTPR( IDEV, DPROMPT, IERR )
           IF (LT .LE. GEN_ILEN(DPROMPT)) THEN
-            IF (TERMDEV(:LT) .EQ. DPROMPT(:LT)) THEN
+            IF (ANSWER(:LT) .EQ. DPROMPT(:LT)) THEN
               IOK  = IOK + 1
               JDEV = IDEV
             END IF
@@ -288,11 +289,14 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
       IF (IOK.EQ.1) THEN
         CALL SXG_GTPR( JDEV, TERMDEV, IERR )
-      ELSE IF (IOK.GT.1) THEN
-        PRINT *, 'Ambiguous device!'
-        GO TO 99
       ELSE
-        PRINT *, 'No such device!'
+        IF (IOK.GT.1) THEN
+          PRINT *, 'Ambiguous device: ', ANSWER(:LT)
+        ELSE
+          PRINT *, 'No such device: ', ANSWER(:LT)
+        END IF
+        PRINT *, 'The terminal is still ',
+     &           TERMDEV(:GEN_ILEN(TERMDEV))
         GO TO 99
       END IF
 
@@ -309,6 +313,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 *     Error return
 
    99 CONTINUE
+      IERR = 21
       RETURN
 
       END
@@ -349,6 +354,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
       INTEGER    ISTAT
       INTEGER    LP
       INTEGER    LT
+      CHARACTER*16 ANSWER
       CHARACTER*16 DPROMPT
       CHARACTER  PROMPT*512
 
@@ -396,17 +402,17 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
 *     Request input
 
-      CALL GEN_GETSTR (PROMPT, PRINTDEV, ' ', PRINTDEV, ISTAT)
+      CALL GEN_GETSTR (PROMPT, PRINTDEV, ' ', ANSWER, ISTAT)
 
-*     Minimum match with graphcap
+*     Minimum match with graphcap (PRINTDEV stays as it is without one)
 
       IOK = 0
-      LT  = GEN_ILEN (PRINTDEV)
+      LT  = GEN_ILEN (ANSWER)
       DO IDEV = 1, NDEVS
         IF (SXG_INQHARD(IDEV)) THEN
           CALL SXG_GTPR(IDEV, DPROMPT, IERR )
           IF (LT .LE. GEN_ILEN(DPROMPT)) THEN
-            IF (PRINTDEV(:LT) .EQ. DPROMPT(:LT)) THEN
+            IF (ANSWER(:LT) .EQ. DPROMPT(:LT)) THEN
               IOK  = IOK + 1
               JDEV = IDEV
             END IF
@@ -416,11 +422,14 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
       IF (IOK.EQ.1) THEN
         CALL SXG_GTPR( JDEV, PRINTDEV, IERR )
-      ELSE IF (IOK.GT.1) THEN
-        PRINT *, 'Ambiguous device!'
-        GO TO 99
       ELSE
-        PRINT *, 'No such device!'
+        IF (IOK.GT.1) THEN
+          PRINT *, 'Ambiguous device: ', ANSWER(:LT)
+        ELSE
+          PRINT *, 'No such device: ', ANSWER(:LT)
+        END IF
+        PRINT *, 'The printer is still ',
+     &           PRINTDEV(:GEN_ILEN(PRINTDEV))
         GO TO 99
       END IF
 
@@ -429,6 +438,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 *     Error return
 
    99 CONTINUE
+      IERR = 21
       RETURN
 
       END
@@ -477,6 +487,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 *     Find the device ID for the requested device and compare with
 *     the current value (IDEV)
 
+      ID = 0
       DO I = 1, NDEVS
         CALL SXG_GTPR( I, DPROMPT, IERR )
         IP = GEN_ILEN(DPROMPT)
@@ -484,6 +495,14 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
           ID = I
         END IF
       END DO
+
+*     The name can come from a dump file that is older than the table
+
+      IF (ID .EQ. 0) THEN
+        PRINT *, 'No such device: ', DNAME(:GEN_ILEN(DNAME))
+        IERR = 73
+        RETURN
+      END IF
 
       IF (DEVINIT .AND. SXG_INQDEVNO(ID).NE.IDEV) CALL SXGDEVEND
 
