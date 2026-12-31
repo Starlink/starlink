@@ -4670,8 +4670,8 @@ a screen-shot (\emph{i.e.} copy the pixel values from the X-window into a
 PNG file, or some other suitable graphics format), and then print the file
 on a suitable printer.  There are many ways to do this, depending on your
 operating system (\texttt{GIMP}, \texttt{ImageMagick}, \texttt{ksnapshot},
-\texttt{print screen}, \emph{etc}). The figures in this chapter were created
-using this method.  It's easy---but the results only have the resolution of
+\texttt{print screen}, \emph{etc}).
+It's easy---but the results only have the resolution of
 your X screen (typically 72 dots per inch) which is usually not good enough
 for general publication.
 
@@ -4690,6 +4690,12 @@ combined using \PSMERGEref\ to create a single PostScript file containing
 the entire plot, which can be printed or included in another document.
 
 We will look at these method in more detail in the rest of this section.
+
+The advice on PostScript files applies equally to PDF files, except that
+PSMERGE cannot combine these, and that a landscape PDF page does not appear
+on its side when it is included in a document.
+\latexhtml{Section~\ref{se:pdfsvg}}{\htmlref{PDF and SVG Files}{se:pdfsvg}}
+lists the devices to use.
 
 \subsubsection{The Choice of Graphics Device}
 
@@ -4929,9 +4935,9 @@ be displayed immediately within the \OKULAR\ window, allowing you to review
 progress.  Other modern document viewers such as \EVINCEref\ work in the same
 way.
 
-In order to produce higher quality axis annotations, we now tell \PGPLOT\ to use
-embedded PostScript fonts rather than it's own internal lower-quality
-fonts. Specifically, we use a Times New Roman font:
+In order to choose the font of the axis annotations, we now tell \PGPLOT\ to use
+embedded PostScript fonts rather than it's own default font, which is similar
+to Helvetica. Specifically, we use a Times New Roman font:
 
 \begin{terminalv}
    % setenv PGPLOT_PS_FONT Times
@@ -4939,6 +4945,7 @@ fonts. Specifically, we use a Times New Roman font:
 
 We could instead have set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
 ``Courier'', ``NewCentury'' or ``Zapf'', to use other fonts.
+This variable also selects the font of PDF and SVG files.
 
 We will sometimes need to specify positions within the BASE picture.
 To do this we can either use the GRAPHICS, the BASEPIC or the NDC Frame,
