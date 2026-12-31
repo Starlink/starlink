@@ -12,6 +12,10 @@
   Use it to choose the detail of a plot. For other devices it is the size
   in device units.
 
+  o A new routine AGP_TRANS returns the PGPLOT specification for a device
+  name such as xwindows or ps_l. It is for applications that open the
+  device themselves and do not use the AGI database.
+
   o AGP now uses Giza in place of PGPLOT. There are new devices for PDF
   files, pdf_l and pdf_p, and for SVG files, svg_l and svg_p. The
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,

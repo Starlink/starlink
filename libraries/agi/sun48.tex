@@ -172,6 +172,8 @@ a general purpose application will ignore the MORE structure.
         {Create a new PGPLOT viewport from the current picture}
 \noteroutine{AGP\_SVIEW( pname, coment, picid, status )}
         {Save the current PGPLOT viewport in the database}
+\noteroutine{AGP\_TRANS( device, spec, status )}
+        {Find the PGPLOT specification for the name of a graphics device}
 \subsection{Interface to SGS (only in AGI library)}
 \noteroutine{AGS\_ACTIV( status )}
         {Initialise SGS}
@@ -3918,6 +3920,45 @@ command line. Thus to compile and link a standalone application called
          PICID = INTEGER (Returned)
       }{
          Picture identifier
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+}
+\sstroutine{
+   AGP\_TRANS
+}{
+   Find the PGPLOT specification for the name of a graphics device
+}{
+   \sstdescription{
+      This routine lets an application that calls PGBEG or PGOPEN
+      itself, and does not use the AGI database, accept the same device
+      names as all other applications.
+
+      The name can be a Starlink name such as \texttt{xwindows} or
+      \texttt{ps\_l;plot.ps}, or a PGPLOT specification such as
+      \texttt{plot.ps/PS}. It can also be the name of an environment
+      variable that holds either.
+
+      If the name is a question mark, the available devices are listed
+      and an error is reported, so that the application asks again.
+   }
+   \sstinvocation{
+      CALL AGP\_TRANS( DEVICE, SPEC, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         DEVICE = CHARACTER $*$ ( $*$ ) (Given)
+      }{
+         The name of the graphics device.
+      }
+      \sstsubsection{
+         SPEC = CHARACTER $*$ ( $*$ ) (Returned)
+      }{
+         The PGPLOT device specification. Blank if an error is reported.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)
