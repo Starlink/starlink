@@ -432,6 +432,42 @@ class EspTest(PlotTest):
         self.assertAlmostEqual(max(rows), bottom, delta=5)
         self.assertGreater(len(drawn(read_png(session.plots / "clicked.png"))), 1000)
 
+    def test_narrow_sector(self) -> None:
+        """A sector in any direction has the selected width."""
+        session = self.with_image()
+        galaxy = GALAXIES[0]
+        x, y = place(galaxy.x, galaxy.y)
+        # The limits are 20 pixels from the center, 10 degrees beside the axes.
+        long, short = 20 * math.cos(math.pi / 18), 20 * math.sin(math.pi / 18)
+        for name, dx, dy, other in (
+            ("up", short, long, (-short, long)),
+            ("down", short, -long, (-short, -long)),
+            ("left", -long, short, (-long, -short)),
+        ):
+            with self.subTest(direction=name):
+                self.show(session, "image")
+                self.interact(
+                    session,
+                    [
+                        *select(session, galaxy.x, galaxy.y),
+                        *select(session, galaxy.x + dx, galaxy.y + dy),
+                        *select(session, galaxy.x + other[0], galaxy.y + other[1]),
+                    ],
+                    *("sector", "cursor=yes", *SECTOR, "again=no", "same=no"),
+                    *("mirror=no", f"imgdev={WINDOW}", "device=!", "out=!"),
+                    f"style='{WIDE},colour(curves)=yellow'",
+                )
+                size = WINDOW_SIZE[1] / SIZE
+                for row, column in session.window(WINDOW).places(YELLOW):
+                    offset = ((column - x) / size, (y - row) / size)
+                    # The sector is 40 degrees wide.
+                    along = (offset[0] * dx + offset[1] * dy) / 20
+                    across = (offset[0] * dy - offset[1] * dx) / 20
+                    self.assertGreater(along, -1)
+                    self.assertLess(
+                        abs(across), along * math.tan(math.pi / 9) + 1, offset
+                    )
+
     def test_limits_of_a_sector(self) -> None:
         """The user can select the range of the fits on the graph."""
         session = self.with_image()
@@ -478,6 +514,47 @@ class EspTest(PlotTest):
         self.assert_quadrant(before, after)
         self.assertTrue(after.corner("tr").places(YELLOW))
         self.assertFalse(after.corner("br").places(YELLOW))
+
+    def test_length_of_a_sector(self) -> None:
+        """A selected length is in pixels, whatever the size of the pixels."""
+        session = self.with_image()
+        galaxy = GALAXIES[0]
+        points = []
+        for size in (1, 2):
+            text = self.interact(
+                session,
+                [
+                    *select(session, galaxy.x, galaxy.y),
+                    *select(session, galaxy.x + 20, galaxy.y),
+                    *select(session, galaxy.x + 10, galaxy.y + 10),
+                ],
+                *("sector", "cursor=yes", *SECTOR, f"psize={size}", "again=no"),
+                *("same=no", "mirror=no", f"imgdev={WINDOW}", "device=!", "out=!"),
+            )
+            points.append(value(text, "Number of data points"))
+        self.assertAlmostEqual(points[0], 20, delta=1)
+        self.assertEqual(points[0], points[1])
+
+    def test_sector_without_a_cursor(self) -> None:
+        """The origin of a sector can be typed, and must be in the image."""
+        session = self.with_image(device="image.png/png")
+        galaxy = GALAXIES[0]
+        parameters = (
+            *("in=image", "cursor=no", *SECTOR, "again=no", "mirror=no", "rlim=20"),
+            *("posang=90", "angwid=90", "fitlim=[2,12]", "device=!", "out=!"),
+        )
+        text = esp(session, "sector", *parameters, f'origin="{galaxy.x} {galaxy.y}"')
+        self.assert_scale(text, galaxy)
+        text = esp_error(session, "sector", *parameters, 'origin="150 40"')
+        self.assertIn("(150.5,40.5) outside NDF (1,1)..(100,100)", text)
+
+    def test_error_before_the_image(self) -> None:
+        """An error before the image is opened is reported."""
+        session = self.with_image(device="image.png/png")
+        for task in ("ellpro", "ellfou", "gaufit"):
+            with self.subTest(task=task):
+                text = esp_error(session, task, "mode=no", "in=image")
+                self.assertIn("Parameter INFILE has no value", text)
 
     def profile_in_a_file(self, session: Session) -> str:
         """Measure a galaxy, and return the name of the file."""
@@ -623,6 +700,26 @@ class EspTest(PlotTest):
             "out=typed.dat",
         )
         self.assert_same(session, "clicked.dat", "typed.dat")
+
+    def test_source_without_a_peak(self) -> None:
+        """A position without a source does not spoil the others."""
+        session = self.with_image(device="image.png/png")
+        galaxy = GALAXIES[0]
+        (session.plots / "sources.dat").write_text(
+            f"90 90 5\n{galaxy.x} {galaxy.y} 8\n"
+        )
+        text = esp(
+            session,
+            *("gaufit", "mode=no", "in=image", "infile=sources.dat", *GAUFIT[1:]),
+            *("lsqfit=no", "xinc=1", "yinc=1", "sainc=1", "sbinc=1", "pinc=1"),
+            *("anginc=1", "niter=3", "out=sources.out"),
+        )
+        self.assertIn("1 Could not fit a Gaussian to this source.", text)
+        self.assertNotRegex(text, r"NaN|\*\*\*\*")
+        # The brightest source is the first one.  These are pixel indices.
+        fits = [row for row in numbers(session, "sources.out") if len(row) == 6]
+        self.assertEqual(len(fits), 2)
+        self.assertLess(math.dist(fits[0][:2], (galaxy.x + 0.5, galaxy.y + 0.5)), 1)
 
     def test_histogram(self) -> None:
         """HISTPEAK draws the histogram and its chords in the style of the user."""

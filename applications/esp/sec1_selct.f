@@ -182,8 +182,11 @@
          CALL SEC1_POSAN( X( 1 ), Y( 1 ), X( 3 ), Y( 3 ), ANGLE, DISTAN,
      :                    PFLAG, STATUS )
       END DO
-      IF ( POSANG - ANGLE .GT. SEC__PIVAL ) ANGLE = ANGLE + SEC__PIVAL
-      IF ( ANGLE - POSANG .GT. SEC__PIVAL ) ANGLE = ANGLE - SEC__PIVAL
+      IF ( POSANG - ANGLE .GT. SEC__PIVAL ) THEN
+         ANGLE = ANGLE + 2.0 * SEC__PIVAL
+      ELSE IF ( ANGLE - POSANG .GT. SEC__PIVAL ) THEN
+         ANGLE = ANGLE - 2.0 * SEC__PIVAL
+      END IF
       ANGWID = 2.0 * ABS( POSANG - ANGLE )
       CALL ESP1_SECTR( IPLOT, X( 1 ), Y( 1 ), RADIUS, POSANG, ANGWID,
      :                 STATUS )

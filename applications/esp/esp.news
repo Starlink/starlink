@@ -28,6 +28,29 @@ The graphics use the same libraries as KAPPA instead of SGS and GKS.
    on the command line, as long as both have a co-ordinate system in
    common.
 
+The following bugs have been fixed:
+
+ * SECTOR divided the length of a sector that was selected with the cursor
+   by the pixel size, although it was already in pixels. So the sector was
+   too short or too long if the pixel size was not 1 arc second.
+
+ * SECTOR used the wrong width for a sector that was selected with the
+   cursor if the downward direction was between its middle and its edge.
+
+ * SECTOR could not be used with the keyboard (CURSOR=FALSE) unless the
+   internal parameter PORIGIN was given.
+
+ * SECTOR never ended if the range given by FITLIM was too narrow.
+
+ * GAUFIT could stop with the message that all the peaks are below the
+   background, or start from meaningless widths, for no visible reason.
+
+ * GAUFIT had no result for any source if there was nothing to fit at the
+   position of one of them.
+
+ * The programs could hang if there was an error before the image was
+   opened.
+
 Release 0.11-4
 --------------
 

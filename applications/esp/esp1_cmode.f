@@ -124,6 +124,9 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
 *   Get a different COLOUR value if one is to be found on the command line.
       CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
@@ -158,10 +161,6 @@
       ELSE
          WRITECAT = .FALSE.
       ENDIF
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
-      IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *     Loop around looking at different parts for the same image.
       AGAIN=.TRUE.
@@ -504,6 +503,9 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
 *   Get a different COLOUR value if one is to be found on the command line.
       CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
@@ -552,10 +554,6 @@ C      END IF
       ENDIF
 
 
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
-      IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *     Loop around looking at different parts for the same image.
       AGAIN=.TRUE.
@@ -915,6 +913,9 @@ C      END IF
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
 *   Get a different COLOUR value if one is to be found on the command line.
       CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
@@ -927,10 +928,6 @@ C      END IF
 *   Look at the command line value for ANGOFF.
 *   Otherwise, use the default.
       CALL PAR_GET0R('ANGOFF',ANGOFF,STATUS)
-      IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
       IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *   Get the sources from the image. At the same time obtain the NDF
@@ -1427,12 +1424,11 @@ C      END IF
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
-*   Get a different COLOUR value if one is to be found on the command line.
-      CALL ESP1_GTCOL(COLOUR,STATUS)
-      IF (STATUS.NE.SAI__OK) GOTO 9999
-
 *   Begin an NDF context.
       CALL NDF_BEGIN
+
+*   Get a different COLOUR value if one is to be found on the command line.
+      CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *     Loop around looking at different parts for the same image.
@@ -1481,8 +1477,7 @@ C      END IF
          CALL ESP1_GTPSZ(NDF1,PSIZE,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 9999
 
-*      Convert the length in arc secs to length in pixels.
-         RLIM=NINT(REAL(RLIM)/PSIZE)
+*      The length is already in pixels.
          IF (RLIM.GT.SEC__RESUL) THEN
             STATUS=SAI__ERROR
             CALL ERR_REP(' ','The size of the sector is '//
@@ -1519,35 +1514,35 @@ C      END IF
 *      Transfer values from the mapped NDF to the allocated memory.
          CALL SEC1_TRANS(ELEMS,%VAL(CNF_PVAL(POINT0(1))),
      :                   %VAL(CNF_PVAL(POINT1(1))),STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Un-map the source NDF. Helps to reduce the resources being used.
          CALL NDF_UNMAP(NDF1,'DATA',STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Allocate the memory needed for the logical mask array.
          CALL PSX_CALLOC(ELEMS,'_INTEGER',POINT3(1),STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Transfer to the ARD driver control routine.
          CALL ESP1_ARD_DRIVER(NDIM,ELEMS,LBND,UBND,POINT1,POINT3,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Free the dynamic array space of the logical mask.
          CALL PSX_FREE(POINT3(1),STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Look for a better (though crude) estimate of the galaxy core position.
          CALL SEC1_AUTOL(AUTOL,ELEMS,PRANGE,OCOUNT,FLAG,
      :                   %VAL(CNF_PVAL(POINT1(1))),XCO,YCO,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
 
 *      Call the routine that fills the arrays with the summation of all
 *      the data points within the required slice.
          CALL SEC1_PIE(1,BACK,ELEMS,XCO,YCO,PRANGE,POSANG,ANGWID,NVP,
      :                 NUMBER,SUMMAT,RLIM,%VAL(CNF_PVAL(POINT1(1))),
      :                 STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         IF (STATUS.NE.SAI__OK) GOTO 9998
          LEN2=RLIM
 
 
@@ -1563,7 +1558,7 @@ C      END IF
             CALL SEC1_PIE(0,BACK,ELEMS,XCO,YCO,PRANGE,TEMP,ANGWID,NVP,
      :                    NUMBER,SUMMAT,RLIM,%VAL(CNF_PVAL(POINT1(1))),
      :                    STATUS)
-            IF (STATUS.NE.SAI__OK) GOTO 9999
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 
