@@ -2267,7 +2267,7 @@ which the graphical output should be stored or a specification for a
 particular device of the specified type.  For instance, \verb+m31.ps/VPS+
 produces a file called \verb+m31.ps+ containing output suitable for
 sending to a PostScript printer in portrait mode, and
-\verb+xwindows2/GWM+ sends graphical output to the GWM X-window with name
+\verb+xwindows2/GWM+ sends graphical output to the X-window with name
 \verb+xwindows2+.  If the \verb+<file>+ string is omitted, a default
 device-dependent value is used (for instance, \verb+pgplot.ps+ for
 postscipt files and \verb+xwindows+ for X-windows).
@@ -2327,13 +2327,16 @@ some applications, by position.  Here is an example.
 \subsubsection{\xlabel{se_x-windows}X-windows\label{se:x-windows}}
 
 The most commonly used devices are X-windows.  These can require a little
-preparation before you select a device.  Starlink graphics use
-\GWMref\ to manage windows.  It enables a window to persist between
+preparation before you select a device.  \KAPPA\ uses a programme
+called \texttt{giza-window} to manage windows.  It enables a window to persist between
 separate applications; or to be shared by different applications,
 potentially even running on different machines.  See
 \xref{SUN/130}{sun130}{} for details of \GWM\ and how to
 change your X-defaults file (\file{{\$HOME/.Xdefaults}}), but the salient
-points are given below.
+points are given below.  You do not need to start \texttt{giza-window}
+yourself.  It does not require an X server on macOS, and on Linux it works
+under both Wayland and X11, but for convenience we still call its windows
+X-windows.
 
 If the window appears on a terminal or workstation other than the one
 running the \KAPPA\ executables you will need to redirect
@@ -2352,13 +2355,27 @@ your screen.
 You substitute your machine's address or IP number.  (Ask your
 computer manager.)
 
+This only works if your screen has an X server and the other machine runs
+Linux.  A simpler way is to log in to the other machine with
+\texttt{giza-window ssh} in place of \texttt{ssh}.
+
+\begin{terminalv}
+    % giza-window ssh myhost.mysite.mydomain.mycountry
+\end{terminalv}
+It accepts most of the options of \texttt{ssh}.  The \KAPPA\ applications
+that you then run on that machine draw in windows on your screen, and
+neither machine needs an X server.  Both machines must have the same
+release of the Starlink software.  Only do this with a machine that you
+trust, since its programmes can draw in your windows, and can read the
+cursor positions and keystrokes that you enter in them.
+
 If you do not create the window before running \KAPPA, the
 first graphics application to open an X-windows device will create the
 window, using certain defaults.  The defaults control amongst others
-the foreground and background colours, the number of colours
-allocated, the size and location of the window.  These defaults may be
+the foreground and background colours,
+the size and location of the window.  These defaults may be
 altered with an X-defaults file, or a window created with the
-\GWM\ {\bf xmake} command.
+{\bf xmake} command.
 
 \begin{terminalv}
     % xmake xwindows -geom 600x450 -fg yellow -bg black
@@ -2368,19 +2385,41 @@ background colour is black and colour for the line graphics is
 yellow.
 
 The following set up to place in your X-defaults file is a reasonable
-compromise, as it maximises the number of colour indices for the
+compromise, as it has a wide
 graphics window (xwindows), and has a second graphics window (x2windows).
 In the defaults file there are the following lines
 
 \begin{terminalv}
-     gwm*xwindows*colours:         80
-     gwm*xwindows2*colours:        20
+     gwm*xwindows*geometry:        850x500
+     gwm*xwindows2*geometry:       400x300
 \end{terminalv}
-and you can also set the sizes of the windows too.  Notice that the
+and you can also set the colours of the windows too.  Notice that the
 second device name is x2windows, but the window name is xwindows2.
 Don't ask why.  This
 confusing name rule applies also to all but the first window of the
 maximum of four windows allowed.
+
+A line without a window name applies to every window.  For instance,
+
+\begin{terminalv}
+     gwm*background:               white
+     gwm*foreground:               black
+\end{terminalv}
+makes all the windows white with black line graphics.  If you choose a light
+background, set the foreground too because it is white by default.
+
+The X-defaults file is read whenever a window is created, so there is no
+need to run \texttt{xrdb}.  If you logged in to another machine with
+\texttt{giza-window ssh}, it is the file on the machine in front of you that
+counts.  An existing window does not change; to give it the new defaults
+first delete it, say with \texttt{xdestroy xwindows}.
+
+You can resize a window at any time.  The plot is enlarged or reduced with
+its window, but retains its shape.  Run \htmlref{GDCLEAR}{GDCLEAR} to make
+the next plot adopt the new size and shape of the window.  If you close a
+window, it re-appears when an application next draws in it.  It still shows
+its old plot, unless the application clears it, or you closed your last
+window more than an hour ago.
 
 The device names can be abbreviated, to give unambiguous names.  Thus you
 can enter \texttt{xw} for the xwindows device; \texttt{x2w} for the x2windows
@@ -4604,9 +4643,11 @@ Thus by default the file is \file{\$HOME/agi\_}{\it $<$node$>$}\file{{.sdf}},
 where you substitute your computer's node name for {\it
 $<$node$>$}, {\it{e.g.}}\ \file{/home/dro/agi\_rlsaxp.sdf}.  A new
 database is created when you run a graphics application if none exists.
-AGI will purge the database for a device if the graph window has
-changed size, or if you switch between portrait and landscape formats
+AGI will purge the database for a device if the graph window is replaced
+by one of a different size, or if you switch between portrait and landscape formats
 for a printer device.
+Resizing an existing window does not affect the database until you run
+\htmlref{GDCLEAR}{GDCLEAR}.
 
 The contents of the graphics database are ephemeral.  Therefore you
 should regularly purge the database entries with
@@ -54671,8 +54712,14 @@ This has the following effects.
    the windows before it exits.  The command \texttt{giza-window stop}
    terminates all windows at once.
    \item The commands \texttt{xmake} and \texttt{xdestroy} now create and
-   delete these windows.  X resources, such as those in
-   \file{\$HOME/.Xdefaults}, no longer have any effect on them.
+   delete these windows.
+   \item The X-defaults file (\file{\$HOME/.Xdefaults}) still sets the size
+   and colours of \htmlref{new windows}{se:x-windows}.  Only the properties
+   \texttt{background}, \texttt{foreground}, \texttt{geometry},
+   \texttt{iconic}, and \texttt{title} are used; the others, such as
+   \texttt{colours}, have no effect.  The file is read whenever a window is
+   created, and so \texttt{xrdb} is no longer needed.  See
+   \xref{SUN/130}{sun130}{xdefaults} for details.
    \item Packages that use GKS graphics, such as \ESPref, still have the X11
    windows of \GWM, which are not shared with \KAPPA.
    \item \htmlref{Colours}{se:colattr} that are not in the palette are drawn
@@ -54680,6 +54727,16 @@ This has the following effects.
    \item HTML colour codes that begin with \texttt{\#} may be used in styles
    on the command line and in response to prompts, and in Parameter PENS of
    \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
+   \item If a programme draws several pages on a PNG or SVG device, each
+   page is written to its own file.  The page after \file{plot.png} is now
+   called \file{plot\_2.png}, where previously it was \file{plot.png\_2}.
+   Any scripts that use the old names will need to be changed.
+   \item Negative numbers in plots now have a proper minus sign, whereas
+   hyphens, such as those in the date 2026-12-31, are short.  Previously
+   both were drawn as the same long line.  \KAPPA\ guesses which hyphens are
+   meant as minus signs, and so the one in ``Abell -12'' becomes a minus
+   sign too.  In your own titles and labels \verb+\m45+ always gives a
+   hyphen, and \verb+\(2231)+ always gives a minus sign.
    \item A command now ends with an error if its plot could not be written
    to the file, for instance because the disc is full.
    \item A command run from \ICL\ now leaves the same files as it does when
