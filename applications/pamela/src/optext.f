@@ -626,6 +626,7 @@ C
             SUM    = 0.
             WSUM   = 0.
             SKAVE  = SAVE(IY)
+            NREJT  = 0
             NOK    = 0
             DO IX = IXMIN, IXMAX
                XPLOT(IX)  = REAL(IX+XLO-1)
@@ -667,7 +668,6 @@ C
             ISUB = NINT(REAL(IXLO-XLO+1)+XSHIFT) - 1
             IF(ZAPRATS) THEN
                NLOOP  = 8
-               NREJT  = 0
                ICYCLE = 0
 C
 C     Initialise variables which will be used to correct

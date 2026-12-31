@@ -471,6 +471,7 @@ C
             END DO
          END DO
          Y1 = 0.
+         Y2 = 0.
          DO I = 1, IBIN
             Y2 = MAX(YPLOT(I), Y2)
          END DO
@@ -484,14 +485,19 @@ C
          IF(STATUS.EQ.SAI__OK) THEN
             CALL PGSCI(1)
             CALL PGBIN(IBIN, XPLOT, YPLOT, .TRUE.)
-            EFAC = REAL(NPIX-NREJTOT)*(X2-X1)/
-     &           REAL(IBIN)/RMS/SQRT(8.*ATAN(1.))
-            DO I = 1, MAXPLOT
-               XPLOT(I) = X1 + (X2-X1)*REAL(I-1)/REAL(MAXPLOT-1)
-               YPLOT(I) = EFAC*EXP(-((XPLOT(I)-MEAN)/RMS)**2/2.)
-            END DO
-            CALL PGSCI(2)
-            CALL PGLINE(MAXPLOT, XPLOT, YPLOT)
+C
+C     There is no gaussian if all pixels have the same value
+C
+            IF(RMS.GT.0.) THEN
+               EFAC = REAL(NPIX-NREJTOT)*(X2-X1)/
+     &              REAL(IBIN)/RMS/SQRT(8.*ATAN(1.))
+               DO I = 1, MAXPLOT
+                  XPLOT(I) = X1 + (X2-X1)*REAL(I-1)/REAL(MAXPLOT-1)
+                  YPLOT(I) = EFAC*EXP(-((XPLOT(I)-MEAN)/RMS)**2/2.)
+               END DO
+               CALL PGSCI(2)
+               CALL PGLINE(MAXPLOT, XPLOT, YPLOT)
+            END IF
             CALL PAM_AXES(STATUS)
          END IF
          CALL PAM_DONE(STATUS)
