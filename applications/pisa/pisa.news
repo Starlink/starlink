@@ -6,7 +6,8 @@
 
   PISAFIT and PISAFIT4 no longer write arbitrary values to the parameters
   GSIGM, CROSS and COMIX, and to the graphics database, if there are too few
-  points for any fit.
+  points for any fit.  Two points are too few, which used to give the error
+  "possible programming error".
 
  V2.4-7
 

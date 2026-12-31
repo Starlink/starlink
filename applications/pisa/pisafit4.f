@@ -248,6 +248,7 @@
 *        Only close what was opened after an early error.
 *     30-DEC-2026 (TIMJ):
 *        Write the results and save the pictures only if there is a fit.
+*        Do not fit the three parameters to two points.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -712,8 +713,9 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
  865     CONTINUE
 
 *  Inform user of number of points used in fit.
-*  Check that we have enough points to do a fit (more than 1).
-         IF ( II .GT. 1 ) THEN
+*  Check that we have enough points to do a fit. There are three
+*  parameters, and PDA_LMDIF1 needs at least as many points.
+         IF ( II .GE. 3 ) THEN
             CALL MSG_SETI( 'NFIT', II )
             CALL MSG_OUT( 'NUMFIT',
      :           ' Number of points in curve fit = ^NFIT', STATUS )
