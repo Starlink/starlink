@@ -153,6 +153,56 @@ A line that does not mention them applies to Giza's own style too.
 | `6a3c019` | Forgets the context and the window of a device before they are freed, so that a jump out of closing it leaves none that is used again. |
 | `d60365a` | Limits the wait for `giza-window` at the end of a program also if `giza-window` reads nothing. |
 | `c555933` | Makes two tests of windows independent of how much a socket takes, which is much more on Linux than on macOS. |
+| `be2c400` | Fills the region of errors that `PGERRB` and `giza_error_bars` draw with a direction of 7 to 9 also where a curve with a loop covers it twice. |
+| `47f2548` | Says on which side of the points `giza_error_bars` fills with a direction of 7 and 8. |
+| `b5dbab0` | Lets nobody else use the socket of `giza-window ssh` on the other machine, also if the settings of `sshd` there would allow it. |
+| `556c6a5` | Says to install the same release on both machines if a program that draws through `giza-window ssh` has another version of Giza. |
+| `5c9fc6c` | Writes down which older versions of the protocol `giza-window` has to know. |
+| `d2b31f0` | Uses American spelling in a comment. |
+| `6a81292` | Makes two tests count the lines in the SVG files of Cairo before 1.18. |
+| `fe3e167` | Returns the size of `/NULL` in pixels from `PGQVP` and `PGQVSZ`, where it was infinite, so that a program that chooses the detail of an image by it can draw there. |
+
+## Changes for programs that call Giza's own functions
+
+These functions behave differently from those of `main`, in both page styles unless a line says otherwise.
+Their versions for single precision and for Fortran change with them.
+
+Arguments that make no sense:
+
+- `giza_set_viewport` ignores a viewport whose edges are equal or in the wrong order.
+  It took the default viewport for equal edges, and exchanged those in the wrong order.
+  It no longer prints the edges on standard output.
+- `giza_set_window` and `giza_set_window_equal_scale` ignore a window if both ends of an axis are equal, where they took the default window.
+  That is a warning now, and was an error.
+- `giza_set_environment` draws no box then, and uses scales of the same length only if `just` is 1.
+- `giza_set_colour_index` takes color 1 for a number that does not exist, and `giza_set_fill` takes hollow.
+  Both ignored such a number.
+- `giza_set_arrow_style` takes any angle and any cutback.
+- `giza_circle` draws a circle for a negative radius, whose size is that of the radius.
+
+Areas and arrows:
+
+- `giza_polygon` leaves the parts of an area empty that its outline goes around twice, as in the middle of a star.
+  That is also so for hatched areas.
+- `giza_set_hatching_style` counts the lines from the zero of the world coordinates, and the phase moves them sideways.
+  A distance of 0 is 1, and a negative one draws no lines.
+  The first is a warning now, and was an error when something was filled.
+  In Giza's own style the smallest distance is one unit of the device.
+- `giza_arrow` draws no line around a solid head, which is slightly smaller for that, and keeps the fill style that was set.
+  An arrow without length is a dot, if lines have round ends.
+
+Axes, numbers and curves:
+
+- `giza_box_time` chooses other ticks, writes the leading zeros of fractions of a second, and has other first and last labels.
+  An interval that is too small or too large for the axis is a warning now, and was an error.
+- `giza_box_time_float` is for a window in single precision, so that at large times it can have other labels at the ends of an axis than `giza_box_time`.
+- Numbers are equal only if they are exactly the same, so world coordinates can be as small as 1.E-37.
+- `giza_function_x`, `giza_function_y` and `giza_function_t` leave 5% on both sides of the curve, and `PGPLOT_ENVOPT` applies to their axes.
+- `giza_print_id` writes the date in English in all languages.
+
+Devices:
+
+- `giza_get_device_id` returns 0 if no device is open.
 
 ## Differences from PGPLOT that remain
 
@@ -333,7 +383,8 @@ Windows:
 - `PGUNSA` does not take the pen back to where it was at the `PGSAVE`.
 - `PGQCS`, `PGQVP` and `PGQVSZ` return device units if `UNITS` is not valid, where PGPLOT returns fractions of the page, and `PGLEN` returns a length where PGPLOT returns nothing.
 - `PGSLS` with 6 is a line with long dashes, which PGPLOT does not have.
-- `PGERRB` with a `DIR` of 7 fills the area between the errors, and PGPLOT draws nothing.
+- `PGERRB` with a `DIR` of 7 fills the area between the points and the upper ends of the errors, with 8 that between the points and the lower ends, and with 9 that between both ends.
+  PGPLOT draws nothing.
 - `PGCIRC` with a negative radius draws a circle, where PGPLOT draws an octagon of that size.
   Areas in fill style 1 without a width or a height are not seen, where PGPLOT draws a thin line.
 - `PGSCH` with a negative size sets it to 0, and PGPLOT keeps the number.
