@@ -249,12 +249,16 @@ C
         IF (COMFILE) THEN
          READ(COMFILE_LU,'(a)',ERR = 67,END = 68) INP
         ELSE
- 111       CONTINUE
          WRITE(CNUM,'(I5)') NHIST+1
          CALL SSTRIP(CNUM)
          I=INDEX(CNUM,' ')
          WRITE(OUT_LU,'(1X,A1,A,A3,$)') '(',CNUM(1:(I-1)),')> '
-         READ(IN_LU,'(A80)',ERR=111) INP
+C
+C The end of the input is the same as the quit command. Any read after it
+C is an error, as in the subroutines that ask for a parameter, so an error
+C has to finish the program too.
+C
+         READ(IN_LU,'(A80)',ERR=112,END=112) INP
         ENDIF
        ENDIF
 C
@@ -929,6 +933,7 @@ C
 C
 C Close down the pgplot system...
 C
+112    CONTINUE
        CALL PGEND
 C
 C Program finish

@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Return if the input has ended
 C
 C
 C
@@ -34,7 +35,7 @@ C-
 10    FORMAT(1X,A,'? ',$)
       OK=.TRUE.
       WRITE(OUT_LU,10) ST
-      READ(IN_LU,'(A)',ERR = 666) CPARAM
+      READ(IN_LU,'(A)',ERR = 666,END = 666) CPARAM
       GOTO 999
 666   CALL WR_ERROR('Cannot read parameter',OUT_LU)
       OK = .FALSE.
