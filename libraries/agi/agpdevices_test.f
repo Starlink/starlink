@@ -52,7 +52,7 @@
 *     29-DEC-2026 (TIMJ):
 *        Test windows.
 *     31-DEC-2026 (TIMJ):
-*        Test AGP_NPIX.
+*        Test AGP_NPIX and the device null.
 *     {enter_further_changes_here}
 
 *-
@@ -112,6 +112,10 @@
       CALL OKNAME( 'ps_l', '/PS', 'AGI_2701_0', NFAIL )
       CALL OKNAME( 'epsfcol_p', '/VCPS', 'AGI_2722_0', NFAIL )
       CALL OKNAME( 'tpng', '/TPNG', 'AGI_TPNG', NFAIL )
+
+*  The device that writes nothing.
+      CALL OKNAME( 'null', '/NULL', 'AGI_NULL', NFAIL )
+      CALL OKNAME( '/null', '/NULL', 'AGI_NULL', NFAIL )
 
 *  The windows, and names that mean the same.
       CALL OKNAME( 'xwindows', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
@@ -518,6 +522,13 @@
       CALL SHELL( 'test "`ls add`" = ""',
      :            'a device without a plot leaves a file', NFAIL )
 
+*  The device null writes no file, also if it has a plot and a file name.
+      CALL OPENED( 'agpdevices.dir/add/a/NULL', 'AGI_NULL', 'AGI_PNG',
+     :             .FALSE., NFAIL )
+      CALL ADDLIN( 'agpdevices.dir/add/a/NULL', 0.2, NFAIL )
+      CALL SHELL( 'test "`ls add`" = ""', 'the device null leaves a '//
+     :            'file', NFAIL )
+
 *  An accumulating SVG device adds the plot to the old one, and the
 *  other replaces it. If the new plot cannot be written, the old one
 *  stays.
@@ -548,6 +559,8 @@
 *  process can use another file or device.
       CALL PSX_PUTENV( 'AGI_USER', 'agpdevices.dir', STATUS )
       CALL ANNULS( NFAIL )
+      CALL LOOK( 'null', .FALSE., .FALSE., SAI__OK, NFAIL )
+      CALL LOOK( 'null', .FALSE., .TRUE., SAI__OK, NFAIL )
 
 *  AGI does not close a device that the program has opened itself.
       CALL OWNDVS( NFAIL )
@@ -1345,7 +1358,7 @@
       DATA GIVEN / SAI__OK, AGI__NOCUP /
 
       DO I = 1, AGP__NDEV
-         IF( .NOT. AGP1_WINDW( I ) ) THEN
+         IF( .NOT. AGP1_WINDW( I ) .AND. AGP_PTY( I ) .NE. 'NULL' ) THEN
             TYPE = AGP_GTY( I )
             L = CHR_LEN( TYPE )
 

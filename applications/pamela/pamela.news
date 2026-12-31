@@ -12,6 +12,7 @@ PAMELA - Reduction of two-dimensional spectra
   The graphics device of all tasks is the one that KAPPA's GDSET sets, and
   no longer the one of the last PAMELA task.  A device that you give with
   DEVICE is for that task only.  The names of devices are those of KAPPA.
+  Among them is still /null, which draws nothing.
 
   These ten tasks have two new parameters, for which they do not ask.
   CLEAR=NO keeps what is in the current picture.  STYLE sets the look of the

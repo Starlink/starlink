@@ -54645,6 +54645,8 @@ This has the following effects.
    \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
    Those with names that start with \texttt{a} are \htmlref{accumulating}{se:composite}: several commands can build up one page, without PSMERGE.
    \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2}, \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010}, \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm} have been removed.
+   \item The new device \texttt{null} draws nothing, and writes no file.
+   Its pictures are in the graphics database as those of other devices are.
    \item The window devices, such as \texttt{xwindows}, have new windows, which belong to the program \texttt{giza-window} and not to \GWM.
    They need no X server on macOS, and on Linux they work under Wayland and X11.
    A plot becomes larger with its window, and keeps its shape.

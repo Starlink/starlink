@@ -32,6 +32,9 @@
      gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
      wd_p, and xterm devices have been removed.
 
+     The new device null draws nothing, and writes no file.  Its pictures
+     are in the graphics database as those of other devices are.
+
      Four more devices build up one page from several commands, as
      aps_l does for PostScript: apdf_l and apdf_p write a PDF file, and
      asvg_l and asvg_p an SVG file.  They keep the plot that is in the

@@ -12,6 +12,7 @@ pdf_p/       VPDF/         -/   AGI_VPDF/ PDF file, portrait/
 svg_l/        SVG/         -/    AGI_SVG/ SVG file, landscape/
 svg_p/       VSVG/         -/   AGI_VSVG/ SVG file, portrait/
 xserve/    XSERVE/         -/ AGI_XSERVE/ Another window that stays open/
+null/        NULL/         -/   AGI_NULL/ No output/
 
 #  These are synonyms for PGPLOT encapculated Postscript devices that automatically
 #  accumulate the results of consecutive plotting programs.

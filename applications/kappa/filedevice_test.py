@@ -1283,6 +1283,25 @@ class FileDeviceTest(PlotTest):
                 self.assertFalse(session.page("pgplot.ps").is_blank())
                 target.unlink()
 
+    def test_null_device(self) -> None:
+        """The device null has the pictures of a plot, and makes no file or window."""
+        for name, device in (("name", "null"), ("type", "/null")):
+            with self.subTest(device=device):
+                session = self.session(name)
+                session.plots.chmod(0o500)
+                session.kappa("gdclear", f"device={device}")
+                session.display(device)
+                session.contour(device)
+                for number, comment in enumerate(("DISPLAY", "CONTOUR"), start=1):
+                    session.kappa(
+                        "piclist", "name=data", f"picnum={number}", f"device={device}"
+                    )
+                    text = session.kappa("gdstate", f"device={device}")
+                    self.assertIn("The current picture is a DATA picture", text)
+                    self.assertIn(f"Comment: KAPPA_{comment}", text)
+                self.assertEqual(session.files(), set())
+                self.assertEqual(session.window_names(), [])
+
     def test_removed_device(self) -> None:
         """The error for a removed device names others to use."""
         session = self.session()
@@ -1574,7 +1593,7 @@ class FileDeviceTest(PlotTest):
         """The list of devices has those that can be opened, and no others."""
         text = self.session().kappa("gdnames")
         names = set(re.findall(r"^(\w+) +\([\w/]+\) ", text, re.MULTILINE))
-        self.assertLessEqual(NEW_DEVICES | {"png", "ps_l", "aps_l"}, names)
+        self.assertLessEqual(NEW_DEVICES | {"png", "ps_l", "aps_l", "null"}, names)
         self.assertLessEqual(set(WINDOW_DEVICES), names)
         self.assertEqual(REMOVED_DEVICES & names, set())
 

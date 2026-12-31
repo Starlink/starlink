@@ -25,6 +25,9 @@
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
   wd_p and xterm have been removed.
 
+  o The new device null (/NULL) draws nothing, and writes no file. Its
+  pictures are in the database as those of other devices are.
+
   o The devices xwindows, x2windows, x3windows, x4windows and xserve have
   new windows in AGP, which belong to the program giza-window and not to
   GWM or the server of PGPLOT. They need no X server on macOS, and on Linux

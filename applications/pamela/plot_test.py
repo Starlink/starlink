@@ -1053,6 +1053,22 @@ class PlotTaskTest(PlotTest):
                     self.assertIn(NOT_OPENED, error_lines(text))
                     self.assertEqual(current_picture(session, device), picture)
 
+    def test_device_without_a_file(self) -> None:
+        """The device null has the picture of a plot, and makes no file."""
+        for task in TASKS:
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
+                # These tasks write no results.
+                if task in (PICSTAT, PPLOT, NOISE):
+                    session.plots.chmod(0o500)
+                draw(session, task, "device=/null")
+                files = session.files()
+                session.plots.chmod(0o700)
+                limits = data_limits(session, "null")
+                draw(session, task, "device=pdf_l")
+                self.assertEqual(session.files() - files, {"pgplot.pdf"})
+                self.assert_limits(limits, data_limits(session, "pdf_l"))
+
     def test_unknown_device(self) -> None:
         """A name that is not one of a device is an error."""
         for task in TASKS:
