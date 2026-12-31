@@ -346,6 +346,9 @@ C
 * Modified 31/12/2026 to save the plot as a picture of the graphics
 * database, and to report an error if there is nothing to fit. (TIMJ)
 *
+* Modified 31/12/2026 to subtract the dark from the points of the plot, and
+* to look for bad pixels of the dark in all columns of the fit. (TIMJ)
+*
 * Optimal extraction needs to know what fraction of the spectrum has fallen
 * into each pixel. For small tilts on a spectrum this is easily handled with
 * the standard method of Horne (fitting low order polynomials to each column).
@@ -624,7 +627,7 @@ C
                OK = FLAT(ITH,JJ).NE.VAL__BADR .AND.
      &              DATA(ITH,JJ).NE.VAL__BADR .AND.
      &              DATA(ITH,JJ).LT.BADVAL    .AND.
-     &              DATA(ITH,JJ).NE.VAL__BADR .AND.
+     &              DARK(ITH,JJ).NE.VAL__BADR .AND.
      &              SKY(ITH,JJ).NE.VAL__BADR
             END IF
             IF(OK .AND. ILO.LT.IX1) THEN
@@ -1275,8 +1278,8 @@ C
                            SUM2 = 0.D0
                            DO JJ = IY1, IY2
                               SUM1 = SUM1 + MAX(0., FRACTION(IX,JJ))
-                              SUM2 = SUM2 +
-     &                             FLAT(IX,JJ)*DATA(IX,JJ)-SKY(IX,JJ)
+                              SUM2 = SUM2 + FLAT(IX,JJ)*
+     &                             (DATA(IX,JJ)-DARK(IX,JJ))-SKY(IX,JJ)
                            END DO
                            NPLOT = NPLOT + 1
                            YPOS(NPLOT)  = REAL(YLO-1)+

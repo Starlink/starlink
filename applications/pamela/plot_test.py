@@ -65,6 +65,7 @@ NUMBER = r"(-?[\d.]+(?:E[-+]?\d+)?)"
 RED = b"\xff\x00\x00"
 GREEN = b"\x00\xff\x00"
 MAGENTA = b"\xff\x00\xff"
+BLACK = b"\x00\x00\x00"
 
 # Axes whose border has a color and a width that nothing else has.
 BORDER = "style='colour(border)=magenta,width(border)=5'"
@@ -992,6 +993,61 @@ class PlotTaskTest(PlotTest):
         for limit, expected in zip(region_limits(session, "corners"), (44, 56)):
             self.assertAlmostEqual(limit, expected, delta=0.1)
         self.assertEqual(sky_columns(session, "corners"), (22, 17))
+
+    def make_dark(self) -> Session:
+        """Return a session with a dark, and with a frame to which it is added."""
+        session = self.session()
+        session.kappa("creframe", "out=dark", "mode=FL", "mean=100", *BOUNDS)
+        session.kappa("add", "in1=frame", "in2=dark", "out=exposed")
+        return session
+
+    @needs("gs")
+    def test_dark_in_plot(self) -> None:
+        """The points that PROFIT plots are where the fit is, also with a dark."""
+        session = self.make_dark()
+        pamela(
+            session,
+            "profit",
+            "image=exposed",
+            *PROFIT.parameters,
+            "dload=yes",
+            "dark=dark",
+            BORDER,
+            "device=pdf_l",
+            # Column 50 of the columns 42 to 58.
+            lines=(*"s" * 8, "", "a"),
+        )
+        page = session.page("pgplot.pdf")
+        limits = data_limits(session, "pdf_l")
+        points, fit = (drawn_values(page, limits, color) for color in (BLACK, RED))
+        self.assertAlmostEqual(points.bottom, fit.bottom, delta=0.01)
+        self.assertAlmostEqual(points.top, fit.top, delta=0.01)
+
+    def test_bad_dark(self) -> None:
+        """PROFIT leaves out a row with a bad pixel in the dark, like one in the data."""
+        session = self.make_dark()
+        # The fit uses two columns beside the 42 to 58 of the star.
+        for column in (40, 60):
+            with self.subTest(column=column):
+                session.kappa(
+                    "chpix",
+                    "in=dark",
+                    f"out=dark{column}",
+                    f"section='{column},100'",
+                    "newval=bad",
+                )
+                text = pamela(
+                    session,
+                    "profit",
+                    "image=exposed",
+                    f"fract=profile{column}",
+                    *STRAIGHT.parameters(),
+                    *PROFILE,
+                    "dload=yes",
+                    f"dark=dark{column}",
+                    "plot=no",
+                )
+                self.assertIn("There were 0 negative and 1 bad blocks", text)
 
     @needs("gs")
     def test_bad_pixel_in_row(self) -> None:
