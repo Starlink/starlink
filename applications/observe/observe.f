@@ -92,6 +92,8 @@
 *        Draw the symbols in the text of the plot with every compiler.
 *     30-DEC-2026 (TIMJ):
 *        Calculate everything for a star that never rises, too.
+*        Say in the text file that a star never rises, sets, or crosses
+*        30 degrees, and give no times for that.
 *        Write no text file if the answer for its name is "!".
 *        Close the plot after an error, too, and report an error if it
 *        cannot be written.
@@ -901,6 +903,19 @@ C      Year.
          CALL FIO_WRITE(FIOD,SPACE,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 999
 
+C      What the star never does.
+         IF (ITXT1.EQ.1)
+     :      CALL FIO_WRITE(FIOD,TEXT1(1:CHR_LEN(TEXT1)),STATUS)
+         IF (ITXT2.EQ.1)
+     :      CALL FIO_WRITE(FIOD,TEXT2(1:CHR_LEN(TEXT2)),STATUS)
+         IF (ITXT7.EQ.1) CALL FIO_WRITE(FIOD,
+     :      'The star never gets above '//CALT//' degrees',STATUS)
+         IF (ITXT8.EQ.1) CALL FIO_WRITE(FIOD,
+     :      'The star never gets below '//CALT//' degrees',STATUS)
+         IF (ITXT1+ITXT2+ITXT7+ITXT8.GT.0)
+     :      CALL FIO_WRITE(FIOD,SPACE,STATUS)
+         IF (STATUS.NE.SAI__OK) GOTO 999
+
 C      Times + date.
          LMONTH=0
          DO 201 K=1,NP
@@ -946,6 +961,16 @@ C         Create time strings.
             CALL CONTIM(TIMO,YPL7(K),STRA(7),STATUS)
             CALL CONTIM(TIMO,YPL8(K),STRA(8),STATUS)
             IF (STATUS.NE.SAI__OK) GOTO 999
+
+C         There are no times for what the star never does.
+            IF (ITXT1.EQ.1.OR.ITXT2.EQ.1) THEN
+               STRA(1)='--------'
+               STRA(2)='--------'
+            END IF
+            IF (ITXT7.EQ.1.OR.ITXT8.EQ.1) THEN
+               STRA(3)='--------'
+               STRA(4)='--------'
+            END IF
 
 C         Get value for moon-object distance.
             RVALUE=0.0E0
