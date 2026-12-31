@@ -13,7 +13,7 @@ C  Routine to generate selective sum of current gaussians in model
       INCLUDE  'STACKCOMM'
       INCLUDE  'FLAGCOMM'
 
-      INTEGER*4 LIMITS(2)
+      INTEGER*4 LIMITS(2)           ! Kept as the next default
       REAL*4    XSCALE(*)
       CHARACTER XTITLE*10, XUNITS*6
 
@@ -21,6 +21,9 @@ C  Routine to generate selective sum of current gaussians in model
 
       LOGICAL   PUSHED
       INTEGER   GEN_ILEN
+
+      SAVE      LIMITS
+      DATA      LIMITS /2*0/
 
 C  Ok, go...
 
