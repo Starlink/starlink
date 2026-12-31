@@ -69,7 +69,7 @@
   files. Most viewers would otherwise blend their colors, which makes data
   look as if they had a higher resolution than they have.
 
-  o Programs that call PGPLOT themselves, such as PONGO, draw the same plots
+  o Programs that call PGPLOT themselves, such as SPECX, draw the same plots
   as before. Histograms have the same bins, axes with times or angles have
   the same ticks and labels, hatched areas and arrows have the same shapes,
   and the middle of a filled star stays empty where its lines cross. Text
