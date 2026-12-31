@@ -42,6 +42,9 @@
  these commands closes the plot without drawing it, as always for these two.
  SET-PLOT-DEVICE keeps the present device if the new one is not known.
 
+ The welcome text no longer goes through the program more, which on Linux
+ took the commands if they came from a file or a pipe.
+
 1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf

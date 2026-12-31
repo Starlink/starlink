@@ -1,6 +1,3 @@
-#if HAVE_CONFIG_H
-# include "config.h"
-#endif
       SUBROUTINE WELCOME
 *+
 *  Name:
@@ -16,16 +13,12 @@
 *     CALL WELLCOME
 
 *  Description:
-*     This routine displays the welcome text of Specx 6.4.
+*     This routine displays the welcome text of Specx. It does not run
+*     another program for it, which could take commands for Specx from the
+*     standard input.
 
 *  Arguments:
 *     None.
-
-*  Pre-processor Symbols:
-*     USESH
-*        Use SH() rather than SYSTEM() for system calls (UNIX only)
-*     VMS
-*        We are on a VMS system
 
 *  Authors:
 *     hme: Horst Meyerdierks (UoE, Starlink)
@@ -52,56 +45,36 @@
       IMPLICIT NONE              ! No implicit typing
 
 *  Local Variables:
+      INTEGER LUN
       INTEGER STATUS
-#ifndef VMS
       CHARACTER * ( 256 ) SYS_SPECX
-      INTEGER GEN_ILEN
-#endif
+      CHARACTER * ( 132 ) LINE
 
 *  External functions:
-#ifdef VMS
-      INTEGER LIB$SPAWN
-#else
-
-#  if HAVE_INTRINSIC_SH || HAVE_SH
-      INTEGER SH
-#  elif HAVE_INTRINSIC_SYSTEM || HAVE_SYSTEM
-      INTEGER SYSTEM
-#  else
-   error "Do not know how to fork a shell"
-#  endif
-
-#endif
+      INTEGER GEN_ILEN
+      INTEGER IGETLUN
+      INTEGER IFREELUN
 
 *.
 
-
-C     For VMS Systems we have to spawn else we do the rest of the routine
-C     Sorry for the nested defines
-
-#ifdef VMS
-      STATUS = LIB$SPAWN(
-     :   'type/page SYS_SPECX:specx_welcome.txt',,,,,,,,, )
-#else
-
+*  Translate the environment variable
       STATUS = 0
-
-C     Translate the environment variable
       CALL UTRNLOG( 'SYS_SPECX', SYS_SPECX, STATUS )
 
-C  SH is much faster but is not available on all unix systems
-
-#if HAVE_INTRINSIC_SH || HAVE_SH
-      STATUS = SH('more ' // SYS_SPECX(:GEN_ILEN(SYS_SPECX)) //
-     :   '/specx_welcome.txt' )
-
-#else
-
-      STATUS = SYSTEM('more ' // SYS_SPECX(:GEN_ILEN(SYS_SPECX)) //
-     :   '/specx_welcome.txt' )
-
-#endif
-
-#endif
+*  Copy the text
+      STATUS = IGETLUN( LUN, 'welcome', .TRUE. )
+      IF ( STATUS .NE. 0 ) RETURN
+      OPEN( LUN, FILE=SYS_SPECX(:GEN_ILEN(SYS_SPECX)) //
+     :   '/specx_welcome.txt', STATUS='OLD', IOSTAT=STATUS )
+      IF ( STATUS .NE. 0 ) THEN
+         PRINT *, 'No welcome text in $SYS_SPECX: ',
+     :      SYS_SPECX(:GEN_ILEN(SYS_SPECX))
+      END IF
+      DO WHILE ( STATUS .EQ. 0 )
+         READ( LUN, '(A)', IOSTAT=STATUS ) LINE
+         IF ( STATUS .EQ. 0 ) PRINT '(A)', LINE(:GEN_ILEN(LINE))
+      END DO
+      CLOSE( LUN, IOSTAT=STATUS )
+      STATUS = IFREELUN( LUN )
 
       END
