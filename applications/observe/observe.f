@@ -93,6 +93,8 @@
 *     30-DEC-2026 (TIMJ):
 *        Calculate everything for a star that never rises, too.
 *        Write no text file if the answer for its name is "!".
+*        Close the plot after an error, too, and report an error if it
+*        cannot be written.
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -128,6 +130,7 @@
       LOGICAL TEXTF                   ! Is a text file required
       LOGICAL EXCLAIM                 ! Was a ! found as a file name
       LOGICAL OPENF                   ! Did the file open okay
+      LOGICAL PLOTTD                  ! Is a plot open
       REAL RVALUE                     ! Real value
       REAL TIMO                       ! Y axis time offset
 
@@ -177,6 +180,9 @@
 
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
+
+C   No plot is open yet.
+      PLOTTD=.FALSE.
 
 C   Opening credits.
       CALL MSG_BLANK(STATUS)
@@ -586,6 +592,7 @@ c for ws INCH=33.0
 	    CALL PGQINF('STATE',VALUE,LENGTH)
          ENDIF
       ENDDO
+      PLOTTD=.TRUE.
 
 C
 C---  PRINT A STATUS MESSAGE
@@ -968,7 +975,9 @@ C      Close the file down.
 
 C
 C---  CLOSE THE GRAPHICS PORT
-      CALL PGEND
+      CALL ENDPLT(STATUS)
+      PLOTTD=.FALSE.
+      IF (STATUS.NE.SAI__OK) GOTO 999
 
 C
 C---  RUN THROUGH THE PROGRAM AGAIN
@@ -984,9 +993,76 @@ C---  TEST THE "AGAIN" RESPONSE
       IF (AGAIN.NE.'Q') GOTO 800
 
 999   CONTINUE
+      IF (PLOTTD) CALL ENDPLT(STATUS)
       IF (STATUS.NE.SAI__OK) THEN
 	 CALL ERR_REP(' ',VERSION,STATUS)
       ENDIF
+
+      END
+
+
+      SUBROUTINE ENDPLT(STATUS)
+
+*+
+*  Name:
+*     ENDPLT
+
+*  Purpose:
+*     Close the plot, and report an error if it could not be written.
+
+*  Language:
+*     Starlink Fortran 77
+
+*  Invocation:
+*     CALL ENDPLT(STATUS)
+
+*  Description:
+*     The plot is closed whatever the given status is. Giza then knows the
+*     first file that could not be written, for example on a full disk, and
+*     the reason. PGPLOT does not know this item, and returns a question
+*     mark.
+
+*  Arguments:
+*     STATUS = INTEGER (Given and Returned)
+*        The global status. A bad status is not changed.
+
+*  Authors:
+*     TIMJ: Tim Jenness
+
+*  History:
+*     30-DEC-2026 (TIMJ):
+*        Original version.
+
+*  Bugs:
+*     None known.
+
+*-
+
+*  Type Definitions:                  ! No implicit typing
+      IMPLICIT NONE
+
+*  Global Constants:
+      INCLUDE 'SAE_PAR'               ! Standard SAE constants
+
+*  Status:
+      INTEGER STATUS                  ! Global status
+
+*  Local variables:
+      CHARACTER*200 REASON            ! File and reason
+      INTEGER LENGTH                  ! Length of the reason
+
+*.
+
+      CALL PGEND
+      IF ( STATUS .NE. SAI__OK ) RETURN
+
+      CALL PGQINF('WRITE ERROR',REASON,LENGTH)
+      IF (LENGTH.GT.0.AND.REASON.NE.'?') THEN
+         STATUS=SAI__ERROR
+         CALL MSG_SETC('REASON',REASON)
+         CALL ERR_REP(' ','The plot could not be written: ^REASON',
+     :                STATUS)
+      END IF
 
       END
 

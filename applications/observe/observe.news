@@ -9,6 +9,9 @@
 
   The answer "!" for the name of the text file now means that there is none.
 
+  OBSERVE ends with an error if the plot cannot be written, for example on a
+  full disk, and leaves the plot if there is an error after it.
+
  v2.3-1 news:
 
   The list of observatories has been extended to match the current SLALIB
