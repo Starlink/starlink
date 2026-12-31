@@ -294,6 +294,7 @@ C
         END DO
         DO J = 1, NY
            SUM  = 0.
+           SUM1 = 0.
            NPL  = 0
            DO I = 1, NX
               IF(IMAGE(I,J).NE.VAL__BADR) THEN

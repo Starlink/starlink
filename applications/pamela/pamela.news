@@ -33,3 +33,6 @@ PAMELA - Reduction of two-dimensional spectra
   both, and chose other columns if the spectrum is tilted.
   In any order of the corners, the region had no columns or the wrong ones if
   the spectrum moves by more than the width of the region between their rows.
+
+  PPLOT with DIRN=Y draws the error of each row.  It added those of all rows
+  below it, so that the errors grew along the profile.

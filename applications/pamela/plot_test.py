@@ -937,6 +937,37 @@ class PlotTaskTest(PlotTest):
         self.assertEqual(sky_columns(session, "corners"), (22, 17))
 
     @needs("gs")
+    def test_errors_along_y(self) -> None:
+        """PPLOT draws the errors of a profile along Y at their height."""
+        session = self.session()
+        session.kappa("ndfcopy", "in=constant", "out=varied")
+        session.kappa("setvar", "ndf=varied", "variance=100")
+        # The mean of 100 pixels has an error of 1, in all rows.
+        pamela(
+            session,
+            "pplot",
+            "image=varied",
+            "xstart=1",
+            "xend=100",
+            *ROWS,
+            "dirn=y",
+            "auto=no",
+            "limits=[0,200,0,2]",
+            BORDER,
+            "device=pdf_l",
+        )
+        page = session.page("pgplot.pdf")
+        errors, border = page.color_box(RED), page.color_box(MAGENTA)
+        if errors is None or border is None:
+            self.fail("the plot has no errors or no border")
+        middle = (border.bottom + border.top) / 2
+        self.assertAlmostEqual(errors.bottom, middle, delta=3)
+        self.assertAlmostEqual(errors.top, middle, delta=3)
+        self.assertGreater(
+            errors.right - errors.left, 0.9 * (border.right - border.left)
+        )
+
+    @needs("gs")
     def test_clear(self) -> None:
         """The plot is added to what is there if CLEAR is false."""
         device = "apdf_l"
