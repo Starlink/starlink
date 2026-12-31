@@ -146,6 +146,12 @@ A line that does not mention them applies to Giza's own style too.
 | `a026021` | Draws the contours of `PGCONS` and `PGCONB` straight from edge to edge of a cell, and connects them in a saddle, where a level crosses all four edges, by the elements beside the cell that are in the range of the call, as PGPLOT does. `giza_contour` and `PGCONT` stay as they are. |
 | `3668d7d` | Ends a wait for the cursor that the program has left by a jump out of the handler of a signal, as SPECX does after control-C, so that the next `PGCURS` in that window works. |
 | `433bb6b` | Lets a program close a device again after a jump out of `PGCLOS`, for windows and files. The files that such a jump leaves open are closed when the next device is opened. |
+| `9057063` | Lets the library ask `giza-window` how large its page is on the screen, in the screen's own pixels, and how large the window is. The number of the protocol is 3. |
+| `b7b1a1d` | Returns the size of the page in pixels of the screen from `PGQINF` for `PAGE PIXELS`, and the size of the window as `PGPAP` takes it for `WINDOW SIZE`, which PGPLOT does not have. The answer is `?` for a device that is not a window. |
+| `b758f5c` | Draws a circle for a negative radius of `PGCIRC`, whose size is that of the radius. |
+| `30a2fe5` | Closes a device without waiting for a lock that a jump out of closing another one has left. |
+| `6a3c019` | Forgets the context and the window of a device before they are freed, so that a jump out of closing it leaves none that is used again. |
+| `d60365a` | Limits the wait for `giza-window` at the end of a program also if `giza-window` reads nothing. |
 
 ## Differences from PGPLOT that remain
 
@@ -327,7 +333,7 @@ Windows:
 - `PGQCS`, `PGQVP` and `PGQVSZ` return device units if `UNITS` is not valid, where PGPLOT returns fractions of the page, and `PGLEN` returns a length where PGPLOT returns nothing.
 - `PGSLS` with 6 is a line with long dashes, which PGPLOT does not have.
 - `PGERRB` with a `DIR` of 7 fills the area between the errors, and PGPLOT draws nothing.
-- `PGCIRC` with a negative radius draws nothing, where PGPLOT draws an octagon.
+- `PGCIRC` with a negative radius draws a circle, where PGPLOT draws an octagon of that size.
   Areas in fill style 1 without a width or a height are not seen, where PGPLOT draws a thin line.
 - `PGSCH` with a negative size sets it to 0, and PGPLOT keeps the number.
 - The file name `-` makes a file with that name, where PGPLOT writes to standard output.
