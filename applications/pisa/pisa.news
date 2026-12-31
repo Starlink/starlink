@@ -4,6 +4,10 @@
 
   A PISAFIT or PISAFIT4 that fails in ICL no longer spoils the next plot.
 
+  PISAFIT and PISAFIT4 no longer write arbitrary values to the parameters
+  GSIGM, CROSS and COMIX, and to the graphics database, if there are too few
+  points for any fit.
+
  V2.4-7
 
   PISA now runs on bash shell.

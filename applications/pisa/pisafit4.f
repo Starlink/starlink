@@ -246,6 +246,8 @@
 *        Modified to use CNF_PVAL.
 *     28-DEC-2026 (TIMJ):
 *        Only close what was opened after an early error.
+*     30-DEC-2026 (TIMJ):
+*        Write the results and save the pictures only if there is a fit.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -347,6 +349,7 @@
       LOGICAL BAD               ! Whether BAD pixels are present
       LOGICAL DEVOPN            ! True if device is opened
       LOGICAL DZERO             ! Flag to control divide by zeros
+      LOGICAL FITTED            ! True if there is a fit
       LOGICAL NULL              ! Set if a null device is returned
       LOGICAL OPEN              ! Set if input file opened
       REAL DUP, DDOWN, RUP, RDOWN, MUP, MDOWN ! Scaled plot limits
@@ -401,6 +404,9 @@
       NULL = .TRUE.
       DEVOPN = .FALSE.
       OPEN = .FALSE.
+
+*  The results have no values before the first fit.
+      FITTED = .FALSE.
       DO 20 I = 1, FITSIZ
          ISBUF( I ) = 0
          SBUF( I ) = 0.0
@@ -810,6 +816,7 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
      :                   RLIM, DLIM, CSIZE, II, NTRUE, MINRES, MAXRES,
      :                   RDOWN, RUP, DDOWN, DUP, MDOWN, MUP, STATUS )
          END IF
+         FITTED = .TRUE.
 
 *  Try for a better fit if required.
  3    CONTINUE
@@ -827,18 +834,21 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
       END IF
 *  End of fitting block (started at label 855).
 
-*  Write out derived parameters to the environment
-      CALL PAR_PUT0R( 'GSIGM', SIGMA, STATUS )
-      CALL PAR_PUT0R( 'CROSS', REAL( ITR ) , STATUS )
-      CALL PAR_PUT0R( 'COMIX', Q, STATUS )
+*  Write out derived parameters to the environment. There are none if no
+*  fit had enough points.
+      IF ( FITTED ) THEN
+         CALL PAR_PUT0R( 'GSIGM', SIGMA, STATUS )
+         CALL PAR_PUT0R( 'CROSS', REAL( ITR ) , STATUS )
+         CALL PAR_PUT0R( 'COMIX', Q, STATUS )
+      END IF
 
 *  End now in exit block
  999  CONTINUE
 
-*  Close the device, and save the viewports in AGI
+*  Close the device, and save the viewports in AGI if there is a plot
       IF ( .NOT. NULL  .AND. DEVOPN ) THEN
-         CALL PGEXTR( ID0, ID1, ID2, RDOWN, RUP, DDOWN, DUP, MDOWN,
-     :                MUP, STATUS )
+         CALL PGEXTR( FITTED, ID0, ID1, ID2, RDOWN, RUP, DDOWN, DUP,
+     :                MDOWN, MUP, STATUS )
       END IF
 
 *  Close the input positions file.
