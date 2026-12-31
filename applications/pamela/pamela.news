@@ -22,5 +22,8 @@ PAMELA - Reduction of two-dimensional spectra
   A device that cannot be opened, or a plot that cannot be written, for
   example on a full disk, is an error now in all seven tasks.
 
+  NOISE ends at the first error, for example if it cannot open the device.
+  It used to go on and to report others that were not there.
+
   REGPIC and TRACK finish the file of their plot also if they end with an
   error.

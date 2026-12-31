@@ -133,7 +133,7 @@ C
       CALL NDF_OPEN(DAT__ROOT,FILE(1),'READ','OLD',IMAGE,
      &     PLACE,STATUS)
       CALL NDF_BOUND(IMAGE,2,LBND,UBND,NDIM,STATUS)
-      IF(NDIM.NE.2) THEN
+      IF(STATUS.EQ.SAI__OK .AND. NDIM.NE.2) THEN
          STATUS = SAI__ERROR
          CALL ERR_REP(' ','Images must be 2D',STATUS)
       END IF
@@ -169,10 +169,12 @@ C
       CALL PAM_PLOT('NOISE', LIMITS, .TRUE., 'Mean value',
      &     'RMS fluctuation', 'Noise analysis', STATUS)
 C
-C     Now get on with it
+C     Now get on with it, up to the first error
 C
       CALL MSG_BLANK(STATUS)
-      DO IFILE=1,NFILE
+      IFILE = 0
+      DO WHILE(IFILE.LT.NFILE .AND. STATUS.EQ.SAI__OK)
+         IFILE = IFILE + 1
          CALL MSG_SETC('FILE',FILE(IFILE))
          CALL MSG_OUT(' ','File = ^FILE',STATUS)
 C
@@ -181,7 +183,7 @@ C
          CALL NDF_OPEN(DAT__ROOT,FILE(IFILE),'READ',
      &        'OLD',IMAGE,PLACE,STATUS)
          CALL NDF_BOUND(IMAGE,2,LBND,UBND,NDIM,STATUS)
-         IF(NDIM.NE.2) THEN
+         IF(STATUS.EQ.SAI__OK .AND. NDIM.NE.2) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP(' ','Images must be 2D',STATUS)
          END IF
@@ -189,7 +191,9 @@ C
 C     Check file covers requested region, get NDF section if
 C     necessary
 C
-         IF(XLO.LT.LBND(1) .OR. XHI.GT.UBND(1) .OR.
+         IF(STATUS.NE.SAI__OK) THEN
+            CONTINUE
+         ELSE IF(XLO.LT.LBND(1) .OR. XHI.GT.UBND(1) .OR.
      &        YLO.LT.LBND(2) .OR. YHI.GT.UBND(2)) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP(' ',

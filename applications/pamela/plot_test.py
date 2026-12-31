@@ -806,7 +806,32 @@ class PlotTaskTest(PlotTest):
                     "device=!",
                     lines=task.lines,
                 )
-                self.assertRegex(error_lines(text)[0], "DEVICE is null")
+                (line,) = error_lines(text)
+                self.assertRegex(line, "DEVICE is null")
+
+    def test_noise_ends_at_error(self) -> None:
+        """NOISE reports its first error and no others that follow from it."""
+        session = self.session()
+        (session.plots / "frames.txt").write_text("ramp\nmissing\nconstant\n")
+        (session.plots / "row.txt").write_text("constant_row\n")
+        for data, device, expected in (
+            (NOISE.data, NO_DIRECTORY, NOT_OPENED),
+            ("files=frames.txt", "plot.pdf/pdf", "File 'missing.sdf' does not seem"),
+            ("files=row.txt", "plot.pdf/pdf", "Images must be 2D"),
+        ):
+            with self.subTest(data=data, device=device):
+                text = pamela_error(
+                    session,
+                    "noise",
+                    data,
+                    *NOISE.parameters,
+                    f"device={device}",
+                    lines=NOISE.lines,
+                )
+                errors = "\n".join(error_lines(text))
+                self.assertIn(expected, errors)
+                self.assertLessEqual(errors.count("Images must be 2D"), 1)
+                self.assertNotIn("Requested region outside range of file", errors)
 
     @needs("gs")
     def test_clear(self) -> None:
