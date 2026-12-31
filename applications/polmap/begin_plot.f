@@ -14,6 +14,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Give an error if the device cannot be opened
 C
 C
 C
@@ -30,6 +31,7 @@ C-
       INTEGER I
       INTEGER OUT_LU
       INTEGER NX,NY
+      INTEGER PGBEGIN
       LOGICAL OK
       CALL SSTRIP(CPARAM)
       IF (CPARAM.EQ.' ') THEN
@@ -57,7 +59,10 @@ C-
             READ(CPARAM,*,ERR=667) NY
          ENDIF
       ENDIF
-      CALL PGBEGIN(0,DEVICE,NX,NY)
+      IF (PGBEGIN(0,DEVICE,NX,NY).NE.1) THEN
+         CALL WR_ERROR('Cannot open the graphics device',OUT_LU)
+         GOTO 999
+      ENDIF
       CALL PGASK(.FALSE.)
  666  CONTINUE
       GOTO 999

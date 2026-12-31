@@ -19,6 +19,8 @@
  cursor, since the device has none or its window has been closed, and change
  nothing.  CONTDEF accepts ten bins at most.
 
+ DEV gives an error if the device cannot be opened.
+
  POLMAP ends as if QUIT were given if its input ends, so that a plot in a
  file is there.
 
