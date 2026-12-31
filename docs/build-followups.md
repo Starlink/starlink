@@ -135,6 +135,24 @@ These packages also list `x_mon.ifl` in their own `IFL_FILES` rule, which runs `
 The original Starlink automake fork wrote the same rule, so the warnings predate the rebase and the build behaves as before.
 Fix each package by dropping `x_mon.ifl` from `IFL_FILES` if `ifd2star` output for the tasks is enough, or have automake skip its rule when the Makefile.am already defines one.
 
+### KAPPA and CCDPACK do not build with parallel jobs
+
+Both need `make -j1` after a `make clean`; with more jobs, each fails for a reason of its own.
+
+KAPPA's `Makefile.am` has the rule `$(IFL_FILES) $(DYNSCRIPTS): kappa.ifd`, whose recipe makes all of these files at once.
+Make runs the recipe for each file that is missing, several at the same time, and each run edits `kappa.csh` and `kappa.icl` through the same file `temp`.
+The build then stops with `mv: temp: No such file or directory`.
+CCDPACK's rule for its `.ifl` files has the same form, but `ccdhelp.ifl` is in `BUILT_SOURCES`, so one run makes them all before the others are needed.
+Let one file have the recipe and the others depend on it, as `libraries/agi/agp/Makefile.am` does for the files of `make_agp_files`.
+
+CCDPACK stops where it links its monoliths and `ccdhelp`.
+`alink` (`libraries/pcs/dtask/ailink.in.m4`) writes `dtask_applic.f`, compiles it and `dtask_main.f`, and removes most of these files again, always under the same names in the current directory.
+Two of them at the same time take each other's files away, with messages such as `'dtask_applic.lo' is not a valid libtool object`.
+`dtask_applic.f` contains the call of the task, so a program could also be linked with that of another one without any message.
+This concerns every directory with more than one ADAM program, KAPPA's included.
+Let `alink` use file names that contain the name of the program.
+A comment in `alink` says that `make check` needs `dtask_applic.o` and `dtask_applic.lo` after linking, so the check rules have to know the new names.
+
 ### Moving off the Starlink automake fork
 
 If FSF accepts the Fortran macros on autoconf's `starlink/fsf` branch, Starlink can use stock autoconf.
