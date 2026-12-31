@@ -67,6 +67,9 @@
 *  Reset status.
       IFAIL = 0
 
+*  An interrupt of the user waits until the map is closed.
+      CALL HOLD_SIGNALS
+
 *  Release second (internal-only) cube.
       CALL RELEASE_NEW_CUBE( )
 
@@ -102,6 +105,55 @@
 
 *  Flag map as closed.
       MAP_OPEN = .FALSE.
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
+
+*  Return.
+      END
+
+
+
+      SUBROUTINE DROP_SPECX_MAP
+*+
+*  Name:
+*     DROP_SPECX_MAP
+
+*  Purpose:
+*     Close the file of a map that has not been opened completely.
+
+*  Language:
+*     Starlink Fortran 77
+
+*  Invocation:
+*     CALL DROP_SPECX_MAP
+
+*  Description:
+*     A command that opens or creates a map can fail, or the user can
+*     abandon it, after it has opened the file and before the map can be
+*     used. This routine closes the file then, so that it can be opened
+*     again. TIDYVM releases the memory. Nothing is done if there is no
+*     such file.
+
+*-
+
+*  Type Definitions:
+      IMPLICIT NONE              ! No implicit typing
+
+*  Global Constants:
+      INCLUDE 'NDF_PAR'          ! Standard NDF constants
+
+*  Global Variables:
+      INCLUDE 'FLAGCOMM'
+      INCLUDE 'MAPV4'
+
+*  Local Variables:
+      INTEGER IFAIL
+
+*.
+
+      IF ( .NOT. MAP_OPEN .AND. IDXNDF .NE. NDF__NOID )
+     :   CALL MV4_MAPCLS( IFAIL )
 
 *  Return.
       END

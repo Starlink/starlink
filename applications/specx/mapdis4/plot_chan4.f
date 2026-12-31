@@ -81,6 +81,7 @@
       CALL MAPIMAGE ('mapplane.tmp', IPTR_MAP, NMAPS, IMX, IMY, ISTAT)
       IF (ISTAT.ne.0) THEN
         IFAIL = 67
+        CALL PUT_BACK_ZRANGE
         RETURN
       END IF
 
@@ -203,7 +204,7 @@ C   Greyscale or contours?
       ELSE
         GREYSCALE = PLOTGREY
       END IF
-      IF (.NOT.(GREYSCALE.OR.CONTOURS)) RETURN
+      IF (.NOT.(GREYSCALE.OR.CONTOURS)) GO TO 998
 
 C   Set colour table if grey-scaling
 
@@ -334,8 +335,7 @@ C   Close the plot
 
 C   Restore the range values for the Z-dimension
 
-      PBEG(IZ) = BEGZ
-      PEND(IZ) = ENDZ
+      CALL PUT_BACK_ZRANGE
 
 C   Close the map file
 

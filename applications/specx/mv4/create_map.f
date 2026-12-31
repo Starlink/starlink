@@ -104,8 +104,9 @@
       NCUBE  = 4 * MSTEP * NSTEP * NPTS1
       NINDEX = 256 * (((MSTEP * NSTEP) - 1)/64 + 1)
 
-*  Get virtual memory for the index.
-      ISTAT = IGETVM( NINDEX, .FALSE., 'CREATE_SPECX_MAP',
+*  Get virtual memory for the index. TIDYVM releases this and the other
+*  memory if the user abandons the command.
+      ISTAT = IGETVM( NINDEX, .TRUE., 'CREATE_SPECX_MAP',
      :   INDEX_ADDRESS )
       IF ( ISTAT .NE. 0 ) THEN
          WRITE( *, * ) ' -- create_specx_map --',
@@ -116,7 +117,7 @@
       END IF
 
 *  Get virtual memory for the cube.
-      ISTAT = IGETVM( NCUBE, .FALSE., 'CREATE_SPECX_MAP',
+      ISTAT = IGETVM( NCUBE, .TRUE., 'CREATE_SPECX_MAP',
      :   CUBE_ADDRESS )
       IF ( ISTAT .NE. 0 ) THEN
          WRITE( *, * ) ' -- create_specx_map --',
@@ -128,7 +129,7 @@
       END IF
 
 *  Get virtual memory for the inverted index.
-      ISTAT = IGETVM( NINDEX, .FALSE., 'CREATE_SPECX_MAP',
+      ISTAT = IGETVM( NINDEX, .TRUE., 'CREATE_SPECX_MAP',
      :   INVINDEX_ADDRESS )
       IF ( ISTAT .NE. 0 ) THEN
          WRITE( *, * ) ' -- create_specx_map --',
@@ -151,6 +152,11 @@
  1       CONTINUE
  2    CONTINUE
 
+*  The memory has to stay now.
+      CALL KEEPVM( INDEX_ADDRESS )
+      CALL KEEPVM( CUBE_ADDRESS )
+      CALL KEEPVM( INVINDEX_ADDRESS )
+
 *  Update some globals and flags.
       CUBE_IN_MEMORY        = .TRUE.
       CURRENT_CUBE_ADDRESS  = CUBE_ADDRESS
@@ -161,7 +167,10 @@
 *  Flag map as open.
       MAP_OPEN = .TRUE.
 
-*  Return.
+*  Close the file if the map cannot be used.
  999  CONTINUE
+      CALL DROP_SPECX_MAP
+
+*  Return.
 
       END

@@ -49,7 +49,6 @@
       INTEGER*4 ISTAT
       INTEGER*4 IXN, IXU
       INTEGER*4 NBYTES
-      INTEGER*4 SAVLINK(3)
       REAL*4    TEMP(2)
       CHARACTER XTITLE*10, XUNITS*6, PROMPT*256
 
@@ -71,9 +70,9 @@
 *     Save the existing LINK array and set to 1,2,3 for these maps. It is
 *     restored at label 1000.
 
+      CALL KEEP_LINK
       DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
+        LINK(J) = J
       END DO
 
 *     Find out what range of the x-axis to calculate line parameters for:
@@ -246,9 +245,7 @@
 
 *     Restore the LINK array
 
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
+      CALL PUT_BACK_LINK
 
       RETURN
       END

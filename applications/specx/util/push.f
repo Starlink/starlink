@@ -13,11 +13,16 @@ C-----------------------------------------------------------------------
 
       INCLUDE 'STAKPAR'
       INCLUDE 'STACKCOMM'
+      INCLUDE 'KEPT'
 
       EQUIVALENCE (STACK(1),SCAN_HEADER(1))
 
 *     Print *,'-- Push --'
 *     Print *,'  XCLEAR, JTOP: ',XCLEAR,JTOP
+
+*     UNDO_COMMAND calls POP for each call of this routine
+
+      NPUSHED = NPUSHED + 1
 
       IF (JTOP.EQ.0) RETURN
 

@@ -447,6 +447,9 @@ C otherwise write the current spectrum to the merged file
 
       DO I = 2, FOUND
 
+C The spectra that have been read so far stay on the stack
+         CALL KEEP_STACK
+
          CNT = INT(TJIDX(I))
          IMINONE = INT(TJIDX(I-1))
 

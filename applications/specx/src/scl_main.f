@@ -270,7 +270,8 @@
      :      CMI021(8*8), CMB002, CMC00E, CMR011(1024+8064+2176*5)
 
 *  External References:
-      EXTERNAL SYMTAB_INIT, ANM_BLOCK, COMMANDS, INIT_SYMBOLS
+      EXTERNAL SYMTAB_INIT, ANM_BLOCK, COMMANDS, INIT_SYMBOLS,
+     :         KEPT_BLOCK
 
 *  Given Arguments:
       INTEGER SIGCODE
@@ -355,8 +356,12 @@
 *  Set process mode interactive.
       PROC_MODE = 3
 
-*  In case of UNIX exception, jump to point where VMS handles condition
-      IF (SIGCODE .NE. 0) GO TO 80
+*  In case of UNIX exception, jump to point where VMS handles condition.
+*  The command has not come to an end, and ERROR says nothing about it.
+      IF (SIGCODE .NE. 0) THEN
+         ERROR = 0
+         GO TO 80
+      END IF
 
 *  Initialize flags, etc
       PRINT_OUTPUT = .FALSE.
@@ -376,6 +381,7 @@
 *  Initialize site-wide variables, restart from dump and open a
 *  map file if required
       CALL INIT_SPECX( ERROR )
+      CALL KEEP_STACK
       CALL END_COMMAND
 
 *  Inquire whether initialization file exists - if so then preload
@@ -412,8 +418,10 @@
 *  be done without GOTOs, but it would not make it any clearer!
       IBPTR = 1
 *  If the terminal is gone this is the end too, also in a command file.
-*  If an interrupt has come during the last command, go to label 80.
+*  If an interrupt has come during the last command, go to label 80. The
+*  command is done, and nothing of it has to be undone there.
  55   IF ( HUNG_UP() .NE. 0 ) GO TO 95
+      CALL KEEP_STACK
       CALL END_COMMAND
       IF ( IBPTR .GT. ILB ) GO TO 50
 *D    PRINT *,'Coming back for more input (label 55)'
@@ -543,11 +551,13 @@
          CALL INIT_IFSTACK
       END IF
 
-*  ...If return is via ^C abandon the rest of the line too, and a plot
-*     device that did not complete what it was doing.
+*  ...If return is via ^C abandon the rest of the line too, put back what
+*     the command has changed for a time, and abandon a plot device that did
+*     not complete what it was doing.
       IF ( SIGCODE .NE. 0 ) THEN
          IBPTR = 1
          ILB   = 0
+         CALL UNDO_COMMAND
          CALL SXGRESET
       END IF
 

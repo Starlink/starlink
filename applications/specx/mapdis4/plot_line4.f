@@ -54,7 +54,6 @@ C-----------------------------------------------------------------------
       INTEGER   NV, NW
       INTEGER   NZ
       INTEGER   OFFSET(6)     ! Bytes from the first map to each map
-      INTEGER   SAVLINK(3)
       REAL      DEVLIMS(2)
       REAL      DX, DY          ! Individual map sizes
       REAL      DZ
@@ -138,9 +137,9 @@ C-----------------------------------------------------------------------
 *     so that the calculation of which data points are valid can proceed).
 *     It is restored at label 998.
 
+      CALL KEEP_LINK
       DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
+        LINK(J) = J
       END DO
 
 *     Initialize device so that SET_DISPLAY_SIZE can work
@@ -397,9 +396,7 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
 
 *     Restore the LINK array
 
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
+      CALL PUT_BACK_LINK
 
 *     Release virtual memory
 

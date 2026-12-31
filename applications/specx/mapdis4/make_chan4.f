@@ -125,10 +125,12 @@ CD    PRINT *,'Channel maps have size ',NAX(IX),NAX(IY)
         GO TO 1000
       END IF
 
-*     Save the range values of the Z-dimension and set up temporary values
+*     Save the range values of the Z-dimension and set up temporary values.
+*     PLOT_CHAN4 puts back the old ones, or this routine if it fails.
 
       BEGZ = PBEG(IZ)
       ENDZ = PEND(IZ)
+      CALL KEEP_ZRANGE (IZ)
 
 *     Work out how many channel maps to be plotted and range.
 
@@ -271,6 +273,7 @@ C   Release virtual memory
       END IF
 
  1000 IF (PUSHED) CALL POP
+      IF (IFAIL.NE.0) CALL PUT_BACK_ZRANGE
 
       RETURN
       END

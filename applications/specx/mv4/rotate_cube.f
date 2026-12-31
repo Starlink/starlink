@@ -80,14 +80,10 @@ C     that was performed previously by setting theta to zero.
 
       DO_ROTATE = DO_ROTATE .AND. THETA.NE.0.0
 
-C     Sort out titles for X- and Y-axes
-
 CD    PRINT *, ' -- rotate_cube --'
 CD    PRINT *, '    DO_ROTATE = ', DO_ROTATE
 CD    PRINT *, '    THETA     = ', THETA
 CD    PRINT *, '    POS_ANGLE = ', POS_ANGLE
-
-      CALL SET_MAPTITLE (DO_ROTATE, THETA, POS_ANGLE)
 
 C     If map is already rotated and we wish to derotate it,
 C     then release the rotated cube (sets pointers back to
@@ -97,6 +93,7 @@ C     original unmodified cube)
         IF (MAP_ROTATED) CALL RELEASE_NEW_CUBE
         MAP_ROTATED = .FALSE.
         MAP_ANGLE   =  0.0
+        CALL SET_MAPTITLE (.FALSE., THETA, POS_ANGLE)
         RETURN
       END IF
 
@@ -154,10 +151,16 @@ C  Rotate map
 
       CURRENT_CUBE_ADDRESS  = NEW_CUBE_ADDRESS
       CURRENT_INDEX_ADDRESS = NEW_INDEX_ADDRESS
+      CALL KEEPVM (NEW_CUBE_ADDRESS)
+      CALL KEEPVM (NEW_INDEX_ADDRESS)
 
       NEW_CUBE_LOADED = .TRUE.
       MAP_ROTATED     = .TRUE.
       MAP_ANGLE       =  THETA
+
+C     Sort out titles for X- and Y-axes
+
+      CALL SET_MAPTITLE (.TRUE., THETA, POS_ANGLE)
 
       WRITE (6,
      &  '('' Rotated cube now loaded - Theta = '', F7.2, '' deg.'')')

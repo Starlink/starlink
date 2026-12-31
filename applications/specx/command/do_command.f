@@ -1607,6 +1607,10 @@ C-----------------------
         IFAIL = 81
       END IF
 
+*     The command is done. The dump file holds the stack as it is now.
+
+      CALL KEEP_STACK
+
       IF ( IFAIL.EQ.0                     ! Not an error
      &    .AND. DUMP_STATE                ! Auto dumping enabled
      &    .AND. DUMP_OK                   ! Something has changed

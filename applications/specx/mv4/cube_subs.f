@@ -31,14 +31,14 @@
 
       IFAIL = 0
 
-*     Create virtual memory (use LIB$ routines rather than IGET/IFREE so
-*     that cube is not deleted by ^C)
+*     Create virtual memory. TIDYVM deletes it after ^C, unless the caller
+*     has called KEEPVM because the cube is complete and in use.
 
       PRINT *,NCUBE,' bytes required for data cube'
 
 CD    PRINT *, ' -- make_cube2 --'
 
-      ISTAT = IGETVM (NCUBE, .FALSE., 'MAKE_CUBE2', CUBE_ADDRESS)
+      ISTAT = IGETVM (NCUBE, .TRUE., 'MAKE_CUBE2', CUBE_ADDRESS)
 
 CD    PRINT *,
 CD   &'    Got ', NCUBE, ' bytes of VM for cube @ ',CUBE_ADDRESS
@@ -49,7 +49,7 @@ CD   &'    Got ', NCUBE, ' bytes of VM for cube @ ',CUBE_ADDRESS
         GO TO 99
       END IF
 
-      ISTAT = IGETVM (NINDEX, .FALSE., 'MAKE_CUBE2', INDEX_ADDRESS)
+      ISTAT = IGETVM (NINDEX, .TRUE., 'MAKE_CUBE2', INDEX_ADDRESS)
 
 CD    PRINT *,
 CD   &'    Got ',NINDEX,' bytes of VM for index @ ',INDEX_ADDRESS

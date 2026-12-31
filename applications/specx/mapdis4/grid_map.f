@@ -53,7 +53,6 @@ C   DEF-MAP and SET-MAP-SCALES
       INTEGER   NI, NJ
       INTEGER   NT, NV
       INTEGER   NXY
-      INTEGER   SAVLINK(3)
 
       REAL      XARRAY(2*LSPMAX)
       REAL      YARRAY(2*LSPMAX)
@@ -102,9 +101,9 @@ C   DEF-MAP and SET-MAP-SCALES
 C  Save the existing LINK array and set to 1,2,3 for these maps. It is
 C  restored at label 99.
 
+      CALL KEEP_LINK
       DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
+        LINK(J) = J
       END DO
 
 *     Set up plot-limits for individual spectra
@@ -343,9 +342,7 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
 
 *     Restore the LINK array
 
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
+      CALL PUT_BACK_LINK
 
       RETURN
       END

@@ -56,6 +56,11 @@
  very long or hangs, type Control-C again to stop it. SPECX completes a file
  that it is writing before it stops. Control-\ does the same.
 
+ A command that is stopped like this puts back what it has changed for a
+ time. GRID-SPECTRA and PLOT-LINE-PARAMETERS left other axes of the map,
+ CHANNEL-MAPS another range, and all of them a header on the stack. A map
+ can be opened again if OPEN-MAP-FILE has been stopped.
+
  EXIT goes on after Control-C, and saves the state of SPECX. If a window does
  not answer, a second Control-C goes back to the prompt.
 

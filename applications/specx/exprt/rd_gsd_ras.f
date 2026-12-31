@@ -147,6 +147,9 @@ C Write spectrum to waiting Specx data-file
       IF (IFAIL.NE.0) RETURN
       CALL WRITESCAN (OUTFILE, IFAIL)
 
+C The spectra that are in the file stay on the stack
+
+      CALL KEEP_STACK
 
 C Begin loop----------------------------------------
       DO INDEX = 2, NNSPEC
@@ -181,7 +184,7 @@ C Write spectrum to waiting Specx data-file
 
          IF (IFAIL.NE.0) RETURN
          CALL WRITESCAN (OUTFILE, IFAIL)
-
+         CALL KEEP_STACK
 
       END DO
 

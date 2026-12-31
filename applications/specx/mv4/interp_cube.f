@@ -115,7 +115,6 @@ C     Get virtual memory for interpolated cube.
      &                 INTINDEX_ADDRESS, IFAIL)
       CALL XCOPY      (NINDEX, %VAL(CNF_PVAL(CURRENT_INDEX_ADDRESS)),
      &                 %VAL(CNF_PVAL(INTINDEX_ADDRESS)))
-      NEW_CUBE_LOADED = .TRUE.
 
 C     Debug INDEX array
 
@@ -173,6 +172,10 @@ C         go ahead and put properly weighted data back into the cube.
 
           END IF
         END DO
+
+C       The user can stop here. The old cube stays in use then.
+
+        CALL CAN_STOP
       END DO
       PRINT *
 
@@ -206,6 +209,9 @@ C     Debug new INDEX array
 *       Transfer the address of the new cube to the /CUBE/ common area
         CURRENT_CUBE_ADDRESS  = INTCUBE_ADDRESS
         CURRENT_INDEX_ADDRESS = INTINDEX_ADDRESS
+        NEW_CUBE_LOADED       = .TRUE.
+        CALL KEEPVM (INTCUBE_ADDRESS)
+        CALL KEEPVM (INTINDEX_ADDRESS)
 
 *       Set "interpolated" flag
         MAP_INTERPOLATED = .TRUE.
