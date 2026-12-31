@@ -319,9 +319,15 @@ Resizing the window scales the page to fit, keeping its shape, with a margin if 
 This matters because AGI deletes all the pictures of a device whose size has changed by more than 0.1% (`agi1_fetcu.f`).
 The size is also the same on Retina and ordinary displays.
 
+A window can say how many pixels of the screen its page covers at the moment.
+KAPPA's `display` and `clinplot` and CCDPACK's `drawndf` average their data for that number, through AGI's `AGP_NPIX`.
+So a user who makes a window larger and runs `display` again sees more detail of a large image, and the place of the plot stays the same.
+The window itself never averages an image, and it never smooths one, so that data do not appear to have a higher resolution than they have.
+
 The user closing a window does not delete its drawing, which the window program keeps for as long as it runs.
 The next command that draws there opens the window again with its earlier contents, which matches the AGI database, since that still lists the pictures.
-`gdclear` clears both.
+`gdclear` clears both, and gives the next plot a page of the size and shape that the window has then.
+`gdclear current` changes neither the page nor the database.
 Drawings are lost when the user logs out or the window program stops, as they are now with X11.
 If a window is closed while a command is waiting for the cursor, the command gets PGPLOT's cursor failure return and does not hang.
 
@@ -331,6 +337,11 @@ The step is not lost silently.
 `xmake` and `xdestroy` remain as small commands that talk to the window program, because scripts and documents use them.
 Options that only made sense on 8-bit displays are accepted and ignored.
 `gwmXrefresh`, and the workaround for it in SMURF's `starutil.py`, are no longer needed.
+
+**Programs on another machine draw in the windows of the user's own screen** if the user logs in with `giza-window ssh` in the place of `ssh`.
+It runs the user's own `ssh`, and has it pass the socket of the window program to the other machine.
+Only the drawing steps go over the network, so a window is resized without delay, and neither machine needs X11.
+`ssh -Y` works too, and shows the windows of the other machine's `giza-window` through X11.
 
 ### Exact colors
 
@@ -440,8 +451,9 @@ Rerunning a script that does not clear first adds to the old plot, which is also
   Applications and `libagp` therefore change by relinking, apart from PAMELA.
 - `starX_link` and `gwm_link` no longer appear in the link line of any program moved by project 1.
 - Giza is always built from its submodule.
-- Cairo and SDL3 follow the pattern of `thirdparty/mesa3d/mesa`: use the system's copy if a suitable one is found, and otherwise build the bundled one.
-  A configure option forces the bundled copies, for binary releases that must run on a machine without Homebrew.
+- SDL3 follows the pattern of `thirdparty/mesa3d/mesa`: the system's copy is used if a suitable one is found, and otherwise the bundled one is built.
+  A configure option forces the bundled copy, for binary releases that must run on a machine without Homebrew.
+  Cairo is that of the system for now.
   See "Bundled Cairo and SDL3" below.
 - Giza needs a configure option to build without X11, which it does not have now.
   Some packaged versions of Cairo load libX11 themselves; that needs no X server and is acceptable.
@@ -454,23 +466,24 @@ That includes `ccdwish`, which builds but does not plot until project 2.
 
 ### Bundled Cairo and SDL3
 
-Both were built in a scratch area on macOS to check that this is practical.
+**SDL3 comes with Starlink**, as `thirdparty/sdl3`.
+It is built if the system has no SDL 3.2 or later, or if `configure` gets `--with-bundled-sdl3`.
+It uses the system's CMake if that is 3.16 or later, and otherwise the one that is bundled for VTK.
+Rocky Linux 9 and Ubuntu 22.04 and 24.04 have no package of it.
+On Linux it needs the development files of X11 and Wayland to support them.
 
-- **SDL3** 3.4.0 built in 35 s with the CMake 3.31 that is already bundled for VTK, and needs nothing but the operating system on macOS.
-  On Linux it needs the X11 and Wayland development headers to support them.
-- **Cairo** 1.18.6 built with FreeType, Fontconfig, libpng and pixman in 28 s, with its X11 support turned off, so nothing in the result links libX11 or uses Homebrew.
-  Giza built against it and passed its tests.
+**Cairo is that of the system**, and bundling it is put off.
+Giza builds and passes its tests with the oldest Cairo of the systems that are supported, which is 1.15.12 in Rocky Linux 8.
+So only a binary release that must run on a machine without Homebrew needs a copy of Cairo.
+Cairo 1.18.6 was built in a scratch area on macOS with FreeType, Fontconfig, libpng and pixman in 28 s, with its X11 support turned off, and Giza passed its tests with it.
 
-Cairo costs more to bundle than SDL3:
+It costs more to bundle than SDL3:
 
 - it builds only with Meson and Ninja, which Starlink does not have or use now.
   Meson is Python and can run from a submodule, like the bundled CMake; Ninja has to be installed or bundled too;
 - it brings four more libraries, which become Starlink's to keep up to date with security fixes;
 - its own download mechanism must be turned off, with the four libraries as submodules, because a build must not fetch code from the network;
 - on macOS its FreeType and Fontconfig support has to be asked for, because Giza needs it and Cairo leaves it out by default.
-
-Development therefore starts with the system copies.
-The bundled builds are added in stage 4, before anything is released from the branch.
 
 ### What is retired and what stays, after project 3
 
@@ -534,7 +547,7 @@ Each stage ends with something that can be shown.
    The accumulating devices work, with holes in PDF and SVG, and exact colors.
 3. **Window program**, on macOS, Linux X11 and Linux Wayland.
    Linux has had no testing at all, so a minimal window there comes first in this stage.
-4. **Everything else that uses native PGPLOT**, PAMELA's move to KAPLIBS and AST, and the bundled Cairo and SDL3 builds.
+4. **Everything else that uses native PGPLOT**, PAMELA's move to KAPLIBS and AST, and the bundled SDL3.
 5. **Documentation:** SUN/95's sections on devices and combining plots, and the notes on fonts and removed devices.
 
 ## Testing
