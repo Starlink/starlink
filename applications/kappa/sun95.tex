@@ -6,9 +6,9 @@
 \stardocsource    {sun95.46}
 \stardocnumber    {95.46}
 \stardocauthors   {Malcolm J. Currie \& David S. Berry}
-\stardocdate      {2025 July 23}
+\stardocdate      {2026 December 31}
 \stardoctitle     {KAPPA --- Kernel Application Package}
-\stardocversion   {2.6-13}
+\stardocversion   {2.7-0}
 \stardocmanual    {User's Guide}
 % -----------------------------------------------------------------------------
 \stardocabstract{
@@ -2270,8 +2270,9 @@ sending to a PostScript printer in portrait mode, and
 \verb+xwindows2/GWM+ sends graphical output to the GWM X-window with name
 \verb+xwindows2+.  If the \verb+<file>+ string is omitted, a default
 device-dependent value is used (for instance, \verb+pgplot.ps+ for
-PostScript files, \verb+pgplot.pdf+ for PDF files, \verb+pgplot.svg+ for
-SVG files, and \verb+xwindows+ for X-windows).
+postscipt files and \verb+xwindows+ for X-windows).
+PDF files are called \verb+pgplot.pdf+ by default, and SVG files
+\verb+pgplot.svg+.
 
 \item [GNS] For compatibility with previous versions of \KAPPA\
 graphics devices may also be specified using a scheme that approximates
@@ -2401,16 +2402,16 @@ issue this command that often.
 more-complicated plots, and possibly add annotations with other packages
 especially \PONGOref\@.  This is fine if the device is some sort of
 screen.  However, care needs to be taken when using other types of
-device. For instance, most devices for PostScript, PDF, and SVG files put the
+device. For instance, some \PGPLOTref\ PostScript devices put the
 output from each command into a separate disk file.  So how do you get the
 composite plot out on paper?  There are two solutions:
 
 \begin{enumerate}
-\item the easy way---use an ``accumulating'' device instead.
+\item the easy way---use an ``accumulating'' PostScript device instead.
 If you look at the list of device names produced by
 \htmlref{GDNAMES}{GDNAMES} you will see that some of the encapsulated
-PostScript (EPS), PDF, and SVG devices are described as ``accumulating'',
-as follows.
+PostScript (EPS) devices are described as ``accumulating'' such as the
+following.
 
 \begin{terminalv}
     % gdnames
@@ -2419,19 +2420,22 @@ as follows.
     aps_l     (/APS)           Accumulating EPS, monochrome, landscape
     apscol_p  (/AVCPS)         Accumulating EPS, color, portrait
     apscol_l  (/ACPS)          Accumulating EPS, color, landscape
-    apdf_l    (/APDF)          Accumulating PDF, landscape
-    apdf_p    (/AVPDF)         Accumulating PDF, portrait
-    asvg_l    (/ASVG)          Accumulating SVG, landscape
-    asvg_p    (/AVSVG)         Accumulating SVG, portrait
     ...
 \end{terminalv}
 
-If you use one of these devices, each subsequent graphics application will add its output automatically to the plot in any existing file.
-The file is \file{pgplot.ps}, \file{pgplot.pdf}, or \file{pgplot.svg}.
-If you display it using a modern viewer such as \OKULARref\ or \EVINCEref, the display will update automatically as each subsequent graphics application modifies the file.
-Once the final graphics application has been run, you can rename the file to something more convenient\footnote{You
+If you use one of these devices, each subsequent graphics application
+will merge its PostScript output automatically into any existing
+\file{pgplot.ps} file. If you display \file{pgplot.ps} using a
+modern PDF/PostScript viewer such \OKULARref\ or \EVINCEref, the
+display will update automatically as each subsequent graphics application modifies
+the file. Once the final graphics application has been run, you can rename
+the \file{pgplot.ps} file to something more covenenient\footnote{You
 could alternatively include the required final file name in the device
 name before running the graphics applications.}.
+
+There are also accumulating devices for PDF files, \texttt{apdf\_l} and
+\texttt{apdf\_p}, and for SVG files, \texttt{asvg\_l} and \texttt{asvg\_p}.
+Their output goes into \file{pgplot.pdf} or \file{pgplot.svg}.
 
 To give an example, suppose we wanted to overlay a contour plot
 on an image.
@@ -2444,19 +2448,25 @@ on an image.
 
 \end{terminalv}
 
-For a PDF file, select \texttt{apdf\_l} instead, and rename \file{pgplot.pdf}.
+For a PDF file, select \texttt{apdf\_l} instead, and rename
+\file{pgplot.pdf}.
 
-An accumulating device keeps the plot that is in its file.
-So if you run a script a second time, its plots are added to those from the first time.
-Where a new plot clears its picture, what was there disappears, but the rest of the old page stays.
-To start with an empty page, make \htmlref{GDCLEAR}{GDCLEAR} the first graphics command of the script.
-It clears the page, and removes the old pictures from the graphics database.
+Note, an accumulating device retains the plot that is already in its file.
+So if you run a script for a second time, its plots are added to those from
+the first run.  When a new plot clears its picture, whatever was there
+disappears, but the rest of the old page remains.  To start with an empty
+page, make \htmlref{GDCLEAR}{GDCLEAR} the first graphics command in your
+script.  This clears the page, and purges the old pictures from the
+graphics database.
 
-An accumulating PDF or SVG device can only add to a file that was written by a \KAPPA\ graphics command, or by another Starlink application, and has not been changed since.
-If another program, such as an editor, has saved the file again, the next graphics command reports an error and leaves the file as it is.
-So finish the plot first, or edit a copy of the file.
-A plot with hundreds of thousands of points can be too large to be added, or to have something added to it.
-The command that draws it says so.
+An accumulating PDF or SVG device can only add to a file that was written
+by \KAPPA\ or another Starlink application, and that has not been altered
+since.  If some other programme, such as an editor, has saved the file, the
+next graphics application will report an error and leave the file untouched.
+So complete the plot first, or edit a copy of the file.  Also a plot with
+hundreds of thousands of points may be too large to be added, or to have
+anything added to it.  The application that draws it will tell you if this
+is the case.
 
 \item The hard way---use \PSMERGEref\ to merge separate PostScript files.
 If you use one of the non-accumulating PostScript devices, the output
@@ -2464,9 +2474,8 @@ from each graphics application goes into a separate file which must then
 be merged.  Here is what you must do.
 
 \begin{itemize}
-\item  Select one of the non-accumulating encapsulated PostScript devices, be
-it colour or monochrome.
-PSMERGE cannot merge PDF or SVG files.
+\item  Select one of the non-acculumlating encapsulated PostScript device, be
+it colour or monochrome.  PSMERGE cannot merge PDF or SVG files.
 \item  Produce your graphics, being careful to rename the output file
 (usually \verb+pgplot.ps+) created by each command to avoid it being
 over-written by the output from the next command.  Alternatively, you can
@@ -2927,19 +2936,26 @@ hexadecimal digits giving red, green, and blue intensity in the range
 0 to 255, \emph{e.g.} \texttt{"Colour(border)=\#ffa700"}.  Within style
 files, the \texttt{"\#"} character is used to introduce a comment, and so the
 colour code would be ignored.  To avoid this, the \texttt{"@"} character can
-be used in place of \texttt{"\#"}, \emph{e.g.}
-\texttt{Colour(border)=@ffa700}.
+be used in place of \texttt{"\#"}.
 
 \end{itemize}
 
-On the command line, or at a prompt, a \texttt{"\#"} that is followed by exactly six hexadecimal digits is part of the value wherever it appears in a style.
-For instance, \texttt{"Title=Field \#123456"} keeps its number.
-Any other \texttt{"\#"} starts a comment there too, so do not start a comment with six such digits.
+On the command line, or in response to a prompt, a \texttt{"\#"} that is
+followed by exactly six hexadecimal digits is part of the value wherever it
+appears in a style.  For instance, \texttt{"Title=Field \#123456"} retains
+its number.  Any other \texttt{"\#"} introduces a comment there too, so
+avoid starting a comment with six such digits.
 
-The colour does not have to be in the \htmlref{palette}{se:palette}.
-Each application can draw in up to 64 colours that are not in the palette, exactly as you specify them.
-If you ask for more, the `nearest' colour in the palette is used for the others---sometimes this may not be very near at all!
-Devices that have only shades of grey, such as \texttt{ps\_l}, also use the nearest colour in the palette in place of a colour that is not in it, but they draw any grey exactly.
+If no pen is currently available in the palette with the requested
+colour, then the colour will still be drawn exactly, unless the application
+already uses 64 such colours.  In that case
+the `nearest' colour will be used instead---sometimes
+this may not be very near at all!  If you specifically want the requested
+colour, then you should use PALENTRY first to set one of the available
+pens to the required colour.
+
+The nearest colour is also used by devices that only support shades of grey,
+such as \texttt{ps\_l}, although these draw any shade of grey exactly.
 
 Note, if you produce a plot on an X-window and then change the representation
 of pens using PALENTRY, then any components of the existing plot that were
@@ -4687,7 +4703,8 @@ would cause the command to write its output to file \file{contour.ps}.}
 
 \subsubsection{\xlabel{se_pdfsvg}PDF and SVG Files\label{se:pdfsvg}}
 
-You can produce a PDF or SVG file in the same way as a PostScript file, by choosing one of the following devices.
+You can produce a PDF or SVG file in the same way as a PostScript file, by
+choosing one of the following devices.
 
 \begin{center}
 \begin{tabular}{|l|l|l|l|}
@@ -4700,18 +4717,23 @@ SVG & \texttt{asvg\_l}, \texttt{asvg\_p} & \texttt{svg\_l}, \texttt{svg\_p} & \t
 \end{tabular}
 \end{center}
 
-The names that end with \texttt{\_l} are for landscape pages, and those that end with \texttt{\_p} are for portrait pages.
-A landscape page is upright in these files, so it does not have to be rotated when it is included in a document.
-All these devices have colors.
+The names that end in \texttt{\_l} are for landscape pages, and those that
+end in \texttt{\_p} are for portrait pages.  Unlike PostScript, a landscape
+page is upright in these files, so it does not need to be rotated when it
+is included in a document.  All these devices support colour.
 
-Choose an accumulating device if you use more than one application to produce a plot.
-The others write a new file for each application, which replaces an older one of the same name, and PSMERGE cannot merge PDF or SVG files.
-\latexhtml{Section~\ref{se:composite}}{\htmlref{Composite Hardcopy Plots}{se:composite}} describes when a plot is added to what is in the file, and how to start again.
+Choose an accumulating device if you use more than one application to
+produce a plot.  The others write a new file for each application, which
+replaces any earlier file of the same name, and PSMERGE cannot merge PDF or
+SVG files.
+\latexhtml{Section~\ref{se:composite}}{\htmlref{Composite Hardcopy
+Plots}{se:composite}} describes when a plot is added to an existing file,
+and how to start afresh.
 
-The page has no background, and an area that is erased is transparent.
-Examples are the area behind a label on an image, and a picture that was cleared.
-So if you put the plot on a colored slide, the color of the slide shows there.
-In a PostScript file such areas are white.
+The page has no background, and any area that is erased is transparent.
+Examples are the area behind a label on an image, and a picture that has
+been cleared.  So if you place the plot on a coloured slide, the colour of
+the slide will show through.  In a PostScript file such areas are white.
 
 \subsubsection{Combining the Files into a Single File}
 
@@ -4851,7 +4873,8 @@ portrait, encapsulated PostScript device:
    % okular pgplot.ps &
 \end{terminalv}
 
-An accumulating device adds to the plot that is already in \file{pgplot.ps}, if there is one, and so GDCLEAR has to be run to start with an empty page.
+An accumulating device adds to any plot that is already in
+\file{pgplot.ps}, and so GDCLEAR has to be run to start with an empty page.
 
 Since we are using an accumulating PostScript device, we have chosen to use
 \OKULARref\ above to display the contents of \file{pgplot.ps}.  We have
@@ -6272,7 +6295,10 @@ would make palette index 1 sky blue and index 14 a pale yellow.  Once
 you have a palette you like, save it in an NDF with
 \htmlref{PALSAVE}{PALSAVE}.
 
-You do not need to change the palette just to draw something in a color that it does not contain (see \latexhtml{Section~\ref{se:colattr}}{\htmlref{Colour Attributes}{se:colattr}}).
+You do not need to change the palette merely to draw something in a colour
+that it does not contain (see
+\latexhtml{Section~\ref{se:colattr}}{\htmlref{Colour
+Attributes}{se:colattr}}).
 
 Palette entry 0 is the background colour.  By choosing a palette colour
 equal to the background colour, features may be `erased'.
@@ -14253,9 +14279,10 @@ KAPPA: \htmlref{ARDMASK}{ARDMASK},
          If \texttt{TRUE} each spectrum is downsampled prior to plotting so that
          there are no more samples than device pixels.  If MODE is
          "Histogram" or "GapHistogram" there should be four pixels
-         per sample.  In a window these are the pixels that it has on
-         the screen now, so there are more samples if you make the
-         window larger and run CLINPLOT again.  \texttt{[TRUE]}
+         per sample.  For a window, the device pixels are those that it
+         currently occupies on the screen, and so there will be more
+         samples if you enlarge the window and run CLINPLOT again.
+         \texttt{[TRUE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -14885,12 +14912,12 @@ KAPPA: \htmlref{ADD}{ADD},
             0 and the maximum colour index available on the device.
 
             \sstitem
-            A named colour --- Uses the \htmlref{named colour}{ap:colset}, which need not be in
-            the \htmlref{palette}{se:palette}.
+            A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
+            is not present, the nearest colour from the palette is selected for
+            the output NDF.
 
             \sstitem
-            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}, which need not be
-            in the palette either.
+            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
 
          }
          If the colour is to remain unaltered as the lookup table is
@@ -14898,11 +14925,11 @@ KAPPA: \htmlref{ADD}{ADD},
          colour.  Note, if only the PPM output is to be created (see
          Parameter PPM), then a named colour must be given for BADCOL.
 
-         The PPM output has the color that you give.  In the NDF output,
-         bad pixels have the nearest color from the palette.  If an
-         output NDF is also created and the device given by Parameter
-         DEVICE has only shades of gray, the bad pixels in the PPM output
-         are gray too.
+         Bad pixels in the PPM output have exactly the chosen colour,
+         whereas those in the output NDF have the nearest colour in the
+         palette.  However, should an output NDF also be created and
+         the device specified by Parameter DEVICE only support shades
+         of grey, the bad pixels in the PPM output will be grey too.
          \texttt{[}current value\texttt{{]}}
       }
       \sstsubsection{
@@ -18377,23 +18404,22 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
             0 and the maximum colour index available on the device.
 
             \sstitem
-            A named colour --- Uses the \htmlref{named colour}{ap:colset}, which need not be in
-            the \htmlref{palette}{se:palette}.
+            A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
+            is not present, the colour is drawn exactly.
 
             \sstitem
-            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}, which need not be
-            in the palette either.
+            An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
 
          }
+         On devices that only support shades of grey, the nearest
+         colour in the palette is used instead, unless the chosen
+         colour is itself a shade of grey.  Bad pixels in the output
+         NDF (see Parameter OUT) always have the nearest colour in the
+         palette.
+
          If the colour is to remain unaltered as the lookup table is
          manipulated choose an integer between 0 and 15, or a named
-         colour.
-
-         A device that has only shades of gray draws the nearest color
-         from the palette, unless the color that you give is a gray.  The
-         bad pixels in the NDF given by Parameter OUT always have the
-         nearest color from the palette.
-         The suggested default is the current value.  \texttt{{[}}current value\texttt{{]}}
+         colour.  The suggested default is the current value.  \texttt{{[}}current value\texttt{{]}}
       }
       \sstsubsection{
          BORDER = \_LOGICAL (Read)
@@ -18956,16 +18982,16 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
          data.
 
          \sstitem
-         The resolution of a window is that of the pixels that it has
-         on the screen when DISPLAY runs.  If you make the window larger,
-         its image is enlarged but shows no more detail.  To see more
-         detail in a large image, make the window larger and run DISPLAY
-         again.  All limits that DISPLAY finds itself are those of the
-         averaged data, which change with the number of these pixels, so
-         use Scale mode with explicit values for LOW and HIGH where the
-         numbers matter.  The plot in a window keeps its shape.  Run
-         \htmlref{GDCLEAR}{GDCLEAR} before DISPLAY to give it the shape of
-         the window.
+         The resolution of a window is that of the pixels it occupies on
+         the screen when DISPLAY is run.  If you then enlarge the window,
+         the image is magnified but shows no more detail.  To see more
+         detail in a large image, enlarge the window and run DISPLAY again.
+         Note that all the scaling limits determined by DISPLAY itself are
+         those of the averaged data, and so change with the number of these
+         pixels.  Therefore use Scale mode with explicit values for LOW and
+         HIGH where the numbers matter.  A plot retains its shape when its
+         window is resized; run \htmlref{GDCLEAR}{GDCLEAR} before DISPLAY
+         to give the plot the shape of the window.
 
          \sstitem
          If no \htmlattref{Title}{plotel:Title}~ is specified via the
@@ -24153,10 +24179,10 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       and the database unchanged. (Note the clearing of the current
       picture may not work on some graphics devices.)
 
-      If the device is a window whose size you have changed, the next
-      plot has the size and the shape that the window has now.  Without
-      GDCLEAR a window shows its plot larger or smaller, but in the shape
-      that it had when it was made.
+      If the device is a window that you have resized, the next plot
+      will have the new size and shape of the window.  Without running
+      GDCLEAR a plot is merely enlarged or reduced with its window, and
+      retains its original shape.
    }
    \sstusage{
       gdclear [device] [current]
@@ -24165,8 +24191,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       \sstsubsection{
          CURRENT = \_LOGICAL (Read)
       }{
-         If \texttt{TRUE} then only the current picture is cleared, and the
-         plot in a window keeps its shape.  \texttt{[FALSE]}
+         If \texttt{TRUE} then only the current picture is cleared.  The
+         plot in a resized window then retains its shape.  \texttt{[FALSE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -24191,8 +24217,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
          gdclear xw
       }{
          Clears the xw device and purges its graphics-database entries.
-         If the window has been made larger, for instance, the next plot
-         fills it.
+         If you have enlarged the window, for instance, the next plot
+         will fill it.
       }
    }
    \sstdiytopic{
@@ -52513,8 +52539,9 @@ It is often useful to specify values for some of the attributes of the current
       \htmlref{HTML colour codes}{htmlcolour}
       (optionally using a \texttt{"@"} inplace of a \texttt{"\#"} to avoid the code
       being interpreted as a comment within a style file) can also be
-      specified.  The colour does not have to be in the current palette
-      (see \slhyperref{here}{Section~}{}{se:colattr}).
+      specified, and the nearest available colour will be used if
+      the requested colour is not currently in the palette and cannot be
+      drawn exactly (see \slhyperref{here}{Section~}{}{se:colattr}).
 
       The default behaviour is for all graphical elements to be drawn
       using Pen~1.
@@ -53170,9 +53197,10 @@ It is often useful to specify values for some of the attributes of the current
    \sstdescription{
       This attribute determines the background colour index to use when
       drawing textual strings---the foreground colour is determined by
-      the \htmlattref{Colour(strings)}{Colour(element)}~ attribute.  The
-      colour can also be specified in the other ways that the Colour
-      attribute allows, and does not have to be in the current palette.
+      the \htmlattref{Colour(strings)}{Colour(element)}~ attribute.  Standard
+      X colour names can also be specified, and the nearest colour will be used
+      if the requested colour is not currently in the palette and cannot be
+      drawn exactly.
 
       If the value \texttt{"-1"} or \texttt{"clear"} is given, the background
       will be transparent.
@@ -54611,7 +54639,100 @@ and HDS data types is as follows:
 
 \newpage
 
-\section{\xlabel{se_changes}Release Notes---V2.6\label{se:changes}}
+\section{\xlabel{se_changes}Release Notes---V2.7\label{se:changes}}
+
+\subsection{General Changes}
+Graphics are now drawn by a library called Giza, which replaces \PGPLOT.
+This has the following effects.
+\begin{itemize}
+   \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
+   Those whose names begin with \texttt{a} are
+   \htmlref{accumulating}{se:composite}, so that several commands can build
+   up a single page without using PSMERGE.
+   \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2},
+   \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010},
+   \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm}
+   have been removed.
+   \item A new device called \texttt{null} draws nothing and writes no
+   file.  Its pictures are recorded in the graphics database, as for any
+   other device.
+   \item The window devices, such as \texttt{xwindows}, have new windows,
+   which are managed by a programme called \texttt{giza-window} instead of
+   \GWM\@.  They do not need an X server on macOS, and on Linux they work
+   under both Wayland and X11.  A plot is enlarged with its window, and
+   retains its shape.  To see more detail in a large image, enlarge the
+   window and run \htmlref{DISPLAY}{DISPLAY} again.  Run
+   \htmlref{GDCLEAR}{GDCLEAR} to give the next plot the size and shape of
+   the window.  A window that you have closed is re-opened by the next
+   command to draw in it.  It will still contain its plot, unless you
+   closed the last window more than an hour ago, or terminated all the
+   windows with Command-Q on macOS\@.  In an \texttt{ssh} session this
+   period is a minute instead of an hour, because \texttt{ssh} waits for
+   the windows before it exits.  The command \texttt{giza-window stop}
+   terminates all windows at once.
+   \item The commands \texttt{xmake} and \texttt{xdestroy} now create and
+   delete these windows.  X resources, such as those in
+   \file{\$HOME/.Xdefaults}, no longer have any effect on them.
+   \item Packages that use GKS graphics, such as \ESPref, still have the X11
+   windows of \GWM, which are not shared with \KAPPA.
+   \item \htmlref{Colours}{se:colattr} that are not in the palette are drawn
+   exactly, where previously the nearest colour in the palette was used.
+   \item HTML colour codes that begin with \texttt{\#} may be used in styles
+   on the command line and in response to prompts, and in Parameter PENS of
+   \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
+   \item A command now ends with an error if its plot could not be written
+   to the file, for instance because the disc is full.
+   \item A command run from \ICL\ now leaves the same files as it does when
+   it is run from the shell.
+\end{itemize}
+
+\subsection{Modified Commands}
+The following applications have been modified:
+\begin{description}[style=nextline]
+
+   \item [\htmlref{CLINPLOT}{CLINPLOT}]\mbox{}
+      \begin{itemize}
+        \item The colour \texttt{grey}, in which the axes and grids of the
+        spectra are drawn by default, is now drawn exactly, and so they are
+        slightly lighter (an intensity of 75\% instead of 67\%).
+        \item A long spectrum has more samples if you have enlarged the
+        window, as their number depends on the pixels that the window
+        occupies on the screen.
+      \end{itemize}
+
+   \item [\htmlref{COLCOMP}{COLCOMP}]\mbox{}
+      \begin{itemize}
+        \item Bad pixels in the PPM output have exactly the colour given
+        by Parameter BADCOL.  Those in the output NDF have the nearest
+        colour in the palette, as before.
+      \end{itemize}
+
+   \item [\htmlref{DISPLAY}{DISPLAY}]\mbox{}
+      \begin{itemize}
+        \item Bad pixels are drawn in exactly the colour given by
+        Parameter BADCOL.  Those in the output NDF have the nearest colour
+        in the palette, as before.
+        \item A large image is now averaged to suit the pixels that a
+        window occupies on the screen when DISPLAY is run, and not those
+        that it had originally.  Thus it shows more detail in a window that
+        you have enlarged, or on a screen with small pixels.  The scaling
+        limits determined by DISPLAY itself, as in
+        MODE=\texttt{"Percentiles"}, are those of the averaged data and so
+        can change too.  Use MODE=\texttt{"Scale"} with explicit LOW and
+        HIGH where the numbers matter.
+      \end{itemize}
+
+   \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}
+      \begin{itemize}
+        \item If you have resized a window, the next plot will have the
+        new size and shape of the window.  The graphics database starts
+        afresh with a BASE picture of that shape.  Clearing just the
+        current picture still changes neither.
+      \end{itemize}
+
+\end{description}
+
+\section{Release Notes---V2.6}
 
 \subsection{New Commands}
 The following new applications have been added:
@@ -54639,31 +54760,6 @@ The following applications now support huge NDFs:
 \htmlref{SUB}{SUB}.  Huge means more than 2,147,483,647 elements in an
 array component.
 
-Graphics are now drawn by Giza, a library that takes the place of PGPLOT.
-This has the following effects.
-\begin{itemize}
-   \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
-   Those with names that start with \texttt{a} are \htmlref{accumulating}{se:composite}: several commands can build up one page, without PSMERGE.
-   \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2}, \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010}, \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm} have been removed.
-   \item The new device \texttt{null} draws nothing, and writes no file.
-   Its pictures are in the graphics database as those of other devices are.
-   \item The window devices, such as \texttt{xwindows}, have new windows, which belong to the program \texttt{giza-window} and not to \GWM.
-   They need no X server on macOS, and on Linux they work under Wayland and X11.
-   A plot becomes larger with its window, and keeps its shape.
-   To see more detail of a large image make the window larger, and run \htmlref{DISPLAY}{DISPLAY} again.
-   To give the next plot the size and the shape of the window run \htmlref{GDCLEAR}{GDCLEAR}.
-   A window that you close is opened again by the next command that draws in it.
-   It still has its plot then, unless you closed the last window more than an hour ago, or ended all windows with Command-Q on macOS.
-   In a session of \texttt{ssh} that is a minute and not an hour, as \texttt{ssh} waits for the windows before it ends, and \texttt{giza-window stop} ends all windows at once.
-   \item \texttt{xmake} and \texttt{xdestroy} make and remove these windows.
-   X resources, such as those in \texttt{\~{}/.Xdefaults}, no longer have an effect on them.
-   \item Packages that draw with GKS, such as \ESPref, still have the X11 windows of \GWM, which they do not share with KAPPA.
-   \item \htmlref{Colors}{se:colattr} that are not in the palette are drawn exactly, where the nearest color in the palette was used before.
-   \item HTML color codes that start with \texttt{\#} can be used in styles on the command line and at prompts, and in Parameter PENS of \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
-   \item A command ends with an error if its plot could not be written to the file, for instance because the disk is full.
-   \item A command that is run in ICL now leaves the same files as it does when it is run from the shell.
-\end{itemize}
-
 
 \subsection{Modified Commands}
 The following applications have been modified:
@@ -54682,18 +54778,6 @@ The following applications have been modified:
         for MODE preserves the historic interactive behaviour.
       \end{itemize}
 
-   \item [\htmlref{CLINPLOT}{CLINPLOT}]\mbox{}
-      \begin{itemize}
-        \item The axes and grids of the spectra are a slightly lighter gray by default, 75\% in place of 67\%, as the color \texttt{grey} is now drawn exactly.
-        \item A long spectrum has more samples if the window has been made larger, as their number depends on the pixels that the window has on the screen.
-      \end{itemize}
-
-   \item [\htmlref{COLCOMP}{COLCOMP}]\mbox{}
-      \begin{itemize}
-        \item The PPM output has exactly the color given by Parameter BADCOL.
-        In the NDF output, bad pixels have the nearest color in the palette, as before.
-      \end{itemize}
-
    \item [\htmlref{DISPLAY}{DISPLAY}]\mbox{}
       \begin{itemize}
         \item Parameter KEYPOS(2) accepts negative values to instruct DISPLAY
@@ -54701,18 +54785,6 @@ The following applications have been modified:
         and KEYPOS=\texttt{[0,-1]} will draw the colour-table ramp so that it
         abuts the image with its vertical extent matching the image,
         as commonly needed for journal graphics.
-        \item Bad pixels are drawn in exactly the color given by Parameter BADCOL.
-        In the output NDF they have the nearest color in the palette, as before.
-        \item A large image is averaged for the pixels that a window has on the screen when DISPLAY runs, and not for those that it had at first.
-        So it has more detail in a window that you have made larger, or on a screen with small pixels.
-        The limits that DISPLAY finds itself, as in MODE=\texttt{"Percentiles"}, are those of the averaged data and can change with it: use MODE=\texttt{"Scale"} with explicit LOW and HIGH where the numbers matter.
-      \end{itemize}
-
-   \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}
-      \begin{itemize}
-        \item If you have changed the size of a window, the next plot has the size and the shape of the window.
-        The graphics database starts again with a BASE picture of that shape.
-        \texttt{gdclear current} still changes neither.
       \end{itemize}
 
    \item [\htmlref{LINPLOT}{LINPLOT}]\mbox{}
