@@ -92,6 +92,7 @@
 *        Draw the symbols in the text of the plot with every compiler.
 *     30-DEC-2026 (TIMJ):
 *        Calculate everything for a star that never rises, too.
+*        Write no text file if the answer for its name is "!".
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -847,6 +848,7 @@ C   Create an output text file as required.
          END DO
          CALL ERR_RLSE
          IF (STATUS.NE.SAI__OK) GOTO 999
+         IF (EXCLAIM) GOTO 202
 
 C      Headings.
          CALL FIO_WRITE(FIOD,SPACE,STATUS)
@@ -962,6 +964,7 @@ C      Close the file down.
          IF (STATUS.NE.SAI__OK) GOTO 999
 
       END IF
+  202 CONTINUE
 
 C
 C---  CLOSE THE GRAPHICS PORT
