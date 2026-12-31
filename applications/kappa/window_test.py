@@ -74,6 +74,10 @@ PIXEL_SIZE = 36
 ON_IMAGE = ((300, 150), (420, 230))
 BESIDE_IMAGE = ((20, 300), (140, 420))
 
+# What a command says if the page of a device has another size than the graphics
+# database.
+CHANGED_SIZE = ("Display has changed size", "Deleting previous database entries")
+
 # What a command that waits for the cursor says if the user closes the window.
 NO_CURSOR = "The graphics cursor could not be read. The window may have been closed."
 
@@ -165,6 +169,18 @@ def box_of(corners: tuple[tuple[int, int], tuple[int, int]]) -> Box:
     """Return the box that has two opposite corners."""
     (x1, y1), (x2, y2) = corners
     return Box(min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2))
+
+
+def base_shape(session: Session, device: str) -> float:
+    """Return the width of the base picture of a device in units of its height."""
+    text = session.kappa("gdstate", "outline=no", f"device={device}")
+    for sentence in CHANGED_SIZE:
+        if sentence in text:
+            raise AssertionError(text)
+    if "The current picture is a BASE picture" not in text:
+        raise AssertionError(text)
+    width, height = (float(end) for end in re.findall(r"0\.000 to (\S+)", text))
+    return width / height
 
 
 def without_smoothing(page: Page) -> Page:
@@ -503,6 +519,119 @@ class WindowTest(PlotTest):
         self.assertEqual(set(session.window(WINDOW).pixels), {0})
         session.display(WINDOW)
         self.assertTrue(session.window(WINDOW) == plot)
+
+    def check_gdclear(self, session: Session, size: tuple[int, int]) -> None:
+        """Check that a cleared window has an empty page of its size, and a plot there."""
+        self.assertEqual(session.window_names(), [WINDOW])
+        page = session.window(WINDOW)
+        self.assertEqual((page.width, page.height), size)
+        self.assertEqual(set(page.pixels), {0})
+        shape = base_shape(session, WINDOW)
+        self.assertAlmostEqual(shape, size[0] / size[1], delta=0.002)
+        self.check_new_plot(session, size)
+
+    def check_new_plot(self, session: Session, size: tuple[int, int]) -> None:
+        """Check that the next plot in a window is that of a page of a size."""
+        session.display(WINDOW)
+        with self.subTest("the same plot as in a PNG file of that size"):
+            name = f"file of {size[0]} by {size[1]} pixels"
+            image = self.session(name).display_in_png(*size)
+            self.assertEqual(session.window(WINDOW).difference(image), 0)
+
+    def test_gdclear_after_a_resize(self) -> None:
+        """GDCLEAR gives the next plot the shape and the size of the window."""
+        session = self.session()
+        session.display(WINDOW)
+        for size in (WIDE_WINDOW, (500, 700), WINDOW_SIZE):
+            with self.subTest(size=size):
+                session.resize(WINDOW, *size)
+                text = session.kappa("gdclear", f"device={WINDOW}")
+                self.assertEqual(text.strip(), "")
+                self.check_gdclear(session, size)
+
+    def test_gdclear_with_another_background(self) -> None:
+        """GDCLEAR paints the whole window in the background of the user's palette."""
+        session = self.session()
+        session.kappa("palentry", "palnum=0", "colour=white", f"device={WINDOW}")
+        session.resize(WINDOW, *WIDE_WINDOW)
+        session.kappa("gdclear", f"device={WINDOW}")
+        self.assertTrue(session.window(WINDOW).is_blank())
+
+    def test_gdclear_of_the_current_picture(self) -> None:
+        """GDCLEAR with CURRENT changes neither the page nor the other pictures."""
+        session = self.session()
+        for mode in ("tr", "bl"):
+            session.select_corner(WINDOW, mode)
+            session.display(WINDOW)
+        pictures = session.kappa("piclist", "picnum=!", f"device={WINDOW}")
+        session.resize(WINDOW, *LARGE_WINDOW)
+        before = session.window(WINDOW)
+        text = session.kappa("gdclear", "current=yes", f"device={WINDOW}")
+        self.assertEqual(text.strip(), "")
+        page = session.window(WINDOW)
+        self.assertEqual((page.width, page.height), LARGE_WINDOW)
+        self.assertTrue(page.corner("tr") == before.corner("tr"))
+        # The picture is in the lower left quarter, a pixel or two from its edges.
+        left = page.corner("bl")
+        inside = [
+            left.pixels[3 * (row * left.width + 4) : 3 * (row + 1) * left.width - 12]
+            for row in range(4, left.height - 4)
+        ]
+        self.assertFalse(any(any(row) for row in inside))
+        self.assertEqual(
+            session.kappa("piclist", "picnum=!", f"device={WINDOW}"), pictures
+        )
+
+    def test_gdclear_with_panels(self) -> None:
+        """GDCLEAR clears all panels and forgets them, whichever is the current one."""
+        session = self.session()
+        for mode in ("tr", "bl"):
+            session.select_corner(WINDOW, mode)
+            session.display(WINDOW)
+        session.resize(WINDOW, *WIDE_WINDOW)
+        session.kappa("gdclear", f"device={WINDOW}")
+        self.check_gdclear(session, WIDE_WINDOW)
+
+    def test_gdclear_of_a_closed_window(self) -> None:
+        """GDCLEAR opens a closed window as it was, which then has a size as any other."""
+        session = self.session()
+        session.display(WINDOW)
+        session.resize(WINDOW, *WIDE_WINDOW)
+        session.close(WINDOW)
+        session.kappa("gdclear", f"device={WINDOW}")
+        self.check_gdclear(session, WIDE_WINDOW)
+
+    def test_gdclear_in_one_process(self) -> None:
+        """A process that has used the old pictures goes on with the new page."""
+        self.need_programs("icl")
+        session = self.session()
+        session.display(WINDOW)
+        session.resize(WINDOW, *WIDE_WINDOW)
+        display = (
+            f"display in={session.m31()} mode=percentiles percentiles=[5,95] "
+            f"device={WINDOW}"
+        )
+        clear = f"gdclear device={WINDOW}"
+        text = session.icl(display, clear, display, clear, display)
+        for sentence in ("ADAMERR", *CHANGED_SIZE):
+            self.assertNotIn(sentence, text)
+        self.check_new_plot(session, WIDE_WINDOW)
+
+    def test_gdclear_of_a_file(self) -> None:
+        """GDCLEAR leaves the page of a file as it is, whatever windows there are."""
+        session = self.session()
+        session.kappa("gdclear", "device=pdf_l")
+        size = session.pdf_page_size("pgplot.pdf")
+        plot = session.page("pgplot.pdf")
+        self.assertTrue(plot.is_blank())
+        shape = base_shape(session, "pdf_l")
+        self.assertAlmostEqual(shape, size.width / size.height, delta=0.002)
+
+        session.display(WINDOW)
+        session.resize(WINDOW, *WIDE_WINDOW)
+        session.kappa("gdclear", "device=pdf_l")
+        self.assertEqual(session.pdf_page_size("pgplot.pdf"), size)
+        self.assertEqual(base_shape(session, "pdf_l"), shape)
 
     def test_gdset(self) -> None:
         """After GDSET, commands that name no device draw in the window."""

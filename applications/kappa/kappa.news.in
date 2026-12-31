@@ -69,15 +69,16 @@
      The window devices, such as xwindows, have new windows, which
      belong to the program giza-window and not to GWM.  They need no X
      server on macOS, and on Linux they work under Wayland and X11.  A
-     plot becomes larger with its window.  If you close a window, the
-     next command that draws in it opens it again, with its plot unless
-     the command clears it.  The plot is kept for an hour after you have
-     closed the last window, or until you press Command-Q in a window on
-     macOS, which ends them all.  In a session of ssh it is kept for a
-     minute, as ssh waits for the program that has the windows before it
-     ends.  "giza-window stop" ends them all at once.  After that the
-     window is empty, and a command with CLEAR=NO gives no warning that
-     the old plot is gone.
+     plot becomes larger with its window, and keeps its shape.  To give
+     the next plot the size and the shape of the window run GDCLEAR.
+     If you close a window, the next command that draws in it opens it
+     again, with its plot unless the command clears it.  The plot is
+     kept for an hour after you have closed the last window, or until
+     you press Command-Q in a window on macOS, which ends them all.  In
+     a session of ssh it is kept for a minute, as ssh waits for the
+     program that has the windows before it ends.  "giza-window stop"
+     ends them all at once.  After that the window is empty, and a
+     command with CLEAR=NO gives no warning that the old plot is gone.
      If you close a window while a command waits for the graphics
      cursor, the command ends with an error.
 
@@ -133,6 +134,13 @@
       -  Bad pixels are drawn in exactly the color given by Parameter
       BADCOL.  In the output NDF they have the nearest color in the
       palette, as before.
+
+   o  GDCLEAR
+
+      -  If you have changed the size of a window, the next plot has the
+      size and the shape of the window.  The graphics database starts
+      again with a BASE picture of that shape.  "gdclear current" still
+      changes neither.
 
    o  LINPLOT
 

@@ -24138,6 +24138,11 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       for the device.  Optionally, only the current picture is cleared
       and the database unchanged. (Note the clearing of the current
       picture may not work on some graphics devices.)
+
+      If the device is a window whose size you have changed, the next
+      plot has the size and the shape that the window has now.  Without
+      GDCLEAR a window shows its plot larger or smaller, but in the shape
+      that it had when it was made.
    }
    \sstusage{
       gdclear [device] [current]
@@ -24146,7 +24151,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       \sstsubsection{
          CURRENT = \_LOGICAL (Read)
       }{
-         If \texttt{TRUE} then only the current picture is cleared.  \texttt{[FALSE]}
+         If \texttt{TRUE} then only the current picture is cleared, and the
+         plot in a window keeps its shape.  \texttt{[FALSE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -24171,6 +24177,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
          gdclear xw
       }{
          Clears the xw device and purges its graphics-database entries.
+         If the window has been made larger, for instance, the next plot
+         fills it.
       }
    }
    \sstdiytopic{
@@ -54625,7 +54633,8 @@ This has the following effects.
    \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2}, \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010}, \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm} have been removed.
    \item The window devices, such as \texttt{xwindows}, have new windows, which belong to the program \texttt{giza-window} and not to \GWM.
    They need no X server on macOS, and on Linux they work under Wayland and X11.
-   A plot becomes larger with its window.
+   A plot becomes larger with its window, and keeps its shape.
+   To give the next plot the size and the shape of the window run \htmlref{GDCLEAR}{GDCLEAR}.
    A window that you close is opened again by the next command that draws in it.
    It still has its plot then, unless you closed the last window more than an hour ago, or ended all windows with Command-Q on macOS.
    In a session of \texttt{ssh} that is a minute and not an hour, as \texttt{ssh} waits for the windows before it ends, and \texttt{giza-window stop} ends all windows at once.
@@ -54676,6 +54685,13 @@ The following applications have been modified:
         as commonly needed for journal graphics.
         \item Bad pixels are drawn in exactly the color given by Parameter BADCOL.
         In the output NDF they have the nearest color in the palette, as before.
+      \end{itemize}
+
+   \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}
+      \begin{itemize}
+        \item If you have changed the size of a window, the next plot has the size and the shape of the window.
+        The graphics database starts again with a BASE picture of that shape.
+        \texttt{gdclear current} still changes neither.
       \end{itemize}
 
    \item [\htmlref{LINPLOT}{LINPLOT}]\mbox{}
