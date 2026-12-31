@@ -103,8 +103,9 @@
 
 *  Notes:
 *     -  Colour attribute values may be supplied in any form recognised
-*     by KPG1_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
-*     index).
+*     by KPG1_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
+*     nearest colour in the current KAPPA palette is used if the
+*     colour cannot be drawn exactly.
 *     -  The HTML code of a colour can start with "#" or "@" in the
 *     value of the parameter. In a defaults file, or another file that
 *     the value names, "#" starts a comment, so the code has to start

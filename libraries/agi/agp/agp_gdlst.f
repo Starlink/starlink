@@ -4,14 +4,13 @@
 *     AGP_GDLST
 
 *  Purpose:
-*     Lists the graphics devices that can be used.
+*     Lists all known graphics devices.
 
 *  Invocation:
 *     CALL AGP_GDLST( STATUS )
 
 *  Description:
-*     This routine lists the graphics devices that can be used, using
-*     MSG_OUT.
+*     This routine lists all known graphics devices, using MSG_OUT.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)

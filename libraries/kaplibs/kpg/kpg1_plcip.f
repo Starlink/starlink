@@ -13,25 +13,27 @@
 *     CALL KPG1_PLCIP( COLOUR, COLIND, STATUS )
 
 *  Description:
-*     This routine finds the PGPLOT colour index of a named colour.  The
-*     required colour must be in the standard colour set, and SAI__ERROR
-*     status is returned if it is not.
+*     This routine finds the PGPLOT colour index of a
+*     named colour.  The required colour must be in the standard colour
+*     set, and SAI__ERROR status is returned if it is not.  If the
+*     named colour is not present, and there is no spare pen for it (see
+*     below), the index of the colour nearest to
+*     the requested colour is returned.  A city-block metric is used.
 *
-*     If the named colour is not in the palette, a pen outside of the
-*     palette and of those used for images is set to it.  Giza has 64 of
-*     these spare pens, and the same colour always gets the same one.
-*     They are set for the device that is open, and only until it is
-*     closed.  So the index means nothing to another program, and must
-*     not be saved for one (see KPG1_ASLPN).
+*     A close colour is only accepted if the close colour is not equal
+*     to the background colour.  This avoids pens becoming invisible.
 *
-*     The index of the colour in the palette that is nearest to the
-*     requested one is returned if there is no spare pen left, if the
-*     device cannot have the colour (because it only has shades of
-*     grey, for instance), and with a PGPLOT that has no spare pens.  A
-*     city-block metric is used.  A close colour is only accepted then
-*     if it is not equal to the background colour.  This avoids pens
-*     becoming invisible.  All colours that the device cannot have take
-*     one spare pen at most.
+*     A spare pen is one outside of the palette and of those used for
+*     images, which is set to the named colour.  Giza has 64 of them, and
+*     the same colour always gets the same one.  They are set for the
+*     device that is open, and only until it is closed.  So the index
+*     means nothing to another program, and must not be saved for one
+*     (see KPG1_ASLPN).
+*
+*     There is no spare pen for a colour if they are all in use, if the
+*     device cannot have the colour (because it only has shades of grey,
+*     for instance), and with a PGPLOT that has no spare pens.  All
+*     colours that the device cannot have take one spare pen at most.
 
 *  Arguments:
 *     COLOUR = CHARACTER * ( * ) (Given)
@@ -41,8 +43,8 @@
 *        ambiguity, the first match (in alphabetical order) is selected.
 *        It can also be an HTML code (see KPG1_NMCOL).
 *     COLIND = INTEGER (Returned)
-*        The colour index of the colour, or of its nearest equivalent
-*        in the palette.
+*        The colour index of the colour or its
+*        nearest equivalent.
 *     STATUS = INTEGER (Given and Returned)
 *        The global status.
 

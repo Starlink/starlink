@@ -84,8 +84,10 @@ instruments, Starlink users will find it particularly useful for the reduction
 of data obtained with the James Clerk Maxwell Telescope.  SPECX has it's own
 command line interpreter, and manipulates spectra on a pop-down stack.  The
 package is designed to work on a variety of graphics terminals but is mainly
-used from within an X windows environment. Hardcopy may be written to
-PostScript, PDF, SVG and PNG files.
+used from within an X windows environment. Hardcopy may be output on a number
+of printers for which \xref{GKS}{sun83}{} drivers are provided by Starlink. In
+the UNIX version these are mainly different PostScript printers.
+The UNIX version can also write PDF, SVG and PNG files.
 
 Some of the major features of SPECX are:
 \begin{itemize}
@@ -199,7 +201,8 @@ the shell.  SPECX can also be suspended in the usual way with Control-Z and
 later resumed with the shell command \texttt{fg}.
 
 In some situations SPECX has to be given an end-of-file character. On
-VMS this was Control-Z. On UNIX it is Control-D.
+VMS this was Control-Z. On UNIX it is Control-D. As of V6.7-1 Control-C
+can be used to abort a command in progress.
 
 Control-C returns to the prompt.
 If SPECX waits for an answer or for the cursor it does so at once.
@@ -216,13 +219,15 @@ SPECX uses and produces a variety of files. For graphics,
 intermediate plot files (called \texttt{PLOT.}nnn) are produced in the
 current working directory.
 
-SPECX uses PGPLOT for graphics and thus will produce data files for
-plots sent to some graphics devices (\emph{e.g.} \texttt{specx\_pgplot.ps} for
-PostScript and \texttt{specx\_pgplot.pdf} for PDF). These are created in the
-current default directory. They are not submitted to any printer and are not
-deleted, but the next plot on a device of the same type replaces the file.
-The user has to rename the files that are to be kept, and send them to printers
-as desired.
+SPECX uses Starlink PGPLOT for graphics and thus will produce data files for
+plots sent to some graphics devices (\emph{e.g.} \texttt{gks74.ps}.N for a
+PostScript printer). These are created in the current default directory. They
+are not submitted to any printer and are not deleted. SPECX does not even
+report the exact name of the file when it is created. The user has to keep
+score of these files and send them to printers as desired.
+
+This version of SPECX draws with Giza and not with GKS, so the files have names such as \texttt{specx\_pgplot.ps} for PostScript and \texttt{specx\_pgplot.pdf} for PDF.
+The next plot on a device of the same type replaces the file, so rename the files that you want to keep.
 
 There is an option (defaulted true) in SPECX which allows dumping of the
 current status of the program after each command is executed. This is saved in

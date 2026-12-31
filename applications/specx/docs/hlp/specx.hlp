@@ -121,7 +121,11 @@ You can do the same thing by setting the control flag directly -- i.e.
 
 2 SET-HARDCOPY-DEVICE
 
-Tells SPECX which hardcopy device you want to use -- choose from
+Tells SPECX which hardcopy device you want to use -- choose from i.e.
+/PS, /CPS, /LJ etc. Default orientation is Landscape; adding a
+"V" after the slash in general converts to Portrait mode.
+
+The names to give, and the types of file that they stand for, are
 
   cps_l       cps_p        Color PostScript
   ps_l        ps_p         Monochrome PostScript
@@ -205,7 +209,7 @@ for some terminals emulating those that are actually supported).
 
 2 SET-TERMINAL-DEVICE
 
-Tells SPECX which window to plot in -- choose from
+Tells SPECX the current terminal device type. Choose from
 
   xw       Window that closes when you leave SPECX
   xserve   Window that stays open until you close it

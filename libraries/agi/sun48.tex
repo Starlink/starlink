@@ -525,9 +525,9 @@ selected by the \texttt{<devtype>} component. The \texttt{<devname>}
 component before the \// will be some form of name used by the device
 driver (typically a physical device on the system or an output file
 name) but is often omitted as most drivers contain a sensible default
-value. For example, a graphics device of just \texttt{\//gwm} will open a
-window that stays open, with a default window name of \texttt{xwindows},
-while a complete specification of \texttt{mywindow/gwm} will open such a
+value. For example a graphics device of just \texttt{\//gwm} will open a
+window with a default window name of \texttt{xwindows}
+while a complete specification of \texttt{mywindow/gwm} will open a
 window with the name \texttt{mywindow}.
 
 For native-PGPLOT based applications to co-exist with GKS-based ones
@@ -562,7 +562,7 @@ x3windows (xwindows3/GWM)  Third window that stays open
 x4windows (xwindows4/GWM)  Fourth window that stays open
 \end{terminalv}
 
-As an example of the overall effect, the native-PGPLOT graphics
+As an example of the overall effect native-PGPLOT graphics
 specifications of \texttt{xwindows/gwm}, \texttt{\//gwm} or \texttt{xwindows}
 are all valid and equivalent in the \textbf{AGP} version of the AGI
 library. They will select a window with name \texttt{xwindows} which
@@ -1557,11 +1557,11 @@ and therefore the routines \textbf{IDI\_ASSOC} and \textbf{IDI\_CANCL} or
 \textbf{IIDOPN} and \textbf{IIDCLO} should not be called when using the
 AGD\_ routines.
 
-\section {Accumulating Postscript, PDF and SVG Devices for Native PGPLOT}\label{aps}
-When AGI is used to open the native PGPLOT graphics system for output to a Postscript, PDF or SVG file, several extra ``pseudo-devices'' are recognised that provide additional features over and above the corresponding standard PGPLOT devices.
-Each of them adds the output of a program to the plot that is already in the file, so that several programs can build up one page.
-The standard devices replace the file.
-These device names are:
+\section {Additional Postscript Features for Native PGPLOT}\label{aps}
+When AGI is used to open the native PGPLOT graphics system for output to
+a Postscript file, several extra ``pseudo-devices'' are recognised that
+provide additional features over and above the corresponding standard
+PGPLOT devices. These device names are:
 
 \begin{center}
 \begin{tabular}{ l l l }
@@ -1571,22 +1571,15 @@ aps\_p    & /AVPS        & Accumulating EPS, monochrome, portrait \\
 aps\_l    & /APS         & Accumulating EPS, monochrome, landscape \\
 apscol\_p & /AVCPS       & Accumulating EPS, color, portrait \\
 apscol\_l & /ACPS        & Accumulating EPS, color, landscape \\
-apdf\_l   & /APDF        & Accumulating PDF, landscape \\
-apdf\_p   & /AVPDF       & Accumulating PDF, portrait \\
-asvg\_l   & /ASVG        & Accumulating SVG, landscape \\
-asvg\_p   & /AVSVG       & Accumulating SVG, portrait \\
 \end{tabular}
 \end{center}
 
 AGI strips the leading ``A'' from the above PGPLOT device names to create
 the device names that are actually used by PGPLOT. The name of the file
-to receive the output can be included in the device name as
+to receive the Postscript output can be included in the device name as
 normal (\emph{e.g.} ``\texttt{fred.ps/ACPS}'' or ``\texttt{apscol\_l;fred.ps}'').
 
-The routine \htmlref{\textbf{AGP\_ACCUM}}{AGP_ACCUM} says whether the device that is open is one of them.
-
-\subsection{Accumulating Postscript Files}
-If one of the Postscript devices is used, then the AGI library will automatically
+If one of these devices is used, then the AGI library will automatically
 concatenate the new Postscript output created by PGPLOT, with any old
 Postscript in the same file after PGPLOT is closed down. It does this by
 temporarily changing the name of the output file by adding the string
@@ -1615,30 +1608,9 @@ comment that PGPLOT places at the end of the Postscript output is moved
 to the start by this process. This allows a wider range of applications
 to read the resulting Postscript file.
 
-\subsection{Accumulating PDF and SVG Files}
-AGI merges no files for the PDF and SVG devices, and there is no ``AGIPS\_'' file.
-Instead, Giza, the library that provides PGPLOT, keeps a list of what is drawn in the file, which PDF and SVG viewers ignore.
-The next program that opens the device reads the list, and draws the old plot and its own on the same page.
-
-The old file stays as it is until PGPLOT is closed down.
-It is then replaced in one step by a new file that is complete.
-If the new file cannot be written, the old one is kept and an error is reported.
-Two programs can add to the same file at the same time.
-
-A PDF or SVG file that another program has written, or has saved again, does not have the list.
-PGPLOT cannot open the device for such a file, and leaves the file unchanged.
-
-A plot can also be too large for the list, for example if it has more than about 450,000 markers.
-If it is the first one in the file, the file is written without a list, and a warning says that nothing can be added to it.
-If there is a plot in the file already, an error is reported and the file is left unchanged.
-
-What is hidden by a later picture with an opaque background is left out of these files too.
-An area that is erased is transparent in them, and not white.
-
-\subsection{Displaying a File while it Grows}
-Some viewing tools such as Okular (see \url{http://okular.kde.org}) will
+Some Postscript viewing tools such as Okular (see \url{http://okular.kde.org}) will
 automatically re-draw the display if the contents of the displayed file
-changes on disk. Combined with these ``accumulating'' devices,
+changes on disk. Combined with these ``accumulating'' Postscript devices,
 this provides a scheme that is similar to the use of a traditional
 persistent X-window device. A typical scenario could be:
 
@@ -1666,6 +1638,45 @@ pictures into the \texttt{pgplot.ps} file. Some notes:
 \item The LINPLOT style setting begins with a ``+'' to indicate that it
 should be used only for one invocation of LINPLOT.
 \end{enumerate}
+
+\subsection{Accumulating PDF and SVG Files}
+Other devices add the output of a program to the plot that is already in a PDF or SVG file, so that several programs can build up one page.
+The standard devices replace the file.
+The names of the accumulating devices are:
+
+\begin{center}
+\begin{tabular}{ l l l }
+GNS name  & PGPLOT name  & Description \\
+\hline
+apdf\_l   & /APDF        & Accumulating PDF, landscape \\
+apdf\_p   & /AVPDF       & Accumulating PDF, portrait \\
+asvg\_l   & /ASVG        & Accumulating SVG, landscape \\
+asvg\_p   & /AVSVG       & Accumulating SVG, portrait \\
+\end{tabular}
+\end{center}
+
+AGI merges no files for these devices, and there is no ``AGIPS\_'' file.
+Instead, Giza, the library that provides PGPLOT, keeps a list of what is drawn in the file, which PDF and SVG viewers ignore.
+The next program that opens the device reads the list, and draws the old plot and its own on the same page.
+
+The old file stays as it is until PGPLOT is closed down.
+It is then replaced in one step by a new file that is complete.
+If the new file cannot be written, the old one is kept and an error is reported.
+Two programs can add to the same file at the same time.
+
+A PDF or SVG file that another program has written, or has saved again, does not have the list.
+PGPLOT cannot open the device for such a file, and leaves the file unchanged.
+
+A plot can also be too large for the list, for example if it has more than about 450,000 markers.
+If it is the first one in the file, the file is written without a list, and a warning says that nothing can be added to it.
+If there is a plot in the file already, an error is reported and the file is left unchanged.
+
+What is hidden by a later picture with an opaque background is left out of these files too.
+An area that is erased is transparent in them, and not white.
+
+Okular also draws a PDF file again when it changes.
+
+The routine \htmlref{\textbf{AGP\_ACCUM}}{AGP_ACCUM} says whether the device that is open is an accumulating one, for Postscript, PDF or SVG.
 
 \section {Linking \label{linking}}
 

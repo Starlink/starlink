@@ -558,10 +558,13 @@ if this happens.
 A More Complete Introduction to \SPECX }
 \label{sec:specx-intro}
 
-\SPECX\ should be run on a computer that can open windows for full use of its
+\SPECX\ should be run on a graphics-capable terminal for full use of its
 capabilities; at the JCMT and elsewhere the preferred device is a Sun
-workstation. If you don't want to plot, or only want plots in files, you can
-run \SPECX\ on any terminal.
+workstation. Alternatives are other Xwindow devices (such as DECstation
+4000's and VXT2000's). Plot display
+can be redirected as required to these devices. If you don't want to
+plot you can run \SPECX\ on a non-graphics terminal (\eg\ a VT220).
+Plots in files can be made there too.
 
 
 \subsection{Finding your data}
@@ -637,9 +640,10 @@ One of the strengths of \SPECX\ is that it allows the user to create
 procedures containing strings of commands. This permits repetitive
 operations. We will offer some simple examples later.
 \item
-One can exit from a command part-way through it using \ctrlc\ when it
-awaits input, or twice \ctrlc\ when it is at work.
-Usually this gives back the \SPECX\ prompt along with an obscure message.
+One can exit from a command part-way through it using \ctrlc .
+Usually this gives back the \SPECX\ prompt along with an obscure
+message.
+It takes a second \ctrlc\ if the command is at work and not awaiting input.
 \item
 \SPECX\ offers both interactive and non-interactive modes. In the
 former case one can set parameters by clicking in a plot
@@ -709,10 +713,9 @@ and who may have reset some variables.
 \SP\  \texttt{s-t-d}
 
 If you are using a Sun workstation, such as \texttt{IIWI} itself, take
-\texttt{xw}, and the default device. \texttt{xserve} will keep the
-window up until you close it, whatever happens. \texttt{gwm} does the
-same with the window \texttt{xwindows}, in which \xref{KAPPA}{sun95}{} and
-other Starlink programs also plot.
+\texttt{xw}, and the default device. \texttt{xserve} will keep the Xwindows
+display up until you close it, whatever happens.
+\texttt{gwm} does the same with the window \texttt{xwindows}, in which \xref{KAPPA}{sun95}{} and other Starlink programs also plot.
 
 2) \texttt{set-plot-device} allows you to select the eventual intended
 destination of plot files.  This can be a hardcopy device, such as a
@@ -729,11 +732,12 @@ summit, at HP and in Hilo):
 Taking the default ({\tt{ps\_l}}) will usually be what you want, at JCMT at
 least. \texttt{ps\_p} re-orientates the page for portrait format.  One of the
 advances made by \SPECX \texttt{6.7} is the inclusion of colour Postscript
-(\eg\ \texttt{cps\_l}) by virtue of the upgrade to a modern version of
-PGPLOT. It is very useful for glossy publications and overheads.
-PDF files (\texttt{pdf\_l} and \texttt{pdf\_p}) serve the same purpose, and
-SVG files (\texttt{svg\_l} and \texttt{svg\_p}) and PNG files
-(\texttt{png}) are for Web presentations.
+(\eg\ \texttt{cps\_l}) and GIF output (\eg\ \texttt{gif\_l}) by virtue of the
+upgrade to a modern version of PGPLOT. The latter are very useful for
+glossy publications and overheads, and Web presentations respectively.
+Giza, with which \SPECX\ draws, has no GIF output.
+Use PNG files (\texttt{png}) or SVG files (\texttt{svg\_l} and \texttt{svg\_p}) for Web presentations instead.
+PDF files (\texttt{pdf\_l} and \texttt{pdf\_p}) serve the same purpose as Postscript.
 
 \begin{aside}
 
@@ -2527,7 +2531,7 @@ this again.
 \label{sec:specx_12}
 If you really want to impress the tourists with your data you should
 plot out some spectra, or better still, maps, on the laserprinter, or make
-PNG or SVG files for WWW
+PNG files for WWW
 display.  There are two ways to do this.
 
 For spectra the easy way is to use the command \texttt{laser}.  This command
@@ -2562,11 +2566,11 @@ medium you want using the command \texttt{s-h-d}:
 \end{terminalv}
 
 As you can see there are quite a few possibilities, thanks to the use
-of up-to-date PGPLOT. In this case I wanted to change from a
-PNG file to a color Postscript landscape plot. \SPECX\ always gives
+of up-to-date PGPLOT. In this case I wanted to change from a landscape
+PNG format to a color Postscript landscape plot. \SPECX\ always gives
 the output file a default name; \verb|specx_pgplot.ps| for Postscript,
 \verb|specx_pgplot.eps| for Encapsulated Postscript,
-and \verb|specx_pgplot.pdf| for PDF files, for instance. Unix being
+and \verb|specx_pgplot.png| for PNG files, for instance. Unix being
 what it is, this file will be overwritten every time you create a new
 plot file of the same type.  Therefore if you want to save the plot
 file, rather than have it overwritten when you make the next plot, you

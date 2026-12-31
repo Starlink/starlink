@@ -47,11 +47,11 @@ Adds the current (I,Q,U) spectrum to the specified stack entry.
 
 Command: CONTDEF  [min max] [min max] 
 Defines continuum regions of the polarization spectrum. Multiple continuum bins
-may be defined on one command line, but not more than ten. If no parameters are
-given then the continuum bins are defined using the cursor. A triplot must have
-previously been plotted in order to interactively define windows. In order to
-quit contdef define a bin with  max less than  min. It ends by itself after the
-tenth bin.
+may be defined on one command line. If no parameters are given then the
+continuum bins are defined using the cursor. A triplot must have previously
+been plotted in order to interactively define windows. In order to quit contdef
+define a bin with  max less than  min.
+CONTDEF accepts at most ten bins, and ends by itself after the tenth.
 
 Command: CONTFIT  entry order 
 Make a polynomial fit to the continuum of a polarization spectrum. The

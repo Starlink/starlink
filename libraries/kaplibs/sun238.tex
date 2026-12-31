@@ -15922,8 +15922,9 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 
          \sstitem
           Colour attribute values may be supplied in any form recognised
-         by KPG1\_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
-         index).
+         by KPG1\_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
+         nearest colour in the current KAPPA palette is used if the
+         colour cannot be drawn exactly.
 
          \sstitem
           The HTML code of a colour can start with \texttt{"} \#\texttt{"}  or \texttt{"} @\texttt{"}  in the
@@ -16335,8 +16336,9 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
 
          \sstitem
           Colour attribute values may be supplied in any form recognised
-         by KPG1\_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
-         index).
+         by KPG1\_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
+         nearest colour in the current KAPPA pallette is used if the
+         colour cannot be drawn exactly.
       }
    }
 }
@@ -30919,8 +30921,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              between 0 and the highest colour index.
 
          \sstitem
-          A named colour -- Uses the named colour from the palette. If it
-                             is not present, a pen outside the palette is
+          A named colour -- Uses the named colour from the palette, and if
+                             it is not present, a pen outside the palette is
                              set to the colour, or if there is none left,
                              the nearest colour from the palette is
                              selected. See KPG1\_PLCIP.
@@ -31169,8 +31171,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
                              between 0 and the highest colour index.
 
          \sstitem
-          A named colour -- Uses the named colour from the palette. If it
-                             is not present, a pen outside the palette is
+          A named colour -- Uses the named colour from the palette, and if
+                             it is not present, a pen outside the palette is
                              set to the colour, or if there is none left,
                              the nearest colour from the palette is
                              selected. See KPG1\_PLCIP.
@@ -32229,24 +32231,27 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
    Finds the pen for a named colour (PGPLOT version of KPG1\_PALCI)
 }{
    \sstdescription{
-      This routine finds the PGPLOT colour index of a named colour.  The
-      required colour must be in the standard colour set, and SAI\_\_ERROR
-      status is returned if it is not.
+      This routine finds the PGPLOT colour index of a
+      named colour.  The required colour must be in the standard colour
+      set, and SAI\_\_ERROR status is returned if it is not.  If the
+      named colour is not present, and there is no spare pen for it (see
+      below), the index of the colour nearest to
+      the requested colour is returned.  A city-block metric is used.
 
-      If the named colour is not in the palette, a pen outside of the
-      palette and of those used for images is set to it.  Giza has 64 of
-      these spare pens, and the same colour always gets the same one.
-      They are set for the device that is open, and only until it is
-      closed.  So the index means nothing to another program, and must
-      not be saved for one (see KPG1\_ASLPN).
+      A close colour is only accepted if the close colour is not equal
+      to the background colour.  This avoids pens becoming invisible.
 
-      The index of the colour in the palette that is nearest to the
-      requested one is returned if there is no spare pen left, if the
-      device cannot have the colour (because it only has shades of
-      grey, for instance), and with a PGPLOT that has no spare pens.  A
-      city-block metric is used.  A close colour is only accepted then
-      if it is not equal to the background colour.  This avoids pens
-      becoming invisible.
+      A spare pen is one outside of the palette and of those used for
+      images, which is set to the named colour.  Giza has 64 of them, and
+      the same colour always gets the same one.  They are set for the
+      device that is open, and only until it is closed.  So the index
+      means nothing to another program, and must not be saved for one
+      (see KPG1\_ASLPN).
+
+      There is no spare pen for a colour if they are all in use, if the
+      device cannot have the colour (because it only has shades of grey,
+      for instance), and with a PGPLOT that has no spare pens.  All
+      colours that the device cannot have take one spare pen at most.
    }
    \sstinvocation{
       CALL KPG1\_PLCIP( COLOUR, COLIND, STATUS )
@@ -32264,8 +32269,8 @@ ZERO2D  & \multicolumn{2}{l}{KPG1\_FILLx setting the fill value to 0.0. } \\
       \sstsubsection{
          COLIND = INTEGER (Returned)
       }{
-         The colour index of the colour, or of its nearest equivalent
-         in the palette.
+         The colour index of the colour or its
+         nearest equivalent.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)

@@ -1262,13 +1262,16 @@ The IF command cannot be used at interactive level.\index{IF!not interactive}
 At any stage when not at command level you can return to command level
 by typing CTRL(C) at the terminal. This is trapped by the operating system,
 and effectively generates an interrupt. So if you realize you are doing
-something stupid, you can stop by this method.
-A CTRL(C) return is treated as an error, so that the rest of the line and the current DO-loop or script file are abandoned.
+something stupid, you can stop by this method. Alternatively, if the computer
+is printing a long list (a file index for example) and you already have what
+you want, you can abort\index{abort} the operation with a second CTRL(C). In general a CTRL(C) return is
+treated as an error, so that the current DO-loop or script file is
+abandoned.
+The rest of the line is abandoned too.
 
 If SPECX waits for an answer or for the cursor it returns at once.
 A command that is at work is completed first, and SPECX prints a line that says so.
-If the command takes very long, e.g.\ because the computer is printing a long list and you already have what you want, you can abort\index{abort} it with a second CTRL(C).
-SPECX stops at the next place where this does no harm, or after a second if the command does not get to one.
+With the second CTRL(C) it stops at the next place where this does no harm, or one second later if the command does not get to such a place.
 It does not stop in the middle of a scan or a map that it writes to a file, or of the dump file.
 What the command has changed only for a time, such as the axes of the map, is put back.
 
@@ -1729,8 +1732,10 @@ defined, either as a ``predeclared'' variable (header and flags for example),
 or by use of the DECLARE command. If a matching symbol exists then information
 on its type and length is also printed.
 
-EXIT allows you to quit the program tidily, and writes the final dump file.
-It goes on after \verb+^C+, so that the state of SPECX is saved.
+EXIT allows you to quit the program tidily, and writes the final dump file. If
+you don't want the dump then you can always \verb+^Y+ out of the
+program.
+EXIT goes on after \verb+^C+, so that the state of SPECX is saved.
 If it hangs because a window does not answer, a second \verb+^C+ goes back to the prompt, and you can give EXIT again.
 
 \subsection{User supplied subroutines}\index{user routines}
@@ -6243,15 +6248,29 @@ Examples:
 
 \subsection{SET-HARDCOPY-DEVICE} \index{SET-HARDCOPY-DEVICE}
 
-Select the type of the file that plots are written to. There are devices for
-PostScript, Encapsulated PostScript, PDF and SVG, each with one name for
-landscape \index{landscape mode} mode, and one for portrait mode
-\index{portrait mode} for tall thin plots, and a device for PNG. The names that
-begin with \verb+cps+ and \verb+ecpsf+ give PostScript in color.
-
-A name may be shortened, as long as no other name begins in the same way.
+Select the device\index{MONGO!device drivers} driver appropriate to your
+system's hardcopy device. The set of available devices is continually evolving.
+Those currently supported in the native MONGO version of SPECX are the DEC
+LN03+ \index{LN03+ laser printer} (Tektronix 4014 emulating laser printer),
+Apple Laserwriter (and other \index{Apple Laserwriter} postcript printers), and
+the Anadex \index{Anadex dot-matrix printer} dot matrix printer (a Printronix
+driver is also available, but not installed). Plots are normally made in
+landscape \index{landscape mode} mode, but the devices can be switched into
+portrait mode \index{portrait mode} for tall thin plots if so desired.
 
 Examples:
+\begin{verbatim}
+    >> set-hardcopy-device <CR>
+    Hardcopy device (ln03+, postscript, QMS, anadex) [POSTSCRI] <CR>
+    Portrait mode plots? (Y/N) [N]  <CR>
+    ..
+\end{verbatim}
+
+In the version of SPECX that uses Giza, select the type of the file that plots are written to.
+There are devices for PostScript, Encapsulated PostScript, PDF and SVG, each with one name for landscape mode and one for portrait mode, and a device for PNG.
+The names that begin with \verb+cps+ and \verb+ecpsf+ give PostScript in color.
+A name may be shortened, as long as no other name begins in the same way.
+
 \begin{verbatim}
     >> set-hardcopy-device <CR>
     Printers available:
@@ -6635,14 +6654,51 @@ Examples:
 
 \subsection{SET-TERMINAL-DEVICE} \index{SET-TERMINAL-DEVICE}
 
-Select the window that plots are drawn in. The window of \verb+xw+ closes when
-you leave SPECX, and that of \verb+xserve+ stays open until you close it. The
-device \verb+gwm+ is the window \verb+xwindows+, in which KAPPA and other Starlink
-programs also draw, and which stays open too.
+Select a driver for your graphics terminal. In the native MONGO version
+\index{MONGO!device drivers}
+of this program drivers are available for most standard graphics terminals -
+but the preferred device is a dual screen alpha/graphics terminal such as the
+Pericom, Graphon or Selanar Hirez, the VT100-series with Retrographics 640 or
+650 upgrade, and the VT200 series with Selanar SG220 upgrade. \index{Pericom
+(terminal)} \index{Graphon (terminal)} \index{Selanar (terminal)!Hirez}
+\index{Selanar (terminal)!SG220} \index{VT100 (terminal)!Retrographics upgrade}
+\index{terminals!dual screen}
 
-Reply to the second prompt with a simple carriage return.
+Terminals which support only the Tektronix 4010/4014 protocol are also
+\index{Tektronix 4010/4014 (terminal)}
+supported. VT240 and VT330 terminals are a sort of halfway house, in that
+\index{VT240 (terminal)} \index{VT330 (terminal)}
+although they are switchable from ANSI mode to Tek4010 mode, only one
+screen can be displayed at a time. The native MONGO drivers take care of
+switching between modes for you.
+
+Given this infelicity, one possible way of working is to send the graphics
+output to a separate 4010 type device, and to do interactive graphics
+at that, with ASCII output on your main terminal. If you want to do this
+then you have to tell the program the device name of the graphics terminal,
+but if you are sending both alpha and graphics to the same device, then
+it is best either to respond with a null string ' ', or with the logical name
+`TT' (use a simple carriage return if no device name is set). Note that the
+terminal must {\em not} already be allocated to another process, even one
+owned by you. See \S\ref{graphics} for further details.
 
 Examples:
+\begin{verbatim}
+    >> set-terminal-device <CR>
+    Terminal type?
+    (Pericom, VT100/RG640, VT220/SG220, HiRez,
+    VT240, VT330, Tek4010, Tek4014, Graphon,
+    VWS, Ikon, Xwindows)
+    Default type is [PERICOM ] vw <CR>
+    VWS device? (e.g TXA0) if not plotting on this terminal <CR>
+    ..
+\end{verbatim}
+
+In the version of SPECX that uses Giza, select the window that plots are drawn in.
+The window of \verb+xw+ closes when you leave SPECX, and that of \verb+xserve+ stays open until you close it.
+The device \verb+gwm+ is the window \verb+xwindows+, in which KAPPA and other Starlink programs also draw, and which stays open too.
+Reply to the second prompt with a simple carriage return.
+
 \begin{verbatim}
     >> set-terminal-device <CR>
     Terminals available:

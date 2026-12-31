@@ -46,8 +46,9 @@
 
 *  Notes:
 *     -  Colour attribute values may be supplied in any form recognised
-*     by KPG1_PGCOL (e.g. colour name, HTML code, MIN, MAX, integer
-*     index).
+*     by KPG1_PGCOL (e.g. colour name, MIN, MAX, integer index), and the
+*     nearest colour in the current KAPPA pallette is used if the
+*     colour cannot be drawn exactly.
 
 *  Copyright:
 *     Copyright (C) 1998 Central Laboratory of the Research Councils.

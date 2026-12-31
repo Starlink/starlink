@@ -26,8 +26,8 @@
 *                         of an image.
 *     - An integer     -- The actual colour index. It is constrained
 *                         between 0 and the highest colour index.
-*     - A named colour -- Uses the named colour from the palette. If it
-*                         is not present, a pen outside the palette is
+*     - A named colour -- Uses the named colour from the palette, and if
+*                         it is not present, a pen outside the palette is
 *                         set to the colour, or if there is none left,
 *                         the nearest colour from the palette is
 *                         selected. See KPG1_PLCIP.
