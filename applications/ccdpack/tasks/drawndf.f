@@ -411,6 +411,7 @@
 
 *  Authors:
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -421,6 +422,8 @@
 *        the AGI database, not just the GRID frame.
 *     15-FEB-2001 (MBT):
 *        Upgraded for use with Sets.
+*     30-DEC-2026 (TIMJ):
+*        Do not report an improper use of EMS if the device is null.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -473,6 +476,7 @@
       INTEGER IPEN               ! Current pen index
       INTEGER IPIM               ! Pointer to image pixel array
       INTEGER ISET( CCD1__MXNDF ) ! Index of Set for each NDF
+      INTEGER ISTAT              ! Status before the contexts are ended
       INTEGER IWCS               ! AST identifier for WCS frameset
       INTEGER J                  ! Loop variable
       INTEGER JCOM               ! Index of common frame in global FSET
@@ -1363,6 +1367,13 @@
 *  Close down AGI.
       CALL AGP_DEASS( 'DEVICE', .FALSE., STATUS )
 
+*  Close everything else in an error context of its own that starts
+*  without an error. The status of a null device has no report, and these
+*  routines would report that as an error.
+      ISTAT = STATUS
+      CALL ERR_MARK
+      STATUS = SAI__OK
+
 *  End the NDF context.
       CALL NDF_END( STATUS )
 
@@ -1373,6 +1384,13 @@
       CALL CCD1_GRDEL( GID, STATUS )
       CALL CCD1_GRDEL( PENGID, STATUS )
       CALL CCD1_GRDEL( KEYGID, STATUS )
+
+*  An error that happened before takes precedence.
+      IF ( ISTAT .NE. SAI__OK ) THEN
+         IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         STATUS = ISTAT
+      END IF
+      CALL ERR_RLSE
 
 *  If an error occurred, then report a contextual message.
       IF ( STATUS .NE. SAI__OK ) THEN
