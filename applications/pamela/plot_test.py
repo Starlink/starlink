@@ -1040,6 +1040,33 @@ class PlotTaskTest(PlotTest):
         )
         self.assertEqual(region_limits(session, star.region), (42, 58))
 
+    def test_order_of_splines(self) -> None:
+        """The other tasks use a track whose splines are not cubic."""
+        session = self.session()
+        make_tilted(session)
+        for order in (2, 3, 6, 20):
+            with self.subTest(order=order):
+                star = TILTED._replace(track=f"track{order}")
+                text = pamela(
+                    session, "track", *track_parameters(star), f"order={order}"
+                )
+                found = dict(re.findall(rf"Y = {NUMBER}, X = +{NUMBER}", text))
+                for row, column in (("1", 40), ("100.5", 50), ("200", 60)):
+                    self.assertAlmostEqual(float(found[row]), column, delta=0.1)
+                name = f"regions{order}"
+                # The corners are in the first and the last row.
+                choose_regions(
+                    session,
+                    star,
+                    name,
+                    "grey=yes",
+                    "device=corners.ps/cps",
+                    lines=("22,1,28,1", "Q", "32,1,68,200"),
+                )
+                left, right = region_limits(session, name)
+                self.assertAlmostEqual(left, 42, delta=0.1)
+                self.assertAlmostEqual(right, 58, delta=0.1)
+
     def test_tracks_in_one_process(self) -> None:
         """Each task uses its own track, also after a task that has failed."""
         session = self.session()

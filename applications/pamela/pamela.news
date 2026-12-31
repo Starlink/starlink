@@ -53,6 +53,10 @@ PAMELA - Reduction of two-dimensional spectra
   the rows after that center the results of all tasks that use a track, such
   as SKYFIT, PROFIT, OPTEXT and EXTNOR.
 
+  The other tasks can use a track with another ORDER of the splines than 4.
+  They refused it, and TRACK could crash if ORDER was larger.  Run TRACK
+  again if you have such a file.
+
   Each task in an ICL session reads its own track.  The second task with a
   track did not ask for it, and crashed.
 

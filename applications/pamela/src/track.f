@@ -297,7 +297,7 @@ C
          CALL DAT_FIND(LOC, 'TRACK', LOC1, STATUS)
          CALL DAT_NEW1D(LOC1, 'XKNOT', NSPLINE+2*NORD-1, STATUS) 
          CALL CMP_MAPV(LOC1,'XKNOT','_DOUBLE','WRITE',XPTR,EL,STATUS )
-         CALL DAT_NEW1D(LOC1, 'CSPLINE', NSPLINE+3, STATUS)
+         CALL DAT_NEW1D(LOC1, 'CSPLINE', NSPLINE+NORD-1, STATUS)
          CALL CMP_MAPV(LOC1,'CSPLINE','_DOUBLE','WRITE',CPTR,EL,STATUS )
          CALL DAT_ANNUL(LOC1, STATUS)
          CALL DAT_ANNUL(LOC, STATUS)
@@ -451,7 +451,7 @@ C Subroutine to do the real work
 * >   REAL DATA(NXS,NYS)       -- The image 
 * >   REAL BALANCE(NXS,NYS)    -- Multiplicative balance frame
 * ><  REAL*8 XKNOT(NSPLINE+2*NORD-1)  -- Positions of knots. Input if NPOLY > 0, output if NPOLY=0
-* ><  REAL*8 CSPLINE(NSPLINE+3)-- Spline coefficients
+* ><  REAL*8 CSPLINE(NSPLINE+NORD-1) -- Spline coefficients
 * >   INTEGER NSPLINE          -- Number of splines
 * >   INTEGER NORD             -- Order of spline (4=cubic)
 * <   REAL*8 CPOLY(NPOLY)      -- Poly coefficients if NPOLY>0
