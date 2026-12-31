@@ -22,6 +22,7 @@ import re
 import sys
 import time
 from collections.abc import Callable
+from itertools import groupby
 from pathlib import Path
 from typing import NamedTuple, TypeVar
 
@@ -64,6 +65,9 @@ WINDOW_RESOLUTION = 85
 PAPER = {"PGPLOT_BACKGROUND": "white", "PGPLOT_FOREGROUND": "black"}
 
 RED = PLOT_COLORS["positions"]
+
+# The levels in the even and in the odd rows of an image of stripes.
+STRIPES = {frozenset({0}), frozenset({255})}
 
 # A pixel of M31, and its size in seconds of arc.
 PIXEL = (201, 81)
@@ -632,6 +636,138 @@ class WindowTest(PlotTest):
         session.kappa("gdclear", "device=pdf_l")
         self.assertEqual(session.pdf_page_size("pgplot.pdf"), size)
         self.assertEqual(base_shape(session, "pdf_l"), shape)
+
+    def stripes(self, session: Session, *upper_bounds: int) -> str:
+        """Return the name of an array of 0 and 1000 in turn along its last axis."""
+        axis = "abc"[len(upper_bounds) - 1]
+        others = "".join(f"+0*x{other}" for other in "abc"[: len(upper_bounds) - 1])
+        session.kappa(
+            "maths",
+            f"exp='1000*mod(nint(x{axis}-0.5),2){others}'",
+            "type=_real",
+            f"lbound={[1] * len(upper_bounds)}",
+            f"ubound={list(upper_bounds)}",
+            "out=../stripes",
+        )
+        return "../stripes"
+
+    def test_detail_of_an_image(self) -> None:
+        """An image has more detail if it is displayed again in a larger window."""
+        session = self.session()
+        for name, number in zip(("WIDTH", "HEIGHT"), WINDOW_SIZE):
+            session.environment[f"PGPLOT_PNG_{name}"] = str(number)
+        # Two elements for each pixel, and one for each in the larger window.
+        size = 2 * WINDOW_SIZE[1]
+        image = self.stripes(session, size, size)
+        draw = ("axes=no", "margin=0", "mode=scale", "low=0", "high=1000")
+
+        def display(device: str) -> str:
+            """Display the image, and return the bounds of the picture."""
+            session.kappa("display", f"in={image}", *draw, f"device={device}")
+            return session.kappa("gdstate", "outline=no", f"device={device}")
+
+        def rows(page: Page) -> list[int]:
+            """Return the level of each row of the image, but not at its edges."""
+            levels = page.pixels[3 * (page.width // 2) :: 3 * page.width]
+            return list(levels[4:-4])
+
+        place = display(WINDOW)
+        self.assertEqual(len(set(rows(session.window(WINDOW)))), 1)
+        display("png")
+        file = (session.plots / "pgplot.png").read_bytes()
+        self.assertEqual(len(set(rows(session.page("pgplot.png")))), 1)
+
+        session.resize(WINDOW, *LARGE_WINDOW)
+        self.assertEqual(len(set(rows(session.window(WINDOW)))), 1)
+        self.assertEqual(display(WINDOW), place)
+        levels = rows(session.window(WINDOW))
+        self.assertEqual({frozenset(levels[::2]), frozenset(levels[1::2])}, STRIPES)
+        display("png")
+        self.assertTrue((session.plots / "pgplot.png").read_bytes() == file)
+
+        # The first size has too few pixels for it again.
+        session.resize(WINDOW, *WINDOW_SIZE)
+        self.assertEqual(display(WINDOW), place)
+        self.assertEqual(len(set(rows(session.window(WINDOW)))), 1)
+
+    def test_detail_in_a_part_of_the_page(self) -> None:
+        """An image in a corner of a larger window has the detail for its own size."""
+        session = self.session()
+        session.select_corner(WINDOW, "tr")
+        session.display(WINDOW)
+        session.select_corner(WINDOW, "bl")
+        # Two elements for each pixel of the picture in that corner, which is 0.45 of
+        # the page, and one for each in the larger window.
+        size = 2 * int(0.45 * WINDOW_SIZE[1])
+        image = self.stripes(session, size, size)
+        draw = ("axes=no", "margin=0", "mode=scale", "low=0", "high=1000")
+
+        def rows() -> list[int]:
+            """Return the levels up the middle of the image, but not at its edges."""
+            page = session.window(WINDOW).corner("bl")
+            levels = page.pixels[3 * (page.width // 2) :: 3 * page.width]
+            return list(levels[len(levels) // 8 : -4])
+
+        session.kappa("display", f"in={image}", *draw, f"device={WINDOW}")
+        # The mean of two elements, and not one of them.
+        self.assertEqual(len(set(rows())), 1)
+        self.assertTrue(set(rows()).isdisjoint({0, 255}))
+        session.resize(WINDOW, *LARGE_WINDOW)
+        other = session.window(WINDOW).corner("tr")
+        text = session.kappa("display", f"in={image}", *draw, f"device={WINDOW}")
+        for sentence in CHANGED_SIZE:
+            self.assertNotIn(sentence, text)
+        levels = rows()
+        self.assertEqual(set(levels), {0, 255})
+        # A picture whose size is not a whole number has a row twice here and there.
+        self.assertGreater(len(list(groupby(levels))), 0.98 * len(levels))
+        self.assertTrue(session.window(WINDOW).corner("tr") == other)
+
+    def test_detail_of_a_spectrum(self) -> None:
+        """CLINPLOT averages fewer channels of a long spectrum in a larger window."""
+        session = self.session()
+        cube = self.stripes(session, 2, 2, 2 * WINDOW_SIZE[0])
+
+        def height() -> int:
+            """Return the number of rows in which there is some of the red curve."""
+            page = session.window(WINDOW)
+            pixels = zip(*(page.pixels[i::3] for i in range(3)))
+            places = (
+                place
+                for place, (red, green, blue) in enumerate(pixels)
+                if red > max(green, blue) + 64
+            )
+            return len({place // page.width for place in places})
+
+        def clinplot(device: str) -> None:
+            """Draw one spectrum with a red curve."""
+            session.kappa(
+                "clinplot",
+                f"ndf={cube}",
+                "nx=1",
+                "ny=1",
+                "ybot=0",
+                "ytop=1000",
+                "specstyle='colour(curve)=red'",
+                f"device={device}",
+            )
+
+        clinplot(WINDOW)
+        self.assertLess(height(), 10)
+        clinplot("png")
+        file = (session.plots / "pgplot.png").read_bytes()
+        session.resize(WINDOW, *LARGE_WINDOW)
+        self.assertLess(height(), 20)
+        clinplot(WINDOW)
+        self.assertGreater(height(), LARGE_WINDOW[1] // 2)
+        clinplot("png")
+        self.assertTrue((session.plots / "pgplot.png").read_bytes() == file)
+
+        # Each of these spectra has less than half a sample, and is drawn with one.
+        session.resize(WINDOW, 120, 80)
+        cube = self.stripes(session, 100, 2, 50)
+        spectra = (f"ndf={cube}", "nx=100", "ny=2", "mode=histogram")
+        session.kappa("clinplot", *spectra, f"device={WINDOW}")
 
     def test_gdset(self) -> None:
         """After GDSET, commands that name no device draw in the window."""

@@ -513,6 +513,12 @@
 *     the image display.  Note that the default values for Parameters
 *     LOW and HIGH are the minimum and maximum values in the compressed
 *     floating-point data.
+*     -  The resolution of a window is that of the pixels that it has
+*     on the screen when DISPLAY runs.  If you make the window larger,
+*     its image is enlarged but shows no more detail.  To see more
+*     detail in a large image, make the window larger and run DISPLAY
+*     again.  The plot in a window keeps its shape.  Run GDCLEAR before
+*     DISPLAY to give it the shape of the window.
 *     -  If no Title is specified via the STYLE parameter, then the
 *     TITLE component in the NDF is used as the default title for the
 *     annotated axes.  If the NDF does not have a TITLE component, then
@@ -709,6 +715,9 @@
 *        Bad pixels in the output NDF have a pen of the palette. If
 *        SCALE is FALSE, do not draw data with pens above those of
 *        images.
+*     30-DEC-2026 (TIMJ):
+*        Use the number of pixels that a window has on the screen to
+*        compress a large image.
 *     {enter_further_changes_here}
 
 *-

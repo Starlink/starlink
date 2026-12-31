@@ -126,7 +126,9 @@
 *        If TRUE each spectrum is downsampled prior to plotting so that
 *        there are no more samples than device pixels.  If MODE is
 *        "Histogram" or "GapHistogram" there should be four pixels
-*        per sample.  [TRUE]
+*        per sample.  In a window these are the pixels that it has on
+*        the screen now, so there are more samples if you make the
+*        window larger and run CLINPLOT again.  [TRUE]
 *     DEVICE = DEVICE (Read)
 *        The name of the graphics device used to display the cube.
 *        [current graphics device]
@@ -511,6 +513,8 @@
 *     2025 July 1 (GSB):
 *        Add DOWNSAMPLE parameter and correct logic regarding histogram
 *        modes.
+*     30-DEC-2026 (TIMJ):
+*        Use the number of pixels that a window has on the screen.
 *     {enter_further_changes_here}
 
 *-
@@ -668,10 +672,8 @@
       REAL BX                    ! GRAPHICS->NDC offset (X)
       REAL BY                    ! GRAPHICS->NDC offset (Y)
       REAL DUMMY                 ! Un-required argument value
-      REAL DX1                   ! Unused
-      REAL DX2                   ! Width of viewport in device pixels
-      REAL DY1                   ! Unused
-      REAL DY2                   ! Height of viewport in device pixels
+      REAL DXP                   ! Width of view surface in pixels
+      REAL DYP                   ! Height of view surface in pixels
       REAL GBOX( 4 )             ! Bounds in GRAPHICS Frame of new Plot
       REAL GBOXFX                ! Lower X GRAPHICS bound of first cell
       REAL GBOXFY                ! Lower Y GRAPHICS bound of first cell
@@ -1064,8 +1066,9 @@
          CALL PAR_DEF0R( 'YBOT', YBOT, STATUS )
          CALL PAR_GET0R( 'YBOT', YBOT, STATUS )
 
-*  Get the number of device pixels across a single line plot
-         CALL PGQVSZ( 3, DX1, DX2, DY1, DY2 )
+*  Get the number of device pixels across the view surface.  These are
+*  the pixels of the screen if the device is a window.
+         CALL AGP_NPIX( .TRUE., DXP, DYP, STATUS )
 
 *  Decide on the number of spectral samples to use for each line plot.
 *  There is no point in using more than the number of device pixels
@@ -1075,11 +1078,14 @@
          CALL PAR_GET0L( 'DOWNSAMPLE', DOWNSAMP, STATUS )
          IF ( DOWNSAMP ) THEN
             IF ( MODE .EQ. 1 .OR. MODE .EQ. 6 ) THEN
-               IF ( NSAMP .GT. NINT( DX2 / NX / 4 ) )
-     :           NSAMP = NINT( DX2 / NX / 4 )
-            ELSE IF( NSAMP .GT. NINT( DX2/NX ) ) THEN
-               NSAMP = NINT( DX2/NX )
+               IF ( NSAMP .GT. NINT( DXP / NX / 4 ) )
+     :           NSAMP = NINT( DXP / NX / 4 )
+            ELSE IF( NSAMP .GT. NINT( DXP/NX ) ) THEN
+               NSAMP = NINT( DXP/NX )
             END IF
+
+*  A small window can have fewer pixels than that for each cell.
+            NSAMP = MAX( 1, NSAMP )
          END IF
 
 *  Draw all the spectra (but not the axes or borders).

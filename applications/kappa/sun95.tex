@@ -14253,7 +14253,9 @@ KAPPA: \htmlref{ARDMASK}{ARDMASK},
          If \texttt{TRUE} each spectrum is downsampled prior to plotting so that
          there are no more samples than device pixels.  If MODE is
          "Histogram" or "GapHistogram" there should be four pixels
-         per sample.  \texttt{[TRUE]}
+         per sample.  In a window these are the pixels that it has on
+         the screen now, so there are more samples if you make the
+         window larger and run CLINPLOT again.  \texttt{[TRUE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -18952,6 +18954,15 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
          Note that the default values for Parameters LOW and HIGH are
          the minimum and maximum values in the compressed floating-point
          data.
+
+         \sstitem
+         The resolution of a window is that of the pixels that it has
+         on the screen when DISPLAY runs.  If you make the window larger,
+         its image is enlarged but shows no more detail.  To see more
+         detail in a large image, make the window larger and run DISPLAY
+         again.  The plot in a window keeps its shape.  Run
+         \htmlref{GDCLEAR}{GDCLEAR} before DISPLAY to give it the shape of
+         the window.
 
          \sstitem
          If no \htmlattref{Title}{plotel:Title}~ is specified via the
@@ -54634,6 +54645,7 @@ This has the following effects.
    \item The window devices, such as \texttt{xwindows}, have new windows, which belong to the program \texttt{giza-window} and not to \GWM.
    They need no X server on macOS, and on Linux they work under Wayland and X11.
    A plot becomes larger with its window, and keeps its shape.
+   To see more detail of a large image make the window larger, and run \htmlref{DISPLAY}{DISPLAY} again.
    To give the next plot the size and the shape of the window run \htmlref{GDCLEAR}{GDCLEAR}.
    A window that you close is opened again by the next command that draws in it.
    It still has its plot then, unless you closed the last window more than an hour ago, or ended all windows with Command-Q on macOS.
@@ -54668,6 +54680,7 @@ The following applications have been modified:
    \item [\htmlref{CLINPLOT}{CLINPLOT}]\mbox{}
       \begin{itemize}
         \item The axes and grids of the spectra are a slightly lighter gray by default, 75\% in place of 67\%, as the color \texttt{grey} is now drawn exactly.
+        \item A long spectrum has more samples if the window has been made larger, as their number depends on the pixels that the window has on the screen.
       \end{itemize}
 
    \item [\htmlref{COLCOMP}{COLCOMP}]\mbox{}
@@ -54685,6 +54698,8 @@ The following applications have been modified:
         as commonly needed for journal graphics.
         \item Bad pixels are drawn in exactly the color given by Parameter BADCOL.
         In the output NDF they have the nearest color in the palette, as before.
+        \item A large image is averaged for the pixels that a window has on the screen when DISPLAY runs, and not for those that it had at first.
+        So it has more detail in a window that you have made larger, or on a screen with small pixels.
       \end{itemize}
 
    \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}

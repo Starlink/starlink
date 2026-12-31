@@ -69,8 +69,10 @@
      The window devices, such as xwindows, have new windows, which
      belong to the program giza-window and not to GWM.  They need no X
      server on macOS, and on Linux they work under Wayland and X11.  A
-     plot becomes larger with its window, and keeps its shape.  To give
-     the next plot the size and the shape of the window run GDCLEAR.
+     plot becomes larger with its window, and keeps its shape.  To see
+     more detail of a large image make the window larger, and run
+     DISPLAY again.  To give the next plot the size and the shape of the
+     window run GDCLEAR.
      If you close a window, the next command that draws in it opens it
      again, with its plot unless the command clears it.  The plot is
      kept for an hour after you have closed the last window, or until
@@ -117,6 +119,10 @@
       by default, 75% in place of 67%, because the color "grey" is now
       drawn exactly.
 
+      -  A long spectrum has more samples if the window has been made
+      larger, as their number depends on the pixels that the window has
+      on the screen.
+
    o  COLCOMP
 
       -  The PPM output has exactly the color given by Parameter
@@ -134,6 +140,11 @@
       -  Bad pixels are drawn in exactly the color given by Parameter
       BADCOL.  In the output NDF they have the nearest color in the
       palette, as before.
+
+      -  A large image is averaged for the pixels that a window has on
+      the screen when DISPLAY runs, and not for those that it had at
+      first.  So it has more detail in a window that you have made
+      larger, or on a screen with small pixels.
 
    o  GDCLEAR
 
