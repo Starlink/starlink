@@ -64,6 +64,8 @@
 *        Replaced call to SGS_WNAME with call to PGLDEV.
 *     7-NOV-2001 (DSB):
 *        Changed to use AGP_GDLST.
+*     2026 December 31 (TIMJ):
+*        Call the names in the first column Starlink names.
 *     {enter_further_changes_here}
 
 *-
@@ -84,9 +86,10 @@
 *  Display a header for the list of devices.
       CALL MSG_BLANK( STATUS )
       CALL MSG_OUT( ' ', 'The following graphics devices are '//
-     :              'available. The first column holds the GNS names,'//
-     :              ' and the second the equivalent PGPLOT names (in '//
-     :              'parentheses). Either form can be used...',
+     :              'available. The first column holds the Starlink '//
+     :              'names, and the second the equivalent PGPLOT '//
+     :              'names (in parentheses). Either form can be '//
+     :              'used...',
      :              STATUS )
       CALL MSG_BLANK( STATUS )
 
