@@ -76,7 +76,16 @@
 *
 *  PLOT    -- TRUE to make plots.
 *
-*  DEVICE  -- Plot device
+*  DEVICE  -- The graphics device for the plot. KAPPA's GDSET sets the one
+*             that is used if you do not give any.
+*
+*  CLEAR   -- .TRUE. to clear the current picture of the device before
+*             plotting. You are not asked for it. The default is .TRUE.
+*
+*  STYLE   -- The style of the axes, their labels and the title, as in
+*             KAPPA, for example style='colour(border)=red'. You are not
+*             asked for it. The default is the last style, or that of
+*             KAPPA.
 *
 *PROFIT
       SUBROUTINE PROFIT(STATUS)
@@ -96,7 +105,7 @@ C
       REAL LEFT, RIGHT, READOUT, PHOTON, SIZEX, THRESH
       REAL BADVAL
       DOUBLE PRECISION YPOS, TOFF, YREF, XREF
-      CHARACTER*64 DEVICE
+      CHARACTER*256 DEVICE
       CHARACTER*(DAT__SZLOC) LOC
 C
       IF(STATUS.NE.SAI__OK) RETURN
@@ -251,7 +260,7 @@ C
       CALL PAR_GDR0I('NBLOCK',1,1,NYS,.FALSE.,NBLOCK,STATUS)
       CALL PAR_GODD( 'NMED',  5,1,   101,.FALSE.,NMED,STATUS)
       CALL PAR_GET0L('PLOT', PLOT, STATUS)
-      IF(PLOT) CALL PAR_GET0C('DEVICE', DEVICE, STATUS)
+      IF(PLOT) CALL PAM_DEV(DEVICE,STATUS)
 C
 C     Get workspace for matrix operations
 C
@@ -311,7 +320,7 @@ C
      &     READOUT,PHOTON,NBLOCK,THRESH,NSLOW,BADVAL,
      &     %VAL(CNF_PVAL(MPTR)),%VAL(CNF_PVAL(RPTR)),PLOT,
      &     %VAL(CNF_PVAL(FRPTR)),%VAL(CNF_PVAL(PPTR)),
-     :     XREF,DEVICE,NMED,STATUS)
+     :     XREF,NMED,STATUS)
 C
 C     Write final value need by RECOMP and also the YLO and YHI
 C     values which should not change
@@ -326,13 +335,16 @@ C
       SUBROUTINE FRACFIT(DATA,FLAT,DARK,SKY,NXS, NYS,XLO,YLO,
      &     YREF, LEFT, RIGHT, NPOLS, NPOLY, READOUT, PHOTON,
      &     NBLOCK, THRESH, NSLOW, BADVAL, WORK, REJECT, PLOT,
-     &     FRACTION, PROFILE, XREF, DEVICE, NMED, STATUS)
+     &     FRACTION, PROFILE, XREF, NMED, STATUS)
 *
 * F R A C F I T 2
 *
 * Written by T.R. Marsh February 1989
 *
 * Modified 31/5/89 to return the polynomial coefficients.
+*
+* Modified 31/12/2026 to save the plot as a picture of the graphics
+* database. (TIMJ)
 *
 * Optimal extraction needs to know what fraction of the spectrum has fallen
 * into each pixel. For small tilts on a spectrum this is easily handled with
@@ -443,13 +455,12 @@ C
       REAL LEFT, RIGHT, READOUT, PHOTON, BADVAL
       DOUBLE PRECISION XD, YD, XREF, YREF, WORK(*)
       DOUBLE PRECISION PROFILE(NPOLY,NPOLS)
-      CHARACTER*(*) DEVICE
 C
 C     Local variables and arrays
 C
       INTEGER MAXCOFF
       PARAMETER (MAXCOFF=1000)
-      INTEGER INDX(MAXCOFF), PGOPEN
+      INTEGER INDX(MAXCOFF)
       CHARACTER*10 REPLY
       DOUBLE PRECISION SUM1, SUM2, SUM3, CHISQ, D
       DOUBLE PRECISION OFFSET, HRANGE
@@ -465,12 +476,12 @@ C
       REAL SAVE4, CHIOLD, X1, X2, SUM, DAT, FR, SK, BAL
       REAL XJL, XJL1, XJL2, XJ, XZ, XT, QFAC, XKL
       REAL XKL2, XK, QJ, QK, XADD, WEIGHT, RMAX, TFAC
-      REAL PRED, RESID, THRESH, PROB, FMAX, Y1, Y2, SNORM
+      REAL PRED, RESID, THRESH, PROB, FMAX, SNORM, LIMITS(4)
       INTEGER MXCYCLE, NPOINT, NSIDE, IY, IX, NNEG
       INTEGER IY1, IY2, IX1, IX2, ILO, IHI, JJ, ICYCLE, NTOTAL
       INTEGER I, JL, IL, NADD, J, IP, NTEM1, NTEM2, KL, NMED
       INTEGER NL, INDEX1, NEXT, INDEX2, INDEX3, N1, N2
-      INTEGER IND1, IXL, IXR, IP1, IP2, NSUM, ID, ITL, ITH
+      INTEGER IND1, IXL, IXR, IP1, IP2, NSUM, ITL, ITH
       INTEGER IXMAX, IYMAX, NREJ, IXMIN, NPLOT, NCOUNTER
       PARAMETER (MXCYCLE=1020)
 *
@@ -1217,14 +1228,17 @@ C
                FMAX = MAX(FRACTION(IX,IY), FMAX)
             END DO
          END DO
-         X1 = REAL(YLO-1)
-         X2 = REAL(NYS+YLO)
-         Y1 = -0.2*FMAX
-         Y2 =  1.2*FMAX
-         ID = PGOPEN(DEVICE)
-         IF(ID.GT.0) THEN
-            CALL PGENV(X1-10, X2+10, Y1, Y2, 0, 1)
-            CALL PGLAB('Y position','Fraction',' ')
+         LIMITS(1) = REAL(YLO-1) - 10.
+         LIMITS(2) = REAL(NYS+YLO) + 10.
+         LIMITS(3) = -0.2*FMAX
+         LIMITS(4) =  1.2*FMAX
+C
+C     The user sees the axes before the first question
+C
+         CALL PAM_PLOT('PROFIT', LIMITS, .FALSE., 'Y position',
+     &        'Fraction', ' ', STATUS)
+         CALL PAM_AXES(STATUS)
+         IF(STATUS.EQ.SAI__OK) THEN
             WRITE(*,'(A,I4,A,I4)')
      &           ' Plotting columns ',IXMIN+XLO-1,
      &           ' to ',IXMAX+XLO-1
@@ -1307,8 +1321,8 @@ C
                END IF
             END DO
  400        CONTINUE
-            CALL PGCLOS
          END IF
+         CALL PAM_DONE(STATUS)
       END IF
       RETURN
       END

@@ -77,7 +77,8 @@
 *
 *  PLOT   -- .TRUE. if you want plots
 *
-*  DEVICE -- Plot device
+*  DEVICE -- The graphics device for the plot. KAPPA's GDSET sets the one
+*            that is used if you do not give any.
 *
 *  If
 *
@@ -103,7 +104,7 @@ C
       LOGICAL IBASE, FBASE, SBASE, BASE, OLD, ZAPRATS, PLOT, THERE
       LOGICAL DBASE, DLOAD
       DOUBLE PRECISION ZERO, SCALE
-      CHARACTER*128 DEVICE
+      CHARACTER*256 DEVICE
       CHARACTER*(DAT__SZLOC) LOC, LOCS, LOCS1, LOCR, LOCR1
 C
 C     Start
@@ -299,7 +300,7 @@ C
         CALL PAR_GDR0R('EPS',0.01,0.,1.E4,.FALSE.,EPS,STATUS)
       END IF
       CALL PAR_GET0L('PLOT',PLOT,STATUS)
-      IF(PLOT) CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+      IF(PLOT) CALL PAM_DEV(DEVICE,STATUS)
 C
 C     Create and map output spectrum file
 C

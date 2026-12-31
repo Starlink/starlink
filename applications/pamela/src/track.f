@@ -96,7 +96,10 @@
 *
 * PLOT   -- TRUE if you want plots.
 *
-* HARDCOPY   -- TRUE if you want the plots to be hardcopy
+* If PLOT
+*
+*    DEVICE -- The graphics device for the plots. KAPPA's GDSET sets the one
+*              that is used if you do not give any.
 *
 * AUTO   -- TRUE for automatic scaling of greyscale plot
 *
@@ -168,7 +171,8 @@ C
       REAL YPOS, OFFSET, WIDTH, READOUT, PHOTON, ESIG
       REAL CLIP, PSIG, CHANGE, FCHANGE, FWHM, LIMITS(2)
       LOGICAL TWEAK, PICK, OLD, PLOT, AUTO, THERE
-      CHARACTER*128 DEVICE, FILE
+      CHARACTER*128 FILE
+      CHARACTER*256 DEVICE
 C
 C Other variables
 C
@@ -370,7 +374,7 @@ C
 
       CALL PAR_GET0L('PLOT', PLOT, STATUS)
       IF(PLOT) THEN      
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS) 
+         CALL PAM_DEV(DEVICE,STATUS) 
          CALL PAR_GET0L('AUTO', AUTO, STATUS)
          IF(.NOT.AUTO) CALL PAR_GET1R('LIMITS',2,LIMITS,NSET,STATUS)
       END IF
@@ -747,6 +751,7 @@ C
             STATUS = SAI__ERROR
             CALL ERR_REP('TRACK_SPEC',
      &           'Not enough objects located',STATUS)
+            IF(FPLOT) CALL PGCLOS
             RETURN
          END IF
 C
@@ -896,6 +901,7 @@ C
             STATUS = SAI__ERROR
             CALL ERR_REP('TRACK_SPEC',
      &           'Failed to evaluate old spline fit', STATUS)
+            IF(FPLOT) CALL PGCLOS
             RETURN
          END IF
          DO IB = 1, NUMBLOCK
@@ -1057,6 +1063,7 @@ C
                   STATUS = SAI__ERROR
                   CALL ERR_REP('TRACK_SPEC',
      &                 'Failed to fit spline', STATUS)
+                  IF(FPLOT) CALL PGCLOS
                   RETURN
                END IF
             END IF
@@ -1148,6 +1155,7 @@ C
             STATUS = SAI__ERROR
             CALL ERR_REP('TRACK_SPEC',
      &           'Failed to evaluate spline for plot', STATUS)
+            CALL PGCLOS
             RETURN
          END IF
          IF(NPOLY.GT.0) THEN

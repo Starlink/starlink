@@ -1,0 +1,62 @@
+
+#  N.B. the previous line should be blank.
+#+
+#  Name:
+#     pamela_link_adam
+
+#  Purpose:
+#     Generate linker (ld) arguments for linking against adam PAMELA.
+
+#  Type of Module:
+#     Shell script.
+
+#  Description:
+#     This script writes the arguments of the compiler (or ld) command that
+#     are needed to link the PAMELA monolith to the standard output. The
+#     graphics module of KAPLIBS comes before the modules of AST that draw
+#     nothing. AGP_LINK_ADAM gives a version of the AGI library that needs
+#     PGPLOT, but neither GKS nor SGS.
+
+#  Invocation:
+#     The script is run by the makefile that creates the monolith:
+#
+#         pamela_mon_LDADD = src/libpamela.la `$(srcdir)/pamela_link_adam`
+
+#  Copyright:
+#     Copyright (C) 2026 Science & Technology Facilities Council.
+#     All Rights Reserved.
+
+#  Licence:
+#     This program is free software; you can redistribute it and/or
+#     modify it under the terms of the GNU General Public License as
+#     published by the Free Software Foundation; either Version 2 of
+#     the License, or (at your option) any later version.
+#
+#     This program is distributed in the hope that it will be
+#     useful, but WITHOUT ANY WARRANTY; without even the implied
+#     warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+#     PURPOSE.  See the GNU General Public License for more details.
+#
+#     You should have received a copy of the GNU General Public License
+#     along with this program; if not, write to the Free Software
+#     Foundation, Inc., 51, Franklin Street, Fifth Floor, Boston, MA
+#     02110-1301, USA.
+
+#  Authors:
+#     TIMJ: Tim Jenness
+#     {enter_new_authors_here}
+
+#  History:
+#     31-DEC-2026 (TIMJ):
+#        Original version.
+#     {enter_further_changes_here}
+
+#-
+
+      echo `kaplibs_link_adam -nogks` `agp_link_adam` `pgplot_link` \
+           `ast_link_adam` `pda_link_adam` `ndf_link_adam` \
+           | awk 'BEGIN{RS=" ";FS="\n"}
+                  {f[i++]=$1}
+                  END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'
+
+#  End of script.

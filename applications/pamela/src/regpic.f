@@ -54,7 +54,8 @@
 *            NWIDTH is its width; NWIDTH = 1 has no effect, but it is very
 *            useful in getting rid of cosmic rays. Must be odd.
 *
-*  DEVICE -- Plot device
+*  DEVICE -- The graphics device for the plot. KAPPA's GDSET sets the one
+*            that is used if you do not give any.
 *
 *  METHOD -- Method for selecting regions. C=cursor,T=terminal.
 *
@@ -73,7 +74,8 @@ C
       REAL LIMITS(2), LEFT, RIGHT
       LOGICAL BASE, THERE, TRACE, AUTO, GREY, DLOAD
       CHARACTER*(DAT__SZLOC) LOC
-      CHARACTER*128 DEVICE, FILE
+      CHARACTER*128 FILE
+      CHARACTER*256 DEVICE
       CHARACTER*1 METHOD
       DOUBLE PRECISION YREF, YPOS, TOFF
 C
@@ -179,10 +181,10 @@ C
       CALL PAR_GET0L('AUTO', AUTO, STATUS)
       IF(.NOT.AUTO) CALL PAR_GET1R('LIMITS',2,LIMITS,NSET,STATUS)
       IF(GREY) THEN
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+         CALL PAM_DEV(DEVICE,STATUS)
       ELSE
          CALL PAR_GODD('NWIDTH',11,1,1001,.FALSE.,NWIDTH,STATUS)
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+         CALL PAM_DEV(DEVICE,STATUS)
       END IF
       CALL PAR_CHOIC('METHOD','C','C,T',.FALSE.,METHOD,STATUS)
 C
@@ -385,8 +387,10 @@ C
          REPLY = 'C'
       ELSE IF(BACK(1:3).NE.'YES' .AND. METHOD.EQ.'C') THEN
          STATUS = SAI__ERROR
+         CALL MSG_SETC('DEVICE',DEVICE)
          CALL ERR_REP(' ',
      &        'Cursor not possible on device ^DEVICE',STATUS)
+         CALL PGCLOS
          RETURN
       ELSE
          REPLY = 'T'

@@ -8,7 +8,11 @@ pamela_mon_SOURCES = pamela_mon.f
 
 # Linking
 
-pamela_mon_LDADD = src/libpamela.la `pda_link_adam` `ndf_link_adam` `pgplot_link`
+pamela_mon_LDADD = src/libpamela.la `$(srcdir)/pamela_link_adam`
+dist_noinst_SCRIPTS = pamela_link_adam
+
+# Test of the plots
+EXTRA_DIST = plot_test.py
 
 # Tasks
 pamela_mon_TASKS = \
@@ -30,6 +34,9 @@ skyfit \
 skymov \
 splfit \
 track
+
+# News file
+dist_starnews_DATA = pamela.news
 
 # Dynamically generated scripts
 DYNSCRIPTS = pamela.sh pamela.csh pamela.icl

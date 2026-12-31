@@ -34,7 +34,17 @@
 *                sigma will be plotted over with approximately the
 *                right vertical scaling.
 *
-*   DEVICE    -- Plot device
+*   DEVICE    -- The graphics device for the plot. KAPPA's GDSET sets the
+*                one that is used if you do not give any.
+*
+*   CLEAR     -- .TRUE. to clear the current picture of the device before
+*                plotting. You are not asked for it. The default is
+*                .TRUE.
+*
+*   STYLE     -- The style of the axes, their labels and the title, as in
+*                KAPPA, for example style='colour(border)=red'. You are
+*                not asked for it. The default is the last style, or that
+*                of KAPPA.
 *
 *   RANGE     -- Sigma range for histogram plot
 *
@@ -55,7 +65,8 @@ C
       INTEGER REGION(2,2,MAXREG)
       REAL CLIP, RANGE, MEAN, MEDVAL
       LOGICAL PLOT
-      CHARACTER*64 STREG, DEVICE
+      CHARACTER*64 STREG
+      CHARACTER*256 DEVICE
 C
       IF(STATUS.NE.SAI__OK) RETURN
       CALL NDF_BEGIN
@@ -117,7 +128,7 @@ C
       CALL PAR_GDR0R('CLIP',2.5,0.,1.E10,.FALSE.,CLIP,STATUS)
       CALL PAR_GET0L('PLOT',PLOT,STATUS)
       IF(PLOT) THEN
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+         CALL PAM_DEV(DEVICE,STATUS)
          CALL PAR_GDR0R('RANGE',5.,0.01,1.E4,.FALSE.,RANGE,STATUS)
          CALL PAR_GDR0I('NBIN', 100, 1, 400,.FALSE.,NBIN,STATUS)
       END IF
@@ -131,7 +142,7 @@ C
 C
       CALL PIC_STAT(%VAL(CNF_PVAL(IPTR)), %VAL(CNF_PVAL(WPTR)),
      :              NXS, NYS, XLO, YLO,
-     &     REGION, NREG, CLIP, PLOT, RANGE, NBIN, DEVICE, MEAN,
+     &     REGION, NREG, CLIP, PLOT, RANGE, NBIN, MEAN,
      &     MEDVAL, STATUS)
 C
 C     Store revised mean and median
@@ -143,7 +154,7 @@ C
       END
 
       SUBROUTINE PIC_STAT(DATA, MASK, NXS, NYS, XLO, YLO,
-     &     REGION, NREG, CLIP, PLOT, RANGE, NBIN, DEVICE,
+     &     REGION, NREG, CLIP, PLOT, RANGE, NBIN,
      &     MEAN, MEDVAL, STATUS)
 C
 C     Computes simple statistics on pixels in a data section
@@ -155,11 +166,12 @@ C
       INCLUDE 'PRM_PAR'
       INTEGER NXS, NYS, XLO, YLO, NREG, NPIX, MASK(NXS,NYS)
       INTEGER IR, IY, IX, IXMIN, IYMIN, IXMAX, IYMAX, NOK
-      INTEGER REGION(2,2,NREG), STATUS, PGOPEN, NBIN, N
+      INTEGER REGION(2,2,NREG), STATUS, NBIN, N
       INTEGER IX1, IX2, IY1, IY2, NREJTOT, NREJ, ICYCLE
-      INTEGER L, NLO, NSUM, I, ID, IBIN, IADD
+      INTEGER L, NLO, NSUM, I, IBIN, IADD
       REAL DATA(NXS,NYS), CLIP, RMS, MEDVAL, RANGE, DMAX
       REAL X1, X2, Y1, Y2, EFAC, PMAX, PMIN, D1, D2
+      REAL LIMITS(4)
       REAL MEAN, VAL, DMUL, NEWD1, NEWD2, ACC
       DOUBLE PRECISION SUM1, SUM2
       LOGICAL PLOT
@@ -173,7 +185,6 @@ C
       INTEGER MAXHIST
       PARAMETER (MAXHIST = 100)
       REAL HIST(MAXPLOT)
-      CHARACTER*(*) DEVICE
 C
       IF(STATUS.NE.SAI__OK) RETURN
 C
@@ -429,48 +440,48 @@ C
 C     Plot histogram
 C
       IF(PLOT) THEN
-         ID = PGOPEN(DEVICE)
-         IF(ID.GT.0) THEN
-            X1 = MEDVAL - RANGE*RMS
-            X2 = MEDVAL + RANGE*RMS
-
+         X1 = MEDVAL - RANGE*RMS
+         X2 = MEDVAL + RANGE*RMS
 C
 C     Load up histogram
 C
-            IBIN = MIN(NBIN, MAXPLOT)
-            IX   = NINT((X2-X1)/REAL(IBIN))
-            IX   = MAX(1, IX)
-            X1   = MEDVAL - REAL(IBIN)*REAL(IX)/2.
-            X2   = MEDVAL + REAL(IBIN)*REAL(IX)/2.
-            DO I = 1, IBIN
-               XPLOT(I) = X1+(X2-X1)*(REAL(I)-1)/REAL(IBIN)
-               YPLOT(I) = 0.
-            END DO
-            DO IR = 1, NREG
-               IX1 = MAX(1,REGION(1,1,IR)-(XLO-1))
-               IX2 = MIN(NXS,REGION(2,1,IR)-(XLO-1))
-               IY1 = MAX(1,REGION(1,2,IR)-(YLO-1))
-               IY2 = MIN(NYS,REGION(2,2,IR)-(YLO-1))
-               DO IY = IY1, IY2
-                  DO IX = IX1, IX2
-                     VAL = DATA(IX,IY)
-                     IF(VAL.NE.VAL__BADR) THEN
-                        IADD = INT(REAL(IBIN)*(VAL-X1)/(X2-X1))+1
-                        IADD = MAX(1, MIN(IADD, IBIN))
-                        YPLOT(IADD) = YPLOT(IADD) + 1.
-                     END IF
-                  END DO
+         IBIN = MIN(NBIN, MAXPLOT)
+         IX   = NINT((X2-X1)/REAL(IBIN))
+         IX   = MAX(1, IX)
+         X1   = MEDVAL - REAL(IBIN)*REAL(IX)/2.
+         X2   = MEDVAL + REAL(IBIN)*REAL(IX)/2.
+         DO I = 1, IBIN
+            XPLOT(I) = X1+(X2-X1)*(REAL(I)-1)/REAL(IBIN)
+            YPLOT(I) = 0.
+         END DO
+         DO IR = 1, NREG
+            IX1 = MAX(1,REGION(1,1,IR)-(XLO-1))
+            IX2 = MIN(NXS,REGION(2,1,IR)-(XLO-1))
+            IY1 = MAX(1,REGION(1,2,IR)-(YLO-1))
+            IY2 = MIN(NYS,REGION(2,2,IR)-(YLO-1))
+            DO IY = IY1, IY2
+               DO IX = IX1, IX2
+                  VAL = DATA(IX,IY)
+                  IF(VAL.NE.VAL__BADR) THEN
+                     IADD = INT(REAL(IBIN)*(VAL-X1)/(X2-X1))+1
+                     IADD = MAX(1, MIN(IADD, IBIN))
+                     YPLOT(IADD) = YPLOT(IADD) + 1.
+                  END IF
                END DO
             END DO
-            Y1 = 0.
-            DO I = 1, IBIN
-               Y2 = MAX(YPLOT(I), Y2)
-            END DO
-            Y2 = 1.2*Y2
-            CALL PGSCI(5)
-            CALL PGENV(X1, X2, Y1, Y2, 0, 1)
-            CALL PGSCI(7)
-            CALL PGLAB('Counts', 'Number of pixels', 'Pixel histogram')
+         END DO
+         Y1 = 0.
+         DO I = 1, IBIN
+            Y2 = MAX(YPLOT(I), Y2)
+         END DO
+         Y2 = 1.2*Y2
+         LIMITS(1) = X1
+         LIMITS(2) = X2
+         LIMITS(3) = Y1
+         LIMITS(4) = Y2
+         CALL PAM_PLOT('PICSTAT', LIMITS, .FALSE., 'Counts',
+     &        'Number of pixels', 'Pixel histogram', STATUS)
+         IF(STATUS.EQ.SAI__OK) THEN
             CALL PGSCI(1)
             CALL PGBIN(IBIN, XPLOT, YPLOT, .TRUE.)
             EFAC = REAL(NPIX-NREJTOT)*(X2-X1)/
@@ -481,8 +492,9 @@ C
             END DO
             CALL PGSCI(2)
             CALL PGLINE(MAXPLOT, XPLOT, YPLOT)
-            CALL PGEND
+            CALL PAM_AXES(STATUS)
          END IF
+         CALL PAM_DONE(STATUS)
       END IF
       RETURN
       END

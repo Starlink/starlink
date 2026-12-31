@@ -1,0 +1,26 @@
+PAMELA - Reduction of two-dimensional spectra
+
+ v1.0.6
+
+  NOISE, OPTEXT, PICSTAT, POLFIT, PPLOT, PROFIT and SPLFIT save their plots
+  as pictures of the graphics database.  You can use them with KAPPA after
+  the task, for example read positions with CURSOR in the units of the axes,
+  divide the page with PICDEF and plot in one part of it, or draw another
+  curve over the plot with LINPLOT CLEAR=NO.  LINPLOT needs linear axes for
+  this, and those of NOISE are logarithmic.
+
+  The graphics device of all tasks is the one that KAPPA's GDSET sets, and
+  no longer the one of the last PAMELA task.  You can still give another one
+  with DEVICE.  The names of devices are those of KAPPA.
+
+  These seven tasks have two new parameters, for which they do not ask.
+  CLEAR=NO keeps what is in the current picture.  STYLE sets the look of the
+  axes, their labels and the title, as in KAPPA.  The colors and the fonts
+  of the axes are those of KAPPA too.  PPLOT no longer writes your name and
+  the time below the plot.
+
+  A device that cannot be opened, or a plot that cannot be written, for
+  example on a full disk, is an error now in all seven tasks.
+
+  REGPIC and TRACK finish the file of their plot also if they end with an
+  error.

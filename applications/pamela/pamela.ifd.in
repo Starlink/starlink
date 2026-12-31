@@ -314,12 +314,12 @@ package pamela {
 
          parameter device {
             position 19
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
 
       }
@@ -643,13 +643,29 @@ package pamela {
 
          parameter device {
             position 8
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
       }
 
@@ -820,13 +836,29 @@ package pamela {
 
          parameter device {
             position 17
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
       }
 
@@ -868,13 +900,29 @@ package pamela {
 
          parameter device {
             position 4
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
          parameter range {
             position 5
@@ -971,13 +1019,29 @@ package pamela {
 
          parameter device {
             position 7
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
          parameter auto {
             type _LOGICAL
@@ -1066,13 +1130,29 @@ package pamela {
 
          parameter device {
             position 8
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL DEFAULT PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
       }
 
@@ -1252,13 +1332,29 @@ package pamela {
 
          parameter device {
             position 19
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
       }
 
@@ -1449,12 +1545,12 @@ package pamela {
 
          parameter device {
             position 12
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
 
          parameter method {
@@ -1913,13 +2009,29 @@ package pamela {
 
          parameter device {
             position 7
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
          parameter auto {
             type _LOGICAL
@@ -2127,12 +2239,12 @@ package pamela {
 
          parameter device {
             position 18
-            type _CHAR
+            ptype DEVICE
             default /xserve
             vpath GLOBAL PROMPT
-            ppath GLOBAL
-            association <->GLOBAL.PAM_DEVICE
-            prompt {Plot device}
+            ppath GLOBAL CURRENT
+            association <-GLOBAL.GRAPHICS_DEVICE
+            prompt {Name of graphics device}
           }
 
          parameter limits {

@@ -28,8 +28,8 @@ STAR_CHECK_PROGS(ifd2star)
 
 dnl    Build dependencies for this package.
 dnl    Includes: fio, par, sae; 
-dnl    links to: chr, giza, mers, fio, pda, psx, task.
-STAR_DECLARE_DEPENDENCIES([build], [fio generic giza prm par pda sae hds ndf], [link])
+dnl    links to: agi, ast, chr, giza, kaplibs, mers, fio, pda, psx, task.
+STAR_DECLARE_DEPENDENCIES([build], [agi ast fio generic giza kaplibs prm par pda sae hds ndf], [link])
 dnl    No use dependencies
 
 dnl    Need "hlib" command to build the help library.

@@ -56,7 +56,16 @@
 *
 *  PLOT   -- .TRUE. if you want to plot
 *
-*  DEVICE -- Plot device
+*  DEVICE -- The graphics device for the plot. KAPPA's GDSET sets the one
+*            that is used if you do not give any.
+*
+*  CLEAR  -- .TRUE. to clear the current picture of the device before
+*            plotting. You are not asked for it. The default is .TRUE.
+*
+*  STYLE  -- The style of the axes, their labels and the title, as in
+*            KAPPA, for example style='colour(border)=red'. You are not
+*            asked for it. The default is the last style, or that of
+*            KAPPA.
 *
 *OPTEXT
       SUBROUTINE OPTEXT(STATUS)
@@ -76,7 +85,7 @@ C
       DOUBLE PRECISION YPOS, TOFF, YREF
       LOGICAL IBASE, SBASE, FRBASE, FBASE, BASE, ZAPRATS
       LOGICAL PLOT, THERE, DBASE, DLOAD
-      CHARACTER*64 DEVICE
+      CHARACTER*256 DEVICE
       CHARACTER*(DAT__SZLOC) LOC, LOCS, LOCS1, LOCR, LOCR1
 C
       IF(STATUS.NE.SAI__OK) RETURN
@@ -244,7 +253,7 @@ C
         CALL PAR_GDR0R('EPS',0.01,0.,1.E4,.FALSE.,EPS,STATUS)
       END IF
       CALL PAR_GET0L('PLOT',PLOT,STATUS)
-      IF(PLOT) CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+      IF(PLOT) CALL PAM_DEV(DEVICE,STATUS)
       CALL PAR_GODD('IAVE',1,1,2*(NYS/2)+1,.FALSE.,IAVE,STATUS)
 C
 C     Create and map output spectrum file
@@ -284,7 +293,8 @@ C
      &     YREF, READOUT, PHOTON, ZAPRATS, %VAL(CNF_PVAL(ODPTR)),
      &     %VAL(CNF_PVAL(OVPTR)), RATLO, RATHI,PLOT, SLO, NS,
      &     %VAL(CNF_PVAL(RPTR)), NPOLY, %VAL(CNF_PVAL(MPTR)), NVARM,
-     &     IAVE, CPOS, EPS, DEVICE, STATUS)
+     &     IAVE, CPOS, EPS, STATUS)
+      CALL PAM_DONE(STATUS)
 C
 C     Create 'pamela' extension if not already one. Write useful
 C     info to it.
@@ -328,7 +338,7 @@ C
       SUBROUTINE OPT_EXT(DATA, FLAT, DARK, SKY, FRACT, NXS, NYS,
      &     XLO, YLO, LEFT, RIGHT, YREF, READOUT, PHOTON, ZAPRATS,
      &     SPEC, SPECVAR, RATLO, RATHI, PLOT, SLO, NS, MASK,
-     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, DEVICE, STATUS)
+     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, STATUS)
 *
 * Written by T.R. Marsh, Feb 1989
 * This routine uses the profile contained in FRACT, (fitted by
@@ -350,6 +360,8 @@ C
 *
 * 31/10/90   Fixed bug spotted by CRJ which prevented early escape from
 *            reject cycle loop. Bug caused by 19/07/90 changes.
+*
+* 31/12/2026 The plots are pictures of the graphics database. (TIMJ)
 *
 * 01/01/91   Added code to allow averaging in wavelength of sky background
 *            which is useful in low count data where the fractional
@@ -448,7 +460,7 @@ C
       INTEGER NXS, NYS, STATUS, XLO, YLO, SLO, NS, MASK(NS), NPSKY
       INTEGER NVARM, ISAVE, IX, IY, IXLO, IXHI, NVAR, NRATS, NPLOT
       INTEGER IY2, NOK, IXMIN, IXMAX, ISUB, NLOOP, NREJT, ICYCLE
-      INTEGER I, J, K, I2, IREJL, IREJH, IX1, ID, IREJ
+      INTEGER I, J, K, I2, IREJL, IREJH, IX1, IREJ
       REAL RIGHT, LEFT, PFAC, CMIN, XSHIFT, VAL
       REAL SPEC(NYS), SPECVAR(NYS), SKAVE, X1, X2
       REAL DATA(NXS,NYS), SKY(NXS,NYS), FLAT(NXS,NYS)
@@ -456,7 +468,7 @@ C
       REAL VARMAT(NVARM,NVARM), SK, BAL, DAT, A1, A2
       REAL VAR0, STAR, VAR, VNORM, RMAXL, RMAXH
       REAL VOLD, RATIO, VMINL, VMINH, OUT, QF, YMIN, YMAX
-      REAL RANGE, XMN, XMX, RSCALE, VMIN, DARK(NXS,NYS)
+      REAL RANGE, LIMITS(4), RSCALE, VMIN, DARK(NXS,NYS)
       DOUBLE PRECISION SUMD, SUMD2, SUM, WSUM, WVSUM
       DOUBLE PRECISION YREF, XREF, XD, YD
 C
@@ -469,8 +481,6 @@ C
       LOGICAL PLOT, MORE, ZAPRATS
       CHARACTER*8 WHAT
       CHARACTER*40 TITLE
-      CHARACTER*(*) DEVICE
-      INTEGER PGOPEN
       SAVE ALPHA, BETA
       DATA ALPHA,BETA/3.,2./
 C
@@ -940,27 +950,23 @@ C
                IF(WHAT.EQ.'Y') THEN
 C
                   WRITE(TITLE,'(''ROW'',I4,3X)') IY+YLO-1
-                  ID = PGOPEN(DEVICE)
-                  IF(ID.GT.0) THEN
 C
-                     YMIN =  1.E20
-                     YMAX = -1.E20
-                     DO I = 1, NXS
-                        IF(YPLOT(I).NE.VAL__BADR) THEN
-                           YMIN = MIN(YMIN, YPLOT(I))
-                           YMAX = MAX(YMAX, YPLOT(I))
-                        END IF
-                     END DO
-                     RANGE = MAX(10.,YMAX-YMIN)
-                     YMIN  = MIN(YMIN - RANGE/10., 0.)
-                     YMAX  = YMAX + RANGE/10.
-                     XMN   = REAL(IXMIN+XLO-1)-1.
-                     XMX   = REAL(IXMAX+XLO-1)+1.
-                     CALL PGSCI(5)
-                     CALL PGENV(XMN, XMX, YMIN, YMAX, 0, 1)
-                     CALL PGSCI(7)
-                     CALL PGLAB('X-column', 'Profile', TITLE)
-C
+                  YMIN =  1.E20
+                  YMAX = -1.E20
+                  DO I = 1, NXS
+                     IF(YPLOT(I).NE.VAL__BADR) THEN
+                        YMIN = MIN(YMIN, YPLOT(I))
+                        YMAX = MAX(YMAX, YPLOT(I))
+                     END IF
+                  END DO
+                  RANGE = MAX(10.,YMAX-YMIN)
+                  LIMITS(1) = REAL(IXMIN+XLO-1)-1.
+                  LIMITS(2) = REAL(IXMAX+XLO-1)+1.
+                  LIMITS(3) = MIN(YMIN - RANGE/10., 0.)
+                  LIMITS(4) = YMAX + RANGE/10.
+                  CALL PAM_PLOT('OPTEXT', LIMITS, .FALSE., 'X-column',
+     &                 'Profile', TITLE, STATUS)
+                  IF(STATUS.EQ.SAI__OK) THEN
                      DO IX = IXMIN, IXMAX
                         IF(EPLOT(IX).GT.0.) THEN
                            CALL PGSCI(3)
@@ -991,7 +997,7 @@ C
                         FPLOT(IX) = FPLOT(IX)/RSCALE
                      END DO
                      CALL PGLINE(NPLOT,XPLOT(IXMIN),FPLOT(IXMIN))
-                     CALL PGCLOS
+                     CALL PAM_AXES(STATUS)
                   END IF
                END IF
             END IF

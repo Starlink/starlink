@@ -49,7 +49,17 @@
 * NXBOX, NYBOX  -- Size of boxes to average over. Can make quite large because
 *                  the variance is not calculated globally over the boxes.
 *
-* DEVICE        -- Plot device
+* DEVICE        -- The graphics device for the plot. KAPPA's GDSET sets
+*                  the one that is used if you do not give any.
+*
+* CLEAR         -- .TRUE. to clear the current picture of the device
+*                  before plotting. You are not asked for it. The default
+*                  is .TRUE.
+*
+* STYLE         -- The style of the axes, their labels and the title, as
+*                  in KAPPA, for example style='colour(border)=red'. You
+*                  are not asked for it. The default is the last style, or
+*                  that of KAPPA.
 *
 *NOISE
       SUBROUTINE NOISE(STATUS)
@@ -61,11 +71,13 @@ C
       INTEGER STATUS, IFAIL, MXFILE, NFILE, COL
       INTEGER IMAGE, PLACE, IPTR, LBND(2), UBND(2), IKEEP
       INTEGER NDIM, XLO, XHI, YLO, YHI, IFILE, EL, I
-      INTEGER ID, TEMP, NXS, NYS, NXBOX, NYBOX, PGOPEN
+      INTEGER TEMP, NXS, NYS, NXBOX, NYBOX
       REAL PMIN, PMAX, READOUT, PHOTON, GRAIN, TEST, DN
+      REAL LIMITS(4)
       PARAMETER (MXFILE=500)
       CHARACTER*64 FILENAME, FILE(MXFILE)
-      CHARACTER*64 REPLY, DEVICE
+      CHARACTER*64 REPLY
+      CHARACTER*256 DEVICE
       INTEGER MAXPLOT
       PARAMETER (MAXPLOT=400)
       REAL PLOT1(MAXPLOT), PLOT2(MAXPLOT)
@@ -147,22 +159,15 @@ C
 C
 C     Plot device
 C
-      CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
-      IF(STATUS.EQ.SAI__OK) THEN
-         ID = PGOPEN(DEVICE)
-         IF(ID.LE.0) THEN
-            STATUS = SAI__ERROR
-            CALL MSG_SETC('DEVICE',DEVICE)
-            CALL ERR_REP(' ',
-     &           'Failed to open plot device ^DEVICE', STATUS)
-         END IF
-         CALL PGSCI(5)
-         PMIN = -1.
-         PMAX = 5.
-         CALL PGENV(PMIN, PMAX, 0., 3., 0, 30)
-         CALL PGSCI(7)
-         CALL PGLAB('Mean value', 'RMS fluctuation', 'Noise analysis')
-      END IF
+      CALL PAM_DEV(DEVICE,STATUS)
+      PMIN = -1.
+      PMAX =  5.
+      LIMITS(1) = 10.**PMIN
+      LIMITS(2) = 10.**PMAX
+      LIMITS(3) = 1.
+      LIMITS(4) = 1000.
+      CALL PAM_PLOT('NOISE', LIMITS, .TRUE., 'Mean value',
+     &     'RMS fluctuation', 'Noise analysis', STATUS)
 C
 C     Now get on with it
 C
@@ -216,6 +221,10 @@ C
 
       END DO
 C
+C     Draw the axes, so that the user sees them before the first question
+C
+      CALL PAM_AXES(STATUS)
+C
 C     Chance to plot models
 C
       IF(STATUS.EQ.SAI__OK) THEN
@@ -256,7 +265,7 @@ C
             END IF
          END DO
       END IF
-      CALL PGCLOS
+      CALL PAM_DONE(STATUS)
       CALL NDF_END(STATUS)
       RETURN
       END
