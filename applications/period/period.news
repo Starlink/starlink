@@ -1,3 +1,15 @@
+ PERIOD 5.0-5        31-DEC-2026
+ ============
+
+ PERIOD now draws with Giza in place of the GKS version of PGPLOT. Plots
+ have smooth fonts, and can be PDF and SVG files. Windows need no X server
+ on macOS.
+
+ PLT asks for the device again if it cannot be opened. It takes the names
+ that all applications use, such as xwindows and ps_l, and also PGPLOT
+ names, such as plot.pdf/PDF. A PostScript plot is now in pgplot.ps, where
+ it was in gks74.ps.
+
  PERIOD 5.0-4        04-OCT-2007
  ============
 
