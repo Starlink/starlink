@@ -258,6 +258,8 @@ C
 C     Written by T.R. Marsh, June 1988.
 C     Modified by TRM @STSCI June 1989 to have a median filter option.
 C     modified 13/01/98 for NDF sections
+C     modified 31/12/2026 to use the part of a region that is in the
+C     frame. (TIMJ)
 C
 C     PICK_SKY allows the display of a data frame either as
 C     a greyscale image or a profile in X. The user must then
@@ -615,24 +617,31 @@ C     Refer chosen region back to centre
 C
                CALL TO_CENTRE(XX1,XX2,YY1,YY2,XREF,STATUS)
             END IF
-            IX1 = NINT(XX1)
-            IX2 = NINT(XX2)
-            XX1 = REAL(IX1)
-            XX2 = REAL(IX2)
-            IX1 = IX1 - XLO + 1
-            IX2 = IX2 - XLO + 1
-            DO IX = IX1, IX2
-               MASK(IX) = 1
-            END DO
+C
+C     The mask has the columns of the frame. A region that has been
+C     referred to the centre can reach beyond them.
+C
+            IX1 = MAX(NINT(XX1) - XLO + 1, 1)
+            IX2 = MIN(NINT(XX2) - XLO + 1, NXS)
+            IF(IX1.GT.IX2) THEN
+               WRITE(*,'(A,F8.1)') ' No column of this region is '//
+     &              'in the frame at Y = ',YREF
+            ELSE
+               DO IX = IX1, IX2
+                  MASK(IX) = 1
+               END DO
+               XX1 = REAL(IX1 + XLO - 1)
+               XX2 = REAL(IX2 + XLO - 1)
 C
 C     Plot region as red dashed lines
 C
-            CALL PGSCI(2)
-            CALL PGSLS(2)
-            CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
-            IF(STATUS.NE.SAI__OK) THEN
-               CALL PGCLOS
-               RETURN
+               CALL PGSCI(2)
+               CALL PGSLS(2)
+               CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
+               IF(STATUS.NE.SAI__OK) THEN
+                  CALL PGCLOS
+                  RETURN
+               END IF
             END IF
          END IF
       END DO

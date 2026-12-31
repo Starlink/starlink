@@ -70,6 +70,9 @@ BLACK = b"\x00\x00\x00"
 # Axes whose border has a color and a width that nothing else has.
 BORDER = "style='colour(border)=magenta,width(border)=5'"
 
+# What REGPIC says about a region of which it uses nothing.
+NOT_IN_FRAME = "No column of this region is in the frame"
+
 
 class Star(NamedTuple):
     """The files that belong to the spectrum of a star in a frame."""
@@ -431,9 +434,9 @@ def choose_regions(
     name: str,
     *parameters: str,
     lines: tuple[str, ...] = ("22,38", "62,78", "Q", "42,58"),
-) -> None:
-    """Choose the columns of the sky, and those of the star, on the terminal."""
-    pamela(
+) -> str:
+    """Choose the columns of the sky and of the star, and return what REGPIC prints."""
+    return pamela(
         session,
         "regpic",
         f"image={star.frame}",
@@ -970,6 +973,34 @@ class PlotTaskTest(PlotTest):
         self.assertAlmostEqual(left, 42, delta=0.1)
         self.assertAlmostEqual(right, 58, delta=0.1)
         self.assertEqual(sky_columns(session, "corners"), (22, 17))
+
+    def test_region_beyond_frame(self) -> None:
+        """The columns of a region that are in the frame count for the sky."""
+        session = self.session()
+        make_tilted(session)
+        track_star(session, TILTED)
+        # The spectrum is nine columns farther to the left in row 10 than in the
+        # middle, and as many farther to the right in row 190.  The frame that is
+        # used has the columns 20 to 80.
+        choose_regions(
+            session,
+            TILTED,
+            "corners",
+            "grey=yes",
+            "device=corners.ps/cps",
+            lines=("22,190,38,190", "62,10,78,10", "Q", "51,190,67,190"),
+        )
+        self.assertEqual(sky_columns(session, "corners"), (20, 10 + 10))
+        text = choose_regions(
+            session,
+            TILTED,
+            "beyond",
+            "grey=yes",
+            "device=corners.ps/cps",
+            lines=("73,10,79,10", "31,190,47,190", "Q", "51,190,67,190"),
+        )
+        self.assertEqual(text.count(NOT_IN_FRAME), 1, text)
+        self.assertEqual(sky_columns(session, "beyond"), (22, 17))
 
     def test_corner_outside(self) -> None:
         """REGPIC asks again for a corner that is not in the frame."""
