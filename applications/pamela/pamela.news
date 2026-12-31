@@ -44,6 +44,9 @@ PAMELA - Reduction of two-dimensional spectra
   The limits are those of the data in the row, and no longer also of pixels
   that the spectrum has left in other rows.
 
+  OPTEXT with ZAPRATS=NO leaves bad pixels out of the spectrum.  A row with
+  one had a wrong value, which could be as large as 1E+37.
+
   PROFIT ends with an error if all blocks are bad or negative.  It used to
   crash.
 

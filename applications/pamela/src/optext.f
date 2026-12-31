@@ -371,6 +371,8 @@ C
 * 31/12/2026 The plots are pictures of the graphics database. They mark
 *            bad pixels, and their limits are those of the row. (TIMJ)
 *
+* 31/12/2026 Leaves bad pixels out also without ZAPRATS. (TIMJ)
+*
 * Input:
 *
 * R*4 DATA(NXS,NYS)  -- Raw data; constant wavelength paralle to rows
@@ -894,7 +896,7 @@ C
                   SUMD2 = 0.D0
                   WVSUM = 0.D0
                   DO IX = IXMIN, IXMAX
-                     IF(YPLOT(IY).NE.VAL__BADR) THEN
+                     IF(YPLOT(IX).NE.VAL__BADR) THEN
                         SUM   = SUM  + WEIGHT(IX)*YPLOT(IX)
                         WSUM  = WSUM + WEIGHT(IX)*PROF(IX)
                         WVSUM = WVSUM + (WEIGHT(IX)*EPLOT(IX))**2

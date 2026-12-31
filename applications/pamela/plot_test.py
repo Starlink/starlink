@@ -493,6 +493,15 @@ def sky_columns(session: Session, name: str) -> tuple[int, int]:
     return int(first.group(1)), int(float(total.group(1)))
 
 
+def mean(session: Session, data: str) -> float:
+    """Return the mean of all values."""
+    text = session.kappa("stats", f"ndf={data}")
+    found = re.search(rf"Pixel mean +: +{NUMBER}", text)
+    if found is None:
+        raise AssertionError(f"no mean:\n{text}")
+    return float(found.group(1))
+
+
 def half(page: Page, side: str) -> Page:
     """Return the left or the right half of a page."""
     width = page.width // 2
@@ -968,6 +977,25 @@ class PlotTaskTest(PlotTest):
         }
         # The other mark is that of the cosmic ray.
         self.assertEqual(marks, {(50, 1000), (54, 0)})
+
+    def test_spectrum_without_bad_pixel(self) -> None:
+        """OPTEXT leaves a bad pixel out of the spectrum also with ZAPRATS=NO."""
+        session = self.session()
+        session.kappa("chpix", "in=frame", "out=holed", "section='50,60'", "newval=bad")
+        pamela(
+            session,
+            "optext",
+            "image=holed",
+            f"fract={STRAIGHT.fractions}",
+            *STRAIGHT.parameters(),
+            "spect=extracted",
+            *REDUCTION,
+            "zaprats=no",
+            "iave=1",
+            "plot=no",
+        )
+        whole, row = (mean(session, f"'extracted({rows})'") for rows in ("61:90", "60"))
+        self.assertAlmostEqual(row, whole, delta=0.05 * whole)
 
     def test_limits_of_row(self) -> None:
         """The limits of a plot of OPTEXT do not depend on other rows."""
