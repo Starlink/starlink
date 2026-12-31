@@ -43,9 +43,11 @@ C  Current virtual co-ordinates and windows
 
 C  Colour tables
 
-      REAL     RED(0:256)       !  Red component of colour table, real in (0,1)
-      REAL     GREEN(0:256)     !  Gn  component of colour table, real in (0,1)
-      REAL     BLUE(0:256)      !  Bl  component of colour table, real in (0,1)
+      INTEGER  MAXCOL           !  Highest index in this table and ANM_COL.INC
+      PARAMETER (MAXCOL = 256)
+      REAL     RED(0:MAXCOL)    !  Red component of colour table, real in (0,1)
+      REAL     GREEN(0:MAXCOL)  !  Gn  component of colour table, real in (0,1)
+      REAL     BLUE(0:MAXCOL)   !  Bl  component of colour table, real in (0,1)
 
       COMMON /SMCOLOURS/ RED, GREEN, BLUE
 

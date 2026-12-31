@@ -1893,7 +1893,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
       SUBROUTINE SXGQCOL (COLMIN, COLMAX)
 
 *  Routine to return minimum and maximum colour indices available on plot
-*  device
+*  device, and to draw images with those that have a place in the tables
 
       IMPLICIT  NONE
 
@@ -1909,9 +1909,13 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
       CALL PGQCOL (COLMIN, COLMAX)
 
+*     The lowest 16 indices are set by PGPLOT itself
+
       IF (COLMAX .GT. 1) THEN
-         COLMIN = 16                  ! lowest 16 indices are set by PGPLOT
-      END IF                          ! itself
+         COLMIN = 16
+         COLMAX = MIN (COLMAX, MAXCOL)
+         CALL PGSCIR (COLMIN, COLMAX)
+      END IF
 
       RETURN
       END
