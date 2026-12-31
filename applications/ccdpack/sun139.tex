@@ -8861,6 +8861,10 @@ yinv=\qs{\qt{2d0$*$(atand(exp(y$*$pi/180d0)))-90d0}} \\
          Note that \routine{DRAWNDF} does not need to examine the image pixels
          at all unless this option is true, so setting it can make
          the program run much more slowly.
+         The images in a window have the detail that the pixels of the
+         window on the screen can show when \routine{DRAWNDF} runs.  A
+         window that you make larger enlarges them without more detail,
+         so run \routine{DRAWNDF} again to see more.
          [FALSE]
       }
       \sstsubsection{

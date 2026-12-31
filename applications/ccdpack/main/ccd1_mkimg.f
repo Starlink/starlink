@@ -1,6 +1,6 @@
       SUBROUTINE CCD1_MKIMG( IPIN, ITYPE, IXDIM, IYDIM, IMAP,
      :                       OXDIM, OYDIM, ILO, IHI, OLO, OHI,
-     :                       OBAD, INTSCH, INTPAR, OUT, STATUS )
+     :                       OBAD, INTSCH, TOL, INTPAR, OUT, STATUS )
 *+
 *  Name:
 *     CCD1_MKIMG
@@ -14,7 +14,7 @@
 *  Invocation:
 *     CALL CCD1_MKIMG( IPIN, ITYPE, IXDIM, IYDIM, IMAP,
 *                      OXDIM, OYDIM, ILO, IHI, OLO, OHI, OBAD, INTSCH,
-*                      INTPAR, OUT, STATUS )
+*                      TOL, INTPAR, OUT, STATUS )
 
 *  Description:
 *     This routine resamples and rescales an array of data into a
@@ -61,6 +61,11 @@
 *     INTSCH = INTEGER (Given)
 *        The INTERP parameter to be passed to the AST_RESAMPLE routine.
 *        This determines the subpixel resampling scheme.
+*     TOL = DOUBLE PRECISION (Given)
+*        The TOL parameter to be passed to the AST_RESAMPLE routine: how
+*        far the image may be out of its place because a non-linear
+*        mapping is approximated by linear ones, in pixels of the input
+*        array.
 *     INTPAR( * ) = DOUBLE PRECISION (Given)
 *        The PARAMS vector to be passed to the AST_RESAMPLE routine.
 *        For certain values of INTSCH, it gives additional information
@@ -94,11 +99,14 @@
 
 *  Authors:
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
 *     31-AUG-2000 (MBT):
 *        Original version.
+*     30-DEC-2026 (TIMJ):
+*        Add the argument TOL.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -129,6 +137,7 @@
       INTEGER OHI
       INTEGER OBAD
       INTEGER INTSCH
+      DOUBLE PRECISION TOL
       DOUBLE PRECISION INTPAR( * )
 
 *  Arguments Returned:
@@ -160,7 +169,6 @@
       DOUBLE PRECISION DOUBND    ! Output upper bound
       DOUBLE PRECISION DILBND( 2 ) ! Lower bounds as a double
       DOUBLE PRECISION DIUBND( 2 ) ! Upper bounds as a double
-      DOUBLE PRECISION TOL       ! Pixel tolerance for resampling
       DOUBLE PRECISION UPOS( 2 ) ! Dummy
 
 *.
@@ -174,8 +182,6 @@
       IUBND( 1 ) = IXDIM
       IUBND( 2 ) = IYDIM
       RFLAGS = AST__USEBAD
-      TOL = 0.5D0 * MIN( FLOAT( OXDIM ) / FLOAT( IXDIM ),
-     :                   FLOAT( OYDIM ) / FLOAT( IYDIM ) )
       MAXPIX = IXDIM + IYDIM
 
 *  Get dummy workspace for unused input and output variance arrays.  This
