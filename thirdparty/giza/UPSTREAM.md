@@ -152,6 +152,7 @@ A line that does not mention them applies to Giza's own style too.
 | `30a2fe5` | Closes a device without waiting for a lock that a jump out of closing another one has left. |
 | `6a3c019` | Forgets the context and the window of a device before they are freed, so that a jump out of closing it leaves none that is used again. |
 | `d60365a` | Limits the wait for `giza-window` at the end of a program also if `giza-window` reads nothing. |
+| `c555933` | Makes two tests of windows independent of how much a socket takes, which is much more on Linux than on macOS. |
 
 ## Differences from PGPLOT that remain
 
