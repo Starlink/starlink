@@ -9,9 +9,13 @@
 *        Change TYPE * to PRINT *
 C-----------------------------------------------------------------------
 
-      SUBROUTINE CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+      SUBROUTINE CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
 
-C   Routine to close off plot file for either batch or on-line plotting
+C   Routine to close off plot file for either batch or on-line plotting.
+C   If a hardcopy device fails, or if IDEV is negative and there is no
+C   device, the plot stays open (JPLOT is not zero), and another device can
+C   still plot it. For a terminal or the null device (IDEV from 0 to 19) the
+C   file is closed without a plot.
 
       CHARACTER  FILNAM*40, SEQUENCE*3, TTNAME*4
 
@@ -33,9 +37,16 @@ C   Routine to close off plot file for either batch or on-line plotting
 
 *  Ok, go...
 
+      IFAIL = 0
+
 C  If there is no open plot file give up now!
 
       IF(JPLOT.EQ.0)   RETURN
+
+      IF (IDEV.LT.0) THEN
+        IFAIL = 73
+        RETURN
+      END IF
 
 C  If device is not a terminal, then plot the file on chosen device
 

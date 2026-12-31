@@ -35,6 +35,13 @@
  the stack as they were, and SET-MAP-SCALES keeps the axes if a new one is
  not valid.
 
+ CLOSE-PLOT, NEW-PLOT, SET-PLOT-DEVICE and RESTART give an error if the
+ hardcopy device for an open plot fails. The plot stays open, and CLOSE-PLOT
+ draws it after SET-HARDCOPY-DEVICE has selected another device. If you
+ change to the terminal or to no device (SET-PLOT-DEVICE T or N) the next of
+ these commands closes the plot without drawing it, as always for these two.
+ SET-PLOT-DEVICE keeps the present device if the new one is not known.
+
 1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf

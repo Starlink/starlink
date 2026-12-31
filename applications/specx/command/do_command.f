@@ -193,7 +193,8 @@ C---------------
 
       ELSE IF (COMMAND.EQ.'RESTART')  THEN
         CALL GEN_GETSTR ('Dump file name?',NAMEFD,'A',NAMEFD,JDEF)
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
+        IF (IFAIL.NE.0) RETURN
         CALL RDUMP      (NAMEFD,IFAIL)
         IF (IFAIL.NE.0) RETURN
         CALL FSYRES     (IFAIL)
@@ -258,7 +259,9 @@ C---------------
 
       ELSE IF(COMMAND.EQ.'EXIT')  THEN
         CALL SXGDEVEND
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+C       (Close the plot file without a plot if the device fails)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
+        IF (IFAIL.NE.0) CALL CLOSE_PLOT (JPLOT, IPSEQ, 0, IFAIL)
         CALL WDUMP  ('SPECX_DUMP',IFAIL)
         STATUS = 0
         CALL NDF_END  (STATUS)
@@ -930,7 +933,7 @@ C  CLOSE-PLOT : Close current plot and send to device
 C-----------------
 
       ELSE IF (COMMAND.EQ.'CLOSE-PLOT')  THEN
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
 
 C                  ****************************************
 C                  *                                      *

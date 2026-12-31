@@ -13,7 +13,10 @@ C   Plot current spectrum on Anadex, VT240 or Retrographics type terminal
 
 C  If plot open (e.g. on printer) get rid of it.
 
-      IF (JPLOT.NE.0)   CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+      IF (JPLOT.NE.0)   THEN
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
+        IF (IFAIL.NE.0)   RETURN
+      END IF
 
 C  Add current spectrum to plot file
 
