@@ -345,6 +345,45 @@ GAIA's VO support needs a refresh of its own, outside the build work: the items 
   The scripts for the older registry interface (`queryreg`, `querynvoreg`, `queryastrogridreg`) were left as they are, since the services they query are almost certainly gone.
 - NED's `nph-objsearch` CGI interface, used by `querynedcone` and `querynedobject`, now answers 503 Service Unavailable; those scripts need porting to NED's current object and cone-search services.
 
+## KAPPA
+
+### The release notes of V2.7 are not complete
+
+The notes of KAPPA 2.7 have only the changes that come with Giza.
+Before the release somebody has to go through git and add what else has changed since V2.6.
+These notes belong in `kappa.news.in` and in the release notes of SUN/95, in the section for V2.7 of each.
+KAPPA 2.6-12 was in 2025A, as in 2023A, and 2.6-13 was never in a release.
+
+The notes of V2.6 were begun in `d0c96b0f53` (2018-09-20) and last edited in `9276617ac2` (written 2022-04-10).
+`git log 9276617ac2..` on `applications/kappa`, with its programs in `libkappa` and `libkapview`, and on `libraries/kaplibs` lists the candidates.
+Git puts some changes that were written after that date before `9276617ac2`, because it was merged later.
+`git log d0c96b0f53..9276617ac2` on the same directories shows these, and earlier changes that never got a note.
+
+After `9276617ac2`, and not in a release yet:
+
+- CLINPLOT has a new parameter DOWNSAMPLE, and takes four pixels for each point in the histogram modes and not in the line mode (`72d83934a1`).
+- CENTRE of SQORST has the new options Edge and Middle, which align the pixels of tiles (`1b7fa1f966`).
+- STATS gives the right skewness and kurtosis if KAPPA_THREADS is more than 2 (`0c85851839`).
+- COMPICK no longer reads beyond the end of its input (`f9c9603a2b`).
+- DISPLAY no longer crashes on AArch64 Linux (`646ef172e5`), and MFITTREND no longer ignores its mask there (`4db0800d05`).
+- `stardemo` works without the X11 fonts, and Pause works with automatic paging (`55fc92f249`, `2284abefa3`).
+
+After `9276617ac2`, and in 2025A without a note:
+
+- MLINPLOT draws up to 1000 lines (`d43de1105d`).
+  Its documentation still says 100.
+- The key of DISPLAY with a negative second value of KEYPOS has the full height of a picture that is taller than wide (`a57c50e752`).
+
+Before `9276617ac2` in git, and in 2023A or earlier without a note:
+
+- BLOCK is now in C, uses several threads, and supports huge NDFs (`40a5da1cdf`, `c00b4fd5e9`, `2aa9bf2b56`, `2b32090b98`).
+- CHANMAP supports huge NDFs (`7e2be05274`), but the list of such commands in the notes of V2.6 does not have it.
+- BEAMFIT uses the fixed FWHM of each beam, and not that of the first beam for all of them (`90e48e6f2c`).
+- NOMAGIC gives the noise the level that SIGMA asks for (`92729cc25b`).
+- NORMALIZE draws vertical error bars of the right length, and no longer of zero length (`17be25b8b1`).
+- FITSEDIT and FITSHEAD are Bourne shell scripts, and no longer need the C shell (`43cf152095`).
+- The parameter CENTRE of SQORST (`50a781ce97`) and the option BOTH of METHOD in NDFCOMPRESS (`26cd08ed61`) are in `kappa.news.in`, but not in the notes of SUN/95.
+
 ## HDF5
 
 - HDF5 1.14.6 can crash in `H5_term_library` (through `H5F__close_cb` and `H5I_find_id`) when the same file has three or more open file identifiers at exit or at `H5close`.
