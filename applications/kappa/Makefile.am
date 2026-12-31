@@ -332,7 +332,8 @@ regionmask.ifl configecho.ifl excludebad.ifl ndfcompare.ifl align2d.ifl \
 mocgen.ifl complex.ifc pixbin.ifl
 
 EXTRA_DIST = multiplot.csh.in kappa_master.hlp plot_session.py \
-filedevice_test.py filedevice_baseline.json window_test.py $(HELP_FILES)
+filedevice_test.py filedevice_baseline.json window_test.py \
+sun95_figures.sh $(HELP_FILES)
 
 CLEANFILES = $(BUILT_IFL_FILES) $(BUILT_IFC_FILES) $(MISC_BUILT_FILES)
 
