@@ -56,11 +56,14 @@
 
 *  Authors:
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
 *     29-SEP-1995 (PDRAPER):
 *        Original version.
+*     30-DEC-2026 (TIMJ):
+*        Do not ask for the size of a device that is not open.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -90,12 +93,14 @@
 *  Open the device.
       CALL AGP_ASSOC( 'DEVICE', 'UPDATE', 'DATA', .FALSE., PICID,
      :                STATUS )
+      IF ( STATUS .EQ. SAI__OK ) THEN
 
 *  Get the size of the viewport in pixels.
-      CALL PGQVP( 3, XP1, XP2, YP1, YP2 )
+         CALL PGQVP( 3, XP1, XP2, YP1, YP2 )
 
 *  And the size in world coordinates.
-      CALL PGQWIN( XW1, XW2, YW1, YW2 )
+         CALL PGQWIN( XW1, XW2, YW1, YW2 )
+      END IF
 
 *  And write out the values.
       CALL MSG_OUT( ' ', ' ', STATUS )
