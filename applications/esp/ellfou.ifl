@@ -149,6 +149,17 @@ interface ELLFOU
     helpkey '*'
   endparameter
 
+  parameter CLEAR      # Clear the current picture before drawing the graph?
+    type '_LOGICAL'
+    access 'read'
+    keyword 'CLEAR'
+    prompt 'Clear the current picture?'
+    ppath 'default'
+    vpath 'default'
+    default t
+    helpkey '*'
+  endparameter
+
  parameter OUT       # The name of the text file to contain the profile.
     type '_CHAR'
     position 8
@@ -336,6 +347,17 @@ interface ELLFOU
     ppath 'current,default'
     vpath 'prompt'
     default 40.
+    helpkey '*'
+  endparameter
+
+  parameter STYLE      # Plotting style.
+    type 'LITERAL'
+    access 'read'
+    keyword 'STYLE'
+    prompt 'Plotting style for the marks on the image and the graph'
+    ppath 'current,default'
+    vpath 'current,default'
+    default !
     helpkey '*'
   endparameter
  

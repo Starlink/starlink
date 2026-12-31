@@ -49,6 +49,7 @@
 *     SECTOR CURSOR ARDFIL BACK SIGMA PSIZE SURF RADISP MIRROR AUTOL
 *            ZEROP OUT [IN] [DEVICE] [IMGDEV] [FITLIM] [POSANG]
 *            [ANGWID] [RLIM] [SAME] [AGAIN] [ORIGIN] (COLOUR)
+*            (CLEAR) (STYLE)
 
 *  ADAM Parameters:
 *     ABOBEL = _REAL (Write)
@@ -67,8 +68,14 @@
 *        The accuracy of the method used is no better than 1 pixel.
 *     BACK = _REAL (Read)
 *        The background value for the image. Units counts.
+*     CLEAR = _LOGICAL (Read)
+*        Is the current picture to be cleared before the graph is
+*        drawn? The default is TRUE. It is not used if the graph is
+*        displayed on the image (see SAME).
 *     COLOUR = _INTEGER (Read)
-*        Colour used when showing the galaxy centre and profiling radius.
+*        Colour used when showing the galaxy centre and profiling
+*        radius. It replaces the colours that are given by STYLE, and
+*        is only used if it is on the command line.
 *     CURSOR = _LOGICAL (Read)
 *        Whether the galaxy location is to be identified using the
 *        graphics cursor or the keyboard.
@@ -81,7 +88,10 @@
 *     IMGDEV = _DEVICE (Read)
 *        Name of the graphics device displaying the image.
 *     IN = _NDF (Read)
-*        The name of the source NDF data structure/file.
+*        The name of the source NDF data structure/file. If CURSOR is
+*        true, this is the image that is displayed unless another one
+*        is given on the command line. That one must have a co-ordinate
+*        system in common with the displayed image.
 *     MIRROR = _LOGICAL (Read)
 *        Whether the summation is to be taken from two
 *        sectors/wedges/slices of the same size, but on
@@ -128,6 +138,16 @@
 *        The scale length of the object (elliptical model).
 *     SLENS = _REAL (Write)
 *        The scale length of the object (spiral model).
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the marks on the image and the graph. See section
+*        "Plotting Styles and Attributes" in SUN/95 for details. On the
+*        image, the lines have the attributes for Curves and the cross
+*        has those for Markers. On the graph, the points have the
+*        attributes for Markers, and the fits have those for Curves.
+*        The names Spiral and Elliptical can be used instead of Curves
+*        to give the two fits different styles, as in
+*        colour(spiral)=red.
 *     SURF = _LOGICAL (Read)
 *        Are the pixel values to be expressed as surface brightness.
 *        If true then the output is surface brightness, otherwise the
@@ -178,6 +198,7 @@
 *  Authors:
 *     GJP: Grant Privett (STARLINK)
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 
 *  History:
@@ -185,6 +206,9 @@
 *     (Original version)
 *     8-NOV-1999 (MBT)
 *     Modified to use World Coordinate Systems.
+*     31-DEC-2026 (TIMJ):
+*     Draw with KAPLIBS and AST, and put the fits on the same page as
+*     the points. Added parameters CLEAR and STYLE.
 
 *-
 

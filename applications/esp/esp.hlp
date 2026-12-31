@@ -131,6 +131,7 @@ Usage:
           AUTOL AUTOLT FRZORI [CURSOR] [IN] [ORIGIN] (FINE)
           [RLIM] (LIM1) (LIM2) [SAME] [AGAIN] [INFILE]
           [IMGDEV] (COLOUR) (ANGCON) (ANGOFF) (FRACT)
+          (CLEAR) (STYLE)
 
 Description:
 
@@ -182,10 +183,16 @@ AUTOLT=_LOGICAL (Read)
 3 BACK
 BACK=_REAL (Read)
    The background count value for the image. Units counts.
+3 CLEAR
+CLEAR=_LOGICAL (Read)
+   Is the current picture to be cleared before the graph is drawn? The
+   default is TRUE. It is not used if the graph is displayed on the
+   image (see SAME).
 3 COLOUR
 COLOUR=_INTEGER (Read)
    Colour of the pen used to mark the position of the galaxy
-   centre.
+   centre. It replaces the colours that are given by STYLE, and is only
+   used if it is on the command line.
 3 CURSOR
 CURSOR=_LOGICAL (Read)
    Whether the galaxy locations are to be identified using the
@@ -223,7 +230,10 @@ INFILE=_CHAR (Read)
    absent the global background count value (BACK) is substituted.
 3 IN
 IN=_NDF (Read)
-   The name of the source NDF data structure/file.
+   The name of the source NDF data structure/file. If CURSOR is true,
+   this is the image that is displayed unless another one is given on
+   the command line. That one must have a co-ordinate system in common
+   with the displayed image.
 3 LIM1
 LIM1=_REAL (Read)
    The maximum ratio that is permitted between the average mean
@@ -273,6 +283,15 @@ SAME=_LOGICAL (Read)
 3 SIGMA
 SIGMA=_REAL (Read)
    The standard deviation of the background count value. Units counts.
+3 STYLE
+STYLE=GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the marks on the image and the graph. See section "Plotting
+   Styles and Attributes" in SUN/95 for details. On the image, the
+   lines have the attributes for Curves and the cross has those for
+   Markers. On the graph, the points have the attributes for Markers,
+   and the error bars have those for ErrBars, as in
+   colour(errbars)=red.
 3 ZEROP
 ZEROP=_REAL (Read)
    Zero point of the scale for surface brightness plots. Units
@@ -366,6 +385,7 @@ Usage:
           AUTOL AUTOLT FRZORI [CURSOR] [IN] [ORIGIN] (FAST)
           (FINE) [RLIM] (LIM1) (LIM2) (LIM3) (FRACT) [SAME]
           [AGAIN] [INFILE) [IMGDEV] (COLOUR) (ANGCON) (ANGOFF)
+          (CLEAR) (STYLE)
 
 Description:
 
@@ -423,9 +443,16 @@ AUTOLT=_LOGICAL (Read)
 3 BACK
 BACK=_REAL (Read)
    The background count value for the image. Units counts.
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   Is the current picture to be cleared before the graph is drawn? The
+   default is TRUE. It is not used if the graph is displayed on the
+   image (see SAME).
 3 COLOUR
 COLOUR = _INTEGER (Given)
-   Colour of the pen used to mark galaxy centres.
+   Colour of the pen used to mark galaxy centres. It replaces the
+   colours that are given by STYLE, and is only used if it is on the
+   command line.
 3 CURSOR
 CURSOR=_LOGICAL (Read)
    Whether the galaxy locations are to be identified using the
@@ -474,7 +501,10 @@ INFILE=_CHAR (Read)
    WCS component of IN.
 3 IN
 IN=_NDF (Read)
-   The name of the source NDF data structure/file.
+   The name of the source NDF data structure/file. If CURSOR is true,
+   this is the image that is displayed unless another one is given on
+   the command line. That one must have a co-ordinate system in common
+   with the displayed image.
 3 LIM1
 LIM1=_REAL (Read)
    The maximum ratio that is permitted between the average mean
@@ -549,6 +579,15 @@ SAME=_LOGICAL (Read)
 3 SIGMA
 SIGMA=_REAL (Read)
    The standard deviation of the background value. Units counts.
+3 STYLE
+STYLE=GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the marks on the image and the graph. See section "Plotting
+   Styles and Attributes" in SUN/95 for details. On the image, the
+   lines have the attributes for Curves and the cross has those for
+   Markers. On the graph, the points have the attributes for Markers,
+   and the error bars have those for ErrBars, as in
+   colour(errbars)=red.
 3 ZEROP
 ZEROP=_REAL (Read)
    Zero point of the scale for surface brightness plots. Units
@@ -752,7 +791,9 @@ CALCSD = _LOGICAL (Read)
    time by opting not to calculate them.
 3 COLOUR
 COLOUR = _INTEGER (Read)
-   Colour of the pen used to mark source centres.
+   Colour of the pen used to mark source centres. It replaces the
+   colours that are given by STYLE, and is only used if it is on the
+   command line.
 3 FWHM
 FWHM = _LOGICAL (Read)
    Are the gaussian widths to be read and written as FWHM or
@@ -768,7 +809,10 @@ INFILE = _CHAR (Read)
    system of the WCS component of IN.
 3 IN
 IN = _NDF (Read)
-   The name of the source NDF data structure/file.
+   The name of the source NDF data structure/file. If MODE is true,
+   this is the image that is displayed unless another one is given on
+   the command line. That one must have a co-ordinate system in common
+   with the displayed image.
 3 LSQFIT
 LSQFIT = _LOGICAL (Read)
    Is the application to use the least-squares fitting
@@ -829,6 +873,12 @@ SBINC = _REAL (Read)
 SIGMA = _REAL (Read)
    Standard deviation of the sky count. [LSQ:] If you give
    back=-1, then this is ignored.
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the marks on the image. See section "Plotting Styles and
+   Attributes" in SUN/95 for details. The circles have the attributes
+   for Curves and the crosses have those for Markers.
 3 XINC
 XINC = _REAL (Read)
    [PS:] The amount by which the x coordinate of a source may vary
@@ -884,6 +934,7 @@ Usage:
 
    GRAPHS MODE INFILE OUT RRANGE [AGAIN] [CURSOR] [DEVICE]
           [FITLIM] [RADISP] [WHATD] (LOWLIM) (ANGCON) (ANGOFF)
+          (CLEAR) (STYLE)
 
 Description:
 
@@ -925,6 +976,10 @@ ANGCON = _LOGICAL (Read)
 3 ANGOFF
 ANGOFF = _REAL (Read)
    Position angle offset. Units degrees.
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   Is the current picture to be cleared before the graph is drawn? The
+   default is TRUE.
 3 CURSOR
 CURSOR = _LOGICAL (Read)
    Whether the radius value range is to be identified using the
@@ -970,6 +1025,14 @@ RADISP = _CHAR (Read)
 3 RRANGE
 RRANGE =_CHAR (Read)
    Should the radius range be selected automatically?
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the graph. See section "Plotting Styles and Attributes" in
+   SUN/95 for details. The points have the attributes for Markers, and
+   the fits have those for Curves. The names Spiral and Elliptical can
+   be used instead of Curves to give the two fits different styles, as
+   in colour(spiral)=red.
 3 WHATD
 WHATD = _CHAR (Read)
    What will be displayed against radius on the graphs.
@@ -1070,7 +1133,7 @@ for NDF image files.
 
 Usage:
 
-   HISTPEAK IN USE SFACT DEVICE [ARDFIL]
+   HISTPEAK IN USE SFACT DEVICE [ARDFIL] (CLEAR) (STYLE)
 
 Description:
 
@@ -1112,6 +1175,10 @@ For information on individual parameters, select from the list below:
 ARDFIL = _CHAR (Read)
    The name of the ARD file containing a description of
    the parts of the image to be ignored.
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   Is the current picture to be cleared before the histogram is drawn?
+   The default is TRUE.
 3 DEVICE
 DEVICE = _DEVICE (Read)
    The name or number of the graphics display type to be
@@ -1203,6 +1270,13 @@ SFACTA = _INTEGER (Write)
 SKEW = _DOUBLE (Write)
    The value of pixel count skewness calculated for the
    pixels found in the parts of the image used.
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the histogram. See section "Plotting Styles and Attributes" in
+   SUN/95 for details. The points have the attributes for Markers, and
+   the chords through the peak have those for Curves. The name Chords
+   can be used instead of Curves.
 3 UNUPIX
 UNUPIX = _INTEGER (Write)
    The number of unused pixels in the final image.
@@ -1605,6 +1679,7 @@ Usage:
    SECTOR CURSOR ARDFIL BACK SIGMA PSIZE SURF RADISP MIRROR AUTOL
           ZEROP OUT [IN] [DEVICE] [IMGDEV] [FITLIM] [POSANG]
           [ANGWID] [RLIM] [SAME] [AGAIN] [ORIGIN] (COLOUR)
+          (CLEAR) (STYLE)
 
 Description:
 
@@ -1660,9 +1735,16 @@ AUTOL = _LOGICAL
 3 BACK
 BACK = _REAL (Read)
    The background value for the image. Units counts.
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   Is the current picture to be cleared before the graph is drawn? The
+   default is TRUE. It is not used if the graph is displayed on the
+   image (see SAME).
 3 COLOUR
 COLOUR = _INTEGER (Read)
-   Colour used when showing the galaxy centre and profiling radius.
+   Colour used when showing the galaxy centre and profiling radius. It
+   replaces the colours that are given by STYLE, and is only used if it
+   is on the command line.
 3 CURSOR
 CURSOR = _LOGICAL (Read)
    Whether the galaxy location is to be identified using the
@@ -1680,7 +1762,10 @@ IMGDEV = _DEVICE (Read)
    Name of the graphics device displaying the image.
 3 IN
 IN = _NDF (Read)
-   The name of the source NDF data structure/file.
+   The name of the source NDF data structure/file. If CURSOR is true,
+   this is the image that is displayed unless another one is given on
+   the command line. That one must have a co-ordinate system in common
+   with the displayed image.
 3 MIRROR
 MIRROR = _LOGICAL (Read)
    Whether the summation is to be taken from two
@@ -1735,6 +1820,16 @@ SAME = _LOGICAL (Read)
 3 SIGMA
 SIGMA = _REAL (Read)
    The standard deviation of the background value. Units counts.
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the marks on the image and the graph. See section "Plotting
+   Styles and Attributes" in SUN/95 for details. On the image, the
+   lines have the attributes for Curves and the cross has those for
+   Markers. On the graph, the points have the attributes for Markers,
+   and the fits have those for Curves. The names Spiral and Elliptical
+   can be used instead of Curves to give the two fits different styles,
+   as in colour(spiral)=red.
 3 SURF
 SURF = _LOGICAL (Read)
    Are the pixel values to be expressed as surface brightness.

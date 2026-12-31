@@ -83,17 +83,13 @@
                                       ! position to be made?
       LOGICAL EXCLAIM                 ! Was the filename an exclaimation
       LOGICAL FRZORI                  ! Is the galaxy origin frozen?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
       LOGICAL SAME                    ! Use the display device the image is
                                       ! on to show the result graphs?
       LOGICAL WRITECAT                ! Output a catalogue?
       INTEGER COLOUR                  ! Pen colour used to show galaxy centre
-      INTEGER AGIID                   ! AGI identifier
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER FIOD                    ! FIO file descriptor
-      INTEGER FIRST                   ! First time the NDF identifier has been
-                                      ! determined
       INTEGER I                       ! Loop variable
       INTEGER LBND(NDF__MXDIM)        ! Lower limit for image index
       INTEGER NDF1                    ! Identifier for the source NDF
@@ -119,9 +115,7 @@
       REAL RESULT(17,ELF__RESUL)      ! Ellipse parameters
       REAL RLIM                       ! Sampling radius maximum
       REAL SIGMA                      ! Standard deviation of the background value
-      REAL X(10)                      ! Indices of the co-ordinates input
       REAL XCO                        ! X index of the galaxy origin
-      REAL Y(10)                      ! Indices of the co-ordinates input
       REAL YCO                        ! Y index of the galaxy origin
       REAL ZEROP                      ! Zero point of the surface
                                       ! brightness graphs
@@ -131,14 +125,8 @@
       IF (STATUS.NE.SAI__OK) RETURN
 
 *   Get a different COLOUR value if one is to be found on the command line.
-      CALL PAR_STATE('COLOUR',I,STATUS)
+      CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
-      IF ((I.EQ.SUBPAR__ACTIVE).OR.(I.EQ.SUBPAR__FPROMPT)) THEN
-         CALL PAR_GET0I('COLOUR',COLOUR,STATUS)
-         CALL MSG_OUT(' ','Command line COLOUR value used.',STATUS)
-      ELSE
-         COLOUR=1
-      END IF
 
 *   Look on the command line for an ANGCON input.
 *   Otherwise, use the default value.
@@ -177,56 +165,22 @@
 
 *     Loop around looking at different parts for the same image.
       AGAIN=.TRUE.
-      FIRST=0
+      NDF1=NDF__NOID
       DO WHILE ((AGAIN).AND.(STATUS.EQ.SAI__OK))
 
-*      Get the cursor position for the galaxy origin. At the same time
-*      obtain the NDF identifier for the most recent 'DATA' picture.
-         INOKAY=.FALSE.
-         DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
-
-*         Get the value from the image. Taking care to ensure that
-*         the NDF is only obtained by ELF1_CURSO only the first time
-*         a co-ordinate is provided.
-            CALL ELF1_CURSO('IMGDEV',FIRST,0,COLOUR,NDF1,X,Y,
-     :                      RLIM,STATUS)
-            XCO=X(10)
-            YCO=Y(10)
-
-*         Get the image bounds and also the size of the axes in pixels.
-            CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
-            PRANGE(1)=UBND(1)-LBND(1)+1
-            PRANGE(2)=UBND(2)-LBND(2)+1
-
-*         Check that the co-ordinate values input are legal and
-*         annul the parameter if not.
-            IF ((XCO.LT.1.0).OR.(XCO.GT.PRANGE(1)).OR.(YCO.LT.0.0).
-     :           OR.(YCO.GT.PRANGE(2))) THEN
-               CALL MSG_OUT(' ','The position supplied, is not '//
-     :                      'within the image.',STATUS)
-               CALL PAR_CANCL('ORIGIN',STATUS)
-            ELSE
-               INOKAY=.TRUE.
-            END IF
-            FIRST=1
-
-         END DO
-         IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*      Get the sampling radius value from the image. Taking care to ensure
-*      that the NDF is only obtained by ELF1_CURSO only the first time
-*      a co-ordinate is provided.
-         CALL ELF1_CURSO('IMGDEV',2,0,COLOUR,NDF1,X,Y,
+*      Get the galaxy origin and its outer limit from the image. At the
+*      same time obtain the NDF identifier for the displayed image, if it
+*      is not known yet.
+         CALL ESP1_GALAX('ESP_ELLFOU',COLOUR,ELF__RLIM,NDF1,XCO,YCO,
      :                   RLIM,STATUS)
-
-*      Calculate maximum permitted radius for the ellipse.
-         RLIM=SQRT((X(1)-X(2))*(X(1)-X(2))+(Y(1)-Y(2))*(Y(1)-Y(2)))
-         IF (RLIM.LT.5.) RLIM=ELF__RLIM
-
-*      Display the circle showing the radius limit.
-         CALL ELF1_CURSO('IMGDEV',3,0,COLOUR,NDF1,X,Y,
-     :                    RLIM,STATUS)
+         IF (STATUS.NE.SAI__OK) GOTO 9999
          CALL MSG_BLANK(STATUS)
+
+*      Get the image bounds and also the size of the axes in pixels.
+         CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
+         IF (STATUS.NE.SAI__OK) GOTO 9999
+         PRANGE(1)=UBND(1)-LBND(1)+1
+         PRANGE(2)=UBND(2)-LBND(2)+1
 
 *      Determine whether or not the origin given is to be used throughout the
 *      profiling.
@@ -353,67 +307,13 @@
 *         Get the user selection of using the same display as the image
 *         to display the results.
             CALL PAR_GET0L('SAME',SAME,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
-*         Display the results graphs on the device used to show the image.
-            IF (SAME) THEN
-
-*            Find limits for the window to be used to display the graph.
-               CALL ELF1_CURSO('IMGDEV',6,0,COLOUR,NDF1,X,Y,
-     :                         RLIM,STATUS)
-
-*            Set up the new window.
-               CALL ELF1_CURSO('IMGDEV',7,0,COLOUR,NDF1,X,Y,
-     :                         RLIM,STATUS)
-
-*            Set up the AGI/PGPLOT interface.
-               CALL ELF1_AGICO(0,1,0,AGIID,STATUS)
-
-*            Display the un-analysed data as a graphical plot of radius
-*            (in pixels) versus intensity.
-               CALL ELF1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                         STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*            Turn off the AGI/PGPLOT interface.
-               CALL ELF1_AGICO(1,1,0,AGIID,STATUS)
-
-            END IF
-
-         END IF
-
-*      Display the results graphs on a device specified by the user.
-         IF (.NOT.SAME) THEN
-
-*      Only display the graphs if there is more than 1 data point.
-             IF (VALIDP.GT.1) THEN
-
-*            Display the graph of the data points i.e. radius versus brightness.
-*            Determine if graphical histogram output is required. Set the
-*            value for GRAPH accordingly.
-               AGIID=0
-               GRAPH=.TRUE.
-               CALL ERR_MARK
-               CALL ELF1_AGICO(0,0,0,AGIID,STATUS)
-               IF (STATUS.NE.SAI__OK) THEN
-                  GRAPH=.FALSE.
-                  CALL ERR_ANNUL(STATUS)
-               END IF
-               CALL ERR_RLSE
-
-*            Display the un-analysed data as a graphical plot of radius
-*            (in pixels) versus intensity.
-               IF (GRAPH) THEN
-
-                  CALL ELF1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                            STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*               Turn off the AGI/PGPLOT interface.
-                  CALL ELF1_AGICO(1,0,0,AGIID,STATUS)
-
-               END IF
-
-            END IF
+*         Display the un-analysed data as a graphical plot of radius
+*         versus brightness.
+            CALL ESP1_PROFL('ELLFOU',SAME,PSIZE,ZEROP,17,RESULT,
+     :                      VALIDP,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 
@@ -556,17 +456,13 @@
                                       ! an output file name?
       LOGICAL FAST                    ! Use fast method of profiling?
       LOGICAL FRZORI                  ! Is the galaxy origin frozen?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
       LOGICAL SAME                    ! Use the display device the image is
                                       ! on to show the result graphs?
       LOGICAL WRITECAT                ! Output a catalogue?
-      INTEGER AGIID                   ! AGI identifier
       INTEGER COLOUR                  ! Pen colour used for galaxy marker
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER FIOD                    ! FIO file descriptor
-      INTEGER FIRST                   ! First time the NDF identifier has been
-                                      ! determined
       INTEGER I                       ! Loop variable
       INTEGER LBND(NDF__MXDIM)        ! Lower limit for image index
       INTEGER MINMOD                  ! Which residual to use in minimisation
@@ -599,9 +495,7 @@
       REAL RESULT(ELP__NRES,ELP__RESUL)      ! Ellipse parameters
       REAL RLIM                       ! Ellipse maximum size
       REAL SIGMA                      ! Std. dev. of the background value
-      REAL X(10)                      ! Indices of the co-ordinates input
       REAL XCO                        ! X index of the galaxy origin
-      REAL Y(10)                      ! Indices of the co-ordinates input
       REAL YCO                        ! Y index of the galaxy origin
       REAL ZEROP                      ! Zero point of the surface
                                       ! brightness graphs
@@ -610,15 +504,9 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
-*   Set the pen colour required.
-      CALL PAR_STATE('COLOUR',I, STATUS)
+*   Get a different COLOUR value if one is to be found on the command line.
+      CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
-      IF ((I.EQ.SUBPAR__ACTIVE).OR.(I.EQ.SUBPAR__FPROMPT)) THEN
-         CALL PAR_GET0I('COLOUR',COLOUR,STATUS)
-         CALL MSG_OUT(' ','Command line COLOUR value used.',STATUS)
-      ELSE
-         COLOUR=1
-      END IF
 
 *   Look at the command line value for ANGCON.
 *   Otherwise, use the default.
@@ -671,54 +559,22 @@ C      END IF
 
 *     Loop around looking at different parts for the same image.
       AGAIN=.TRUE.
-      FIRST=0
+      NDF1=NDF__NOID
       DO WHILE ((AGAIN).AND.(STATUS.EQ.SAI__OK))
 
-*      Get the cursor position for the galaxy origin. At the same time
-*      obtain the NDF identifier for the most recent 'DATA' picture.
-         INOKAY=.FALSE.
-         DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
-
-*         Get the value from the image. Taking care to ensure that
-*         the NDF is only obtained by ELP1_CURSO only the first time
-*         a co-ordinate is provided.
-            CALL ELP1_CURSO('IMGDEV',FIRST,0,COLOUR,NDF1,X,Y,
-     :                      RLIM,STATUS)
-            XCO=X(10)
-            YCO=Y(10)
-
-*         Get the image bounds and also the size of the axes in pixels.
-            CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
-            PRANGE(1)=UBND(1)-LBND(1)+1
-            PRANGE(2)=UBND(2)-LBND(2)+1
-
-*         Check that the co-ordinate values input are legal and
-*         annul the parameter if not.
-            IF ((XCO.LT.1.0).OR.(XCO.GT.PRANGE(1)).OR.(YCO.LT.0.0).
-     :           OR.(YCO.GT.PRANGE(2))) THEN
-               CALL MSG_OUT(' ','The position supplied, is not '//
-     :                      'within the image.',STATUS)
-               CALL PAR_CANCL('ORIGIN',STATUS)
-            ELSE
-               INOKAY=.TRUE.
-            END IF
-            FIRST=1
-
-         END DO
+*      Get the galaxy origin and its outer limit from the image. At the
+*      same time obtain the NDF identifier for the displayed image, if it
+*      is not known yet.
+         CALL ESP1_GALAX('ESP_ELLPRO',COLOUR,ELP__RLIM,NDF1,XCO,YCO,
+     :                   RLIM,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*      Get the radius value from the image. Taking care to ensure that
-*      the NDF is only obtained by ELP1_CURSO only the first time
-*      a co-ordinate is provided.
-         CALL ELP1_CURSO('IMGDEV',2,0,COLOUR,NDF1,X,Y,RLIM,STATUS)
-
-*      Calculate maximum permitted radius for the ellipse.
-         RLIM=SQRT((X(1)-X(2))*(X(1)-X(2))+(Y(1)-Y(2))*(Y(1)-Y(2)))
-         IF (RLIM.LT.5.) RLIM=ELP__RLIM
-
-*      Display the circle showing the radius limit.
-         CALL ELP1_CURSO('IMGDEV',3,0,COLOUR,NDF1,X,Y,RLIM,STATUS)
          CALL MSG_BLANK(STATUS)
+
+*      Get the image bounds and also the size of the axes in pixels.
+         CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
+         IF (STATUS.NE.SAI__OK) GOTO 9999
+         PRANGE(1)=UBND(1)-LBND(1)+1
+         PRANGE(2)=UBND(2)-LBND(2)+1
 
 *      Determine whether or not the origin given is to be used throughout
 *      the profiling.
@@ -882,67 +738,13 @@ C      END IF
 *         Get the user selection of using the same display as the image
 *         to display the results.
             CALL PAR_GET0L('SAME',SAME,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
-*         Display the results graphs on the device used to show the image.
-            IF (SAME) THEN
-
-*            Find limits for the window to be used to display the graph.
-               CALL ELP1_CURSO('IMGDEV',6,0,COLOUR,NDF1,X,Y,
-     :                         RLIM,STATUS)
-
-*            Set up the new window.
-               CALL ELP1_CURSO('IMGDEV',7,0,COLOUR,NDF1,X,Y,
-     :                         RLIM,STATUS)
-
-*            Set up the AGI/PGPLOT interface.
-               CALL ELP1_AGICO(0,1,0,AGIID,STATUS)
-
-*            Display the un-analysed data as a graphical plot of radius
-*            (in pixels) versus intensity.
-               CALL ELP1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                         STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*            Turn off the AGI/PGPLOT interface.
-               CALL ELP1_AGICO(1,1,0,AGIID,STATUS)
-
-            END IF
-
-         END IF
-
-*      Display the results graphs on a device specified by the user.
-         IF (.NOT.SAME) THEN
-
-*      Only display the graphs if there is more than 1 data point.
-             IF (VALIDP.GT.1) THEN
-
-*            Display the graph of the data points i.e. radius versus brightness.
-*            Determine if graphical histogram output is required. Set the
-*            value for GRAPH accordingly.
-               AGIID=0
-               GRAPH=.TRUE.
-               CALL ERR_MARK
-               CALL ELP1_AGICO(0,0,0,AGIID,STATUS)
-               IF (STATUS.NE.SAI__OK) THEN
-                  GRAPH=.FALSE.
-                  CALL ERR_ANNUL(STATUS)
-               END IF
-               CALL ERR_RLSE
-
-*            Display the un-analysed data as a graphical plot of radius
-*            (in pixels) versus intensity.
-               IF (GRAPH) THEN
-
-                  CALL ELP1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                            STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*               Turn off the AGI/PGPLOT interface.
-                  CALL ELP1_AGICO(1,0,0,AGIID,STATUS)
-
-               END IF
-
-            END IF
+*         Display the un-analysed data as a graphical plot of radius
+*         versus brightness.
+            CALL ESP1_PROFL('ELLPRO',SAME,PSIZE,ZEROP,ELP__NRES,RESULT,
+     :                      VALIDP,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 
@@ -1071,9 +873,6 @@ C      END IF
       LOGICAL AUTOL                   ! Better origin?
       INTEGER COLOUR                  ! Pen colour used for source marker
       INTEGER ELEMS                   ! Total number of pixels in the NDF
-      INTEGER FIRST                   ! First time the NDF identifier has been
-                                      ! determined
-      INTEGER ISTAT                   ! Cursor error value returned
       INTEGER LBND(NDF__MXDIM)        ! Lower limit for image index
       INTEGER NDF1                    ! Identifier for the source NDF
       INTEGER NDF2                    ! identifier for the output NDF
@@ -1103,11 +902,9 @@ C      END IF
       REAL SAINC                      ! Size of change factor in Sa
       REAL SBINC                      ! Size of change factor in Sb
       REAL SIGMA                      ! Std. dev. of the background value
-      REAL X(10)                      ! Indices of the co-ordinates input
       REAL XCO(10,2)                  ! X index of the source origin
       REAL XINC                       ! Size of X movement in minimisation
       REAL YINC                       ! Size of Y movement in minimisation
-      REAL Y(10)                      ! Indices of the co-ordinates input
       REAL YCO(10,2)                  ! Y index of the source origin
       LOGICAL DISPFWHM		      ! Display FWHM rather than sigma
       logical lsqfit                   ! Use the NSG fit method, not original
@@ -1118,8 +915,8 @@ C      END IF
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
-*   Set the pen colour required.
-      CALL PAR_GET0I('COLOUR',COLOUR,STATUS)
+*   Get a different COLOUR value if one is to be found on the command line.
+      CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *   Look at the command line value for ANGCON.
@@ -1136,77 +933,24 @@ C      END IF
       CALL NDF_BEGIN
       IF (STATUS.NE.SAI__OK) GOTO 9999
 
-*   Initialise variables.
-      FIRST=0
-      NSOUR=0
-      ISTAT=0
+*   Get the sources from the image. At the same time obtain the NDF
+*   identifier for the displayed image.
+      NDF1=NDF__NOID
+      CALL GAU1_SELCT(COLOUR,10,NDF1,XCO,YCO,RLIM,NSOUR,STATUS)
+      IF (STATUS.NE.SAI__OK) GOTO 9999
 
-      DO WHILE ( (ISTAT.EQ.0).AND.(NSOUR.LT.10) )
-
-*      Get the co-ordinates from the image. Taking care to ensure that
-*      the NDF is obtained by GAU1_CURSO only the first time
-*      a co-ordinate is provided.
-         CALL GAU1_CURSO('IMGDEV',FIRST,COLOUR,NDF1,X,Y,
-     :                   ISTAT,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*    Test the ISTAT of the return.
-         IF (ISTAT.EQ.0) THEN
-
-*         Increment number of sources.
-            NSOUR=NSOUR+1
-            XCO(NSOUR,1)=X(1)
-            YCO(NSOUR,1)=Y(1)
-
-*         Indicate that the maximum number of sources has been reached.
-            IF(NSOUR.EQ.10) THEN
-               CALL MSG_BLANK(STATUS)
-               CALL MSG_OUT(' ','WARNING!',STATUS)
-               CALL MSG_OUT(' ',
-     :          'Only 10 sources allowed. This is the last.',STATUS)
-            END IF
-
-*         Get the image bounds and also the size of the axes in pixels.
-*         Need only be done once.
-            IF (NSOUR.EQ.1) THEN
-               CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9999
-               PRANGE(1)=UBND(1)-LBND(1)+1
-               PRANGE(2)=UBND(2)-LBND(2)+1
-            END IF
-
-*         Get the radius value from the image.
-            CALL GAU1_CURSO('IMGDEV',2,COLOUR,NDF1,X,Y,
-     :                     ISTAT,STATUS)
-            IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*         Test the ISTAT returned.
-            IF(ISTAT.EQ.0) THEN
-
-*            Calculate radius of the source.
-               RLIM(NSOUR)=SQRT
-     :               ((X(1)-X(2))*(X(1)-X(2))+(Y(1)-Y(2))*(Y(1)-Y(2)))
-               IF (RLIM(NSOUR).LT.3.) THEN
-                  RLIM(NSOUR)=3.
-                  CALL MSG_OUT(' ','Radius corrected to 2.0',STATUS)
-               END IF
-
-*            Set default values for the HINTs.
-               HINT(1,NSOUR)=VAL__BADR
-               HINT(2,NSOUR)=VAL__BADR
-               HINT(3,NSOUR)=VAL__BADR
-               HINT(4,NSOUR)=VAL__BADR
-
-            ELSE
-
-*            Remove last selection.
-               IF(NSOUR.GT.0) NSOUR=NSOUR-1
-
-            END IF
-
-         END IF
-
+*   There are no hints for the shapes of the sources.
+      DO I=1,NSOUR
+         DO J=1,4
+            HINT(J,I)=VAL__BADR
+         END DO
       END DO
+
+*   Get the image bounds and also the size of the axes in pixels.
+      CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
+      IF (STATUS.NE.SAI__OK) GOTO 9999
+      PRANGE(1)=UBND(1)-LBND(1)+1
+      PRANGE(2)=UBND(2)-LBND(2)+1
 
 *   Abort if no sources defined.
       IF (NSOUR.EQ.0) THEN
@@ -1624,23 +1368,18 @@ C      END IF
       LOGICAL AUTOL                   ! Is an estimate of the galaxy centre
                                       ! position to be made?
       LOGICAL EXCLAIM                 ! File name was '!'?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
-      LOGICAL INOK2                   ! Same as above
       LOGICAL MIRROR                  ! Sum the pixels over a single slice
                                       ! or two diametrically opposite slices
       LOGICAL SAME                    ! Use the display device the image is
                                       ! on to show the result graphs?
       LOGICAL SURF                    ! Pixel values expressed as sigma
                                       ! or surface brightness
-      INTEGER AGIID                   ! AGI identifier
       INTEGER COUNT(2)                ! The number of data points used in the
                                       ! scale length regression
       INTEGER COLOUR                  ! Colour of the galaxy centre point
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER FIOD2                   ! Output file identifier
-      INTEGER FIRST                   ! First time the NDF identifier has been
-                                      ! determined
       INTEGER FLAG                    ! Can the central pixel value be found?
       INTEGER I                       ! Loop variable
       INTEGER LBND(NDF__MXDIM)        ! Lower limit for image index
@@ -1650,7 +1389,6 @@ C      END IF
       INTEGER NDIM                    ! Number of dimensions in the
                                       ! image
       INTEGER NVP                     ! The number of valid data points found
-      INTEGER PFLAG                   ! can the position angle be found?
       INTEGER POINT0(1)               ! Pointer to the data component of
                                       ! the source NDF
       INTEGER POINT1(1)               ! Pointer to the data component of
@@ -1658,14 +1396,10 @@ C      END IF
       INTEGER POINT3(1)               ! Pointer to the mapped ARD mask
       INTEGER PRANGE(2)               ! Length of the x and y axes
       INTEGER UBND(NDF__MXDIM)        ! Upper limit for image index
-      REAL ANGLE                      ! Angle between a line between two
-                                      ! points
       REAL ANGWID                     ! Angular width of the sector
       REAL BACK                       ! Background count value
       REAL CONS(2)                    ! Constant terms of the curves used
                                       ! to find the scale length
-      REAL DISTAN                     ! Distance between two points on
-                                      ! the image
       REAL GRAD(2)                    ! Gradients of the curves used
                                       ! to find out the scale length
       REAL HIR                        ! Highest radius value used in the fit
@@ -1684,9 +1418,7 @@ C      END IF
       REAL SUMMAT(SEC__RESUL)         ! Sum of the pixel counts for all pixels
                                       ! at a given distance from the origin
       REAL TEMP                       ! Temporary storage
-      REAL X(10)                      ! Array indices of the sector to be used
       REAL XCO                        ! X index of the sector origin
-      REAL Y(10)                      ! Array indices of the sector to be used
       REAL YCO                        ! Y index of the sector origin
       REAL ZEROP                      ! Zero point of the surface
                                       ! brightness graphs
@@ -1695,15 +1427,9 @@ C      END IF
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
-*   Get the pen colour.
-      CALL PAR_STATE('COLOUR',I,STATUS)
+*   Get a different COLOUR value if one is to be found on the command line.
+      CALL ESP1_GTCOL(COLOUR,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
-      IF ((I.EQ.SUBPAR__ACTIVE).OR.(I.EQ.SUBPAR__FPROMPT)) THEN
-         CALL PAR_GET0I('COLOUR',COLOUR,STATUS)
-         CALL MSG_OUT(' ','Command line COLOUR value used.',STATUS)
-      ELSE
-         COLOUR=1
-      END IF
 
 *   Begin an NDF context.
       CALL NDF_BEGIN
@@ -1711,78 +1437,20 @@ C      END IF
 
 *     Loop around looking at different parts for the same image.
       AGAIN=.TRUE.
-      FIRST=0
+      NDF1=NDF__NOID
       DO WHILE (AGAIN.AND.(STATUS.EQ.SAI__OK))
 
-*      Get the cursor positon for the galaxy origin. At the same time
-*      obtain the NDF identifier for the most recent 'DATA' picture.
-         INOKAY=.FALSE.
-         DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
-
-*         Get the value from the image. Taking care to ensure that
-*         the NDF is obtained by SEC1_CURSO only the first time
-*         a co-ordinate is provided.
-            CALL SEC1_CURSO('IMGDEV',FIRST,0,POSANG,COLOUR,NDF1,
-     :                      X,Y,RADIUS,ANGWID,STATUS)
-            XCO=X(10)
-            YCO=Y(10)
-
-*         Get the image bounds and also the size of the axes in pixels.
-            CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
-            IF (STATUS.NE.SAI__OK) GOTO 9999
-            PRANGE(1)=UBND(1)-LBND(1)+1
-            PRANGE(2)=UBND(2)-LBND(2)+1
-
-*         Check that the co-ordinate values input are legal and
-*         annul the parameter if not.
-            IF ((XCO.LT.1.0).OR.(XCO.GT.PRANGE(1)).OR.(YCO.LT.0.0).
-     :           OR.(YCO.GT.PRANGE(2))) THEN
-               CALL MSG_OUT(' ','The position supplied, is not '//
-     :                      'within the image.',STATUS)
-               CALL PAR_CANCL('ORIGIN',STATUS)
-            ELSE
-               INOKAY=.TRUE.
-            END IF
-            FIRST=1
-
-         END DO
+*      Get the sector from the image. At the same time obtain the NDF
+*      identifier for the displayed image, if it is not known yet.
+         CALL SEC1_SELCT(COLOUR,NDF1,XCO,YCO,POSANG,ANGWID,RADIUS,
+     :                   MIRROR,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 9999
 
-*      Get slice position angle.
-
-*      Get the position indicating the sector direction and extent.
-         CALL SEC1_CURSO('IMGDEV',2,0,POSANG,COLOUR,NDF1,
-     :                   X,Y,RADIUS,ANGWID,STATUS)
+*      Get the image bounds and also the size of the axes in pixels.
+         CALL NDF_BOUND(NDF1,2,LBND,UBND,NDIM,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*      Calculate the position angle in radians.
-         CALL SEC1_POSAN(X(1),Y(1),X(2),Y(2),ANGLE,DISTAN,PFLAG,STATUS)
-         POSANG=ANGLE
-         RADIUS=DISTAN
-
-*      Get the pixel position defining the angular width of the sector.
-         CALL SEC1_CURSO('IMGDEV',3,0,POSANG,COLOUR,NDF1,
-     :                   X,Y,RADIUS,ANGWID,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*      Calculate the angular width of the sector required.
-         CALL SEC1_POSAN(X(1),Y(1),X(3),Y(3),ANGLE,DISTAN,PFLAG,STATUS)
-         IF (POSANG-ANGLE.GT.SEC__PIVAL) ANGLE=ANGLE+SEC__PIVAL
-         IF (ANGLE-POSANG.GT.SEC__PIVAL) ANGLE=ANGLE-SEC__PIVAL
-         ANGWID=2.*ABS(POSANG-ANGLE)
-
-*      Display the sector.
-         CALL SEC1_CURSO('IMGDEV',4,0,POSANG,COLOUR,NDF1,
-     :                   X,Y,RADIUS,ANGWID,STATUS)
-         CALL MSG_BLANK(STATUS)
-
-*      Are pixels on both sides of the origin to be used.
-         CALL PAR_GET0L('MIRROR',MIRROR,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*      Display the second half of the sector.
-         IF (MIRROR) CALL SEC1_CURSO('IMGDEV',5,0,POSANG,COLOUR,NDF1,
-     :                               X,Y,RADIUS,ANGWID,STATUS)
+         PRANGE(1)=UBND(1)-LBND(1)+1
+         PRANGE(2)=UBND(2)-LBND(2)+1
 
 *      Convert position angle and angular width from radians
 *      to degrees format.
@@ -1909,180 +1577,16 @@ C      END IF
 *         Get the user selection of using the same display as the image
 *         to display the results.
             CALL PAR_GET0L('SAME',SAME,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
-*         Display the results graphs on the device used to show the image.
-            IF (SAME) THEN
-
-*            Find limits for the window to be used to display the graph.
-               CALL SEC1_CURSO('IMGDEV',6,0,POSANG,COLOUR,NDF1,
-     :                         X,Y,RADIUS,ANGWID,STATUS)
-
-*            Set up the new window.
-               CALL SEC1_CURSO('IMGDEV',7,0,POSANG,COLOUR,NDF1,
-     :                         X,Y,RADIUS,ANGWID,STATUS)
-
-*            Set up the AGI/PGPLOT interface.
-               CALL SEC1_AGICO(0,1,0,AGIID,STATUS)
-
-*            Display the raw results graph.
-               CALL SEC1_GRAPH(1,ZEROP,RADISP,SURF,RLIM,BACK,
-     :                         NUMBER,PSIZE,SIGMA,SUMMAT,CONS,
-     :                         GRAD,STATUS)
-
-*            Turn off the AGI/PGPLOT interface.
-               CALL SEC1_AGICO(1,1,0,AGIID,STATUS)
-
-*            Only get back the radius limits if there are more
-*            than two data points.
-               IF (NVP.GT.2) THEN
-
-*               Loop around until two reasonable value have been selected
-*               for the minimum and maximum radii.
-                  INOK2=.FALSE.
-                  DO WHILE ((.NOT.INOK2).AND.(STATUS.EQ.SAI__OK))
-
-*                  Display a cursor in the new window and get back the
-*                  range of radius values the user is interested in.
-                     CALL SEC1_CURSO('IMGDEV',8,1,POSANG,COLOUR,NDF1,
-     :                               X,Y,RADIUS,ANGWID,STATUS)
-                     CALL SEC1_CURSO('IMGDEV',9,1,POSANG,COLOUR,NDF1,
-     :                               X,Y,RADIUS,ANGWID,STATUS)
-                     LOR=MIN(X(8),X(9))
-                     HIR=MAX(X(8),X(9))
-
-*                 Transfer the radius values for conversion.
-                     CALL SEC1_UNCON(RADISP,LOR,HIR,STATUS)
-
-*                  Check to see if it is possible for there to be two
-*                  data points in the radius range required.
-                     IF ((HIR-LOR)/PSIZE.LT.2.0) THEN
-                        CALL MSG_BLANK(STATUS)
-                        CALL MSG_OUT(' ','The radius range supplied,'//
-     :                              ' is too narrow to be used.',STATUS)
-                     ELSE
-                        INOK2=.TRUE.
-                     END IF
-
-                  END DO
-
-*               Calculate the scale length assuming spiral or elliptical.
-
-*               Obtain the 'fit' parameters for linear fits to the
-*               brightness versus radius data (suitably transformed).
-                  CALL SEC1_LINRE(LOR,HIR,NUMBER,SUMMAT,PSIZE,BACK,
-     :                            RLIM,GRAD,CONS,COUNT,SLEN,STATUS)
-
-*               Open up the AGI/PGPLOT interface again.
-                  CALL SEC1_AGICO(0,1,1,AGIID,STATUS)
-
-*               Display the fit plots if a graphics device was selected.
-                  CALL SEC1_GRAPH(2,ZEROP,RADISP,SURF,RLIM,BACK,
-     :                            NUMBER,PSIZE,SIGMA,SUMMAT,CONS,
-     :                            GRAD,STATUS)
-
-*               Turn off the AGI/PGPLOT interface.
-                  CALL SEC1_AGICO(1,1,1,AGIID,STATUS)
-
-               END IF
-
-            END IF
+*         Display the results as a graph, and calculate the scale length
+*         assuming spiral or elliptical.
+            CALL SEC1_PROFL(SAME,.TRUE.,SURF,RADISP,NVP,RLIM,NUMBER,
+     :                      SUMMAT,PSIZE,BACK,SIGMA,ZEROP,LOR,HIR,GRAD,
+     :                      CONS,COUNT,SLEN,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
-
-
-*      Display the results graphs on a device specified by the user.
-         IF (.NOT.SAME) THEN
-
-*      Only display the graphs if there is more than 1 data point.
-             IF (NVP.GT.1) THEN
-
-*            Display the graph of the data points i.e. radius versus brightness.
-*            Determine if graphical histogram output is required. Set the
-*            value for GRAPH accordingly.
-               AGIID=0
-               GRAPH=.TRUE.
-               CALL ERR_MARK
-               CALL SEC1_AGICO(0,0,0,AGIID,STATUS)
-               IF (STATUS.NE.SAI__OK) THEN
-                  GRAPH=.FALSE.
-                  CALL ERR_ANNUL(STATUS)
-               END IF
-               CALL ERR_RLSE
-
-*            Display the un-analysed data as a graphical plot of radius
-*            (in some form) versus intensity (in some form).
-               IF (GRAPH) THEN
-                  CALL SEC1_GRAPH(1,ZEROP,RADISP,SURF,RLIM,BACK,
-     :                            NUMBER,PSIZE,SIGMA,SUMMAT,
-     :                         CONS,GRAD,STATUS)
-*               Turn off the AGI/PGPLOT interface.
-                  CALL SEC1_AGICO(1,0,0,AGIID,STATUS)
-               END IF
-
-*            Only determine the scale lengths if there are more
-*            than 2 data points.
-               IF (NVP.GT.2) THEN
-
-                  IF(GRAPH) THEN
-*                  Display a cursor in the new window and get back the range of
-*                  radius values the user is interested in.
-                     CALL SEC1_CURSO('DEVICE',8,1,POSANG,COLOUR,NDF1,
-     :                               X,Y,RADIUS,ANGWID,STATUS)
-                     CALL SEC1_CURSO('DEVICE',9,1,POSANG,COLOUR,NDF1,
-     :                               X,Y,RADIUS,ANGWID,STATUS)
-                     LOR=MIN(X(8),X(9))
-                     HIR=MAX(X(8),X(9))
-
-*                 Transfer the radius values for conversion.
-                     CALL SEC1_UNCON(RADISP,LOR,HIR,STATUS)
-
-                  ELSE
-
-*                  Define range when no device selected.
-                     LOR=0.0
-                     HIR=RADIUS
-
-                  END IF
-
-*               Check to see if it is possible for there to be two
-*               data points in the radius range required.
-                  IF ((HIR-LOR)/PSIZE.LT.2.0) THEN
-                     STATUS=SAI__ERROR
-                     CALL ERR_REP(' ','The radius range supplied,'//
-     :                            ' is too narrow to be used.',STATUS)
-                     GOTO 9999
-                  END IF
-
-*               Calculate the scale length assuming spiral or elliptical.
-
-*               Obtain the 'fit' parameters for linear fits to the
-*               brightness versus radius data (suitably transformed).
-                  CALL SEC1_LINRE(LOR,HIR,NUMBER,SUMMAT,PSIZE,BACK,
-     :                            RLIM,GRAD,CONS,COUNT,SLEN,STATUS)
-
-
-*               Display the fit plots if a graphics device was selected.
-                  IF (GRAPH) THEN
-
-*                  Open up the AGI/PGPLOT interface again.
-                     CALL SEC1_AGICO(0,0,1,AGIID,STATUS)
-
-*                  Show the fit.
-                     CALL SEC1_GRAPH(2,ZEROP,RADISP,SURF,RLIM,BACK,
-     :                               NUMBER,PSIZE,SIGMA,SUMMAT,
-     :                               CONS,GRAD,STATUS)
-
-*                  Turn off the AGI/PGPLOT interface.
-                     CALL SEC1_AGICO(1,0,0,AGIID,STATUS)
-
-                  END IF
-
-               END IF
-
-            END IF
-
-         END IF
-
 
 *      Display the results on the default display.
 *      Output a text file containing results if required.
@@ -2095,6 +1599,8 @@ C      END IF
      :                      SIGMA,CONS,RLIM,PSIZE,ZEROP,SLEN,LBND,
      :                      FIOD2,EXCLAIM,STATUS)
          END IF
+
+ 9998    CONTINUE
 
 *      De-allocate the dynamic memory used.
          CALL PSX_FREE(POINT1(1),STATUS)

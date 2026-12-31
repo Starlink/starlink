@@ -99,6 +99,17 @@ interface GRAPHS
     helpkey '*'
   endparameter
 
+  parameter CLEAR      # Clear the current picture before drawing the graph?
+    type '_LOGICAL'
+    access 'read'
+    keyword 'CLEAR'
+    prompt 'Clear the current picture?'
+    ppath 'default'
+    vpath 'default'
+    default t
+    helpkey '*'
+  endparameter
+
    parameter FITLIM     # The highest and lowest radii value to be fitted.
     type '_REAL'
     access 'read'
@@ -163,6 +174,17 @@ interface GRAPHS
     ppath 'current,default'
     vpath 'prompt'
     default 0.0
+    helpkey '*'
+  endparameter
+
+  parameter STYLE      # Plotting style.
+    type 'LITERAL'
+    access 'read'
+    keyword 'STYLE'
+    prompt 'Plotting style for the graph'
+    ppath 'current,default'
+    vpath 'current,default'
+    default !
     helpkey '*'
   endparameter
 

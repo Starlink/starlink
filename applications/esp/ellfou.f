@@ -43,6 +43,7 @@
 *            AUTOL AUTOLT FRZORI [CURSOR] [IN] [ORIGIN] (FINE)
 *            [RLIM] (LIM1) (LIM2) [SAME] [AGAIN] [INFILE]
 *            [IMGDEV] (COLOUR) (ANGCON) (ANGOFF) (FRACT)
+*            (CLEAR) (STYLE)
 
 *  ADAM Parameters:
 *     AGAIN=_LOGICAL (Read)
@@ -65,9 +66,14 @@
 *        The type of centroiding method used. N=centroid, Y=weighted mean
 *     BACK=_REAL (Read)
 *        The background count value for the image. Units counts.
+*     CLEAR=_LOGICAL (Read)
+*        Is the current picture to be cleared before the graph is
+*        drawn? The default is TRUE. It is not used if the graph is
+*        displayed on the image (see SAME).
 *     COLOUR=_INTEGER (Read)
 *        Colour of the pen used to mark the position of the galaxy
-*        centre.
+*        centre. It replaces the colours that are given by STYLE, and
+*        is only used if it is on the command line.
 *     CURSOR=_LOGICAL (Read)
 *        Whether the galaxy locations are to be identified using the
 *        graphics cursor or the keyboard. Cursor/mouse is used if
@@ -97,7 +103,10 @@
 *        containing the background count value. If this is found to be
 *        absent the global background count value (BACK) is substituted.
 *     IN=_NDF (Read)
-*        The name of the source NDF data structure/file.
+*        The name of the source NDF data structure/file. If CURSOR is
+*        true, this is the image that is displayed unless another one
+*        is given on the command line. That one must have a co-ordinate
+*        system in common with the displayed image.
 *     LIM1=_REAL (Read)
 *        The maximum ratio that is permitted between the average mean
 *        count value of the two preceeding radii profiled and that of
@@ -137,6 +146,14 @@
 *        displayed.
 *     SIGMA=_REAL (Read)
 *        The standard deviation of the background count value. Units counts.
+*     STYLE=GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the marks on the image and the graph. See section
+*        "Plotting Styles and Attributes" in SUN/95 for details. On the
+*        image, the lines have the attributes for Curves and the cross
+*        has those for Markers. On the graph, the points have the
+*        attributes for Markers, and the error bars have those for
+*        ErrBars, as in colour(errbars)=red.
 *     ZEROP=_REAL (Read)
 *        Zero point of the scale for surface brightness plots. Units
 *        magnitudes per arc seconds.
@@ -204,6 +221,7 @@
 *     GJP: Grant Privett (STARLINK)
 *     MBT: Mark Taylor (STARLINK)
 *     NG: Norman Gray (Starlink, Glasgow)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 
 *  History:
@@ -218,6 +236,8 @@
 *       Modified to work with World Coordinate System components.
 *     5-Feb-2000 (NG).
 *       Added OUTCAT parameter, assorted fixes.
+*     31-DEC-2026 (TIMJ):
+*       Draw with KAPLIBS and AST. Added parameters CLEAR and STYLE.
 
 *-
 

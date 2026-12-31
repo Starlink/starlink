@@ -84,10 +84,8 @@
                                       ! position to be made?
       LOGICAL EXCLAIM                 ! Was the filename an exclaimation
       LOGICAL FRZORI                  ! Is the galaxy origin frozen?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
       LOGICAL WRITECAT                ! Write a catalogue?
-      INTEGER AGIID                   ! AGI identifier
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER FIOD                    ! FIO file descriptor
       INTEGER I                       ! Loop variable
@@ -305,29 +303,11 @@
 *      otherwise there are too few points.
          IF (VALIDP.GT.1) THEN
 
-*         Ask user for device name.
-            AGIID=0
-            GRAPH=.TRUE.
-            CALL ERR_MARK
-            CALL ELF1_AGICO(0,0,0,AGIID,STATUS)
-            IF (STATUS.NE.SAI__OK) THEN
-               GRAPH=.FALSE.
-               CALL ERR_ANNUL(STATUS)
-            END IF
-            CALL ERR_RLSE
-
-*         Display the un-analysed data as a graphical plot of radius (in
-*         pixels) versus intensity.
-            IF (GRAPH) THEN
-
-               CALL ELF1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                         STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9998
-
-*            Turn off the AGI/PGPLOT interface.
-               CALL ELF1_AGICO(1,0,0,AGIID,STATUS)
-
-            END IF
+*         Display the un-analysed data as a graphical plot of radius
+*         versus brightness.
+            CALL ESP1_PROFL('ELLFOU',.FALSE.,PSIZE,ZEROP,17,
+     :                      RESULT,VALIDP,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 
@@ -475,10 +455,8 @@
                                       ! an output file name?
       LOGICAL FAST                    ! Use fast method of profiling?
       LOGICAL FRZORI                  ! Is the galaxy origin frozen?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
       LOGICAL WRITECAT		      ! Write a catalogue?
-      INTEGER AGIID                   ! AGI identifier
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER FIOD                    ! FIO file descriptor
       INTEGER I                       ! Loop variable
@@ -744,30 +722,11 @@
 *      otherwise there are too few points.
          IF (VALIDP.GT.1) THEN
 
-*         Ask user for device name.
-            AGIID=0
-            GRAPH=.TRUE.
-            CALL ERR_MARK
-            CALL ELP1_AGICO(0,0,0,AGIID,STATUS)
-            IF (STATUS.NE.SAI__OK) THEN
-               GRAPH=.FALSE.
-               CALL ERR_ANNUL(STATUS)
-            END IF
-            CALL ERR_RLSE
-
-*         Display the un-analysed data as a graphical plot of radius (in
-*         pixels) versus intensity.
-            IF (GRAPH) THEN
-
-               CALL ELP1_GRAPH(PSIZE,ZEROP,RESULT,VALIDP,
-     :                        STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9998
-
-*            Turn off the AGI/PGPLOT interface.
-               CALL ELP1_AGICO(1,0,0,AGIID,STATUS)
-
-            END IF
-
+*         Display the un-analysed data as a graphical plot of radius
+*         versus brightness.
+            CALL ESP1_PROFL('ELLPRO',.FALSE.,PSIZE,ZEROP,ELP__NRES,
+     :                      RESULT,VALIDP,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 
@@ -917,13 +876,11 @@
       LOGICAL AUTOL                   ! Is an estimate of the galaxy centre
                                       ! position to be made?
       LOGICAL EXCLAIM                 ! File name was '!'?
-      LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL INOKAY                  ! Was the most recent input value okay
       LOGICAL MIRROR                  ! Sum the pixels over a single slice
                                       ! or two diametrically opposite slices
       LOGICAL SURF                    ! Pixel values expressed as sigma
                                       ! or surface brightness
-      INTEGER AGIID                   ! AGI identifier
       INTEGER COUNT(2)                ! The number of data points used in the
                                       ! scale length regression
       INTEGER ELEMS                   ! Total number of pixels in the NDF
@@ -1136,89 +1093,15 @@
          IF (RLIM.LT.LEN2) RLIM=LEN2
 
 
-*      Only allow graphical output if NVP is greater than 1. Since
-*      otherwise there are too few points.
+*      Only bother with the graphs if there is more than one data point.
          IF (NVP.GT.1) THEN
 
-*         Ask user for device name.
-            AGIID=0
-            GRAPH=.TRUE.
-            CALL ERR_MARK
-            CALL SEC1_AGICO(0,0,0,AGIID,STATUS)
-            IF (STATUS.NE.SAI__OK) THEN
-               GRAPH=.FALSE.
-               CALL ERR_ANNUL(STATUS)
-            END IF
-            CALL ERR_RLSE
-
-*         Display the un-analysed data as a graphical plot of radius (in
-*         some form) versus intensity (in some form).
-            IF (GRAPH) THEN
-               CALL SEC1_GRAPH(1,ZEROP,RADISP,SURF,RLIM,BACK,NUMBER,
-     :                         PSIZE,SIGMA,SUMMAT,CONS,GRAD,STATUS)
-               IF (STATUS.NE.SAI__OK) GOTO 9998
-            END IF
-
-*         Only allow fitting when more than two data points are present.
-            IF (NVP.GT.2) THEN
-
-*            Loop round until two sensible radius values are input.
-               INOKAY=.FALSE.
-               DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
-
-*               Get the two values from the keyboard
-*                  CALL PAR_GET1R('FITLIM',IND,INP,IND2,STATUS)
-                  CALL PAR_GET1R('FITLIM',2,INP,IND2,STATUS)
-
-*               Check that the values were not inadvertantly reversed
-*               and swop them round so that the result can be sensible.
-                  IF (INP(1).LT.INP(2)) THEN
-                     LOR=INP(1)
-                     HIR=INP(2)
-                  ELSE
-                     CALL MSG_BLANK(STATUS)
-                     CALL MSG_OUT(' ','WARNING!!!',STATUS)
-                     CALL MSG_OUT(' ','The low and high values were'/
-     :                            /' swapped.',STATUS)
-                     CALL MSG_BLANK(STATUS)
-                     LOR=INP(2)
-                     HIR=INP(1)
-                  END IF
-
-*               Check to see if it is possible for there to be two
-*               data points in the radius range required.
-                  IF ((HIR-LOR)/PSIZE.LT.2.0) THEN
-                     CALL MSG_OUT(' ','The radius range supplied, is '/
-     :                           /' too narrow to be used.',STATUS)
-                  ELSE
-                     INOKAY=.TRUE.
-                  END IF
-
-               END DO
-               IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*            Calculate the scale length assuming spiral or elliptical.
-
-*            Obtain the 'fit' parameters for linear fits to the brightness
-*            versus radius data (suitably transformed).
-                CALL SEC1_LINRE(LOR,HIR,NUMBER,SUMMAT,PSIZE,BACK,
-     :                          RLIM,GRAD,CONS,COUNT,SLEN,STATUS)
-                IF (STATUS.NE.SAI__OK) GOTO 9998
-
-*            Display the fit plots if a graphics device was selected.
-               IF (GRAPH) THEN
-
-                  CALL SEC1_GRAPH(2,ZEROP,RADISP,SURF,RLIM,BACK,
-     :                            NUMBER,PSIZE,SIGMA,SUMMAT,CONS,
-     :                            GRAD,STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9998
-
-*               Turn off the AGI/PGPLOT interface.
-                  CALL SEC1_AGICO(1,0,0,AGIID,STATUS)
-
-               END IF
-
-            END IF
+*         Display the results as a graph, and calculate the scale length
+*         assuming spiral or elliptical.
+            CALL SEC1_PROFL(.FALSE.,.FALSE.,SURF,RADISP,NVP,RLIM,NUMBER,
+     :                      SUMMAT,PSIZE,BACK,SIGMA,ZEROP,LOR,HIR,GRAD,
+     :                      CONS,COUNT,SLEN,STATUS)
+            IF (STATUS.NE.SAI__OK) GOTO 9998
 
          END IF
 

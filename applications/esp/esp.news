@@ -2,6 +2,32 @@
 ESP - Extended Surface Photometry
 =================================
 
+Release 0.12-0
+--------------
+
+The graphics use the same libraries as KAPPA instead of SGS and GKS.
+
+ * ELLFOU, ELLPRO, GAUFIT, GRAPHS, HISTPEAK and SECTOR have the parameter
+   STYLE, which sets the colours, widths and fonts of what they draw. The
+   parameter COLOUR still works on the command line, and GAUFIT does not
+   ask for it any more.
+
+ * The graphs are drawn in the current picture, and the parameter CLEAR
+   controls whether it is cleared first.
+
+ * GRAPHS and SECTOR draw the fits on the same page as the data in files
+   too.
+
+ * HISTPEAK also draws the histogram if the mode is close to zero.
+
+ * The reply !! to the prompt for DEVICE stops the program. The reply !
+   gives the results without a graph.
+
+ * ELLFOU, ELLPRO, GAUFIT and SECTOR align the image with the display. An
+   image other than the displayed one can be given with the parameter IN
+   on the command line, as long as both have a co-ordinate system in
+   common.
+
 Release 0.11-4
 --------------
 

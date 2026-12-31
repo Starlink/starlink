@@ -148,6 +148,8 @@
       INTEGER NUMDAT                  ! Number of data points in the
                                       ! array passed to
                                       ! subroutine HIS1_LINRE
+      INTEGER POINTX                  ! Work space for the graph
+      INTEGER POINTY                  ! Work space for the graph
       REAL CONS                       ! Constant term of linear
                                       ! relationship fitted by
                                       ! subroutine HIS1_LINRE
@@ -482,12 +484,20 @@
 
 *   Display histogram if user has opted for graphics.
       IF (SEEHIS) THEN
-         CALL HIS1_GRAPH(ADEV,%VAL(CNF_PVAL(POINT2)),
-     :                   PEAKV(1),LOW,MODE,MEDIAN,
-     :                   SDEV,%VAL(CNF_PVAL(POINT3)),
-     :                   BARSIZ,HEIG,X1,Y1,NUMDAT,
-     :                   BINWID,STATUS)
-         IF (STATUS.NE.SAI__OK) GOTO 9999
+         POINTX=0
+         POINTY=0
+         CALL PSX_CALLOC(BARSIZ,'_DOUBLE',POINTX,STATUS)
+         CALL PSX_CALLOC(BARSIZ,'_DOUBLE',POINTY,STATUS)
+         IF (STATUS.EQ.SAI__OK) THEN
+            CALL HIS1_GRAPH(ADEV,%VAL(CNF_PVAL(POINT2)),
+     :                      PEAKV(1),LOW,MODE,
+     :                      SDEV,%VAL(CNF_PVAL(POINT3)),
+     :                      BARSIZ,HEIG,X1,Y1,NUMDAT,
+     :                      BINWID,%VAL(CNF_PVAL(POINTX)),
+     :                      %VAL(CNF_PVAL(POINTY)),STATUS)
+         END IF
+         CALL PSX_FREE(POINTX,STATUS)
+         CALL PSX_FREE(POINTY,STATUS)
       END IF
 
  9999 CONTINUE
