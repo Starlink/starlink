@@ -517,8 +517,11 @@
 *     on the screen when DISPLAY runs.  If you make the window larger,
 *     its image is enlarged but shows no more detail.  To see more
 *     detail in a large image, make the window larger and run DISPLAY
-*     again.  The plot in a window keeps its shape.  Run GDCLEAR before
-*     DISPLAY to give it the shape of the window.
+*     again.  All limits that DISPLAY finds itself are those of the
+*     averaged data, which change with the number of these pixels, so
+*     use Scale mode with explicit values for LOW and HIGH where the
+*     numbers matter.  The plot in a window keeps its shape.  Run
+*     GDCLEAR before DISPLAY to give it the shape of the window.
 *     -  If no Title is specified via the STYLE parameter, then the
 *     TITLE component in the NDF is used as the default title for the
 *     annotated axes.  If the NDF does not have a TITLE component, then

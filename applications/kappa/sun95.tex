@@ -18960,7 +18960,10 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
          on the screen when DISPLAY runs.  If you make the window larger,
          its image is enlarged but shows no more detail.  To see more
          detail in a large image, make the window larger and run DISPLAY
-         again.  The plot in a window keeps its shape.  Run
+         again.  All limits that DISPLAY finds itself are those of the
+         averaged data, which change with the number of these pixels, so
+         use Scale mode with explicit values for LOW and HIGH where the
+         numbers matter.  The plot in a window keeps its shape.  Run
          \htmlref{GDCLEAR}{GDCLEAR} before DISPLAY to give it the shape of
          the window.
 
@@ -54700,6 +54703,7 @@ The following applications have been modified:
         In the output NDF they have the nearest color in the palette, as before.
         \item A large image is averaged for the pixels that a window has on the screen when DISPLAY runs, and not for those that it had at first.
         So it has more detail in a window that you have made larger, or on a screen with small pixels.
+        The limits that DISPLAY finds itself, as in MODE=\texttt{"Percentiles"}, are those of the averaged data and can change with it: use MODE=\texttt{"Scale"} with explicit LOW and HIGH where the numbers matter.
       \end{itemize}
 
    \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}

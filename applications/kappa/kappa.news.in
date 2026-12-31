@@ -144,7 +144,10 @@
       -  A large image is averaged for the pixels that a window has on
       the screen when DISPLAY runs, and not for those that it had at
       first.  So it has more detail in a window that you have made
-      larger, or on a screen with small pixels.
+      larger, or on a screen with small pixels.  The limits that DISPLAY
+      finds itself, as in MODE="Percentiles", are those of the averaged
+      data and can change with it: use MODE="Scale" with explicit LOW
+      and HIGH where the numbers matter.
 
    o  GDCLEAR
 
