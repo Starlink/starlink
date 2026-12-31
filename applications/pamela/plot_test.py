@@ -84,10 +84,11 @@ class Star(NamedTuple):
         return f"track={self.track}", f"region={self.region}", f"sky={self.sky}"
 
 
-# The spectrum of the first one is parallel to the columns.  The other one goes from
-# column 40 to column 60.
+# The spectrum of the first one is parallel to the columns.  The others go from
+# column 40 to column 60, in a straight line and in a parabola.
 STRAIGHT = Star("frame", "trace", "regions", "sky", "fractions")
 TILTED = Star("tilted", "tilt", "tilt_regions", "tilt_sky", "tilt_fractions")
+CURVED = Star("curved", "curve", "curve_regions", "curve_sky", "curve_fractions")
 
 
 class Limits(NamedTuple):
@@ -902,6 +903,52 @@ class PlotTaskTest(PlotTest):
             trace = str(session.starlink / "bin" / "hdstrace")
             contents.append(session.run(trace, "corners", "nlines=all").decode())
         self.assertEqual(*contents)
+
+    def test_end_of_track(self) -> None:
+        """TRACK goes on in the direction of the end after its last block."""
+        session = self.session()
+        session.kappa(
+            "maths",
+            "exp='200*exp(-((XA-39.5-20*(XB/200)**2)/3)**2)+10+3*sin(97*XA*XB)'",
+            f"out={CURVED.frame}",
+            "type=_REAL",
+            *BOUNDS,
+        )
+        text = track_star(session, CURVED)
+        found = dict(re.findall(rf"Y = {NUMBER}, X = +{NUMBER}", text))
+        for row, column in (("1", 40), ("100.5", 45), ("200", 59.9)):
+            self.assertAlmostEqual(float(found[row]), column, delta=0.1)
+
+    def test_track_with_many_splines(self) -> None:
+        """A track goes on after its last block however its knots are rounded."""
+        session = self.session()
+        star = Star("long", "long_track", "long_regions", "long_sky", "long_fractions")
+        rows = 2121
+        bounds = ("lbound=[1,1]", f"ubound=[100,{rows}]")
+        session.kappa(
+            "maths",
+            f"exp='200*exp(-((XA-39.5-20*(XB/{rows})**2)/3)**2)+10+3*sin(97*XA*XB)'",
+            f"out={star.frame}",
+            "type=_REAL",
+            *bounds,
+        )
+        session.kappa("creframe", "out=long_flat", "mode=FL", "mean=1", *bounds)
+        # The sum of 31 parts of the range of these blocks is less than the range.
+        size = ("flat=long_flat", f"yend={rows}")
+        text = pamela(
+            session,
+            "track",
+            *track_parameters(star),
+            *size,
+            "nspline=31",
+            "nblock=4",
+        )
+        found = dict(re.findall(rf"Y = {NUMBER}, X = +{NUMBER}", text))
+        self.assertAlmostEqual(float(found[str(rows)]), 60, delta=0.1)
+        choose_regions(
+            session, star, star.region, *size, "grey=no", "device=regions.ps/cps"
+        )
+        self.assertEqual(region_limits(session, star.region), (42, 58))
 
     def test_corners_along_track(self) -> None:
         """The corners are ordered by their distance from the tilted spectrum."""

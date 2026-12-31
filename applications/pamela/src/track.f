@@ -1183,6 +1183,12 @@ C
       DBUFFER(3) = DBLE(YHI)
       CALL SPLCALCB(3, DBUFFER, XKNOT, CSPLINE, NSPLINE,
      &        NORD, YSTORE, IFAIL)
+      IF(IFAIL.GT.0) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP('TRACK_SPEC',
+     &        'Failed to evaluate spline', STATUS)
+         RETURN
+      END IF
 
       DO I = 1, 3
          IF(NPOLY.GT.0) THEN

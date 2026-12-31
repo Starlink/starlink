@@ -34,6 +34,21 @@ PAMELA - Reduction of two-dimensional spectra
   In any order of the corners, the region had no columns or the wrong ones if
   the spectrum moves by more than the width of the region between their rows.
 
+  You have to run TRACK again for some spectra, from the start with OLD=NO.
+  Do so if you have used OLD=YES for rows after the last block of rows to
+  which the spline was fitted, as the tasks now take positions from such a
+  file that are farther off than before.  Do so too if TRACK has rejected the
+  last blocks of the rows, for example because they are bad, and TCYCLE was
+  not 0.  It then looked for the spectrum in the wrong place there.  All other
+  files of TRACK are good.
+
+  The reason is that the track of a spectrum now goes on in its last direction
+  after the center of the last block that TRACK has fitted.  It started from
+  an earlier row and in the direction there, so that a curved track had a
+  step.  This changes the position that TRACK prints for the last row, and in
+  the rows after that center the results of all tasks that use a track, such
+  as SKYFIT, PROFIT, OPTEXT and EXTNOR.
+
   PPLOT with DIRN=Y draws the error of each row.  It added those of all rows
   below it, so that the errors grew along the profile.
 

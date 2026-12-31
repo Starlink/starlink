@@ -514,16 +514,16 @@ C
 C
 C     Distribute interior knots
 C     
-      DO I = 0, NSPLINE
+      DO I = 1, NSPLINE-1
          XKNOT(I+NORD) = XMIN+I*(XMAX-XMIN)/NSPLINE
       END DO
 
 C     
-C     Initialize end knots (extra part to reduce chance of error)
+C     Initialize end knots. The NORD knots at each end are the same.
 C
-      DO I=1,NORD-1
-         XKNOT(I)              =  XMIN
-         XKNOT(NBKPT-NORD+1+I) =  XMAX
+      DO I=1,NORD
+         XKNOT(I)            =  XMIN
+         XKNOT(NBKPT-NORD+I) =  XMAX
       END DO
 
       IFAIL = 0
@@ -543,6 +543,7 @@ C
       END DO
       CALL SPLCALCB( NDATA, WORK, XKNOT, CSPLINE, NSPLINE, NORD, 
      &     YFIT, IFAIL)
+      IF(IFAIL.NE.0) GOTO 999
 *     
 *     Normal RETURN
 *     
@@ -581,12 +582,16 @@ C
 *
 * WORK array long enough to take 3x maximum value of NORD
 *
-      INTEGER I, J, KNOT, INBV, NKNOT, NCOEFF
+      INTEGER I, J, KNOT, INBV, NLAST, NCOEFF
       DOUBLE PRECISION DERIV, WORK(60), PDA_DBVALU
       DOUBLE PRECISION XKNOT(NSPLINE+2*NORD-1), CSPLINE(NSPLINE+NORD-1)
       
+C     PDA_DBVALU evaluates the spline up to knot NLAST. The knots after it
+C     have the same position, except for a rounding error in the files of
+C     some tracks.
+
       NCOEFF = NSPLINE+NORD-1
-      NKNOT  = NCOEFF+NORD
+      NLAST  = NCOEFF+1
       INBV   = 1
       IFAIL  = 0
 
@@ -596,7 +601,7 @@ C     Loop thru the data
          
 C  Evaluate spline at desired x-value
          
-         IF( XDATA(I).GE.XKNOT(1).AND. XDATA(I).LE.XKNOT(NKNOT) ) THEN
+         IF( XDATA(I).GE.XKNOT(1).AND. XDATA(I).LE.XKNOT(NLAST) ) THEN
 
             YFIT(I)  = PDA_DBVALU(XKNOT,CSPLINE,NCOEFF,NORD,0,XDATA(I),
      &           INBV,WORK,IFAIL)
@@ -605,15 +610,15 @@ C  Evaluate spline at desired x-value
      &              IFAIL
                print *,' XDATA(',I,') = ',XDATA(I)
                print *,' XKNOT(1) = ', XKNOT(1)
-               print *,' XKNOT(',NCOEFF,') = ', XKNOT(NCOEFF)
+               print *,' XKNOT(',NLAST,') = ', XKNOT(NLAST)
                RETURN  
             END IF
          ELSE
 C     
 C     Evaluate spline and first derivative at the end knot
 C     
-            IF (XDATA(I).GT.XKNOT(NCOEFF)) THEN
-               KNOT = NCOEFF
+            IF (XDATA(I).GT.XKNOT(NLAST)) THEN
+               KNOT = NLAST
             ELSE 
                KNOT = 1
             ENDIF
