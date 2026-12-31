@@ -79,6 +79,8 @@
 *        and report the output file of every device that writes one.
 *     28-DEC-2026 (TIMJ):
 *        Use AGP_ACCUM to find out if plots are added to the file.
+*     31-DEC-2026 (TIMJ):
+*        Report that the null device draws nothing.
 *     {enter_further_changes_here}
 
 *-
@@ -96,8 +98,9 @@
 *  Local Variables:
       CHARACTER FILE*300      ! Name of the file without its prefix
       CHARACTER STRING*300    ! PGPLOT information
+      CHARACTER TYPE*20       ! PGPLOT device type
       INTEGER IDIR            ! Index of last "/" in the file name
-      INTEGER LENSTR          ! Used length of STRING
+      INTEGER LENSTR          ! Used length of STRING or TYPE
       INTEGER LPX             ! Length of AGI__APSPX string
       INTEGER PICID           ! AGI input picture identifier
       LOGICAL ACCUM           ! Does the device add plots to its file?
@@ -114,12 +117,20 @@
 *  over-writen or appended to by each subsequent plot. An "accumulating"
 *  PS device has a PGPLOT file name that, after any directory, starts
 *  with the string given by AGI__APSPX. Its output will be appended to
-*  the file *without* the AGI__APSPX prefix.
+*  the file *without* the AGI__APSPX prefix. The null device is also a
+*  hardcopy device with a file name, but it never writes the file.
       CALL PGQINF( 'STATE', STRING, LENSTR )
       IF( STRING .EQ. 'OPEN' ) THEN
 
+         CALL PGQINF( 'TYPE', TYPE, LENSTR )
          CALL PGQINF( 'HARDCOPY', STRING, LENSTR )
-         IF( STRING .EQ. 'YES' ) THEN
+         IF( TYPE .EQ. 'NULL' ) THEN
+            CALL MSG_BLANK( STATUS )
+            CALL MSG_OUT( ' ', 'Nothing will be drawn by default, '//
+     :                    'and no file will be written.', STATUS )
+            CALL MSG_BLANK( STATUS )
+
+         ELSE IF( STRING .EQ. 'YES' ) THEN
 
             CALL PGQINF( 'FILE', STRING, LENSTR )
             IF( STRING .NE. ' ' ) THEN

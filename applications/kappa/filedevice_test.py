@@ -1186,6 +1186,20 @@ class FileDeviceTest(PlotTest):
                     "will overwrite any existing file" in text, not accumulates
                 )
 
+    def test_gdset_null(self) -> None:
+        """GDSET says that the device null draws nothing and writes no file."""
+        for name, device in (("name", "null"), ("type", "/null")):
+            with self.subTest(device=device):
+                session = self.session(name)
+                text = session.kappa("gdset", f"device={device}")
+                self.assertEqual(
+                    " ".join(text.split()),
+                    "Nothing will be drawn by default, and no file will be written.",
+                )
+                session.kappa("linplot", f"ndf={session.m31()}(,150)")
+                self.assertEqual(session.files(), set())
+                self.assertEqual(session.window_names(), [])
+
     @needs("gs")
     def test_psmerge(self) -> None:
         """PSMERGE can move and scale plots, and put them on one page."""
