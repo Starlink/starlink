@@ -45,7 +45,7 @@ C "native" MONGO version.
         IANS = 'H'
       END IF
 
-      IF (IOLD.GE.0 .AND. IOLD.LE.23) THEN
+      IF (IOLD.GE.0) THEN
 
 C prompt for new device, given old device
 
