@@ -472,6 +472,12 @@
 
   99  CONTINUE
 
+*   If an error occurred, then report a contextual message.
+      IF ( STATUS .NE. SAI__OK ) THEN
+         CALL ERR_REP( 'PHOTOPT_ERR', 'PHOTOPT: Error drawing the '//
+     :                 'differences.', STATUS )
+      ENDIF
+
       END
 
 ************************************************************************

@@ -571,6 +571,9 @@ class PhotomTest(PlotTest):
         self.assertGreater(min(offset % page.width for offset in used), page.width / 2)
         self.assertLess(max(offset // page.width for offset in used), page.height / 2)
 
+        text = photom_error(session, *command, "device=!")
+        self.assertIn("PHOTOPT: Error drawing the differences.", text)
+
 
 def main() -> None:
     """Run the tests."""

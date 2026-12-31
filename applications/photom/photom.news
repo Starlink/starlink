@@ -16,7 +16,8 @@
     PHOTOM finds the image on the display and aligns it with its own
     image. The display can also be of another image, as long as both
     have a co-ordinate system in common, such as the sky. An overlay
-    device is no longer needed.
+    device is no longer needed. The image must be within the current
+    picture.
 
     The meanings of the mouse buttons, and the values of the parameters
     of the aperture in the I command, are shown on the terminal instead
