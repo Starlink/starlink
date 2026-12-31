@@ -45,11 +45,9 @@
       INTEGER*4 I,  J,  N
       INTEGER*4 IFILE
       INTEGER*4 IOSTAT
-      INTEGER*4 IPTR(6)
       INTEGER*4 IPTR_MAP
       INTEGER*4 ISTAT
       INTEGER*4 IXN, IXU
-      INTEGER*4 LOCATION
       INTEGER*4 NBYTES
       INTEGER*4 SAVLINK(3)
       REAL*4    TEMP(2)
@@ -63,19 +61,20 @@
 
       IFAIL = 0
 
-*     Save the existing LINK array and set to 1,2,3 for these maps
-
-      DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
-      END DO
-
 *     Check cube loaded -- error return if not
 
       IF (.NOT. CUBE_IN_MEMORY) THEN
         IFAIL = 68
         RETURN
       END IF
+
+*     Save the existing LINK array and set to 1,2,3 for these maps. It is
+*     restored at label 1000.
+
+      DO J = 1,3
+        SAVLINK(J) = LINK(J)
+        LINK(J)    = J
+      END DO
 
 *     Find out what range of the x-axis to calculate line parameters for:
 
@@ -132,7 +131,7 @@
 
       IF (NAX(1).LE.1 .OR. NAX(2).LE.1) THEN
         IFAIL = 49
-        RETURN
+        GO TO 1000
       END IF
 
 *     Get virtual memory for 6 input maps
@@ -142,17 +141,10 @@
       IF (ISTAT.ne.0) THEN
         PRINT *,'Trouble getting virtual memory for map arrays'
         IFAIL = 51
-        GO TO 999
+        GO TO 1000
       END IF
 
 *     Extract appropriate maps from data
-
-      IPTR(1) = IPTR_MAP
-      IPTR(2) = IPTR_MAP +    NBYTES
-      IPTR(3) = IPTR_MAP +  2*NBYTES
-      IPTR(4) = IPTR_MAP +  3*NBYTES
-      IPTR(5) = IPTR_MAP +  4*NBYTES
-      IPTR(6) = IPTR_MAP +  5*NBYTES
 
       CALL MAP_WINDOW (BUF1, NPTS1, IFAIL)
       IF (IFAIL.NE.0) THEN
@@ -163,18 +155,23 @@
       WRITE (ILOUT,*) '--- Make_line4 --- '
       WRITE (ILOUT,*) '    extracting maps from data...'
 
-      CALL GETPARS (BUF1, BUF2, %VAL(CNF_PVAL(IPTR(1))), 
-     :              %VAL(CNF_PVAL(IPTR(2))),
-     &              %VAL(CNF_PVAL(IPTR(3))), %VAL(CNF_PVAL(IPTR(4))), 
-     :              %VAL(CNF_PVAL(IPTR(5))),
-     &              %VAL(CNF_PVAL(IPTR(6))), INTERP_WAIT, IFAIL)
+*     (CNF_PVAL knows only the pointer to the start of the memory, so the
+*     place of a map in it is added to the value that CNF_PVAL returns)
+
+      CALL GETPARS (BUF1, BUF2, %VAL(CNF_PVAL(IPTR_MAP)),
+     &              %VAL(CNF_PVAL(IPTR_MAP)+NBYTES),
+     &              %VAL(CNF_PVAL(IPTR_MAP)+2*NBYTES),
+     &              %VAL(CNF_PVAL(IPTR_MAP)+3*NBYTES),
+     &              %VAL(CNF_PVAL(IPTR_MAP)+4*NBYTES),
+     &              %VAL(CNF_PVAL(IPTR_MAP)+5*NBYTES),
+     &              INTERP_WAIT, IFAIL)
       IF (IFAIL.NE.0) GO TO 999
 
 *     Invert the maps (top to bottom) to make right for graphics
 
       DO I = 1, 6
-        LOCATION = IPTR (I)
-        CALL SWAP_ARR (4*NAX(1), %VAL(CNF_PVAL(LOCATION)), NAX(2))
+        CALL SWAP_ARR (4*NAX(1),
+     &                 %VAL(CNF_PVAL(IPTR_MAP)+(I-1)*NBYTES), NAX(2))
       END DO
 
 *     Interpolate and/or smooth the maps as required...
@@ -195,12 +192,6 @@
       END IF
 
       IF (IFAIL.NE.0) GO TO 999
-
-*     Restore the LINK array
-
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
 
 *     Check for existence of mapplane.tmp and delete it if it is there
 
@@ -252,6 +243,12 @@
       END IF
 
  1000 CALL POP
+
+*     Restore the LINK array
+
+      DO J = 1,3
+        LINK(J) = SAVLINK(J)
+      END DO
 
       RETURN
       END

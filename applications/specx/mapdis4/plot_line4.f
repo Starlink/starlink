@@ -44,7 +44,6 @@ C-----------------------------------------------------------------------
       INTEGER   IERR
       INTEGER   IMAP
       INTEGER   IMX, IMY
-      INTEGER   IPTR(6)
       INTEGER   IPTR_MAP
       INTEGER   ISTAT
       INTEGER   K1, K2
@@ -53,6 +52,7 @@ C-----------------------------------------------------------------------
       INTEGER   NMAPL
       INTEGER   NV, NW
       INTEGER   NZ
+      INTEGER   OFFSET(6)     ! Bytes from the first map to each map
       INTEGER   SAVLINK(3)
       REAL      DEVLIMS(2)
       REAL      DX, DY          ! Individual map sizes
@@ -118,8 +118,7 @@ C-----------------------------------------------------------------------
 
       NBYTES  = 4*IMX*IMY
       DO I = 1, NMAPL
-        IPTR(I) = IPTR_MAP +  (I-1)*NBYTES
-*       PRINT *, 'Map #/Memory address = ', I, IPTR(I)
+        OFFSET(I) = (I-1)*NBYTES
       END DO
 
 *     Copy the default plot values to arrays in /PLOT2D/ as initial values
@@ -133,6 +132,15 @@ C-----------------------------------------------------------------------
         AX2REQ  = AX2LEN
         CHANGE_PLOT = .FALSE.
       END IF
+
+*     Save the existing LINK array and set to 1,2,3 for these maps (purely
+*     so that the calculation of which data points are valid can proceed).
+*     It is restored at label 998.
+
+      DO J = 1,3
+        SAVLINK(J) = LINK(J)
+        LINK(J)    = J
+      END DO
 
 *     Initialize device so that SET_DISPLAY_SIZE can work
 
@@ -182,14 +190,6 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
       CALL AUTORANGE (W1,W2,NW)
       DW = ABS (2.*(W2-W1)/NW)
 
-*     Save the existing LINK array and set to 1,2,3 for these maps (purely
-*     so that the calculation of which data points are valid can proceed)
-
-      DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
-      END DO
-
 *     Put a label to the screen
 
       MAP_NAME = MAP_ID
@@ -216,7 +216,7 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
 
           IMAP     = NXMAP*(J-1) + I
           IF (IMAP.GT.NMAPS) GO TO 997
-          LOCATION = IPTR (IPLP(IMAP))
+          LOCATION = OFFSET (IPLP(IMAP))
 
 *         Set up window in mm
 
@@ -225,8 +225,7 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
 
 *         Minimum and maximum on map
 
-*         PRINT *, 'Address of current map = ', LOCATION
-          CALL MAP_MAXMIN (%VAL(CNF_PVAL(LOCATION)), 
+          CALL MAP_MAXMIN (%VAL(CNF_PVAL(IPTR_MAP)+LOCATION),
      :                     NAXX, NAXY, XLIM, YLIM,
      &                     BADPIX_VAL, ZMIN, ZMAX)
           IF (ZMAX.LT.ZMIN) THEN
@@ -301,9 +300,9 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
           CALL SXGLTYPE     (0)
           CALL SXGVWINDOW   (XL, XL+DX, YL, YL+DY)
           CALL SXGLIMITS    (XLIM(1), XLIM(2), YLIM(1), YLIM(2))
-*         PRINT *, 'Address of current map = ', LOCATION
 *         PRINT *, 'Map size (x,y) = ', NAXX, NAXY
-          CALL DRAW_MAP     (ZC(K1), NZ, %VAL(CNF_PVAL(LOCATION)), 
+          CALL DRAW_MAP     (ZC(K1), NZ,
+     :                       %VAL(CNF_PVAL(IPTR_MAP)+LOCATION),
      :                       NAXX, NAXY,
      &                       CBEG(1), CEND(1), CEND(2), CBEG(2),
      &                       NAX(1)-1, NAX(2)-1, LXPIX, LYPIX,
@@ -379,7 +378,7 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
         OPTIONS = ' ? H C Q E G M W'
         IF (GREYSCALE)    OPTIONS=' 0 1 3'//OPTIONS
         IF (SXGCOLOROK()) OPTIONS=' 2 4 5'//OPTIONS
-        CALL I2DOPT (%VAL(CNF_PVAL(IPTR(1))), OPTIONS, REPEAT,
+        CALL I2DOPT (%VAL(CNF_PVAL(IPTR_MAP)), OPTIONS, REPEAT,
      &                CONTOURS, GREYSCALE, GRLIMITS)
       END IF
 
@@ -401,7 +400,7 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
 
   999 CONTINUE
 
-      ISTAT = IFREEVM (IPTR)
+      ISTAT = IFREEVM (IPTR_MAP)
       IF (ISTAT.ne.0) THEN
         PRINT *, '--- plot_line4 ---'
         PRINT *, '    error freeing virtual memory: ', ISTAT
