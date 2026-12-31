@@ -258,6 +258,9 @@
      &           TYPE,
      &           LENGTH
 
+*       The user can stop the list here.
+        CALL CAN_STOP
+
       END DO
 
       RETURN

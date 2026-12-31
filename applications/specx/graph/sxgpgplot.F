@@ -173,6 +173,8 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 *     Initialize other variables
 
       DEVINIT = .FALSE.
+      DRAWING = .FALSE.
+      LOSTDEV = 0
 
       GREYOK  = .TRUE.
       COLOROK = .TRUE.
@@ -479,7 +481,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 *     Functions:
 
       INTEGER   GEN_ILEN
-      INTEGER   PGBEGIN
+      INTEGER   PGOPEN
       INTEGER   SXG_INQDEVNO
 
 *  Ok, go...
@@ -513,6 +515,7 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
 *     Device already open?
 
+      CALL SXGENTER
       IF (DEVINIT) THEN
 
 *       Set PGPLOT to clear screen without asking, clear the screen, move
@@ -523,6 +526,17 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
         CALL TTGRAPH
 
       ELSE
+
+*       A new window replaces one that is not used any more. A file does not,
+*       as this can wait for the window program. PGPLOT can close a device
+*       only once, also if an interrupt comes during that.
+
+        IF (LOSTDEV.GT.0 .AND. .NOT.HARDCOPY) THEN
+          I       = LOSTDEV
+          LOSTDEV = 0
+          CALL PGSLCT (I)
+          CALL PGCLOS
+        END IF
 
         IF (ITERM) THEN
 
@@ -538,11 +552,11 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
             LOUT = GEN_ILEN(FNAME)
             FSTRING = FNAME(:LOUT)
             FSTRING(LOUT+1:) = DEVNAME(:IDOUT)
-            IPG  = PGBEGIN (0, FSTRING(:LOUT+IDOUT),1,1)
+            IPG  = PGOPEN (FSTRING(:LOUT+IDOUT))
             WRITE (6,*) 'Graphics output assigned to ',FNAME
           ELSE
 *           CALL GET_JPITERM (FNAME)
-            IPG  = PGBEGIN (0, DEVNAME(:IDOUT), 1, 1)
+            IPG  = PGOPEN (DEVNAME(:IDOUT))
           END IF
 
 *       Otherwise for hardcopy devices, initialize for specified output file
@@ -551,17 +565,18 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
           IDOUT = GEN_ILEN(DEVNAME)
           IF (OUTFILE .NE. ' ') THEN
              LOUT = GEN_ILEN (OUTFILE)
-             IPG = PGBEGIN (0, OUTFILE(:LOUT) // DEVNAME(:IDOUT),
-     &                      1, 1)
+             IPG = PGOPEN (OUTFILE(:LOUT) // DEVNAME(:IDOUT))
           ELSE
-             IPG = PGBEGIN (0, DEVNAME(:IDOUT), 1, 1)
+             IPG = PGOPEN (DEVNAME(:IDOUT))
           END IF
         END IF
 
-*       Error in PGBEGIN?
+*       Error in PGOPEN?
 
-        IF (IPG .EQ. 1) THEN
+        IF (IPG .GT. 0) THEN
           DEVINIT = .TRUE.
+          IPGDEV  = IPG
+          CALL PGSUBP (1, 1)
 
 *         Set flag to clear terminal without asking permission first
 
@@ -579,9 +594,10 @@ CD          PRINT *, 'Output file = ', FFILE(:IFIN-IST+1)
 
         ELSE
 
-*         error in PGBEG
+*         error in PGOPEN
 
           IERR = 73
+          CALL SXGLEAVE
           RETURN
 
         END IF
@@ -594,6 +610,7 @@ C     Set full screen to plotter and virtual window
 C     Initialize virtual co-ordinates to mm
 
       CALL PGWINDOW (0.0, XSIZED, 0.0, YSIZED)
+      CALL SXGLEAVE
 
       print *, '-- sxgdevice -- ', devname,' ',
      :         outfile(:gen_ilen(outfile))
@@ -632,7 +649,9 @@ CD     print *, '   outfile  = ', outfile(:gen_ilen(outfile))
 *  Ok, go...
 
       IF (DEVINIT) THEN
-        CALL PGEND
+        CALL SXGENTER
+        DEVINIT = .FALSE.
+        CALL PGCLOS
 
 *  run command files to print out any intermediate files, or inform user
 *  where output file is
@@ -648,9 +667,84 @@ CD     print *, '   outfile  = ', outfile(:gen_ilen(outfile))
           PRINT *,
      &     'Hardcopy file closed - output in file:  ', OUTFILE(:LF)
         END IF
+        CALL SXGLEAVE
       END IF
 
-      DEVINIT = .FALSE.
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+
+      SUBROUTINE SXGENTER
+
+*  Routine to call before PGPLOT, and SXGLEAVE after that, for a user who
+*  interrupts a plot. PGPLOT cannot go on with a device if it does not
+*  complete what it does. For a file it soon does, and the interrupt waits.
+*  For a window it can wait without limit for the window program, so that
+*  an interrupt can leave it, and SXGRESET gives up the device.
+
+      IMPLICIT  NONE
+
+*     Include files
+
+      INCLUDE 'SXGPGPLOT.INC'
+
+*  Ok, go...
+
+      IF (HARDCOPY) THEN
+        CALL HOLD_SIGNALS
+      ELSE
+        CALL CAN_STOP
+        DRAWING = .TRUE.
+      END IF
+
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+
+      SUBROUTINE SXGLEAVE
+
+*  Routine to call after PGPLOT (see SXGENTER)
+
+      IMPLICIT  NONE
+
+*     Include files
+
+      INCLUDE 'SXGPGPLOT.INC'
+
+*  Ok, go...
+
+      IF (HARDCOPY) THEN
+        CALL RELEASE_SIGNALS
+      ELSE
+        DRAWING = .FALSE.
+        CALL CAN_STOP
+      END IF
+
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+
+      SUBROUTINE SXGRESET
+
+*  Routine to call after an interrupt. If PGPLOT has not completed what it
+*  did in a window, the next plot opens another one.
+
+      IMPLICIT  NONE
+
+*     Include files
+
+      INCLUDE 'SXGPGPLOT.INC'
+
+*  Ok, go...
+
+      IF (DRAWING .AND. DEVINIT) THEN
+        DEVINIT = .FALSE.
+        LOSTDEV = IPGDEV
+      END IF
+      DRAWING = .FALSE.
 
       RETURN
       END
@@ -666,7 +760,9 @@ CD     print *, '   outfile  = ', outfile(:gen_ilen(outfile))
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGADVANCE
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -785,7 +881,6 @@ C     Local variables
 C     Functions
 
       INTEGER   PGCURSE
-      INTEGER   HUNG_UP
 
 C  Make sure we retain the position from the time this was called
 C  previously
@@ -795,14 +890,13 @@ C  OK, go...
 
       IFAIL = 0
 
+      CALL SXGENTER
       CALL PGUPDT ()
+      CALL SXGLEAVE
 
-C     (There is no cursor if the terminal is gone)
-
-      ISTAT = 0
-      CALL AT_CURSOR (1)
-      IF (HUNG_UP () .EQ. 0) ISTAT = PGCURSE (U, V, CKEY)
-      CALL AT_CURSOR (0)
+      CALL AT_INPUT (1)
+      ISTAT = PGCURSE (U, V, CKEY)
+      CALL AT_INPUT (0)
 
 C     The window is of no use without a cursor, e.g. if the user has closed
 C     it. The next plot opens another one.
@@ -850,7 +944,9 @@ C     Convert cursor positions to millimetres
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGVSIZE (XLO/25.4, XHI/25.4, YLO/25.4, YHI/25.4)
+      CALL SXGLEAVE
 
 *     ... and remember corresponding virtual (mm) co-ordinates
 
@@ -883,7 +979,9 @@ C     Convert cursor positions to millimetres
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGWINDOW (XLO, XHI, YLO, YHI)
+      CALL SXGLEAVE
 
       ULL = XLO
       UHH = XHI
@@ -909,7 +1007,9 @@ C     Convert cursor positions to millimetres
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGMOVE (X, Y)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -942,7 +1042,9 @@ C     Convert cursor positions to millimetres
       XW = ULL + (X-XLL)*(UHH-ULL)/(XHH-XLL)
       YW = VLL + (Y-YLL)*(VHH-VLL)/(YHH-YLL)
 
+      CALL SXGENTER
       CALL PGMOVE (XW, YW)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -963,7 +1065,9 @@ C     Convert cursor positions to millimetres
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGDRAW (X, Y)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -996,7 +1100,9 @@ C     Convert cursor positions to millimetres
       XW = ULL + (X-XLL)*(UHH-ULL)/(XHH-XLL)
       YW = VLL + (Y-YLL)*(VHH-VLL)/(YHH-YLL)
 
+      CALL SXGENTER
       CALL PGDRAW (XW, YW)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1030,7 +1136,9 @@ C     Convert cursor positions to millimetres
       IF (IFONT.EQ.3) JFONT = 1
       IF (IFONT.EQ.4) JFONT = 1
 
+      CALL SXGENTER
       CALL PGSCF (JFONT)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1054,7 +1162,9 @@ C     Convert cursor positions to millimetres
 *  Ok, go...
 
       EXPAND = E
+      CALL SXGENTER
       CALL PGSCH (E)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1089,7 +1199,9 @@ C     Convert cursor positions to millimetres
 *  Ok, go...
 
       NCHAR = GEN_ILEN (STRING)
+      CALL SXGENTER
       CALL PGTEXT (X, Y, STRING(:NCHAR))
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1129,7 +1241,9 @@ C     Convert cursor positions to millimetres
       YW = VLL + (Y-YLL)*(VHH-VLL)/(YHH-YLL)
 
       NCHAR = GEN_ILEN (STRING)
+      CALL SXGENTER
       CALL PGTEXT (XW, YW, STRING(:NCHAR))
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1152,7 +1266,9 @@ C     Convert cursor positions to millimetres
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGLABEL (LABEL, ' ', ' ')
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1198,7 +1314,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGLABEL (' ', LABEL, ' ')
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1275,7 +1393,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
         NYSUB = 0
       END IF
 
+      CALL SXGENTER
       CALL PGBOX (XOPT, XTICK, NXSUB, YOPT, YTICK, NYSUB)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1343,6 +1463,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
         NYSUB = 0
       END IF
 
+      CALL SXGENTER
       CALL PGBOX (XOPT, XTICK, NXSUB, YOPT, YTICK, NYSUB)
 
       IF (TOPSCAL) THEN
@@ -1358,6 +1479,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
         CALL PGBOX    (XOPT, XTICK, NXSUB, YOPT, YTICK, NYSUB)
         CALL PGWINDOW (ULL,         UHH,         VLL, VHH)
       END IF
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1433,7 +1555,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
         NYSUB  = 0
       END IF
 
+      CALL SXGENTER
       CALL PGTBOX   (XOPT, XTICKD, NXSUB, YOPT, YTICKD, NYSUB)
+      CALL SXGLEAVE
 
       XSEX = .FALSE.
       YSEX = .FALSE.
@@ -1487,7 +1611,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGLINE (NPTS, XARR, YARR)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1510,7 +1636,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGPOINT (NXY, X, Y, STYLE)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1560,7 +1688,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *     Call contouring routine
 
+      CALL SXGENTER
       CALL PGCONT (Z, NX, NY, 1, NX, 1, NY, LEVELS, -NL, TR)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1609,7 +1739,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *     Call contouring routine
 
+      CALL SXGENTER
       CALL PGCONB (Z, NX, NY, 1, NX, 1, NY, LEVELS, -NL, TR, BAD)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1659,6 +1791,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *     Call grey-scaling routine or colouring routine, as appropriate
 
+      CALL SXGENTER
       IF (SXGCOLOROK()) THEN
         CALL PGIMAG  (Z, NX, NY, 1, NX, 1, NY, GREYLIM(1), GREYLIM(2),
      &                TR)
@@ -1666,6 +1799,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
         CALL PGGRAY  (Z, NX, NY, 1, NX, 1, NY, GREYLIM(2), GREYLIM(1),
      &                TR)
       END IF
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1702,6 +1836,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 *     CALL PSX_CTIME  (NTICKS, CTIME, STATUS)
       CALL UGETDATTIM (CTIME,  STATUS)
 
+      CALL SXGENTER
       CALL PGSCH   (EXPAND*0.6)
       L1 = LEN( STRING1 )
       L2 = LEN( STRING2 )
@@ -1711,6 +1846,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
       CALL PGMTEXT ('t', +0.2, 1.0, 1.0, TSTRING(:L1+L2+2+24) )
       CALL PGSCH   (EXPAND)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1735,7 +1871,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
       LINE = ILINE+1
       IF (LINE.GT.5)  LINE = 1
+      CALL SXGENTER
       CALL PGSLS (LINE)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1754,7 +1892,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGSLW (IWEIGHT)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1775,7 +1915,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  Ok, go...
 
+      CALL SXGENTER
       CALL PGSCI (IC)
+      CALL SXGLEAVE
 
       RETURN
       END
@@ -1800,7 +1942,9 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 *  Ok, go...
 
 *     PRINT *, '-- sxgscr -- set col ',IC, ' to ', cr, cg, cb
+      CALL SXGENTER
       CALL PGSCR (IC, CR, CG, CB)
+      CALL SXGLEAVE
 
       RED(IC)   = CR
       GREEN(IC) = CG
@@ -1943,6 +2087,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
 
 *  ok, go...
 
+      CALL SXGENTER
       CALL PGQCOL (COLMIN, COLMAX)
 
 *     The lowest 16 indices are set by PGPLOT itself
@@ -1952,6 +2097,7 @@ C     CALL PGLABEL (LABEL, ' ', ' ')
          COLMAX = MIN (COLMAX, MAXCOL)
          CALL PGSCIR (COLMIN, COLMAX)
       END IF
+      CALL SXGLEAVE
 
       RETURN
       END

@@ -100,6 +100,9 @@
 *  Check inherited global status.
       IF ( STATUS .NE. SAI__OK ) RETURN
 
+*  An interrupt of the user waits until the file is whole.
+      CALL HOLD_SIGNALS
+
 *  Fill FILHD common
       NAME  = L_NAME
       ID    = L_ID
@@ -158,6 +161,9 @@
       CALL DAT_NEW0C( XLOC, 'ITIME',                   8, STATUS )
       CALL DAT_ANNUL( XLOC, STATUS )
       CALL NDF_ANNUL( TNDF, STATUS )
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
 *  Return.
       END

@@ -199,8 +199,15 @@ the shell.  SPECX can also be suspended in the usual way with Control-Z and
 later resumed with the shell command \texttt{fg}.
 
 In some situations SPECX has to be given an end-of-file character. On
-VMS this was Control-Z. On UNIX it is Control-D. As of V6.7-1 Control-C
-can be used to abort a command in progress.
+VMS this was Control-Z. On UNIX it is Control-D.
+
+Control-C returns to the prompt.
+If SPECX waits for an answer or for the cursor it does so at once.
+A command that is at work is completed first, and SPECX prints a line that says so.
+The rest of the input line, the DO loop and the command file are then abandoned.
+A second Control-C stops a command that takes very long or that does not go on.
+It takes up to a second, and SPECX completes a file that it is writing before it stops.
+The \texttt{exit} command goes on after Control-C, so that the state of SPECX is saved.
 
 
 \section {SPECX files and directories}

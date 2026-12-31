@@ -169,6 +169,8 @@ C   Search INDEX area and output relevant data if scan present
                WRITE (ILOUT,1000,IOSTAT=IERR) NINT(R2),NINT(D2),IPOS
             ENDIF
             IF (NSP.EQ.NSPEC) GO TO 99
+C           The user can stop the list here.
+            CALL CAN_STOP
           END IF
         END DO
       END IF

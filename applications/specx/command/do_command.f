@@ -258,12 +258,14 @@ C  EXIT :
 C---------------
 
       ELSE IF(COMMAND.EQ.'EXIT')  THEN
-C       (No interrupt goes back to the prompt from here)
-        CALL HOLD_SIGNALS
+        CALL BEGIN_EXIT
         CALL SXGDEVEND
 C       (Close the plot file without a plot if the device fails)
         CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
         IF (IFAIL.NE.0) CALL CLOSE_PLOT (JPLOT, IPSEQ, 0, IFAIL)
+C       (No interrupt goes back to the prompt from here, as the data files
+C       are closed)
+        CALL HOLD_SIGNALS
         CALL WDUMP  ('SPECX_DUMP',IFAIL)
         STATUS = 0
         CALL NDF_END  (STATUS)

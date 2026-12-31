@@ -84,6 +84,7 @@
 
 *  For each cell, get and put LSCAN.
       DO 1001 ICELL = 1, NSCAN
+         CALL HOLD_SIGNALS
          CALL DAT_CELL( SPXLOC(IFILE), 1, ICELL, TLOC(1), STATUS )
          CALL DAT_FIND( TLOC(1), 'MORE',  TLOC(2), STATUS )
          CALL DAT_FIND( TLOC(2), 'SPECX', TLOC(3), STATUS )
@@ -95,6 +96,7 @@
          CALL DAT_ANNUL( TLOC(3), STATUS )
          CALL DAT_ANNUL( TLOC(2), STATUS )
          CALL DAT_ANNUL( TLOC(1), STATUS )
+         CALL RELEASE_SIGNALS
          IF ( STATUS .NE. SAI__OK ) THEN
             IFAIL = 2
             GO TO 500

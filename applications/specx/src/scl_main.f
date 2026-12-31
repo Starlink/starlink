@@ -376,6 +376,7 @@
 *  Initialize site-wide variables, restart from dump and open a
 *  map file if required
       CALL INIT_SPECX( ERROR )
+      CALL END_COMMAND
 
 *  Inquire whether initialization file exists - if so then preload
 *  command processor with command to run it.
@@ -411,7 +412,9 @@
 *  be done without GOTOs, but it would not make it any clearer!
       IBPTR = 1
 *  If the terminal is gone this is the end too, also in a command file.
+*  If an interrupt has come during the last command, go to label 80.
  55   IF ( HUNG_UP() .NE. 0 ) GO TO 95
+      CALL END_COMMAND
       IF ( IBPTR .GT. ILB ) GO TO 50
 *D    PRINT *,'Coming back for more input (label 55)'
 *D    PRINT *,'Active part of buffer (ibptr:ilb) ', ibptr, ':', ilb
@@ -538,6 +541,14 @@
          CALL TIDYLUN
          EXECUTE = .TRUE.
          CALL INIT_IFSTACK
+      END IF
+
+*  ...If return is via ^C abandon the rest of the line too, and a plot
+*     device that did not complete what it was doing.
+      IF ( SIGCODE .NE. 0 ) THEN
+         IBPTR = 1
+         ILB   = 0
+         CALL SXGRESET
       END IF
 
 *  End of iterative program loop; exit if errcode set

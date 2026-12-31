@@ -25,6 +25,13 @@ C  Device selected
       COMMON /SMDEV/ IDEV, DEVINIT, ITERM, DUAL, COLOUR,
      &                     HARDCOPY, OUTFILE
 
+      LOGICAL   DRAWING          !  .TRUE. while PGPLOT draws in a window
+      INTEGER   IPGDEV           !  Number of the open device in PGPLOT
+      INTEGER   LOSTDEV          !  Number of a window that is still open but
+                                 !  not used any more, or 0
+
+      COMMON /SMDRAW/ DRAWING, IPGDEV, LOSTDEV
+
 C  Characteristics of plot device
 
       REAL     XSIZED,YSIZED     !  screen size of selected dev.
@@ -64,6 +71,7 @@ C  Fonts and other information
       COMMON /SMMISC/   FONT, EXPAND, XTICK, YTICK, XSTICK, YSTICK,
      &                  XSEX, YSEX,   NDECX, NDECY
 
+      SAVE   /SMDRAW/
       SAVE   /SMDSPEC/
       SAVE   /SMWINDOW/
       SAVE   /SMCOLOURS/

@@ -47,7 +47,17 @@
 
  SPECX ends as after EXIT at the end of a file or a pipe with commands, and
  after the present command if its terminal is closed. It printed prompts
- without end. Control-C does not stop EXIT any more.
+ without end.
+
+ Control-C at a prompt, a question or the cursor goes back to the prompt at
+ once, as before. While a command works, SPECX now completes it, and then
+ abandons the rest of the line, the DO loop and the command file. It could
+ hang or end after an interrupt, or leave half of a file. If a command takes
+ very long or hangs, type Control-C again to stop it. SPECX completes a file
+ that it is writing before it stops. Control-\ does the same.
+
+ EXIT goes on after Control-C, and saves the state of SPECX. If a window does
+ not answer, a second Control-C goes back to the prompt.
 
  A command that needs the cursor gives an error and changes no data if the
  window has been closed or its program has stopped. The next plot opens a new

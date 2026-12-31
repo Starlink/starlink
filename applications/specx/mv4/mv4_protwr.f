@@ -73,6 +73,10 @@
 
 *  Begin a new Starlink error context.
       STATUS = SAI__OK
+
+*  An interrupt of the user waits until the file is whole.
+      CALL HOLD_SIGNALS
+
       CALL ERR_MARK
 
 
@@ -217,6 +221,9 @@
          CALL ERR_FLUSH( STATUS )
       END IF
       CALL ERR_RLSE
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
 *  Return.
       END

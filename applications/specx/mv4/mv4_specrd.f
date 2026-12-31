@@ -88,6 +88,7 @@
 
 *     Begin Starlink error context.
          STATUS = SAI__OK
+         CALL HOLD_SIGNALS
          CALL ERR_MARK
 
 * Data is already mapped with POSPTR and POSNDF
@@ -102,6 +103,7 @@
 *     Close Starlink error context.
          IF ( STATUS .NE. SAI__OK ) CALL ERR_FLUSH( STATUS )
          CALL ERR_RLSE
+         CALL RELEASE_SIGNALS
 
       END IF
 

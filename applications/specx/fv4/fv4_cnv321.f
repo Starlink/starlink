@@ -174,6 +174,10 @@
 *  with ".sdf".
       FILE1 = ' '
       CALL GEN_GETSTR( 'File name?', FILE1, ' ', FILE1, JDEF )
+
+*  An interrupt of the user waits until the new file is whole.
+      CALL HOLD_SIGNALS
+
       FILE2 = FILE1
       J = CHR_LEN(FILE2)
       DO 1001 I = J, 1, -1
@@ -689,6 +693,9 @@
       CALL FIO_PUNIT( UNIT, STATUS )
       IF ( STATUS .NE. SAI__OK ) CALL ERR_FLUSH( STATUS )
       CALL ERR_RLSE
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
 *  Return.
       END

@@ -52,7 +52,9 @@
 *         Read a line and increment the line number
 
           IF (LUN_IN.EQ.5) THEN
+             CALL AT_INPUT (1)
              IERR = GET_ALINE (ALINE, PROMPT, ITRM)
+             CALL AT_INPUT (0)
              IF (IERR .LT. -1) GO TO 10
              IF (IERR .EQ. -1) GO TO 20
              ILEN = IERR

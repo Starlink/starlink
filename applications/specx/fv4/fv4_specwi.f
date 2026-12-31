@@ -75,6 +75,9 @@
 
 *  Find out which file.
       CALL GETFIL( 'W', IFILE, IFAIL )
+
+*  An interrupt of the user waits until the file is whole.
+      CALL HOLD_SIGNALS
       IF ( IFAIL .NE. 0 ) GO TO 500
 
 *  Get some information from file header.
@@ -108,6 +111,9 @@
  500  CONTINUE
       IF ( STATUS .NE. SAI__OK ) CALL ERR_FLUSH( STATUS )
       CALL ERR_RLSE
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
 *  Return.
       END

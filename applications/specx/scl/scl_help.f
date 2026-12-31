@@ -66,6 +66,8 @@ C  (system) command is not checked
           END DO
           IF (NMATCH.NE.0 .OR. JDEF.EQ.1)   THEN
             WRITE (ILOUT, '(1X,A)') COMMS(I)
+C           The user can stop the list here.
+            CALL CAN_STOP
           END IF
         END IF
       END DO

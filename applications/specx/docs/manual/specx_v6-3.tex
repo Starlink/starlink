@@ -787,8 +787,8 @@ A script file\index{command files} name, preceded by an `@' character.
 A comment\index{comments}, preceded by a `!' or `*' character (most
 useful inside script files).
 \item
-CTRL(C)\index{CTRL(C)} (here represented as \verb+^C+) to exit the
-program immediately.
+CTRL(C)\index{CTRL(C)} (here represented as \verb+^C+) to abandon the
+line and get a new prompt.
 \end{itemize}
 
 \subsection{Invoking SPECX commands}
@@ -1259,14 +1259,17 @@ The IF command cannot be used at interactive level.\index{IF!not interactive}
 At any stage when not at command level you can return to command level
 by typing CTRL(C) at the terminal. This is trapped by the operating system,
 and effectively generates an interrupt. So if you realize you are doing
-something stupid, you can stop by this method. Alternatively, if the computer
-is printing a long list (a file index for example) and you already have what
-you want, you can abort\index{abort} the operation with CTRL(C). In general a CTRL(C) return is
-treated as an error, so that the current DO-loop or script file is
-abandoned. Occasionally, when SPECX is outputting data to the screen, and for
-reasons I do not understand, it does not recover from a CTRL(C) interrupt
-and goes into a mode where it produces the same error message continuously ---
-just CTRL(Y)\index{CTRL(Y)} out of the program and start again.
+something stupid, you can stop by this method.
+A CTRL(C) return is treated as an error, so that the rest of the line and the current DO-loop or script file are abandoned.
+
+If SPECX waits for an answer or for the cursor it returns at once.
+A command that is at work is completed first, and SPECX prints a line that says so.
+If the command takes very long, e.g.\ because the computer is printing a long list and you already have what you want, you can abort\index{abort} it with a second CTRL(C).
+SPECX stops at the next place where this does no harm, or after a second if the command does not get to one.
+It does not stop in the middle of a scan or a map that it writes to a file, or of the dump file.
+
+If a window does not answer any more, a second CTRL(C) leaves the command that draws in it.
+The next plot opens a new window.
 
 \section{THE SCL COMMANDS.}\index{commands!SCL}
 
@@ -1722,9 +1725,9 @@ defined, either as a ``predeclared'' variable (header and flags for example),
 or by use of the DECLARE command. If a matching symbol exists then information
 on its type and length is also printed.
 
-EXIT allows you to quit the program tidily, and writes the final dump file. If
-you don't want the dump then you can always \verb+^C+ or \verb+^Y+ out of the
-program.
+EXIT allows you to quit the program tidily, and writes the final dump file.
+It goes on after \verb+^C+, so that the state of SPECX is saved.
+If it hangs because a window does not answer, a second \verb+^C+ goes back to the prompt, and you can give EXIT again.
 
 \subsection{User supplied subroutines}\index{user routines}
 
