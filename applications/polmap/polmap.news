@@ -24,4 +24,7 @@
  POLMAP ends as if QUIT were given if its input ends, so that a plot in a
  file is there.
 
+ PAPER takes the width and the height in centimeters, as the manual says.
+ It used to take them in millimeters.
+
  Please report any problems with POLMAP to starlink@jiscmail.ac.uk
