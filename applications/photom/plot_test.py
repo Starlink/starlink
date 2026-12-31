@@ -416,6 +416,34 @@ class PhotomTest(PlotTest):
         self.assertRegex(text, "SKY Domain")
         self.assert_same(results(session), self.measured(session))
 
+    def test_large_aperture(self) -> None:
+        """An aperture that needs more workspace is measured as in a file."""
+        session = self.session()
+        session.kappa("pixdupe", self.image, "out=large", "expand=6")
+        center = SIZE / 2, SIZE / 2
+        (session.plots / "positions.dat").write_text(f"1 {3 * SIZE} {3 * SIZE}\n")
+        photom(
+            session,
+            *("photgrey", "in=large", *whole(6 * SIZE), *LEVELS, f"device={WINDOW}"),
+        )
+        self.interact(
+            session,
+            # Each click makes the aperture larger.
+            *(click(session, center, MIDDLE) for _ in range(4)),
+            click(session, center, RIGHT),
+            click(session, center),
+            click(session, center, RIGHT),
+            image="in=large",
+            parameters=(
+                *("semim=100", "concen=no", "centro=no", "skyest=4"),
+                *("sky=2700", "skysig=10", "skymag=50"),
+            ),
+            commands=("i", "m", "f", "positions.dat", "v", "e"),
+        )
+        clicked, from_file = results(session)
+        self.assertEqual(clicked.signal, from_file.signal)
+        self.assertEqual(clicked.magnitude, from_file.magnitude)
+
     def test_no_image(self) -> None:
         """PHOTOM says so if there is no image on the display."""
         session = self.session()

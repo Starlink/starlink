@@ -68,6 +68,11 @@
   Bug Fixes
   ---------
 
+    v 1.13
+    ------
+    The M command could crash if the semi-major axis of the aperture was
+    more than 126.5 pixels, which the I command allows.
+
 
     The maximum semi-major axis has been increased to 128 (previously
     this was 32) and it is no longer possible to supply a value greater

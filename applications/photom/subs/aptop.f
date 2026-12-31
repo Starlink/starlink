@@ -666,7 +666,8 @@
      :                         1, GSIZE, 1, GSIZE )
                   CALL MEASUR ( IPLOT, NE, ELLIPS, A, A2, A3, E, THETA,
      :                          NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR,
-     :                          GRID, GS, MASK, USEMSK, L, R, YLIST,
+     :                          %VAL( CNF_PVAL( IG ) ), GSIZE, MASK,
+     :                          USEMSK, L, R, YLIST,
      :                          LYLIST, RYLIST, INSL, INSR, POLY,
      :                          CENTRO, CONCEN, SEARCH, POSTVE, MXSHFT,
      :                          MXITER, TOLER, PADU, MAGS, SKYMAG,
