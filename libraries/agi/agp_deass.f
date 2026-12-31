@@ -22,7 +22,9 @@
 *     It is not an error if PGPLOT is not active, or if there is no
 *     context to end, as may be so if AGP_ASSOC failed. Any other error,
 *     such as that of a plot that could not be written, is returned if
-*     the given status is good.
+*     the given status is good. A bad status is returned as it was given,
+*     also if there is no error report for it, as when the value of the
+*     parameter is null.
 *
 *  Arguments:
 *     PARAM = CHARACTER*(*) (Given)
@@ -34,6 +36,7 @@
 *        The global status.
 *
 *  Algorithm:
+*     Start a new error context with a good status.
 *     Do each of these steps in an error environment of its own, so that
 *     all are done and the first error is returned.
 *     Deactivate the PGPLOT interface.
@@ -44,6 +47,9 @@
 *        Cancel the AGI device parameter.
 *     Else
 *        Annul the current picture identifier.
+*     Endif
+*     If the given status was bad then
+*        Annul any error and return the given status.
 *     Endif
 *
 *  Copyright:
@@ -76,6 +82,8 @@
 *     27-DEC-2026 (TIMJ):
 *        Return the errors of AGP_DEACT and AGI_END, apart from those that
 *        mean that there was nothing to close.
+*     30-DEC-2026 (TIMJ):
+*        Do not report an error about a bad status without a report.
 *-
 
 *  Type Definitions :
@@ -94,8 +102,16 @@
       INTEGER STATUS
 
 *  Local variables :
+      INTEGER ISTAT
       INTEGER PICID
 *.
+
+*  Do everything in an error context of its own that starts without an
+*  error. ERR_BEGIN cannot have the given status, as it reports an error
+*  if there is no report for that.
+      ISTAT = STATUS
+      CALL ERR_MARK
+      STATUS = SAI__OK
 
 *  Deactivate PGPLOT and close the workstation. An error results if the
 *  workstation was not activated, which is of no interest here. Others
@@ -126,6 +142,14 @@
          CALL AGI_ANNUL( PICID, STATUS )
       END IF
       CALL ERR_END( STATUS )
+
+*  An error that happened before takes precedence over those from the
+*  above.
+      IF ( ISTAT .NE. SAI__OK ) THEN
+         IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         STATUS = ISTAT
+      END IF
+      CALL ERR_RLSE
 
       END
 
