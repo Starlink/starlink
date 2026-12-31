@@ -142,6 +142,7 @@ A line that does not mention them applies to Giza's own style too.
 | `3ca12ab` | Applies `PGPLOT_ENVOPT` to the axes of `PGHIST`, `PGFUNX`, `PGFUNY` and `PGFUNT`. |
 | `e6ea506` | Chooses the interval of `PGTBOX`, and its first and last label, in the precision of the limits, for example on an axis from 0 to 0.9 or from 0.4 to 1.8. |
 | `a5b6145` | Writes the labels of `PGTBOX` at the ends of an axis also at large times, for example at 42 minutes on one from 176424840 to 176427720 seconds. |
+| `d27424b` | Gives the marks of degrees, minutes and seconds of arc in a superscript on PGPLOT's pages, as `PGTBOX` writes them, the size that they have beside the digits, so that they are about as large as PGPLOT's. |
 
 ## Differences from PGPLOT that remain
 
@@ -299,8 +300,16 @@ Windows:
   PGPLOT takes the smaller of `TR(2)` and `TR(3)` together and `TR(5)` and `TR(6)` together, which is another length unless both directions have the same scale.
   An element that is blank in only one of the two arrays counts for the longest arrow, and in PGPLOT it does not.
 - `PGCONF` also fills where the value is equal to the second level, and PGPLOT only where it is below it.
-- `PGCONT`, `PGCONS` and `PGCONB` divide each cell between four elements into four triangles that meet at its center, and PGPLOT draws a straight line across the whole cell.
-  On an array of a few elements the contours have other corners, and they can join other sides of a cell in which two opposite corners are above the level.
+- `PGCONT`, `PGCONS` and `PGCONB` divide each cell between four elements into four triangles that meet at its center, which has the mean of the four, and PGPLOT draws a straight line from edge to edge.
+  So a contour of a coarse array has other corners.
+  In a saddle, where the level crosses all four edges of a cell, the two can also connect it in another way, so that one loop is two, or the reverse.
+  Giza connects the two corners above the level if the mean is not below it, and otherwise the two below it.
+  PGPLOT's `PGCONT` connects the two low corners, except in some cells where a closed contour comes back to its start, which are about 1 in 170 saddles of random arrays.
+  Its `PGCONS` and `PGCONB` count the elements beside the four edges, of which there are eight inside the array, and connect the two high corners if at least half of them are below the level, and otherwise the two low ones.
+  Half is rounded down where there are fewer, at the edge of the array and beside blank elements.
+  Giza's way stays, as its lines follow a smooth function as well as PGPLOT's or better.
+  On random ones with a known contour they are 1 to 4% closer to it than those of `PGCONT`, and as close as those of `PGCONS` and `PGCONB` or up to 4% closer.
+  Giza connects about 65% of the saddles there in the right way, `PGCONT` about 50%, and `PGCONS` and `PGCONB` about 75%.
 - On a page with panels `PGERAS` erases the whole page, where PGPLOT erases the current panel.
   `PGIDEN` writes in the lower right corner of the page, where PGPLOT writes in that of the first column of panels.
 - `PGHIST` can have more than 200 bins, which PGPLOT refuses.
