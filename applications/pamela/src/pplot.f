@@ -48,7 +48,9 @@
 *  Changed to account for specification of region through NDF section
 *  as well as old method.
 *
-*  31/12/2026 The plot is a picture of the graphics database. (TIMJ)
+*  31/12/2026 The plot is a picture of the graphics database. The errors
+*  of a Y profile are those of each row. Limits are chosen for data
+*  without a range too. (TIMJ)
 *
 *PPLOT
       SUBROUTINE PPLOT(STATUS)
@@ -325,24 +327,39 @@ C
                YMAX = MAX(PLOT1(I),YMAX)
             END IF
          END DO
+         IF(YMAX.LT.YMIN) THEN
+            YMIN = 0.
+            YMAX = 0.
+         END IF
          DO I = 1, NPLOT
             IF(NPIX(I).EQ.0) THEN
                PLOT1(I) = (YMIN+YMAX)/2.
             END IF
          END DO
-         DIFFY = 10**REAL(NINT(LOG10((YMAX-YMIN)/20.)))
          XMIN = XDATA(1)
          XMAX = XMIN
          DO I = 2, NPLOT
             XMIN = MIN(XDATA(I),XMIN)
             XMAX = MAX(XDATA(I),XMAX)
          END DO
-         DIFFX = 10**REAL(NINT(LOG10((XMAX-XMIN)/20.)))
 C
-C     Get plot limits
+C     Get plot limits. PAM_PLOT gives a width to those of data that
+C     all have the same value
 C
-         CALL PGLIMIT(NPLOT, XDATA, X1, X2, DIFFX)
-         CALL PGLIMIT(NPLOT, PLOT1, Y1, Y2, DIFFY)
+         IF(XMAX.GT.XMIN) THEN
+            DIFFX = 10**REAL(NINT(LOG10((XMAX-XMIN)/20.)))
+            CALL PGLIMIT(NPLOT, XDATA, X1, X2, DIFFX)
+         ELSE
+            X1 = XMIN
+            X2 = XMIN
+         END IF
+         IF(YMAX.GT.YMIN) THEN
+            DIFFY = 10**REAL(NINT(LOG10((YMAX-YMIN)/20.)))
+            CALL PGLIMIT(NPLOT, PLOT1, Y1, Y2, DIFFY)
+         ELSE
+            Y1 = YMIN
+            Y2 = YMIN
+         END IF
          LIMITS(1) = X1
          LIMITS(2) = X2
          LIMITS(3) = Y1

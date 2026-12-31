@@ -206,8 +206,9 @@ PPLOT = Task(
     Limits(0, 100, 0, 110),
     "image=ramp",
     ("xstart=1", "xend=100", *ROWS, "dirn=x", "auto=yes"),
-    None,
-    None,
+    # This frame has no axis, and the numbers of its columns go to 100.
+    Limits(0, 110, 5, 15),
+    Limits(0, 100, -0.5, 0.5),
 )
 
 NOISE = Task(
