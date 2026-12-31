@@ -141,6 +141,7 @@ A line that does not mention them applies to Giza's own style too.
 | `67e3b1b` | Leaves 5% on both sides of the curve of `PGFUNX`, `PGFUNY` and `PGFUNT`. |
 | `3ca12ab` | Applies `PGPLOT_ENVOPT` to the axes of `PGHIST`, `PGFUNX`, `PGFUNY` and `PGFUNT`. |
 | `e6ea506` | Chooses the interval of `PGTBOX`, and its first and last label, in the precision of the limits, for example on an axis from 0 to 0.9 or from 0.4 to 1.8. |
+| `a5b6145` | Writes the labels of `PGTBOX` at the ends of an axis also at large times, for example at 42 minutes on one from 176424840 to 176427720 seconds. |
 
 ## Differences from PGPLOT that remain
 
@@ -283,7 +284,11 @@ Windows:
   With large numbers it has 0.2 on an axis from 1.9 to 2.9 and 0.02 on one from 0 to 0.1, where PGPLOT has 0.5 and 0.05.
   PGPLOT's rounding decides there, so it can have different intervals on two axes of the same length.
 - `PGTBOX` writes the label at the end of an axis also where PGPLOT's rounding leaves it out, for example at 0.36 on one from 0.36 to 0.45.
-  On some axes from a larger to a smaller value PGPLOT writes no labels, for example from 1.8 to 0.4.
+  On some axes that run towards zero PGPLOT writes no labels, for example from 1.8 to 0.4 and from -1.8 to -0.4.
+  With hundredths or thousandths of a second such a label can be outside the axis by about half of its last digit, for example `56.06` on one from 78956.0625 to 78956.1875.
+- `PGTBOX` can leave out the label at an end of an axis if the numbers of single precision are far apart there, for example both on one from 600000.1 to 600000.7 seconds.
+  That can be from 524288 seconds on with tenths in the labels, from 131072 with hundredths and from 16384 with thousandths, and with other labels where such numbers are as far apart as the ticks.
+  PGPLOT writes most of these labels, but has some labels there in the wrong place, with the wrong time or twice.
 - `PGRND` can return the next larger number for one that is round already, for example 0.5 and not 0.2 for 0.2.
   `PGAXIS` chooses its interval in the same way, for example 0.5 and not 0.2 on an axis from 0.1 to 1.1.
 - `PGBOX` draws the grid of option `G` only when option `T` is also given, and with option `A` it leaves out the tick at 0.
