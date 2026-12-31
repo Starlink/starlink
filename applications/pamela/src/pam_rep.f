@@ -13,19 +13,20 @@
 *     CALL PAM_REP( NKEPT, STATUS )
 
 *  Description:
-*     This routine ends the error contexts that PAM_KEEP has begun, and
-*     returns the first error that it has kept. It does nothing if there
-*     is none.
+*     This routine ends the error context that PAM_KEEP has begun, and
+*     returns the error that it has kept. It does nothing if there is
+*     none.
+*
+*     If there was another error since, for example because the results
+*     could not be written, the user sees both, that of the plot first.
 
 *  Arguments:
 *     NKEPT = INTEGER (Given and Returned)
-*        The number of errors that are kept. It is 0 on return.
+*        The number of errors that are kept, 0 or 1. It is 0 on return.
 *     STATUS = INTEGER (Given and Returned)
-*        The global status. This routine runs if it is bad.
-
-*  Notes:
-*     -  Later errors are annulled, also those since the last call of
-*     PAM_KEEP. The first one has ended the plots of the task.
+*        The global status. This routine runs if it is bad, and then
+*        does not change it. Otherwise it is that of the kept error on
+*        return.
 
 *  Copyright:
 *     Copyright (C) 2026 Science & Technology Facilities Council.
@@ -61,6 +62,9 @@
 *  Type Definitions:
       IMPLICIT NONE              ! No implicit typing
 
+*  Global Constants:
+      INCLUDE 'SAE_PAR'          ! Standard SAE constants
+
 *  Arguments Given and Returned:
       INTEGER NKEPT
 
@@ -69,9 +73,16 @@
 
 *.
 
-      DO WHILE( NKEPT .GT. 0 )
-         CALL ERR_END( STATUS )
-         NKEPT = NKEPT - 1
-      END DO
+      IF( NKEPT .GT. 0 ) THEN
+
+*  ERR_END annuls the errors of the context that it ends, as the one
+*  before it has an error. ERR_RLSE adds them to those of that one.
+         IF( STATUS .EQ. SAI__OK ) THEN
+            CALL ERR_END( STATUS )
+         ELSE
+            CALL ERR_RLSE
+         END IF
+         NKEPT = 0
+      END IF
 
       END

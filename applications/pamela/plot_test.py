@@ -2574,6 +2574,34 @@ class PlotTaskTest(PlotTest):
                         )
                         self.assertAlmostEqual(float(median), 51, delta=0.5)
 
+    def test_neither_plot_nor_results(self) -> None:
+        """Both errors are reported, and once, if the results cannot be written too."""
+        session = self.session()
+        draw(session, PROFIT, "device=plot.svg/svg")
+        plot, results = (
+            (session.plots / name).stat().st_size
+            for name in ("plot.svg", "profile.sdf")
+        )
+        # The files of the user's parameters are smaller than both.
+        limit = min(plot, results) - 1000
+        for device, message in (
+            (NO_DIRECTORY, NOT_OPENED),
+            ("plot.svg/svg", "The plot could not be written: plot.svg: "),
+        ):
+            with self.subTest(device=device):
+                text = pamela_error(
+                    self.session(device.replace("/", "-")),
+                    PROFIT.name,
+                    PROFIT.data,
+                    *PROFIT.parameters,
+                    f"device={device}",
+                    lines=PROFIT.lines,
+                    size_limit=limit,
+                )
+                self.assertIn(message, error_lines(text)[0])
+                for error in (message, "Error ending an NDF context"):
+                    self.assertEqual(join_lines(text).count(error), 1, error)
+
     def test_rows_without_spectrum(self) -> None:
         """The rows are bad that an extraction has not reached."""
         for task in (EXTOPT_REJECTED, OPTEXT):
