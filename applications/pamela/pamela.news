@@ -90,6 +90,9 @@ PAMELA - Reduction of two-dimensional spectra
   partly or wholly beyond the frame in the middle row.  It drew a line at the
   edge of the frame instead.  The limits of the object do not change.
 
+  REGPIC with GREY=NO works if the last columns of the frame are bad.  It did
+  not end.  With AUTO=YES it could crash if there was no good pixel at all.
+
   PPLOT with DIRN=Y draws the error of each row.  It added those of all rows
   below it, so that the errors grew along the profile.
 

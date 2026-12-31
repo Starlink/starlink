@@ -1004,9 +1004,6 @@ class PlotTaskTest(PlotTest):
         for task in TASKS:
             session = self.session(task.title())
             for name, expected in (("constant", task.constant), ("empty", task.empty)):
-                if task is REGPIC_PROFILE and name == "empty":
-                    # REGPIC does not end if the last column of its profile is bad.
-                    continue
                 with self.subTest(task=task.title(), data=name):
                     parameters = (
                         other_data(task, name),
@@ -2155,6 +2152,89 @@ class PlotTaskTest(PlotTest):
                     self.assertNotIn("giza", text)
                     page = session.page("pgplot.pdf")
                     self.assertEqual(not gray_levels(page), is_blank)
+
+    def test_regpic_bad_columns(self) -> None:
+        """REGPIC draws the good parts of a profile, wherever the bad ones are."""
+        session = self.session()
+        for name, columns in (("first", "20"), ("last", "80"), ("two", "79:80")):
+            session.kappa(
+                "chpix",
+                "in=frame",
+                f"out={name}",
+                f"section='{columns},1:200'",
+                "newval=bad",
+            )
+        whole = REGPIC_PROFILE.limits
+        for name in ("frame", "first", "last", "two", "empty"):
+            for scale in ("auto=no", "auto=yes"):
+                with self.subTest(data=name, scale=scale):
+                    parameters = [
+                        item
+                        for item in REGPIC_PROFILE.parameters
+                        if not item.startswith(("auto=", "limits="))
+                    ]
+                    device = f"{name}-{scale[5:]}.svg/svg"
+                    pamela(
+                        session,
+                        "regpic",
+                        f"image={name}",
+                        *parameters,
+                        scale,
+                        *(("limits=[0,250]",) if scale == "auto=no" else ()),
+                        f"device={device}",
+                        lines=REGPIC_PROFILE.lines,
+                    )
+                    limits = data_limits(session, device)
+                    if scale == "auto=no":
+                        self.assert_limits(limits, whole)
+                    elif name == "empty":
+                        self.assert_limits(limits, whole._replace(bottom=-0.5, top=0.5))
+                    else:
+                        # The scale comes from the sky, which has 10 counts.
+                        self.assertLess(limits.bottom, 10)
+                        self.assertGreater(limits.top, 10)
+                        self.assertLess(limits.top, 210)
+
+    @needs("gs")
+    def test_automatic_range(self) -> None:
+        """A bad pixel does not count for the automatic range of an image."""
+        for task in (REGPIC_IMAGE,):
+            parameters = [
+                "auto=yes" if item == "auto=no" else item
+                for item in task.parameters
+                if not item.startswith("limits=")
+            ]
+            pages = []
+            for name in ("frame", "hole", "empty"):
+                with self.subTest(task=task.title(), data=name):
+                    session = self.session(f"{task.title()}-{name}")
+                    session.kappa(
+                        "chpix",
+                        "in=frame",
+                        "out=hole",
+                        "section='21,3'",
+                        "newval=bad",
+                    )
+                    result = execute(
+                        session,
+                        task.name,
+                        f"image={name}",
+                        *parameters,
+                        "device=pdf_l",
+                        lines=task.lines,
+                    )
+                    text = messages(result)
+                    # TRACK finds no spectrum in an empty frame.
+                    is_error = task is TRACK_IMAGE and name == "empty"
+                    self.assertEqual(result.returncode, int(is_error), text)
+                    pages.append(gray_levels(session.page("pgplot.pdf")))
+                    self.assertEqual(
+                        "lower and upper limit are both 0." in text, name == "empty"
+                    )
+            whole, hole, empty = pages
+            self.assertGreater(len(whole), 20)
+            self.assertGreater(len(hole), len(whole) // 2)
+            self.assertFalse(empty)
 
     @needs("pdftotext", "gs")
     def test_image_and_fit(self) -> None:

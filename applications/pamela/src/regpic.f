@@ -404,10 +404,18 @@ C
                   END IF
                END DO
             END DO
-            CALL CDF_LOC(WORK, NXS, NYS, HIST, NHIST, 0.1, 2,
-     &           DATMIN, DATMAX, LOW)
-            CALL CDF_LOC(WORK, NXS, NYS, HIST, NHIST, 0.9, 2,
-     &           DATMIN, DATMAX, HIGH)
+            IF(DATMIN.LE.DATMAX) THEN
+               CALL CDF_LOC(WORK, NXS, NYS, HIST, NHIST, 0.1, 2,
+     &              DATMIN, DATMAX, LOW)
+               CALL CDF_LOC(WORK, NXS, NYS, HIST, NHIST, 0.9, 2,
+     &              DATMIN, DATMAX, HIGH)
+            ELSE
+C
+C     There is no good pixel
+C
+               LOW  = 0.
+               HIGH = 0.
+            END IF
          END IF
          LIMITS(1) = X1
          LIMITS(2) = X2
@@ -528,17 +536,25 @@ C
                   TPROF(NOK) = PROF(IX)
                END IF
             END DO
-            CALL HEAPSORT(NOK, TPROF, IRANK)
-            N1 = MAX(1,   NOK/4)
-            N2 = MAX(1, 2*NOK/4)
-            N3 = MAX(1, 3*NOK/4)
-            Q1 = TPROF(IRANK(N1))
-            Q2 = TPROF(IRANK(N2))
-            Q3 = TPROF(IRANK(N3))
-            SPREAD = MAX(Q3-Q1, 1.E-20)
-            LOW  = Q2 - 4.*SPREAD
-            HIGH = Q2 + 4.*SPREAD
-            IF(LOW.GT.0. .AND. LOW/SPREAD.LT.10) LOW = 0.
+            IF(NOK.GT.0) THEN
+               CALL HEAPSORT(NOK, TPROF, IRANK)
+               N1 = MAX(1,   NOK/4)
+               N2 = MAX(1, 2*NOK/4)
+               N3 = MAX(1, 3*NOK/4)
+               Q1 = TPROF(IRANK(N1))
+               Q2 = TPROF(IRANK(N2))
+               Q3 = TPROF(IRANK(N3))
+               SPREAD = MAX(Q3-Q1, 1.E-20)
+               LOW  = Q2 - 4.*SPREAD
+               HIGH = Q2 + 4.*SPREAD
+               IF(LOW.GT.0. .AND. LOW/SPREAD.LT.10) LOW = 0.
+            ELSE
+C
+C     There is no good point
+C
+               LOW  = 0.
+               HIGH = 0.
+            END IF
          END IF
          LIMITS(1) = X1
          LIMITS(2) = X2
@@ -570,7 +586,10 @@ C
                   I2 = I2 + 1
                END DO
                I2 = I2 - 1
-            ELSE IF(I1.EQ.NXS) THEN
+            ELSE
+C
+C     This is the last point, or all points from I2+1 are bad
+C
                I2 = I1
             END IF
             IF(I1.LE.NXS)
