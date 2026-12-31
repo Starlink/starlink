@@ -39,3 +39,7 @@ PAMELA - Reduction of two-dimensional spectra
 
   PPLOT chooses limits around the value if all data are the same, and around
   zero if all are bad.
+
+  The plots of OPTEXT mark the bad pixels of the row, with a cross at zero.
+  The limits are those of the data in the row, and no longer also of pixels
+  that the spectrum has left in other rows.

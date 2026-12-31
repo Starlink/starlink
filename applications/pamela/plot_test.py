@@ -938,6 +938,70 @@ class PlotTaskTest(PlotTest):
         self.assertEqual(sky_columns(session, "corners"), (22, 17))
 
     @needs("gs")
+    def test_bad_pixel_in_row(self) -> None:
+        """OPTEXT marks a bad pixel of the row at zero, in its column."""
+        session = self.session()
+        session.kappa(
+            "chpix", "in=struck", "out=holed", "section='54,60'", "newval=bad"
+        )
+        pamela(
+            session,
+            "optext",
+            "image=holed",
+            *OPTEXT.parameters,
+            BORDER,
+            "device=pdf_l",
+            lines=OPTEXT.lines,
+        )
+        page = session.page("pgplot.pdf")
+        border = page.color_box(MAGENTA)
+        if border is None:
+            self.fail("the plot has no border")
+        x_scale = (border.right - border.left) / (OPTEXT.limits.right - 41)
+        y_scale = (border.top - border.bottom) / (OPTEXT.limits.top + 99)
+        marks = {
+            (
+                round(41 + (column - border.left) / x_scale),
+                round((page.height - row - border.bottom) / y_scale - 99, -2),
+            )
+            for row, column in page.places(RED)
+        }
+        # The other mark is that of the cosmic ray.
+        self.assertEqual(marks, {(50, 1000), (54, 0)})
+
+    def test_limits_of_row(self) -> None:
+        """The limits of a plot of OPTEXT do not depend on other rows."""
+        session = self.session()
+        make_tilted(session)
+        reduce_star(session, TILTED)
+        # The spectrum leaves the column of the brighter cosmic rays in one of their
+        # rows.  The last plot is that of the row of the other one.
+        original = TILTED.frame
+        for name, position, value in (
+            ("bright", "36,43:50", 3000),
+            ("both", "58,180", 1000),
+        ):
+            session.kappa(
+                "chpix",
+                f"in={original}",
+                f"out={name}",
+                f"section='{position}'",
+                f"newval={value}",
+            )
+            original = name
+        pamela(
+            session,
+            "optext",
+            "image=both",
+            f"fract={TILTED.fractions}",
+            *TILTED.parameters(),
+            *EXTRACTION,
+            "device=pdf_l",
+            lines=("y",) * 9,
+        )
+        self.assert_limits(data_limits(session, "pdf_l"), Limits(49, 67, -99, 1089))
+
+    @needs("gs")
     def test_errors_along_y(self) -> None:
         """PPLOT draws the errors of a profile along Y at their height."""
         session = self.session()

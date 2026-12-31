@@ -361,14 +361,15 @@ C
 * 31/10/90   Fixed bug spotted by CRJ which prevented early escape from
 *            reject cycle loop. Bug caused by 19/07/90 changes.
 *
-* 31/12/2026 The plots are pictures of the graphics database. (TIMJ)
-*
 * 01/01/91   Added code to allow averaging in wavelength of sky background
 *            which is useful in low count data where the fractional
 *            uncertainty on the sky estimate is large. To be avoided with
 *            CCD data especially where there are lots of night sky lines.
 *
 * 19/06/96   Added EPS fudge factor for high signal-to-noise cases
+*
+* 31/12/2026 The plots are pictures of the graphics database. They mark
+*            bad pixels, and their limits are those of the row. (TIMJ)
 *
 * Input:
 *
@@ -460,7 +461,7 @@ C
       INTEGER NXS, NYS, STATUS, XLO, YLO, SLO, NS, MASK(NS), NPSKY
       INTEGER NVARM, ISAVE, IX, IY, IXLO, IXHI, NVAR, NRATS, NPLOT
       INTEGER IY2, NOK, IXMIN, IXMAX, ISUB, NLOOP, NREJT, ICYCLE
-      INTEGER I, J, K, I2, IREJL, IREJH, IX1, IREJ
+      INTEGER J, K, I2, IREJL, IREJH, IX1, IREJ
       REAL RIGHT, LEFT, PFAC, CMIN, XSHIFT, VAL
       REAL SPEC(NYS), SPECVAR(NYS), SKAVE, X1, X2
       REAL DATA(NXS,NYS), SKY(NXS,NYS), FLAT(NXS,NYS)
@@ -953,10 +954,10 @@ C
 C
                   YMIN =  1.E20
                   YMAX = -1.E20
-                  DO I = 1, NXS
-                     IF(YPLOT(I).NE.VAL__BADR) THEN
-                        YMIN = MIN(YMIN, YPLOT(I))
-                        YMAX = MAX(YMAX, YPLOT(I))
+                  DO IX = IXMIN, IXMAX
+                     IF(YPLOT(IX).NE.VAL__BADR) THEN
+                        YMIN = MIN(YMIN, YPLOT(IX))
+                        YMAX = MAX(YMAX, YPLOT(IX))
                      END IF
                   END DO
                   RANGE = MAX(10.,YMAX-YMIN)
@@ -974,9 +975,9 @@ C
                            CALL PGDRAW(XPLOT(IX),YPLOT(IX)+EPLOT(IX))
                            CALL PGSCI(1)
                            CALL PGPT(1,XPLOT(IX), YPLOT(IX), 5 )
-                        ELSE IF(YPLOT(I).EQ.VAL__BADR) THEN
+                        ELSE IF(YPLOT(IX).EQ.VAL__BADR) THEN
                            CALL PGSCI(2)
-                           CALL PGPT(1,XPLOT(I),0.,5)
+                           CALL PGPT(1,XPLOT(IX),0.,5)
                         ELSE
                            CALL PGSCI(2)
                            CALL PGMOVE(XPLOT(IX),YPLOT(IX)-EPLOT(IX))
