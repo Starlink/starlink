@@ -4,6 +4,8 @@
 *     20 July 2000 (ajc):
 *        Change TYPE * to PRINT *
 *        Unused PLOTS, DOQUAD
+*     31 Dec 2026 (timj):
+*        Use color 1 if ICOLOR is not one for a plot
 C-----------------------------------------------------------------------
 
       SUBROUTINE PLOTXY (XSCALE, BUF, NCH, IFAIL)
@@ -141,6 +143,10 @@ C   Plot
       IF (HISTOGRAM)    ITIP = 1
 
       PLOT_HEADER(1)= 'Current contents of buffer'
+
+C   (Dump files of older versions can hold 0, which is the background)
+
+      IF (ABS(ICOLOR).LT.1 .OR. ABS(ICOLOR).GT.15) ICOLOR = 1
 
       IAXIS = 0
       IF (QUICK_PLOT) IAXIS = 1

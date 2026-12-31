@@ -24,6 +24,11 @@
  Color table 2 uses all of the colors, so that the highest values in a
  map are no longer black.
 
+ A command that lets you mark a baseline or a range with the cursor shows
+ the spectrum also as the first plot of a session. It was drawn in the
+ color of the background until NEW-PLOT or OVERLAY-SPECTRUM had asked for a
+ color.
+
  If a dump file selects a device that SPECX does not have any more, a plot
  gives an error, and SPECX goes on.
 
