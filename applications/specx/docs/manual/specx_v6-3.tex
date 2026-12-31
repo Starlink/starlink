@@ -280,14 +280,17 @@ you will want to run this again before the final run of \LaTeX.
 
 \subsection{UNIX: Choice of graphics package}
 
-UNIX Specx uses the native Caltech version of PGPLOT. Be careful that
+UNIX Specx uses Giza in place of the native Caltech version of PGPLOT.
+Be careful that
 the logicals defined in \$SYS\_SPECX/specxstart do not conflict with
-a local version of PGPLOT. The X-window geometry is defined in
-the same file but users can also add the following line to their X
+a local version of PGPLOT. To define the X-window geometry
+users can add the following line to their X
 resources file (e.g.\ .Xdefaults):
 \begin{verbatim}
-pgxwin.Win.geometry:            720x576+10+10
+giza*geometry:                  720x576+10+10
 \end{verbatim}
+Giza reads the file .Xdefaults in the home directory, or .Xresources if there is no .Xdefaults.
+The line also applies to the windows of Giza that KAPPA and other Starlink programs draw in, but not to the windows of GWM itself.
 
 \subsection{VMS: Unbacking, compiling and linking}
 
