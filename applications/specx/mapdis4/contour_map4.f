@@ -42,6 +42,7 @@ C-----------------------------------------------------------------------
       INTEGER   IMX, IMY
       INTEGER   IPTR
       INTEGER   IX, IY, IZ
+      INTEGER   ICURS
       INTEGER   ISTAT
       INTEGER   NC
       INTEGER   NCONT1,  NCONT2
@@ -189,7 +190,8 @@ C  Work out contour levels
         REPEAT = .FALSE.
         IF (TERMINAL .AND. INTERACTIVE) THEN
           CALL I2DOPT (%VAL(CNF_PVAL(IPTR)), OPTIONS, REPEAT,
-     &                  CONTOURS, GREYSCALE, GRLIMITS)
+     &                  CONTOURS, GREYSCALE, GRLIMITS, ICURS)
+          IF (ICURS.NE.0) IFAIL = ICURS
         END IF
       END DO
 

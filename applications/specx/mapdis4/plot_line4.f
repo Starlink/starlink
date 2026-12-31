@@ -45,6 +45,7 @@ C-----------------------------------------------------------------------
       INTEGER   IMAP
       INTEGER   IMX, IMY
       INTEGER   IPTR_MAP
+      INTEGER   ICURS
       INTEGER   ISTAT
       INTEGER   K1, K2
       INTEGER   LOCATION
@@ -379,7 +380,11 @@ CD    PRINT *,'Windows are ',DX,' by',DY,' mm'
         IF (GREYSCALE)    OPTIONS=' 0 1 3'//OPTIONS
         IF (SXGCOLOROK()) OPTIONS=' 2 4 5'//OPTIONS
         CALL I2DOPT (%VAL(CNF_PVAL(IPTR_MAP)), OPTIONS, REPEAT,
-     &                CONTOURS, GREYSCALE, GRLIMITS)
+     &                CONTOURS, GREYSCALE, GRLIMITS, ICURS)
+        IF (ICURS.NE.0) THEN
+          IFAIL = ICURS
+          GO TO 998
+        END IF
       END IF
 
 *     Check that we plotted something on the last map

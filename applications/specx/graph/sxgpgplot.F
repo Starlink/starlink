@@ -749,7 +749,7 @@ CD     print *, '   outfile  = ', outfile(:gen_ilen(outfile))
 
 *-----------------------------------------------------------------------
 
-      SUBROUTINE SXGCURSOR (XPOS, YPOS, KEY)
+      SUBROUTINE SXGCURSOR (XPOS, YPOS, KEY, IFAIL)
 
 C  Routine to read back the current graphics cursor position using
 C  Tektronix 4010/4014 GIN emulation, and convert position to millimetres.
@@ -760,6 +760,7 @@ C     Formal parameters
 
       INTEGER*4 KEY                        ! Decimal equivalent of key hit
       REAL*4    XPOS,  YPOS                ! Cursor position in mm
+      INTEGER   IFAIL                      ! 0, or 115 if there is no cursor
 
 C     Include files
 
@@ -792,6 +793,8 @@ C  previously
 
 C  OK, go...
 
+      IFAIL = 0
+
       CALL PGUPDT ()
 
 C     (There is no cursor if the terminal is gone)
@@ -801,10 +804,15 @@ C     (There is no cursor if the terminal is gone)
       IF (HUNG_UP () .EQ. 0) ISTAT = PGCURSE (U, V, CKEY)
       CALL AT_CURSOR (0)
 
+C     The window is of no use without a cursor, e.g. if the user has closed
+C     it. The next plot opens another one.
+
       IF (ISTAT .NE. 1) THEN
-        XPOS = 0.0
-        YPOS = 0.0
-        KEY  = ICHAR('Q')
+        XPOS  = 0.0
+        YPOS  = 0.0
+        KEY   = 0
+        IFAIL = 115
+        CALL SXGDEVEND
         RETURN
       END IF
 

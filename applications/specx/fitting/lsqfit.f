@@ -55,24 +55,20 @@ C     Functions
 
 C  Ok, go...
 
-      CALL PUSH
-
 C     First determine pairs of points between which function is to be fitted
 
       CALL SETXNEW (XSCALE, IFAIL)
-      IF (IFAIL.NE.0) THEN
-        CALL POP
-        RETURN
-      END IF
+      IF (IFAIL.NE.0) RETURN
 
       NST  = NTOT(NQ-1)+1
       NCH  = NPTS(NQ)
       CALL GETPTS (IBLP, 1, 8, NPOLD, NPR, XSCALE(NST),
      &             DATA(NST), NCH, IFAIL)
-      IF (IFAIL.NE.0) THEN
-        CALL POP
-        RETURN
-      END IF
+      IF (IFAIL.NE.0) RETURN
+
+C   Keep the spectrum (a full stack loses its last one here)
+
+      CALL PUSH
 
 C   Determine order of polynomial to be fitted
 

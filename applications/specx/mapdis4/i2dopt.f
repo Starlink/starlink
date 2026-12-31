@@ -19,10 +19,12 @@
 C-----------------------------------------------------------------------
 
       INTEGER FUNCTION I2DOPT (MAP, VALOPT, REPEAT, CONTOURS,
-     &                         GREYSCALE, GRLIMITS)
+     &                         GREYSCALE, GRLIMITS, IFAIL)
 
 C   General routine to perform interactive graphics options on
 C   NCAR type plot
+C   IFAIL is 115 if there is no cursor, and 0 otherwise. I2DOPT is 2 then, as
+C   at the end of the options.
 
       PARAMETER       (NOPTS = 30 )
       PARAMETER       (XOFF  = 25.)
@@ -130,7 +132,11 @@ C  Initialize characters (DATA statement doesn't work since in common /CURSOR/
 
 C  Read cursor position and write character to screen
 
-        CALL SXGCURSOR    (XPOS, YPOS, VCHAR)
+        CALL SXGCURSOR    (XPOS, YPOS, VCHAR, IFAIL)
+        IF (IFAIL.NE.0) THEN
+          I2DOPT = 2
+          RETURN
+        END IF
         CHR = CHAR(VCHAR)
         CALL CONFIRM      (CHR,ICH2)
         CALL IERASE_LINE  (1,1)
@@ -216,20 +222,20 @@ C  Then decode options
           Q(2) = Y
 
         ELSE IF (CHR.EQ.ONE) THEN
-          CALL COLOUR_PLOT (1, IFAIL)
+          CALL COLOUR_PLOT (1, IERR)
           CALL SET_COLOURS
         ELSE IF (CHR.EQ.TWO) THEN
-          CALL COLOUR_PLOT (2, IFAIL)
+          CALL COLOUR_PLOT (2, IERR)
           CALL SET_COLOURS
         ELSE IF (CHR.EQ.THREE) THEN
-          CALL COLOUR_PLOT (3, IFAIL)
+          CALL COLOUR_PLOT (3, IERR)
           CALL SET_COLOURS
         ELSE IF (CHR.EQ.FOUR) THEN
-          CALL COLOUR_PLOT (4, IFAIL)
+          CALL COLOUR_PLOT (4, IERR)
           CALL SET_COLOURS
         ELSE IF (CHR.EQ.FIVE) THEN
           CALL SETCOL5     (C5START, C5ROTAT, C5EXP)
-          CALL COLOUR_PLOT (5, IFAIL)
+          CALL COLOUR_PLOT (5, IERR)
           CALL SET_COLOURS
         ELSE IF (CHR.EQ.LOGCOL) THEN
           CALL TOGGLE_LOG  (GRLIMITS(1), GRLIMITS(2))
@@ -271,11 +277,11 @@ C  Then decode options
 
           IF (IZ.EQ.3) THEN
             IF (IX.EQ.1 .AND. IY.EQ.2) THEN
-              CALL GET_SPECTRUM (X, Y, 0, IFAIL)
+              CALL GET_SPECTRUM (X, Y, 0, IERR)
             ELSE IF (IX.EQ.2 .AND. IY.EQ.1) THEN
-              CALL GET_SPECTRUM (Y, X, 0, IFAIL)
+              CALL GET_SPECTRUM (Y, X, 0, IERR)
             END IF
-            IF (IFAIL.EQ.0) THEN
+            IF (IERR.EQ.0) THEN
               CALL IPUT_SCREEN ('Spectrum fetched ', 2, 60, 2)
 *             PRINT *,'Spectrum fetched '
             ELSE

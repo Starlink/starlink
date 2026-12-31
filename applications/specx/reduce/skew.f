@@ -30,6 +30,7 @@
       INTEGER   MOM
       INTEGER   N
       INTEGER   NCEN
+      INTEGER   NP
       INTEGER   NST
       REAL      AKURT
       REAL      AREA
@@ -67,8 +68,8 @@
       CALL SETXNEW (XSCALE, IFAIL)
       IF (IFAIL.NE.0) RETURN
 
-      NPR = 1
-      CALL GETPTS (INS, 1, 1, NPR, NPR, XSCALE(NST), DATA(NST),
+      NP = 1
+      CALL GETPTS (INS, 1, 1, NP, NP, XSCALE(NST), DATA(NST),
      &             NPTS(NQ), IFAIL)
       IF (IFAIL.NE.0) RETURN
 

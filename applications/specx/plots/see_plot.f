@@ -54,7 +54,7 @@ C  Plot on chosen device
         IF (IFAIL.NE.0) RETURN
         IF (SEE_TERMINAL .AND. INTERACTIVE) THEN
           IVT=IVTOPT(IDEV, ' L R B T N E Q H C D ? S',
-     &               BOX(1), BOX(3), REPEAT)
+     &               BOX(1), BOX(3), REPEAT, IFAIL)
         ELSE
           REPEAT=.FALSE.
         END IF

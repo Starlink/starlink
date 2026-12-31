@@ -119,6 +119,8 @@ C  Ok, go...
 
       IFAIL  = 0
       PUSHED = .FALSE.
+      NBA    = 0
+      NBW    = 0
 
       NPOLD  = NP
       NSOLD  = NS
@@ -126,9 +128,6 @@ C  Ok, go...
       IFAIL  = 0
       NCONST = 0
       XTITLE = XAXIS_UNITS
-
-      CALL PUSH
-      PUSHED = .TRUE.
 
 C   First determine pairs of points between which function is to be fitted
 
@@ -140,6 +139,11 @@ C   First determine pairs of points between which function is to be fitted
       NCH  = NPTS(NQ)
       CALL GETPTS (IBLP,1,8,NDEF,NPR,XSCALE(NST),DATA(NST),NCH,IFAIL)
       IF (IFAIL.NE.0) GO TO 999
+
+C   Keep the spectrum (a full stack loses its last one here)
+
+      CALL PUSH
+      PUSHED = .TRUE.
 
 C   Determine no. of polynomial terms to be fitted
 C   Also find estimates of parameters ( coefficients of x**n )
@@ -293,7 +297,6 @@ C   Set up other parameters for LMM2
 
 C   Calculate required workspace and get some virtual memory
 
-      NBW = 0
       NBA = 4*NCH*NPARAM
       ISTAT = IGETVM (NBA, .TRUE., 'SINFIT', IAPTR)
       IF (ISTAT .ne. 0) THEN

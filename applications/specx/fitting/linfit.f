@@ -86,11 +86,10 @@ C
       IFAIL  =  0
       NCONST =  0
       PUSHED = .FALSE.
+      NBA    =  0
+      NBW    =  0
 
       XTITLE =  XAXIS_UNITS
-
-      CALL PUSH
-      PUSHED = .TRUE.
 
 C   First determine pairs of points between which function is to be fitted
 
@@ -103,6 +102,11 @@ C   First determine pairs of points between which function is to be fitted
       CALL GETPTS (IBLP, 1, 8, NDEF, NPR, XSCALE(NST),
      &             DATA(NST), NCH, IFAIL)
       IF (IFAIL.NE.0) GO TO 999
+
+C   Keep the spectrum (a full stack loses its last one here)
+
+      CALL PUSH
+      PUSHED = .TRUE.
 
 C   Determine no. of gaussians to be fitted
 C   and find estimates of parameters ( amp,width,pos'n)
@@ -153,7 +157,6 @@ C   Calculate required workspace and get some virtual memory
 C   NOTE: Size of workspace has to allow for final call to GAUSSF to
 C         get residuals, so *NCH instead of *N
 
-      NBW = 0
       NBA = 4*NCH*NPARAM
       ISTAT = IGETVM (NBA, .TRUE., 'LINFIT', IAPTR)
       IF (ISTAT .ne. 0) THEN

@@ -49,6 +49,10 @@
  after the present command if its terminal is closed. It printed prompts
  without end. Control-C does not stop EXIT any more.
 
+ A command that needs the cursor gives an error and changes no data if the
+ window has been closed or its program has stopped. The next plot opens a new
+ window. SPECX asked for baseline regions without end.
+
  A new dump file takes the place of the old one when it is complete. An
  interrupt or a full disk left half of a file.
 

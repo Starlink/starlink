@@ -76,7 +76,7 @@ C   DEF-MAP and SET-MAP-SCALES
       DATA      XMARGIN /15.0/
       DATA      YMARGIN /40.0/
 
-      CHARACTER VCHAR*1
+      INTEGER   KEY
 
 *     Axis titles etc
 
@@ -321,13 +321,15 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
 
       IF (TERMINAL .AND.
      &        (TERMDEV.EQ.'VT330' .OR. TERMDEV.EQ.'VT240')) THEN
-        CALL SXGCURSOR (XPOS, YPOS, VCHAR)
+        CALL SXGCURSOR (XPOS, YPOS, KEY, IFAIL)
       END IF
 
 *     Reset expansion and font
 
-      CALL SXGFONT   (1)
-      CALL SXGEXPAND (1.)
+      IF (IFAIL.EQ.0) THEN
+        CALL SXGFONT   (1)
+        CALL SXGEXPAND (1.)
+      END IF
 
 *     Release the plot device
 

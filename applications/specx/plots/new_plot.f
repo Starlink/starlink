@@ -43,7 +43,7 @@ C   Then initialize plot device and plot
           REPEAT = .FALSE.
           IF (INTERACTIVE) THEN
             CALL IVTOPT (IDEV, ' L R B T N E Q H C D ? S',
-     &                   BOX(1), BOX(3), REPEAT)
+     &                   BOX(1), BOX(3), REPEAT, IFAIL)
           END IF
         END DO
 

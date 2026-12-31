@@ -18,10 +18,12 @@
 *        Unused CHKBOX
 C-----------------------------------------------------------------------
 
-      INTEGER FUNCTION IVTOPT(IDEV, VALOPT, P, Q, REPEAT)
+      INTEGER FUNCTION IVTOPT(IDEV, VALOPT, P, Q, REPEAT, IFAIL)
 
 C   General routine to perform interactive graphics options on
 C   NCAR type plot
+C   IFAIL is 115 if there is no cursor, and 0 otherwise. IVTOPT is 2 then, as
+C   at the end of the options.
 
       PARAMETER       (NOPTS=15)
 
@@ -73,7 +75,11 @@ C  Initialize characters (DATA statement doesn't work since in common /CURSOR/
       DO WHILE(IVTOPT.EQ.0)
 
 C  Read cursor position and write character to screen
-       CALL SXGCURSOR (XPOS,YPOS,VCHAR)
+       CALL SXGCURSOR (XPOS,YPOS,VCHAR,IFAIL)
+       IF (IFAIL.NE.0) THEN
+         IVTOPT=2
+         RETURN
+       END IF
        CHR = CHAR(VCHAR)
        CALL CONFIRM(CHR,ICH2)
        CALL IERASE_LINE(1,1)

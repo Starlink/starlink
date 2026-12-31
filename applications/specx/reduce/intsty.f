@@ -30,6 +30,7 @@ C       Missing comma in FORMAT
       INTEGER         IPTR
       INTEGER         NCH
       INTEGER         J
+      INTEGER         NP
 
       REAL            AINTEG
       REAL            FRAC
@@ -50,8 +51,8 @@ C       Missing comma in FORMAT
       CALL SETXNEW (%VAL(CNF_PVAL(IPTR)), IFAIL)
       NXSII = NXS
 
-      NPR = 1
-      CALL GETPTS (IXLOW, 1, 1, NPR, NPR,
+      NP = 1
+      CALL GETPTS (IXLOW, 1, 1, NP, NP,
      &             %VAL(CNF_PVAL(IPTR)+4*(NST-1)),
      &             DATA(NST), NCH, IFAIL)
       IF (IFAIL.NE.0) GO TO 999

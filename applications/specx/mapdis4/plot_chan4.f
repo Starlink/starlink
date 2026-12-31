@@ -37,6 +37,7 @@
       LOGICAL   SXGCOLOROK
       INTEGER   I,  J
       INTEGER   IX, IY, IZ
+      INTEGER   ICURS
       INTEGER   ISTAT
       INTEGER   IMX,         IMY
       INTEGER   BOFF,        IPTR_MAP
@@ -315,7 +316,11 @@ C   If interactive mode ON then invoke the cursor
           IF (GREYSCALE)    OPTIONS = ' 0 1 3'//OPTIONS
           IF (SXGCOLOROK()) OPTIONS = ' 2 4 5'//OPTIONS
           CALL I2DOPT (%VAL(CNF_PVAL(IPTR_MAP)), OPTIONS,
-     &                 REPEAT, CONTOURS, GREYSCALE, GRLIMITS)
+     &                 REPEAT, CONTOURS, GREYSCALE, GRLIMITS, ICURS)
+          IF (ICURS.NE.0) THEN
+            IFAIL = ICURS
+            GO TO 998
+          END IF
         END IF
       END DO
 

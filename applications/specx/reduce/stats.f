@@ -59,7 +59,6 @@ C       Avoid uninitialised II
 
 *     First determine pairs of points between which function is to be fitted
 
-      CALL PUSH
       CALL SETXNEW (XSCALE, IFAIL)
       IF (IFAIL.NE.0) RETURN
 
@@ -69,10 +68,9 @@ C       Avoid uninitialised II
 
       CALL GETPTS (IFSSP, 1, 5, NFSSP, NFSSPX, XSCALE(NST), DATA(NST),
      &             NCH, IFAIL)
-      IF (IFAIL.NE.0) THEN
-        CALL POP
-        RETURN
-      END IF
+      IF (IFAIL.NE.0) RETURN
+
+      CALL PUSH
 
       N     = 0
       SUM   = 0.0
