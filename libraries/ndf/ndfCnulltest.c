@@ -30,7 +30,20 @@ int main( int argc, char *argv[] )
     int title_length;
     void *pntr;
 
+    /* End a context with BAD status before anything has initialised the
+       library. */
     status = SAI__OK;
+    emsMark();
+    status = SAI__ERROR;
+    emsRep( "NDF_TEST_ERR", errormess, &status );
+    ndfEnd( &status );
+    if ( status != SAI__ERROR ) {
+        printf( "ndfEnd changed the bad status to %d\n", status );
+        return 1;
+    }
+    emsAnnul( &status );
+    emsRlse();
+
     ndfBegin();
 
     /* Try a NULL name .*/
