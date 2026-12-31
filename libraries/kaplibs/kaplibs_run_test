@@ -14,6 +14,13 @@
 #     changes anything of the person who runs it. The directory is
 #     deleted at the end. A parameter without a value is an error and
 #     not a question.
+#
+#     Environment variables whose names start with KAPPA_, GIZA_ or
+#     PGPLOT_ are not set for the program, as they can change a plot.
+#     KAPPA_DIR and variables such as KAPPA_STYLE name files with the
+#     defaults for its style, and others give its colors, font or size.
+#     Only PGPLOT_DIR and PGPLOT_FONT are kept, which say where the files
+#     of PGPLOT are.
 
 #  Usage:
 #     kaplibs_run_test program [argument...]
@@ -27,6 +34,8 @@
 #  History:
 #     28-DEC-2026 (TIMJ):
 #        Original version.
+#     31-DEC-2026 (TIMJ):
+#        Do not use the settings of KAPPA, Giza and PGPLOT.
 #-
 
 #  The interface files are in the build directory with the programs.
@@ -45,6 +54,14 @@ HDS_SCRATCH=$work
 ADAM_NOPROMPT=1
 ADAM_EXIT=1
 export HOME ADAM_USER AGI_USER HDS_SCRATCH ADAM_NOPROMPT ADAM_EXIT
+
+#  The user's own settings must not change the plots.
+for name in `env | LC_ALL=C sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p'`; do
+   case $name in
+      PGPLOT_DIR | PGPLOT_FONT) ;;
+      GIZA_* | KAPPA_* | PGPLOT_*) unset "$name" ;;
+   esac
+done
 
 #  PGPLOT needs its font file, which is installed with PGPLOT.
 if test -z "$PGPLOT_FONT" && test -z "$PGPLOT_DIR" && test -n "$STARLINK_DIR"; then
