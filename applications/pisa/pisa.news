@@ -12,6 +12,9 @@
   PISAPLOT and PISAGREY end with the error of the device if it cannot be
   opened, and no longer with "Graphics package not active".
 
+  PISAFIT, PISAFIT4, PISAGREY and PISAPLOT suggest the device xwindows if
+  none has been chosen before, and no longer the IKON, which does not exist.
+
  V2.4-7
 
   PISA now runs on bash shell.
