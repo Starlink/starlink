@@ -367,22 +367,7 @@ def reduce_star(session: Session, star: Star) -> None:
     """Make the files that OPTEXT needs for the spectrum of a star."""
     track_star(session, star)
     choose_regions(session, star, star.region, "grey=no", "device=regions.ps/cps")
-    pamela(
-        session,
-        "skyfit",
-        f"image={star.frame}",
-        "flat=flat",
-        "dload=no",
-        f"region={star.region}",
-        "trace=yes",
-        f"track={star.track}",
-        f"sky={star.sky}",
-        *COLUMNS,
-        *ROWS,
-        "npoly=2",
-        "thresh=4",
-        *DETECTOR,
-    )
+    pamela(session, "skyfit", *sky_parameters(star, star.sky))
     pamela(
         session,
         "profit",
@@ -391,6 +376,24 @@ def reduce_star(session: Session, star: Star) -> None:
         *star.parameters(),
         *PROFILE,
         "plot=no",
+    )
+
+
+def sky_parameters(star: Star, name: str) -> tuple[str, ...]:
+    """Return the parameters with which SKYFIT fits the sky beside a star."""
+    return (
+        f"image={star.frame}",
+        "flat=flat",
+        "dload=no",
+        f"region={star.region}",
+        "trace=yes",
+        f"track={star.track}",
+        f"sky={name}",
+        *COLUMNS,
+        *ROWS,
+        "npoly=2",
+        "thresh=4",
+        *DETECTOR,
     )
 
 
@@ -987,6 +990,43 @@ class PlotTaskTest(PlotTest):
             session, star, star.region, *size, "grey=no", "device=regions.ps/cps"
         )
         self.assertEqual(region_limits(session, star.region), (42, 58))
+
+    def test_tracks_in_one_process(self) -> None:
+        """Each task uses its own track, also after a task that has failed."""
+        session = self.session()
+        make_tilted(session)
+        reduce_star(session, TILTED)
+        skies = (
+            (STRAIGHT, "first", STRAIGHT.sky),
+            (TILTED, "second", TILTED.sky),
+            (STRAIGHT, "none", None),
+            (TILTED, "third", TILTED.sky),
+        )
+        text = session.icl(
+            *(
+                " ".join(
+                    (
+                        "skyfit",
+                        *sky_parameters(star, name),
+                        # SKYFIT asks for the first column after the track.
+                        *(("xstart=!",) if original is None else ()),
+                    )
+                )
+                for star, name, original in skies
+            ),
+            monolith="pamela/pamela_mon",
+        )
+        self.assertEqual(text.count("Mean fits/row"), 3, text)
+        for _, name, original in skies:
+            if original is not None:
+                session.kappa(
+                    "maths",
+                    "exp='abs(IA-IB)'",
+                    f"ia={name}",
+                    f"ib={original}",
+                    "out=difference",
+                )
+                self.assertEqual(mean(session, "difference"), 0, name)
 
     def test_corners_along_track(self) -> None:
         """The corners are ordered by their distance from the tilted spectrum."""

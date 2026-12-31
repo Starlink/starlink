@@ -3,7 +3,7 @@ noinst_LTLIBRARIES = libpamela.la
 
 libpamela_la_SOURCES = $(F_ROUTINES) $(PRIVATE_INCLUDES)
 
-PRIVATE_INCLUDES = PAM_PLT
+PRIVATE_INCLUDES = PAM_PLT PAM_TRK
 
 F_ROUTINES = \
 cdf_loc.f \
@@ -28,6 +28,7 @@ medprf.f \
 medval.f \
 nist.f \
 noise.f \
+open_track.f \
 optext.f \
 pam_axes.f \
 pam_block.f \

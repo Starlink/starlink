@@ -77,7 +77,7 @@ C
       CHARACTER*128 FILE
       CHARACTER*256 DEVICE
       CHARACTER*1 METHOD
-      DOUBLE PRECISION YREF, YPOS, TOFF
+      DOUBLE PRECISION YREF
 C
       IF(STATUS.NE.SAI__OK) RETURN
       CALL NDF_BEGIN
@@ -114,7 +114,7 @@ C
 C     Trace
 C
       CALL PAR_GET0L('TRACE', TRACE, STATUS)
-      IF(TRACE) CALL GET_TRACK(YPOS, TOFF, STATUS)
+      IF(TRACE) CALL OPEN_TRACK(STATUS)
 C
 C     Open sky region file, set new title. Propagate from
 C     special small NDF section

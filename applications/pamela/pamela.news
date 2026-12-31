@@ -53,6 +53,9 @@ PAMELA - Reduction of two-dimensional spectra
   the rows after that center the results of all tasks that use a track, such
   as SKYFIT, PROFIT, OPTEXT and EXTNOR.
 
+  Each task in an ICL session reads its own track.  The second task with a
+  track did not ask for it, and crashed.
+
   REGPIC with GREY=YES and a track uses the columns of a sky region that are
   in the frame, and tells you if there are none.  It could crash if a region
   near the edge of the frame reached beyond it in the middle row.

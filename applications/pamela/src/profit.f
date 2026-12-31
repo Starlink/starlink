@@ -104,7 +104,7 @@ C
       LOGICAL DLOAD
       REAL LEFT, RIGHT, READOUT, PHOTON, SIZEX, THRESH
       REAL BADVAL
-      DOUBLE PRECISION YPOS, TOFF, YREF, XREF
+      DOUBLE PRECISION YREF, XREF
       CHARACTER*256 DEVICE
       CHARACTER*(DAT__SZLOC) LOC
 C
@@ -149,7 +149,7 @@ C
 C
 C     Get track file
 C
-      CALL GET_TRACK(YPOS, TOFF, STATUS)
+      CALL OPEN_TRACK(STATUS)
 C
 C     There must be a reference X position in the sky region file
 C
