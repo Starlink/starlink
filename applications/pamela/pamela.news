@@ -36,6 +36,12 @@ PAMELA - Reduction of two-dimensional spectra
   and then ends with the error.  If it cannot finish the spectrum, the rows
   without a value are bad.  They were 0.
 
+  Run EXTOPT again with OLD=NO if the number of rows between YSTART and YEND was
+  not a multiple of NBLOCK, and NMED was above 1, as it is by default.  It had
+  the fault of PROFIT with the last block that is described below.  The spectrum
+  hardly changes if it is parallel to the columns.  In a test with a tilt of one
+  column in a hundred rows and NBLOCK=40 it had lost 44% of the light in a row.
+
   The frame of TRACK fills the picture, as other plots do.  REGPIC and TRACK
   tell you that an image is blank if its two LIMITS are the same.
 

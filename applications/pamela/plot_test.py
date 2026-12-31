@@ -1721,6 +1721,25 @@ class PlotTaskTest(PlotTest):
                     session, "long", (first, 100), (1, 195), (52.51, -0.02)
                 )
 
+    def test_longer_last_block_of_extopt(self) -> None:
+        """The spectrum of EXTOPT is right if its last block has more rows."""
+        session, star = self.bright_session(0.01)
+        pamela(session, "skyfit", *sky_parameters(star, "star_sky"))
+        # The last block has 79 rows, and the others have 40.
+        pamela(
+            session,
+            "extopt",
+            f"image='{star.frame}(,1:199)'",
+            f"region={star.region}",
+            "sky=star_sky",
+            *EXTOPT_CUTS.parameters[2:],
+            "nblock=40",
+            "plot=no",
+        )
+        flux = 5000 * 3 * math.sqrt(math.pi)
+        for row, value in enumerate(values(session, "extracted"), start=1):
+            self.assertAlmostEqual(value / flux, 1, delta=0.01, msg=row)
+
     def test_more_coefficients_than_pixels(self) -> None:
         """PROFIT ends with an error if its fit has no chi-squared."""
         session = self.tilted_session()

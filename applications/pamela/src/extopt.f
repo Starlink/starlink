@@ -544,7 +544,7 @@ C
       REAL PLOG, FAC, RMAX, RESCALE, XXX, STAR, THRHI, THRLO, PTEST
       REAL P, VOLD, RMAXL
       REAL RMAXH, DIFF, VNORM, YMIN, YMAX, PFL, SKAVE, RSCALE
-      REAL PSUM, SPEC(NYS), SPECVAR(NYS)
+      REAL PSUM, SPEC(NYS), SPECVAR(NYS), BSCALE
       REAL DATA(NXS,NYS), SKY(NXS,NYS), FLAT(NXS,NYS), DARK(NXS,NYS)
       INTEGER MASK(NS), NPSKY, NMED
       REAL VARMAT(NXS,NXS), RANGE, LIMITS(4)
@@ -671,7 +671,15 @@ C
 C     Median filter the sums. the idea is to kick out cosmic rays
 C     which can otherwise dominate the profile. Ignore bad points.
 C
+C     The last block has more rows than the others if NYS is not a
+C     multiple of NBLOCK. BSCALE turns its sum into one of NBLOCK rows,
+C     which can be compared with the others. For equal blocks it is
+C     exactly 1.
+C
       IF(NMED.GT.1) THEN
+         BSCALE = REAL(NBLOCK)/REAL(NYS-NBLOCK*(NUMBL-1))
+         IF(STARSUM(NUMBL).GT.0.) STARSUM(NUMBL) =
+     &        STARSUM(NUMBL)*BSCALE
          NCOUNTER = 0
          DO IY = 1, NUMBL
             IF(STARSUM(IY).GT.0) THEN
@@ -687,6 +695,8 @@ C
                STARSUM(IY) = MFGOOD(NCOUNTER)
             END IF
          END DO
+         IF(STARSUM(NUMBL).GT.0.) STARSUM(NUMBL) =
+     &        STARSUM(NUMBL)/BSCALE
       END IF
 C
 C     Option to plot a series of seeing profiles
