@@ -344,7 +344,7 @@ C
 * Modified 31/5/89 to return the polynomial coefficients.
 *
 * Modified 31/12/2026 to save the plot as a picture of the graphics
-* database. (TIMJ)
+* database, and to report an error if there is nothing to fit. (TIMJ)
 *
 * Optimal extraction needs to know what fraction of the spectrum has fallen
 * into each pixel. For small tilts on a spectrum this is easily handled with
@@ -718,6 +718,11 @@ C
       CALL MSG_OUT(' ',
      &     'There were ^NNEG negative and ^NREJ bad blocks'//
      &     ' out of ^NPOINT', STATUS)
+      IF(NNEG+NREJ.EQ.NPOINT) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP(' ','There are no good blocks to fit.',STATUS)
+         RETURN
+      END IF
 C
 C     Median filter the sums. the idea is to kick out cosmic rays
 C     which can otherwise dominate the profile. Ignore bad points.

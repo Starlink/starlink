@@ -110,7 +110,8 @@ class Task(NamedTuple):
     data: str
     parameters: tuple[str, ...]
     # The limits for data that are all ten and for data that are all bad, or the
-    # message if there is no plot, or nothing if the task is not tested with them.
+    # message if there is no plot.  They are None if there need not be a plot, or if
+    # its limits depend on the noise.
     constant: Limits | str | None
     empty: Limits | str | None
     # What a user types while the task runs.
@@ -183,7 +184,7 @@ PROFIT = Task(
     "image=frame",
     ("fract=profile", *STRAIGHT.parameters(), *PROFILE, "plot=yes"),
     None,
-    None,
+    "There are no good blocks to fit.",
     ("",) * 40,
 )
 
@@ -674,8 +675,6 @@ class PlotTaskTest(PlotTest):
         for task in TASKS:
             session = self.session(task.name)
             for name, expected in (("constant", task.constant), ("empty", task.empty)):
-                if expected is None:
-                    continue
                 with self.subTest(task=task.name, data=name):
                     parameters = (
                         other_data(task, name),
@@ -691,9 +690,10 @@ class PlotTaskTest(PlotTest):
                         continue
                     text = pamela(session, task.name, *parameters, lines=task.lines)
                     self.assertNotRegex(text, "PGPLOT|giza|NaN|Infinity")
-                    self.assert_limits(
-                        data_limits(session, f"{name}.pdf/pdf"), expected
-                    )
+                    if expected is not None:
+                        self.assert_limits(
+                            data_limits(session, f"{name}.pdf/pdf"), expected
+                        )
 
     def test_no_device(self) -> None:
         """A file that cannot be made is an error, which changes no picture."""
