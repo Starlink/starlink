@@ -1455,6 +1455,7 @@ class PlotTaskTest(PlotTest):
         columns: tuple[int, int],
         rows: tuple[int, int],
         path: tuple[float, float],
+        delta: float = 0.015,
     ) -> None:
         """Compare what PROFIT finds in some rows with the light between two columns.
 
@@ -1474,7 +1475,7 @@ class PlotTaskTest(PlotTest):
                 self.assertAlmostEqual(
                     found[column, row],
                     part / sum(light.values()),
-                    delta=0.015,
+                    delta=delta,
                     msg=f"{name}: column {column}, row {row}",
                 )
 
@@ -1635,6 +1636,46 @@ class PlotTaskTest(PlotTest):
                 self.assertLess(chi_squared(text), 1)
                 self.assert_fractions(
                     session, "rest", (1, last), (bad + 1, 85), TILTED_PATH
+                )
+
+    def test_large_blocks_at_edge(self) -> None:
+        """PROFIT fits an object of which a part is hardly in the frame in its blocks."""
+        session = self.tilted_session()
+        # The first row is that of the first complete block.
+        for last, bad, first, size, order in (
+            (53, 0, 35, 0.5, 2),
+            (48, 12, 17, 0.5, 3),
+            (50, 12, 17, 0.5, 3),
+            (50, 60, 65, 1, 3),
+        ):
+            with self.subTest(last=last, bad=bad):
+                frame = TILTED.frame
+                if bad:
+                    frame = "holed"
+                    session.kappa(
+                        "chpix",
+                        f"in={TILTED.frame}",
+                        f"out={frame}",
+                        f"section='1:100,1:{bad}'",
+                        "newval=bad",
+                    )
+                rows = (1 if bad else first, 200)
+                pamela(
+                    session,
+                    "profit",
+                    f"image='{frame}(1:{last},{rows[0]}:{rows[1]})'",
+                    "fract=rest",
+                    *TILTED.parameters(),
+                    *PROFILE,
+                    f"sizex={size}",
+                    f"npoly={order}",
+                    "nblock=8",
+                    "plot=no",
+                )
+                # The star moves by 0.8 columns in a block, so that the fractions
+                # are less exact than with small blocks.
+                self.assert_fractions(
+                    session, "rest", (1, last), (first, 85), TILTED_PATH, 0.06
                 )
 
     def test_more_coefficients_than_pixels(self) -> None:

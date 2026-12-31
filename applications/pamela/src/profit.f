@@ -486,7 +486,7 @@ C
       INTEGER MAXPOLS
       PARAMETER (MAXPOLS=400)
       INTEGER NUSED(MAXPOLS), NCOEF
-      LOGICAL USED
+      LOGICAL USED, CUT(MAXPOLS)
       REAL SPROF(MAXY), YPOS(MAXY), YSUM(MAXY)
       REAL PLOTY(MAXY), XS(MAXY), SPOSIT(MAXY)
       REAL GOOD(MAXY), MFGOOD(MAXY)
@@ -814,7 +814,8 @@ C
 C
 C     Intialise and evaluate least squares vector. NUSED is the
 C     number of blocks with data for a polynomial, NCOEF the number
-C     of coefficients that all these data can determine.
+C     of coefficients that all these data can determine. CUT is true
+C     if an edge of the frame cuts the polynomial in a fitted block.
 C
       NCOEF = 0
       DO J = 1, NPOLS
@@ -828,6 +829,7 @@ C
          XJL2 = XJL + SPIX
          SUM1 = 0.D0
          NUSED(JL) = 0
+         CUT(JL) = .FALSE.
          DO IY = 1, NPOINT
             IF(POSIT(IY)) THEN
                IY1 = NBLOCK*(IY-1) + 1
@@ -839,6 +841,7 @@ C
                X1  = XJL1+XSHIFT
                X2  = XJL2+XSHIFT
                XJ  = XJL +XSHIFT
+               IF(NINT(X1).LT.1 .OR. NINT(X2).GT.NXS) CUT(JL)=.TRUE.
                IX1 = MAX(1,   NINT(X1))
                IX2 = MIN(NXS, NINT(X2))
                DO IX = IX1, IX2
@@ -1048,14 +1051,16 @@ C
 C
 C     The coefficients of a polynomial need as many blocks. If an
 C     edge of the frame, or bad and rejected pixels, leave fewer,
-C     the matrix is singular. Each of these coefficients then gets
-C     one more data point, which is 0 with an error of 1. This adds
+C     the matrix is singular. If an edge cuts the polynomial, few
+C     blocks may be left, or some with little of it, and the matrix
+C     is nearly singular. Each of these coefficients then gets one
+C     more data point, which is 0 with an error of 1. This adds
 C     the inverse of its variance, 1, to the diagonal. A fraction is
 C     between 0 and 1, so the point is compatible with any profile,
 C     and pixels that say more about the coefficient outweigh it. A
 C     polynomial without data gets the coefficients 0.
 C
-         IF(NUSED(JL).LT.NPOLY) THEN
+         IF(CUT(JL) .OR. NUSED(JL).LT.NPOLY) THEN
             DO IL = 1, NPOLY
                INDEX1 = NSIDE*(NPOLY*(JL-1)+IL-1)+NPOLY*(JL-1)+IL
                WORK(INDEX1) = WORK(INDEX1) + 1.D0
