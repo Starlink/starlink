@@ -12,6 +12,9 @@ specx_help_LDADD = `shl_link` @FCLIBS@
 noinst_LTLIBRARIES = libspecx.la
 libspecx_la_SOURCES = scl_main.f TITLE
 
+# configure writes TITLE, with the version, and scl_main.f includes it.
+scl_main.lo: TITLE
+
 FIG_LIBS = \
 -lfigfit -lfigtio -lfigich -lfiggen
 
