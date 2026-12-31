@@ -161,6 +161,7 @@ A line that does not mention them applies to Giza's own style too.
 | `d2b31f0` | Uses American spelling in a comment. |
 | `6a81292` | Makes two tests count the lines in the SVG files of Cairo before 1.18. |
 | `fe3e167` | Returns the size of `/NULL` in pixels from `PGQVP` and `PGQVSZ`, where it was infinite, so that a program that chooses the detail of an image by it can draw there. |
+| `2d405f8` | Makes the test of `PGFUNX`, `PGFUNY` and `PGFUNT` draw on `/NULL`, so that it passes with Giza's own pages too. |
 
 ## Changes for programs that call Giza's own functions
 
