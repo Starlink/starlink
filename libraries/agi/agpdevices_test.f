@@ -532,9 +532,10 @@
 *  An accumulating SVG device adds the plot to the old one, and the
 *  other replaces it. If the new plot cannot be written, the old one
 *  stays.
+*  Cairo writes "stroke-width" once for each line, in all its versions.
       CALL ADDLIN( 'agpdevices.dir/add/a.svg/SVG', 0.2, NFAIL )
       CALL ADDLIN( 'agpdevices.dir/add/a.svg/SVG', 0.4, NFAIL )
-      CALL SHELL( 'test `grep -c "stroke=" add/a.svg` = 1',
+      CALL SHELL( 'test `grep -c stroke-width add/a.svg` = 1',
      :            'the old plot is not replaced', NFAIL )
       CALL SHELL( 'cp add/a.svg add/copy', 'there is no plot', NFAIL )
       INQUIRE( FILE = 'agpdevices.dir/add/a.svg', SIZE = NBYTE )
@@ -544,7 +545,7 @@
      :            'test "`echo add/*`" = "add/a.svg add/copy"',
      :            'a plot that is not added has an effect', NFAIL )
       CALL ADDLIN( 'agpdevices.dir/add/a.svg/ASVG', 0.6, NFAIL )
-      CALL SHELL( 'test `grep -c "stroke=" add/a.svg` = 2',
+      CALL SHELL( 'test `grep -c stroke-width add/a.svg` = 2',
      :            'the plot is not added', NFAIL )
 
 *  A file of another program is not changed by an accumulating device.
