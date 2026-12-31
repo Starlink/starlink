@@ -16,7 +16,8 @@
 *     names of the two files that an accumulating PostScript device
 *     uses, how they are merged, which devices add plots to a PDF or SVG
 *     file, when a device is closed, and what happens then if a plot
-*     cannot be written. The windows that it opens are not on a screen.
+*     cannot be written. It gets the size in pixels of a page in a file
+*     and in a window. The windows that it opens are not on a screen.
 
 *  Exit Value:
 *     Zero for success, otherwise 1.
@@ -50,6 +51,8 @@
 *        Original version.
 *     29-DEC-2026 (TIMJ):
 *        Test windows.
+*     31-DEC-2026 (TIMJ):
+*        Test AGP_NPIX.
 *     {enter_further_changes_here}
 
 *-
@@ -2224,6 +2227,11 @@
      :            'xwindows xwindows2 xwindows3 xwindows4"',
      :            'the windows are others', NFAIL )
 
+*  The size in pixels of a file, and of a window that has the size with
+*  which it was made, is that of the page.
+      CALL OKPIX( 'png;agpdevices.dir/pixels.png', 850.0, 680.0, NFAIL )
+      CALL OKPIX( 'x4windows', 780.0, 512.0, NFAIL )
+
 *  A new page of another size can have a base picture of that size. The
 *  other windows keep theirs.
       CALL NEWBAS( 'x2windows', 'AGI_3801_2', NFAIL )
@@ -2304,6 +2312,61 @@
          PRINT *, 'FAIL: ''', DEVICE, ''' has the size ', SIZE
          NFAIL = NFAIL + 1
       END IF
+      CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE OKPIX( DEVICE, WIDTH, HEIGHT, NFAIL )
+
+*  Check the size in pixels of the whole page of a device, and that of a
+*  viewport whose bounds are not whole numbers of them.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+
+      CHARACTER DEVICE*(*)
+      REAL WIDTH
+      REAL HEIGHT
+      INTEGER NFAIL
+
+      INTEGER ID
+      INTEGER STATUS
+      REAL X1, X2, Y1, Y2
+      REAL XP, YP
+      REAL XV, YV
+
+      STATUS = SAI__OK
+      CALL ERR_MARK
+      CALL AGI_OPEN( DEVICE, 'WRITE', ID, STATUS )
+      CALL AGP_ACTIV( STATUS )
+      CALL AGP_NVIEW( .FALSE., STATUS )
+      CALL PGSVP( 0.123, 0.789, 0.234, 0.654 )
+      CALL PGQVP( 3, X1, X2, Y1, Y2 )
+      CALL AGP_NPIX( .TRUE., XP, YP, STATUS )
+      CALL AGP_NPIX( .FALSE., XV, YV, STATUS )
+      CALL AGP_DEACT( STATUS )
+      CALL AGI_ANNUL( ID, STATUS )
+      IF( STATUS .NE. SAI__OK ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' has no size in pixels:'
+         CALL ERR_FLUSH( STATUS )
+         NFAIL = NFAIL + 1
+      ELSE IF( XP .NE. WIDTH .OR. YP .NE. HEIGHT .OR.
+     :         XV .NE. X2 - X1 .OR. YV .NE. Y2 - Y1 ) THEN
+         PRINT *, 'FAIL: ''', DEVICE, ''' has ', XP, ' by ', YP,
+     :            ' pixels, and the viewport ', XV, ' by ', YV
+         NFAIL = NFAIL + 1
+      END IF
+
+*  Nothing is asked after an error.
+      STATUS = SAI__ERROR
+      CALL AGP_NPIX( .TRUE., XP, YP, STATUS )
+      IF( STATUS .NE. SAI__ERROR .OR. XP .NE. 0.0 .OR.
+     :    YP .NE. 0.0 ) THEN
+         PRINT *, 'FAIL: there is a size in pixels after an error'
+         NFAIL = NFAIL + 1
+      END IF
+      STATUS = SAI__OK
       CALL ERR_RLSE
 
       END

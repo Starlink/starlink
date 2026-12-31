@@ -15,6 +15,11 @@
   as AGI_PDEL does, and creates a base picture of the new size, so that the
   next application does not say "Display has changed size".
 
+  o A new routine AGP_NPIX returns the size of the viewport, or of the
+  whole view surface, in the pixels that a window has on the screen now.
+  Use it to choose the detail of a plot. For other devices it is the size
+  in device units.
+
   o AGP now uses Giza in place of PGPLOT. There are new devices for PDF
   files, pdf_l and pdf_p, and for SVG files, svg_l and svg_p. The
   devices gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,

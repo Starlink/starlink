@@ -166,6 +166,8 @@ a general purpose application will ignore the MORE structure.
         {Close down PGPLOT}
 \noteroutine{AGP\_DEASS( param, parcan, status )}
         {De-associate a device from AGI and PGPLOT}
+\noteroutine{AGP\_NPIX( whole, xsize, ysize, status )}
+        {Inquire how many pixels of the screen the viewport has}
 \noteroutine{AGP\_NVIEW( border, status )}
         {Create a new PGPLOT viewport from the current picture}
 \noteroutine{AGP\_SVIEW( pname, coment, picid, status )}
@@ -1197,6 +1199,10 @@ border and so it is not possible to save the border area as a 'FRAME'
 picture in the database from within the associated viewport. If such a
 'FRAME' picture is required in the database then it must be saved before
 the viewport is created, or must be recreated from an existing picture.
+
+A window of the native PGPLOT version shows its page larger or smaller when the user changes its size, but the page keeps its size in device units.
+So PGQVP and PGQVSZ do not say how many pixels of the screen a viewport has.
+An application that chooses the detail of a plot by them, for instance to average a large image, should call \htmlref{\textbf{AGP\_NPIX}}{AGP_NPIX}.
 
 PGPLOT is shut down using \htmlref{\textbf{AGP\_DEACT}}{AGP_DEACT}.
 
@@ -3765,6 +3771,68 @@ command line. Thus to compile and link a standalone application called
          STATUS = INTEGER (Given and Returned)
       }{
          The global status.
+      }
+   }
+}
+\sstroutine{
+   AGP\_NPIX
+}{
+   Inquire how many pixels of the screen the viewport has
+}{
+   \sstdescription{
+      This routine returns how many pixels there are across and up the
+      current PGPLOT viewport, or the whole view surface. An application
+      can use it to choose the detail of what it draws, such as the number
+      of elements of an array that are averaged for one pixel.
+
+      The page of a window has the size with which it was made, and the
+      window shows it larger or smaller if the user has changed the size
+      of the window. The size returned is that of the viewport in the
+      window as it is now. A screen can have several pixels for each unit
+      of the page also in a window that nobody has changed.
+
+      The size is that in device units, which PGQVP and PGQVSZ return, if
+      the device is not a window, if the size of the window cannot be
+      found, for instance because the user has just closed it, and with
+      versions of PGPLOT that do not have PAGE PIXELS as an item of
+      PGQINF.
+   }
+   \sstinvocation{
+      CALL AGP\_NPIX( WHOLE, XSIZE, YSIZE, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         WHOLE = LOGICAL (Given)
+      }{
+         If true, the size of the whole view surface is returned and not
+         that of the viewport.
+      }
+      \sstsubsection{
+         XSIZE = REAL (Returned)
+      }{
+         The width in pixels. It need not be a whole number.
+      }
+      \sstsubsection{
+         YSIZE = REAL (Returned)
+      }{
+         The height in pixels. It need not be a whole number.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+   \sstnotes{
+      \sstitemlist{
+
+         \sstitem
+         A PGPLOT device must be open, and its page must not be divided
+         into panels by PGSUBP or PGBEG.
+
+         \sstitem
+         Use this only to choose the detail of a plot. Positions and sizes
+         on the page, and in the database, are in device units.
       }
    }
 }
