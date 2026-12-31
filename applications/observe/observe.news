@@ -4,6 +4,9 @@
 
   Now uses PGPLOT for plotting. The device driver names will have changed.
 
+  The curves for the twilight and the moon are now right for a star that
+  never rises, and the text file has them too.
+
  v2.3-1 news:
 
   The list of observatories has been extended to match the current SLALIB

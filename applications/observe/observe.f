@@ -90,6 +90,8 @@
 *        Added new observatory data to obsinfo() to match SLA_OBS.
 *     27-DEC-2026 (TIMJ):
 *        Draw the symbols in the text of the plot with every compiler.
+*     30-DEC-2026 (TIMJ):
+*        Calculate everything for a star that never rises, too.
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -295,6 +297,9 @@ C  GST TO GMT
         YPL1(K)=GMTR
         YPL2(K)=GMTS
         GO TO 502
+  500   TEXT1='The star never rises'
+        ITXT1=1
+        GO TO 502
   501   TEXT2='The star never sets'
         ITXT2=1
   502   CONTINUE
@@ -344,12 +349,8 @@ C
 
       END DO
       NP=K-1
-      GO TO 503
 C
 C  TEXT HEADER
-  500 TEXT1='The star never rises'
-      ITXT1=1
-  503 CONTINUE
       WRITE(TEXT3,50) RAch,DECch
    50 FORMAT('RA: ',a,'   DEC: ',A)
       WRITE (TEXT4,40) obsnam
