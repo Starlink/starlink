@@ -154,7 +154,7 @@ CD    PRINT *,'Channel maps have size ',NAX(IX),NAX(IY)
         PRINT *, 'Trouble getting virtual memory for map arrays'
         PRINT *, ' -- FORTRAN i/o status return = ', ISTAT
         IFAIL = 51
-        GO TO 999
+        GO TO 1000
       END IF
 
 *     Iterate over channels
