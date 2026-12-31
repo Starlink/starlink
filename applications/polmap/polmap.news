@@ -15,4 +15,8 @@
  SUN/204 details use of POLMAP, and there is a hypertext version available
  (`showme sun204' or `findme polmap').
 
+ The commands that use the cursor, such as CWRANGE, now say so if there is no
+ cursor, since the device has none or its window has been closed, and change
+ nothing.  CONTDEF accepts ten bins at most.
+
  Please report any problems with POLMAP to starlink@jiscmail.ac.uk

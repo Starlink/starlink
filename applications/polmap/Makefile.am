@@ -17,12 +17,12 @@ noinst_INCLUDES = ARRAY_SIZE
 
 F_ROUTINES = $(F_SUB1) $(F_SUB2) $(F_SUB3)
 
-F_SUB1 = get_cparam.f get_errors.f get_param.f get_paramd.f rdalas.f \
-rdstk.f rdtsp.f read_it.f read_stk.f wr_error.f wralas.f write_it.f \
+F_SUB1 = get_cparam.f get_cursor.f get_errors.f get_param.f get_paramd.f \
+rdalas.f rdstk.f rdtsp.f read_it.f read_stk.f wr_error.f wralas.f write_it.f \
 write_stk.f wrstk.f wrtsp.f pwrite.f
 
-F_SUB2 = arrowstyle.f cursor.f cwrange.f drawline.f iplot.f quplot.f \
-qupoint.f triplot.f triplot_iface.f
+F_SUB2 = arrowstyle.f cursor.f cursor_range.f cwrange.f drawline.f iplot.f \
+quplot.f qupoint.f triplot.f triplot_iface.f
 
 F_SUB3 = begin_plot.f boxsmooth.f chopw.f cirange.f cmath.f const_bin.f \
 contdef.f contfit.f contlist.f cpfrange.f cprange.f cremove.f ctrange.f \

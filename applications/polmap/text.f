@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Write nothing if there is no cursor
 C
 C
 C
@@ -39,7 +40,10 @@ C-
       IF (NPARAMS.EQ.0) THEN
        WRITE(OUT_LU,*) 'Use cursor to find point and then hit a key'
        WRITE(OUT_LU,*) 'Or hit q to quit'
-       CALL PGCURSE(PARAMS(1),PARAMS(2),CH)
+       PARAMS(1)=0.
+       PARAMS(2)=0.
+       CALL GET_CURSOR(PARAMS(1),PARAMS(2),CH,OK,OUT_LU)
+       IF (.NOT.OK) GOTO 666
        NPARAMS=2
        IF ((CH(1:1).EQ.'Q').OR.(CH(1:1).EQ.'q')) GOTO 666
        ELSE

@@ -17,6 +17,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -30,8 +31,7 @@ C
 C
       IMPLICIT NONE
       INTEGER OUT_LU
-      REAL WMIN,WMAX,PMIN,PMAX,X
-      CHARACTER*1 CH
+      REAL WMIN,WMAX,PMIN,PMAX
       LOGICAL PAUTOLIM,PFLUX,QU_TRIPLOT
 C
       IF (QU_TRIPLOT) THEN
@@ -39,18 +39,12 @@ C
        GOTO 666
       ENDIF
 C
-      PAUTOLIM = .FALSE.
       IF (PFLUX) THEN
-       CALL PGVPORT(0.1,0.9,0.3,0.5)
+       CALL CURSOR_RANGE('polarization',0.3,0.5,WMIN,WMAX,PMIN,PMAX,
+     &                   PAUTOLIM,OUT_LU)
        ELSE
-       CALL PGVPORT(0.1,0.9,0.4,0.65)
+       CALL CURSOR_RANGE('polarization',0.4,0.65,WMIN,WMAX,PMIN,PMAX,
+     &                   PAUTOLIM,OUT_LU)
       ENDIF
-      CALL PGWINDOW(WMIN,WMAX,PMIN,PMAX)
-      WRITE(OUT_LU,*) 'Press a key to set the minimum polarization'
-      X=WMIN
-      CALL PGCURSE(X,PMIN,CH)
-      PMAX = PMIN
-      WRITE(OUT_LU,*) 'Press a key to set the maximum polarization'
-      CALL PGCURSE(X,PMAX,CH)
  666  CONTINUE
       END

@@ -17,6 +17,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -59,20 +60,25 @@ C
       INTEGER WS,WE,I,NEWNPTS
       REAL WMAX,WMIN
       CHARACTER*1 CH
+      LOGICAL OK
 C
 C
       IF (NPARAMS.GT.0) THEN
         CALL WR_ERROR('Additional parameters ignored',OUT_LU)
       ENDIF
 C
+      WMIN=0.
+      ISTART=0.
       WRITE(OUT_LU,*)
      &'Press a key to set the start wavelength-intensity'
-      CALL PGCURSE(WMIN,ISTART,CH)
+      CALL GET_CURSOR(WMIN,ISTART,CH,OK,OUT_LU)
+      IF (.NOT.OK) GOTO 666
       WMAX=WMIN
       IEND=ISTART
       WRITE(OUT_LU,*)
      & 'Press a key to set the end wavelength/intensity'
-      CALL PGCURSE(WMAX,IEND,CH)
+      CALL GET_CURSOR(WMAX,IEND,CH,OK,OUT_LU)
+      IF (.NOT.OK) GOTO 666
 C
       IF (WMIN.GE.WMAX) THEN
        CALL WR_ERROR('Minimum is larger than maximum',OUT_LU)
