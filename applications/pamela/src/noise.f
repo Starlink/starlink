@@ -307,7 +307,7 @@ C
       IXLO = 1
       IYLO = 1
       IXHI = NXBOX*IXSTEP
-      IYHI = NYBOX*IXSTEP
+      IYHI = NYBOX*IYSTEP
       IF(IXHI.LT.NX-1) THEN
         IXLO = IXLO + 1
         IXHI = IXHI + 1

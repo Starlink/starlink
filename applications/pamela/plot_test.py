@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import math
 import re
 import shutil
 import subprocess
@@ -860,6 +861,39 @@ class PlotTaskTest(PlotTest):
                 )
                 (line,) = error_lines(text)
                 self.assertRegex(line, "DEVICE is null")
+
+    @needs("gs")
+    def test_boxes_of_noise(self) -> None:
+        """The boxes of NOISE start in row 2 if there is space, as row 1 has none below."""
+        session = self.session()
+        # Row 181 is then the last one of the six boxes.  It is bright, so that the
+        # highest box has a larger mean than the others.
+        session.kappa(
+            "chpix",
+            "in=constant",
+            "out=bright",
+            "section=',181:200'",
+            "newval=3000",
+        )
+        (session.plots / "bright.txt").write_text("bright\n")
+        pamela(
+            session,
+            "noise",
+            "files=bright.txt",
+            "xstart=1",
+            "xend=100",
+            *ROWS,
+            "nxbox=100",
+            "nybox=30",
+            BORDER,
+            "device=pdf_l",
+            lines=("",),
+        )
+        page = session.page("pgplot.pdf")
+        points = drawn_values(page, Limits(-1, 5, 0, 3), BLACK)
+        # The mean of the eight pixels around those of row 180 and of row 181.
+        total = 28 * 10 + (5 * 10 + 3 * 3000) / 8 + (3 * 10 + 5 * 3000) / 8
+        self.assertAlmostEqual(points.right, math.log10(total / 30), delta=0.05)
 
     def test_noise_ends_at_error(self) -> None:
         """NOISE reports its first error and no others that follow from it."""

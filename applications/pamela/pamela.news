@@ -28,6 +28,10 @@ PAMELA - Reduction of two-dimensional spectra
   REGPIC and TRACK finish the file of their plot also if they end with an
   error.
 
+  NOISE has its boxes in the right rows if NXBOX and NYBOX are not the same.
+  They could be one row too low or too high, so that the points of the plot
+  change a little.
+
   REGPIC with GREY=YES and a track takes the two corners of a region in any
   order.  If the right one came first, it used the row of the left one for
   both, and chose other columns if the spectrum is tilted.
