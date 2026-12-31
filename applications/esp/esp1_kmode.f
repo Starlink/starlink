@@ -902,6 +902,7 @@
       INCLUDE 'NDF_PAR'               ! NDF_ public constant
       INCLUDE 'PRM_PAR'               ! PRIMDAT primitive data constants
       INCLUDE 'SEC_PAR'               ! SECTOR constants
+      INCLUDE 'PAR_ERR'               ! PAR constants
       INCLUDE 'SUBPAR_PAR'            ! SUBPAR constant
       INCLUDE 'CNF_PAR'
 
@@ -999,8 +1000,9 @@
          IF (STATUS .EQ. SAI__OK) THEN
             XCO=INP(1)
             YCO=INP(2)
-         ELSE
+         ELSE IF (STATUS .EQ. PAR__NULL) THEN
 *         Parameter wasn't present -- use ORIGIN instead
+            CALL ERR_ANNUL(STATUS)
             CALL ESP1_INPOS(NDF1,'ORIGIN',XCO,YCO,STATUS)
          ENDIF
 
