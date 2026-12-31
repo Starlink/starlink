@@ -95,6 +95,9 @@ STRAIGHT = Star("frame", "trace", "regions", "sky", "fractions")
 TILTED = Star("tilted", "tilt", "tilt_regions", "tilt_sky", "tilt_fractions")
 CURVED = Star("curved", "curve", "curve_regions", "curve_sky", "curve_fractions")
 
+# The column of the tilted star in row 0, and the columns per row.
+TILTED_PATH = (39.95, 0.1)
+
 
 class Limits(NamedTuple):
     """The values at the edges of a plot."""
@@ -509,6 +512,52 @@ def mean(session: Session, data: str) -> float:
     if found is None:
         raise AssertionError(f"no mean:\n{text}")
     return float(found.group(1))
+
+
+def values(session: Session, data: str, component: str = "data") -> list[float]:
+    """Return the values of all pixels, where a bad one is not a number.
+
+    It is an error if a task has written a value that is not a number.
+    """
+    log = session.plots / "values.txt"
+    log.unlink(missing_ok=True)
+    session.kappa(
+        "look",
+        f"ndf={data}",
+        f"comp={component}",
+        "mode=all",
+        "format=vlist",
+        f"logfile={log.name}",
+        "quiet=yes",
+    )
+    found = []
+    for text in log.read_text().split():
+        value = math.nan if text == "BAD" else float(text)
+        if text != "BAD" and not math.isfinite(value):
+            raise AssertionError(f"{data} has the value {text}")
+        found.append(value)
+    return found
+
+
+def pixel_values(
+    session: Session, name: str, columns: tuple[int, int], rows: tuple[int, int]
+) -> dict[tuple[int, int], float]:
+    """Return the values of the pixels in some columns and rows."""
+    section = f"{columns[0]}:{columns[1]},{rows[0]}:{rows[1]}"
+    pixels = [
+        (column, row)
+        for row in range(rows[0], rows[1] + 1)
+        for column in range(columns[0], columns[1] + 1)
+    ]
+    return dict(zip(pixels, values(session, f"'{name}({section})'"), strict=True))
+
+
+def chi_squared(text: str) -> float:
+    """Return the reduced chi-squared of the last fit of PROFIT."""
+    found = re.findall(rf"Reduced Chi-squared of fit = {NUMBER}", text)
+    if not found:
+        raise AssertionError(f"no fit:\n{text}")
+    return float(found[-1])
 
 
 def half(page: Page, side: str) -> Page:
@@ -1075,6 +1124,229 @@ class PlotTaskTest(PlotTest):
         )
         self.assertEqual(text.count(NOT_IN_FRAME), 1, text)
         self.assertEqual(sky_columns(session, "beyond"), (22, 17))
+
+    def assert_fractions(
+        self,
+        session: Session,
+        name: str,
+        columns: tuple[int, int],
+        rows: tuple[int, int],
+        path: tuple[float, float],
+    ) -> None:
+        """Compare what PROFIT finds in some rows with the light between two columns.
+
+        The path of the star is its column in row 0 and the columns per row.  The
+        middle of the first pixel is at 1.
+        """
+        found = pixel_values(session, name, columns, rows)
+        for row in range(rows[0], rows[1] + 1):
+            center = path[0] + path[1] * row
+            # The object is what is within eight columns of the star.
+            first = max(columns[0], round(center - 8))
+            last = min(columns[1], round(center + 8))
+            light = {
+                i: math.exp(-(((i - center) / 3) ** 2)) for i in range(first, last + 1)
+            }
+            for column, part in light.items():
+                self.assertAlmostEqual(
+                    found[column, row],
+                    part / sum(light.values()),
+                    delta=0.015,
+                    msg=f"{name}: column {column}, row {row}",
+                )
+
+    def tilted_session(self) -> Session:
+        """Return a session with what PROFIT needs for the tilted spectrum."""
+        session = self.session()
+        make_tilted(session)
+        reduce_star(session, TILTED)
+        return session
+
+    def test_object_leaves_frame(self) -> None:
+        """PROFIT uses the part of the object that is in the frame."""
+        session = self.tilted_session()
+        # The star is in the last of these columns in row 100, and leaves them.
+        text = pamela(
+            session,
+            "profit",
+            f"image='{TILTED.frame}(1:50,)'",
+            "fract=leaving",
+            *TILTED.parameters(),
+            *PROFILE,
+            "plot=yes",
+            "device=pdf_l",
+            lines=("",) * 40,
+        )
+        self.assertLess(chi_squared(text), 1)
+        # At least half of the light is in the frame in these rows.
+        self.assert_fractions(session, "leaving", (1, 50), (1, 105), TILTED_PATH)
+        # The whole object is in other columns.
+        self.assertEqual(mean(session, "'leaving(,195:200)'"), 0)
+
+    def test_object_at_edge(self) -> None:
+        """PROFIT fits an object that is never completely in the frame."""
+        session = self.session()
+        # Column 60 is beside the object.
+        session.kappa(
+            "chpix",
+            f"in={STRAIGHT.frame}",
+            "out=bright",
+            "section='60,1:200'",
+            "newval=1000",
+        )
+        text = pamela(
+            session,
+            "profit",
+            "image='bright(47:,)'",
+            "fract=edge",
+            *STRAIGHT.parameters(),
+            *PROFILE,
+            "plot=no",
+        )
+        self.assertLess(chi_squared(text), 1)
+        self.assert_fractions(session, "edge", (47, 100), (1, 200), (50, 0))
+
+    def test_rows_without_flux(self) -> None:
+        """The fractions of PROFIT are 0 where its fit finds no light in the frame."""
+        session = self.tilted_session()
+        pamela(
+            session,
+            "profit",
+            f"image='{TILTED.frame}(1:50,)'",
+            "fract=leaving",
+            *TILTED.parameters(),
+            *PROFILE,
+            "sizex=0.5",
+            "plot=no",
+        )
+        # The last part of the object leaves the frame in these rows.
+        found = pixel_values(session, "leaving", (50, 50), (170, 200))
+        for pixel, fraction in found.items():
+            self.assertGreaterEqual(fraction, 0, msg=pixel)
+        for row in range(181, 201):
+            self.assertEqual(found[50, row], 0, msg=row)
+        for zap in ("yes", "no"):
+            with self.subTest(zaprats=zap):
+                pamela(
+                    session,
+                    "optext",
+                    f"image='{TILTED.frame}(1:50,)'",
+                    "fract=leaving",
+                    *TILTED.parameters(),
+                    *EXTRACTION,
+                    f"zaprats={zap}",
+                    "plot=no",
+                )
+                spectrum = values(session, "extracted")
+                self.assertGreater(min(spectrum[:105]), 0)
+                self.assertTrue(all(map(math.isnan, spectrum[180:])), spectrum[180:])
+
+    def test_few_blocks_at_edge(self) -> None:
+        """PROFIT fits an object of which a part is in the frame in few blocks."""
+        session = self.tilted_session()
+        gentle = Star("gentle", "drift", "drift_regions", "drift_sky", "")
+        session.kappa(
+            "maths",
+            "exp='200*exp(-((XA-48.5-0.01*XB)/3)**2)+10+3*sin(97*XA*XB)'",
+            f"out={gentle.frame}",
+            "type=_REAL",
+            *BOUNDS,
+        )
+        track_star(session, gentle)
+        choose_regions(
+            session, gentle, gentle.region, "grey=no", "device=regions.ps/cps"
+        )
+        pamela(session, "skyfit", *sky_parameters(gentle, gentle.sky))
+        gentle_path = (48.995, 0.01)
+        for star, last, rows, block, checked, path in (
+            (TILTED, 50, (14, 200), 4, (14, 105), TILTED_PATH),
+            (gentle, 56, (1, 200), 20, (1, 200), gentle_path),
+            (gentle, 57, (1, 200), 10, (1, 200), gentle_path),
+            (gentle, 57, (1, 200), 20, (1, 200), gentle_path),
+        ):
+            with self.subTest(frame=star.frame, last=last, block=block):
+                text = pamela(
+                    session,
+                    "profit",
+                    f"image='{star.frame}(1:{last},{rows[0]}:{rows[1]})'",
+                    "fract=few",
+                    *star.parameters(),
+                    *PROFILE,
+                    "sizex=0.5",
+                    f"nblock={block}",
+                    "plot=no",
+                )
+                self.assertLess(chi_squared(text), 1)
+                self.assert_fractions(session, "few", (1, last), checked, path)
+
+    def test_bad_rows_at_edge(self) -> None:
+        """PROFIT fits what is left of an object that is complete in bad rows only."""
+        session = self.tilted_session()
+        for last, bad, size, block in (
+            (50, 60, 0.5, 1),
+            (50, 60, 1, 1),
+            (48, 12, 0.5, 1),
+            (48, 12, 1, 1),
+            (48, 12, 0.5, 4),
+            (48, 12, 1, 5),
+        ):
+            with self.subTest(last=last, bad=bad, size=size, block=block):
+                session.kappa(
+                    "chpix",
+                    f"in={TILTED.frame}",
+                    "out=holed",
+                    f"section='1:100,1:{bad}'",
+                    "newval=bad",
+                )
+                text = pamela(
+                    session,
+                    "profit",
+                    f"image='holed(1:{last},)'",
+                    "fract=rest",
+                    *TILTED.parameters(),
+                    *PROFILE,
+                    f"sizex={size}",
+                    f"nblock={block}",
+                    "plot=no",
+                )
+                self.assertLess(chi_squared(text), 1)
+                self.assert_fractions(
+                    session, "rest", (1, last), (bad + 1, 85), TILTED_PATH
+                )
+
+    def test_more_coefficients_than_pixels(self) -> None:
+        """PROFIT ends with an error if its fit has no chi-squared."""
+        session = self.tilted_session()
+        # Three rows are good.
+        for rows, name, result in (
+            ("1:100", "tilted", "part"),
+            ("104:200", "part", "few"),
+        ):
+            session.kappa(
+                "chpix",
+                f"in={name}",
+                f"out={result}",
+                f"section='1:100,{rows}'",
+                "newval=bad",
+            )
+        for name, star, order, block in (
+            (STRAIGHT.frame, STRAIGHT, 5, 20),
+            ("few", TILTED, 4, 1),
+        ):
+            with self.subTest(data=name):
+                text = pamela_error(
+                    session,
+                    "profit",
+                    f"image={name}",
+                    "fract=many",
+                    *star.parameters(),
+                    *PROFILE,
+                    "sizex=0.5",
+                    f"npoly={order}",
+                    f"nblock={block}",
+                    "plot=no",
+                )
+                self.assertIn("no valid Chi-squared", join_lines(text))
 
     def test_corner_outside(self) -> None:
         """REGPIC asks again for a corner that is not in the frame."""

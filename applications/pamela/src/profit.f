@@ -398,6 +398,12 @@ C
 *                      any change of profile width with Y into account, or any
 *                      long term mis-fit to the spectrum position.
 *
+* In a row in which the object is not completely in the frame, the fractions are
+* those of the flux that is in the frame. OPTEXT and EXTNOR extract that flux.
+* Rows in which the middle of the object region is outside the frame are not used
+* for the fit, and get their fractions from it. The fractions are 0 in a row in
+* which the fit finds no flux in the frame.
+*
 * Noise model of detector, readout noise plus photon noise with a scale
 * factor to account for any conversion between photons and counts.
 *
@@ -470,11 +476,16 @@ C
       INTEGER MAXX, MAXY
       PARAMETER (MAXY=10000, MAXX=5000)
       LOGICAL POSIT(MAXY), MASK(MAXY), TYPE
+      INTEGER MAXPOLS
+      PARAMETER (MAXPOLS=400)
+      INTEGER NUSED(MAXPOLS), NCOEF
+      LOGICAL USED
       REAL SPROF(MAXY), YPOS(MAXY), YSUM(MAXY)
       REAL PLOTY(MAXY), XS(MAXY), SPOSIT(MAXY)
       REAL GOOD(MAXY), MFGOOD(MAXY)
       REAL PREDICT(MAXX), OBSERVE(MAXX), VARIANC(MAXX)
-      REAL PROF(MAXX), VAR0, PFAC, XSHIFT, ADD, PART
+      REAL PROF(MAXX), VAR0, PFAC, XSHIFT, ADD, PART1, PART2
+      REAL XMID
       REAL RLEFT, RRIGHT, SPIX, SAVE, SAVE1, SAVE2, SAVE3
       REAL SAVE4, CHIOLD, X1, X2, SUM, DAT, FR, SK, BAL
       REAL XJL, XJL1, XJL2, XJ, XZ, XT, QFAC, XKL
@@ -597,8 +608,27 @@ C
 C
 C     Add data into an array in X. Pixels at
 C     the ends are added in partially to avoid
-C     discontinuities in the sum
+C     discontinuities in the sum. If an end is outside
+C     the frame, the sum is over the pixels in the frame,
+C     and the one at the edge is added in completely.
 C
+C     The fit takes this sum as the flux of the object. That does not
+C     hold for a block in which the middle of the object region is
+C     outside the frame, and the block is bad.
+C
+         PART1    = REAL(IX1+XLO-1)+0.5-LEFT-XSHIFT
+         PART2    = RIGHT+XSHIFT+0.5-REAL(IX2+XLO-1)
+         XMID     = (LEFT+RIGHT)/2.+XSHIFT-REAL(XLO-1)
+         OK       = XMID.GE.0.5 .AND. XMID.LT.REAL(NXS)+0.5
+         IF(IX1.LT.1) THEN
+            IX1   = 1
+            PART1 = 1.
+            IF(IX2.EQ.1) PART1 = PART2
+         END IF
+         IF(IX2.GT.NXS) THEN
+            IX2   = NXS
+            PART2 = 1.
+         END IF
          ILO = MAX(1, IX1-1)
          IHI = MIN(NXS, IX2+1)
          ITL = MAX(1,   ILO-1)
@@ -607,7 +637,6 @@ C
             PROF(IX) = 0.
          END DO
          JJ = IY1
-         OK = .TRUE.
          DO WHILE(JJ.LE.IY2 .AND. OK)
 
 C
@@ -652,19 +681,21 @@ C
                   ADD = FLAT(IX1,JJ)*(DATA(IX1,JJ)-DARK(IX1,JJ))
      &                 -SKY(IX1,JJ)
                   PROF(IX1) = PROF(IX1) + ADD
-                  PART = REAL(IX1+XLO-1)+0.5-LEFT-XSHIFT
-                  SUM1 = SUM1 + PART*ADD
-                  OK = FLAT(IX2,JJ).NE.VAL__BADR .AND.
-     &                 DATA(IX2,JJ).NE.VAL__BADR .AND.
-     &                 DATA(IX2,JJ).LT.BADVAL    .AND.
-     &                 DARK(IX2,JJ).NE.VAL__BADR .AND.
-     &                 SKY(IX2,JJ).NE.VAL__BADR
+                  SUM1 = SUM1 + PART1*ADD
+                  IF(IX2.GT.IX1) THEN
+                     OK = FLAT(IX2,JJ).NE.VAL__BADR .AND.
+     &                    DATA(IX2,JJ).NE.VAL__BADR .AND.
+     &                    DATA(IX2,JJ).LT.BADVAL    .AND.
+     &                    DARK(IX2,JJ).NE.VAL__BADR .AND.
+     &                    SKY(IX2,JJ).NE.VAL__BADR
+                     IF(OK) THEN
+                        ADD = FLAT(IX2,JJ)*(DATA(IX2,JJ)-
+     &                       DARK(IX2,JJ))-SKY(IX2,JJ)
+                        PROF(IX2) = PROF(IX2) + ADD
+                        SUM1 = SUM1 + PART2*ADD
+                     END IF
+                  END IF
                   IF(OK) THEN
-                     ADD = FLAT(IX2,JJ)*(DATA(IX2,JJ)-DARK(IX2,JJ))
-     &                    -SKY(IX2,JJ)
-                     PROF(IX2) = PROF(IX2) + ADD
-                     PART = RIGHT+XSHIFT+0.5-REAL(IX2+XLO-1)
-                     SUM1 = SUM1 + PART*ADD
                      IF(IHI.GT.IX2) THEN
                         OK = FLAT(IHI,JJ).NE.VAL__BADR .AND.
      &                       DATA(IHI,JJ).NE.VAL__BADR .AND.
@@ -773,8 +804,11 @@ C
       CALL MSG_SETI('CYCLE',ICYCLE)
       CALL MSG_OUT(' ','Cycle number ^CYCLE',STATUS)
 C
-C     Intialise and evaluate least squares vector.
+C     Intialise and evaluate least squares vector. NUSED is the
+C     number of blocks with data for a polynomial, NCOEF the number
+C     of coefficients that all these data can determine.
 C
+      NCOEF = 0
       DO J = 1, NPOLS
          DO I = 1, NPOLY
             PROFILE(I,J) = 0.D0
@@ -785,6 +819,7 @@ C
          XJL1 = XJL - SPIX
          XJL2 = XJL + SPIX
          SUM1 = 0.D0
+         NUSED(JL) = 0
          DO IY = 1, NPOINT
             IF(POSIT(IY)) THEN
                IY1 = NBLOCK*(IY-1) + 1
@@ -796,8 +831,8 @@ C
                X1  = XJL1+XSHIFT
                X2  = XJL2+XSHIFT
                XJ  = XJL +XSHIFT
-               IX1 = NINT(X1)
-               IX2 = NINT(X2)
+               IX1 = MAX(1,   NINT(X1))
+               IX2 = MIN(NXS, NINT(X2))
                DO IX = IX1, IX2
                   PROF(IX) = 0.
                   VARIANC(IX) = 0.
@@ -821,8 +856,10 @@ C
                   END DO
                END DO
                SUM2 = 0.D0
+               USED = .FALSE.
                DO IX = IX1, IX2
                   IF(REJECT(IX,IY)) THEN
+                     USED = .TRUE.
 C
 C     Evaluate QFAC, the contribution of polynomial number JL
 C     for the pixel IX1,JJ. Four cases are considered. The first
@@ -848,8 +885,10 @@ C
                   END IF
                END DO
                YSUM(IY) = REAL(SUM2)
+               IF(USED) NUSED(JL) = NUSED(JL) + 1
             END IF
          END DO
+         NCOEF = NCOEF + MIN(NPOLY, NUSED(JL))
          DO IL = 1, NPOLY
             SUM1 = 0.D0
             IP = IL - 1
@@ -859,6 +898,11 @@ C
             PROFILE(IL,JL) = SUM1
          END DO
       END DO
+      IF(NCOEF.EQ.0) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP(' ','All pixels have been rejected.',STATUS)
+         RETURN
+      END IF
 C
 C     Evaluate least squares matrix
 C
@@ -890,10 +934,10 @@ C
                      XSHIFT = XS(IY)
 C
 C     Compute left and right limits of polynomials JL and KL
-C     for this value of Y
+C     for this value of Y in the frame
 C
-                     IX1 = NINT(XJL1+XSHIFT)
-                     IX2 = NINT(XKL2+XSHIFT)
+                     IX1 = MAX(1,   NINT(XJL1+XSHIFT))
+                     IX2 = MIN(NXS, NINT(XKL2+XSHIFT))
                      IF(IX2.GE.IX1) THEN
                         XJ = XJL + XSHIFT
                         XK = XKL + XSHIFT
@@ -993,6 +1037,22 @@ C
                END DO
             END IF
          END DO
+C
+C     The coefficients of a polynomial need as many blocks. If an
+C     edge of the frame, or bad and rejected pixels, leave fewer,
+C     the matrix is singular. Each of these coefficients then gets
+C     one more data point, which is 0 with an error of 1. This adds
+C     the inverse of its variance, 1, to the diagonal. A fraction is
+C     between 0 and 1, so the point is compatible with any profile,
+C     and pixels that say more about the coefficient outweigh it. A
+C     polynomial without data gets the coefficients 0.
+C
+         IF(NUSED(JL).LT.NPOLY) THEN
+            DO IL = 1, NPOLY
+               INDEX1 = NSIDE*(NPOLY*(JL-1)+IL-1)+NPOLY*(JL-1)+IL
+               WORK(INDEX1) = WORK(INDEX1) + 1.D0
+            END DO
+         END IF
       END DO
 C
 C     Solve matrix equation AX = B for X. A is a real symmetric,
@@ -1081,9 +1141,19 @@ C
 c            write(*,*) ix, iy, weight, fraction(ix,iy)
             SUM3 = SUM3 + WEIGHT*FRACTION(IX,IY)
          END DO
-         DO IX = IX1, IX2
-            FRACTION(IX,IY) = REAL(FRACTION(IX,IY)/SUM3)
-         END DO
+         IF(SUM3.GT.0.D0) THEN
+            DO IX = IX1, IX2
+               FRACTION(IX,IY) = REAL(FRACTION(IX,IY)/SUM3)
+            END DO
+         ELSE
+C
+C     No part of the object is in the frame, or the fit is not
+C     positive in any pixel of it
+C
+            DO IX = IX1, IX2
+               FRACTION(IX,IY) = 0.
+            END DO
+         END IF
       END DO
 C
 C     Evaluation of Chi-squared of fit, rejection of bad pixels
@@ -1109,8 +1179,8 @@ C
             IF(IY.EQ.NPOINT) IY2 = NYS
             SUM1 = 0.D0
             XSHIFT = XS(IY)
-            IX1 = NINT(LEFT+XSHIFT)-(XLO-1)
-            IX2 = NINT(RIGHT+XSHIFT)-(XLO-1)
+            IX1 = MAX(1,   NINT(LEFT+XSHIFT)-(XLO-1))
+            IX2 = MIN(NXS, NINT(RIGHT+XSHIFT)-(XLO-1))
             SNORM = SPROF(IY)/REAL(IY2-IY1+1)
             DO IX = IX1, IX2
                OBSERVE(IX) = 0.D0
@@ -1173,8 +1243,8 @@ C
             END DO
          END IF
       END DO
-      CHISQ = CHISQ/REAL(MAX(NSUM-NPOLS*NPOLY,1))
-      PROB = EXP(-MIN(80.,REAL(NSUM-NPOLS*NPOLY)*
+      CHISQ = CHISQ/REAL(MAX(NSUM-NCOEF,1))
+      PROB = EXP(-MIN(80.,REAL(NSUM-NCOEF)*
      &     REAL(CHISQ-1.D0)**2/4.))
       CHISQ = PROB + (1.-PROB)*CHISQ
       IF(ICYCLE.LE.4) THEN
@@ -1202,6 +1272,19 @@ C
       CALL MSG_OUT(' ',
      &     'Reduced Chi-squared of fit = ^CHISQ',
      &     STATUS)
+C
+C     If there are more coefficients than pixels, Chi-squared can be
+C     negative or not a number, and no pixel would be rejected then.
+C     The comparisons are false for what is not a number.
+C
+      IF(.NOT.(CHISQ.GE.0.D0 .AND. CHISQ.LE.VAL__MAXD)) THEN
+         STATUS = SAI__ERROR
+         CALL MSG_SETI('NSUM',NSUM)
+         CALL MSG_SETI('NCOEF',NCOEF)
+         CALL ERR_REP(' ','The fit of ^NCOEF coefficients to ^NSUM '//
+     &        'pixels has no valid Chi-squared.',STATUS)
+         RETURN
+      END IF
       NTOTAL = NTOTAL + NREJ
 C
 C     Try another fit?
@@ -1230,6 +1313,8 @@ C
             IXMIN  = MIN(IXMIN, NINT(LEFT+XSHIFT)-(XLO-1))
             IXMAX  = MAX(IXMAX, NINT(RIGHT+XSHIFT)-(XLO-1))
          END DO
+         IXMIN = MAX(1,   IXMIN)
+         IXMAX = MIN(NXS, IXMAX)
          FMAX = -1.
          DO IY = 1, NYS
             DO IX = IXMIN, IXMAX
