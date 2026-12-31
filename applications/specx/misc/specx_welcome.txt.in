@@ -9,7 +9,7 @@
           >> help
           Topic? news unix
 
-   This version uses Native PGPLOT graphics. Device names may differ
-   from previous Starlink versions.
+   The commands SET-TERMINAL-DEVICE and SET-HARDCOPY-DEVICE list the
+   graphics devices of this version.
 
 

@@ -2,9 +2,9 @@
 !  The commands are all shown as you would type them if you don't want to
 !  be prompted. Thus the 'SET-DUMP Y' shown below is the same as typing
 !  'SET-DUMP' and responding 'Y' to the ensuing prompt.
-! Uses gwm as terminal device - for use with native PGPLOT
+! Uses gwm as terminal device
 !
-! Must have X terminal
+! Must be able to open a window
 ! Must have binary file obs_das_0011.dat,  copy it from /star/bin/specx
 ! Must have binary file l483core.dat,  copy it from /star/bin/specx
 ! Must have binary file l483cmap.map,  copy it from /star/bin/specx

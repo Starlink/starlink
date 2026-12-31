@@ -6236,21 +6236,23 @@ Examples:
 
 \subsection{SET-HARDCOPY-DEVICE} \index{SET-HARDCOPY-DEVICE}
 
-Select the device\index{MONGO!device drivers} driver appropriate to your
-system's hardcopy device. The set of available devices is continually evolving.
-Those currently supported in the native MONGO version of SPECX are the DEC
-LN03+ \index{LN03+ laser printer} (Tektronix 4014 emulating laser printer),
-Apple Laserwriter (and other \index{Apple Laserwriter} postcript printers), and
-the Anadex \index{Anadex dot-matrix printer} dot matrix printer (a Printronix
-driver is also available, but not installed). Plots are normally made in
-landscape \index{landscape mode} mode, but the devices can be switched into
-portrait mode \index{portrait mode} for tall thin plots if so desired.
+Select the type of the file that plots are written to. There are devices for
+PostScript, Encapsulated PostScript, PDF and SVG, each with one name for
+landscape \index{landscape mode} mode, and one for portrait mode
+\index{portrait mode} for tall thin plots, and a device for PNG. The names that
+begin with \verb+cps+ and \verb+ecpsf+ give PostScript in color.
+
+A name may be shortened, as long as no other name begins in the same way.
 
 Examples:
 \begin{verbatim}
     >> set-hardcopy-device <CR>
-    Hardcopy device (ln03+, postscript, QMS, anadex) [POSTSCRI] <CR>
-    Portrait mode plots? (Y/N) [N]  <CR>
+    Printers available:
+    cps_l,            cps_p,            ps_l,             ps_p,
+    ecpsf_ltex,       ecpsf_ptex,       epsf_ltex,        epsf_ptex,
+    pdf_l,            pdf_p,            svg_l,            svg_p,
+    png
+    Printer type? [ps_l] pdf_l <CR>
     ..
 \end{verbatim}
 
@@ -6626,43 +6628,20 @@ Examples:
 
 \subsection{SET-TERMINAL-DEVICE} \index{SET-TERMINAL-DEVICE}
 
-Select a driver for your graphics terminal. In the native MONGO version
-\index{MONGO!device drivers}
-of this program drivers are available for most standard graphics terminals -
-but the preferred device is a dual screen alpha/graphics terminal such as the
-Pericom, Graphon or Selanar Hirez, the VT100-series with Retrographics 640 or
-650 upgrade, and the VT200 series with Selanar SG220 upgrade. \index{Pericom
-(terminal)} \index{Graphon (terminal)} \index{Selanar (terminal)!Hirez}
-\index{Selanar (terminal)!SG220} \index{VT100 (terminal)!Retrographics upgrade}
-\index{terminals!dual screen}
+Select the window that plots are drawn in. The window of \verb+xw+ closes when
+you leave SPECX, and that of \verb+xserve+ stays open until you close it. The
+device \verb+gwm+ is the window \verb+xwindows+, in which KAPPA and other Starlink
+programs also draw, and which stays open too.
 
-Terminals which support only the Tektronix 4010/4014 protocol are also
-\index{Tektronix 4010/4014 (terminal)}
-supported. VT240 and VT330 terminals are a sort of halfway house, in that
-\index{VT240 (terminal)} \index{VT330 (terminal)}
-although they are switchable from ANSI mode to Tek4010 mode, only one
-screen can be displayed at a time. The native MONGO drivers take care of
-switching between modes for you.
-
-Given this infelicity, one possible way of working is to send the graphics
-output to a separate 4010 type device, and to do interactive graphics
-at that, with ASCII output on your main terminal. If you want to do this
-then you have to tell the program the device name of the graphics terminal,
-but if you are sending both alpha and graphics to the same device, then
-it is best either to respond with a null string ' ', or with the logical name
-`TT' (use a simple carriage return if no device name is set). Note that the
-terminal must {\em not} already be allocated to another process, even one
-owned by you. See \S\ref{graphics} for further details.
+Reply to the second prompt with a simple carriage return.
 
 Examples:
 \begin{verbatim}
     >> set-terminal-device <CR>
-    Terminal type?
-    (Pericom, VT100/RG640, VT220/SG220, HiRez,
-    VT240, VT330, Tek4010, Tek4014, Graphon,
-    VWS, Ikon, Xwindows)
-    Default type is [PERICOM ] vw <CR>
-    VWS device? (e.g TXA0) if not plotting on this terminal <CR>
+    Terminals available:
+    gwm,              xw,               xserve
+    Terminal type? [xw] xserve <CR>
+    xserve device? (e.g TXA0) if not plotting on this terminal <CR>
     ..
 \end{verbatim}
 

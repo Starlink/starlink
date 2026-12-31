@@ -121,9 +121,21 @@ You can do the same thing by setting the control flag directly -- i.e.
 
 2 SET-HARDCOPY-DEVICE
 
-Tells SPECX which hardcopy device you want to use -- choose from i.e.
-/PS, /CPS, /LJ, /GIF etc. Default orientation is Landscape; adding a
-"V" after the slash in general converts to Portrait mode.
+Tells SPECX which hardcopy device you want to use -- choose from
+
+  cps_l       cps_p        Color PostScript
+  ps_l        ps_p         Monochrome PostScript
+  ecpsf_ltex  ecpsf_ptex   Color Encapsulated PostScript
+  epsf_ltex   epsf_ptex    Monochrome Encapsulated PostScript
+  pdf_l       pdf_p        PDF
+  svg_l       svg_p        SVG
+  png                      PNG
+
+The first of two names is for Landscape and the second for Portrait. A
+name may be shortened, as long as no other name begins in the same way.
+
+Each plot is written to a file with the name specx_pgplot and the type
+of the device, e.g. specx_pgplot.pdf, and replaces the last one there.
 
 2 SET-PLOT-DEVICE
 
@@ -193,18 +205,12 @@ for some terminals emulating those that are actually supported).
 
 2 SET-TERMINAL-DEVICE
 
-Tells SPECX the current terminal device type. PGPLOT recognizes a number of 
-different types of terminals:
+Tells SPECX which window to plot in -- choose from
 
-  /TEK4010   Tektronix 4006/4010 storage-tube terminal	
-  /GF        GraphOn terminal	
-  /RETRO     RetroGraphics terminal	
-  /GTERM     GTERM Tektronix terminal emulator	
-  /XTERM     XTERM Tektronix terminal emulator	
-  /VT125     Dec Regis terminals (VT125 etc.)	
-  /XWINDOW   Workstations running X Window System
-  /XSERVE    Persistent window on X Window System
-  /XDISP     PGDISP or FIGDISP server for X workstations
+  xw       Window that closes when you leave SPECX
+  xserve   Window that stays open until you close it
+  gwm      The window xwindows, which stays open too. KAPPA and other
+           Starlink programs plot in the same one.
 
 1 2D-plotting         
 

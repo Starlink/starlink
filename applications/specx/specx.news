@@ -1,4 +1,37 @@
-1 SPECX - Millimetre-wave Spectral data reduction - v6.8-5
+1 SPECX - Millimetre-wave Spectral data reduction - v6.8-6
+
+ New hardcopy devices write PDF, SVG and PNG files: pdf_l, pdf_p, svg_l,
+ svg_p and png. The files have the names specx_pgplot.pdf,
+ specx_pgplot.svg and specx_pgplot.png.
+
+ Graphics are now drawn by Giza, a library that takes the place of
+ PGPLOT. The devices that Giza lacks have been removed: retro, ikon,
+ tek_4010, tek_4014, vt125, ln03_l, ln03_p, gif_l and gif_p. Use png
+ instead of gif_l.
+
+ The windows of xw, xserve and gwm belong to the program giza-window, and
+ need no X server on macOS. A plot becomes larger with its window.
+
+ Bugs fixed.
+ -----------
+ SHOW-STACK, SHOW-STORE-REGISTERS, GRID-SPECTRA, CALCULATE-GAUSSIAN-MODEL
+ and PLOT-LINE-PARAMETERS no longer end SPECX with an error, and neither
+ does ADD-TO-MAP for a spectrum with more than one quadrant.
+
+ The commands that fit a baseline show the present intervals in their
+ prompts again, and the value of a map at the cursor is shown again.
+
+ Color table 2 uses all of the colors, so that the highest values in a
+ map are no longer black.
+
+ If a dump file selects a device that SPECX does not have any more, a plot
+ gives an error, and SPECX goes on.
+
+ SET-TERMINAL-DEVICE and SET-HARDCOPY-DEVICE give an error if the new name
+ is unknown or ambiguous, and keep the present device. A command file stops
+ there.
+
+1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf
 
