@@ -32,6 +32,9 @@
     parameter CLEAR. PHOTGREY can draw axes: see its parameters AXES,
     FILL and USEAXIS.
 
+    The X command of PHOTOM sets the parameter CENTRO correctly. It used
+    the value of CONCEN before.
+
    v 1.10
    ------
     A new aperture photometry error estimator has been added. This

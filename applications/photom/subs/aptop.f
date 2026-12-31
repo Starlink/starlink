@@ -870,7 +870,7 @@
 
 *   Report the change to the parameter system
             CALL PAR_PUT0L( 'OPTIMA', OPTIMA, STATUS )
-            CALL PAR_PUT0L( 'CENTRO', CONCEN, STATUS )
+            CALL PAR_PUT0L( 'CENTRO', CENTRO, STATUS )
 
 ***************
 * COMMAND =   *
