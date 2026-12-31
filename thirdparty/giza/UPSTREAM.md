@@ -144,6 +144,8 @@ A line that does not mention them applies to Giza's own style too.
 | `a5b6145` | Writes the labels of `PGTBOX` at the ends of an axis also at large times, for example at 42 minutes on one from 176424840 to 176427720 seconds. |
 | `d27424b` | Gives the marks of degrees, minutes and seconds of arc in a superscript on PGPLOT's pages, as `PGTBOX` writes them, the size that they have beside the digits, so that they are about as large as PGPLOT's. |
 | `a026021` | Draws the contours of `PGCONS` and `PGCONB` straight from edge to edge of a cell, and connects them in a saddle, where a level crosses all four edges, by the elements beside the cell that are in the range of the call, as PGPLOT does. `giza_contour` and `PGCONT` stay as they are. |
+| `3668d7d` | Ends a wait for the cursor that the program has left by a jump out of the handler of a signal, as SPECX does after control-C, so that the next `PGCURS` in that window works. |
+| `433bb6b` | Lets a program close a device again after a jump out of `PGCLOS`, for windows and files. The files that such a jump leaves open are closed when the next device is opened. |
 
 ## Differences from PGPLOT that remain
 
@@ -253,6 +255,9 @@ Windows:
 - Several programs can ask for the cursor of one window, and get it one after the other.
   The window comes to the front and has the keyboard while a program waits.
   A program that waits for a click before it clears the window keeps no other one from the cursor, and gets a click only if nobody waits for the cursor.
+  A program that jumps out of `PGCURS` keeps the cursor until it uses the window again.
+- `PGCLOS` waits until `giza-window` has painted everything.
+  If a program has left a wait by a jump, and `giza-window` still does not answer, `PGCLOS` gives it five seconds and then closes the device with an error.
 - If the window system does not let a program place the pointer, as with some on Wayland, the cursor starts at the position that `PGCURS` or `PGBAND` asks for, and stays there until the pointer moves.
 - If the user closes the window while a program waits, `PGCURS` and `PGBAND` return 0 and a character of 0, and the next call opens it again.
 - A window that the user closes keeps its size and what is drawn in it, and the next program that opens it shows it again.
