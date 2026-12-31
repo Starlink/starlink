@@ -31,6 +31,10 @@
  is unknown or ambiguous, and keep the present device. A command file stops
  there.
 
+ A command for a map that ends with an error leaves the axes of the map and
+ the stack as they were, and SET-MAP-SCALES keeps the axes if a new one is
+ not valid.
+
 1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf

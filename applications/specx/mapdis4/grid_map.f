@@ -92,19 +92,20 @@ C   DEF-MAP and SET-MAP-SCALES
       IFAIL  = 0
       PUSHED = .FALSE.
 
-C  Save the existing LINK array and set to 1,2,3 for these maps
-
-      DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
-      END DO
-
 *     Check cube is loaded - error return if not
 
       IF (.NOT. CUBE_IN_MEMORY) THEN
         IFAIL = 68
         RETURN
       END IF
+
+C  Save the existing LINK array and set to 1,2,3 for these maps. It is
+C  restored at label 99.
+
+      DO J = 1,3
+        SAVLINK(J) = LINK(J)
+        LINK(J)    = J
+      END DO
 
 *     Set up plot-limits for individual spectra
 *     Note that QBEG(3), QEND(3) not stored consecutively, so have to copy...
@@ -323,12 +324,6 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
         CALL SXGCURSOR (XPOS, YPOS, VCHAR)
       END IF
 
-*     Restore the LINK array
-
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
-
 *     Reset expansion and font
 
       CALL SXGFONT   (1)
@@ -343,6 +338,12 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
    99 CONTINUE
 
       IF (PUSHED) CALL POP
+
+*     Restore the LINK array
+
+      DO J = 1,3
+        LINK(J) = SAVLINK(J)
+      END DO
 
       RETURN
       END

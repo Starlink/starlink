@@ -114,7 +114,7 @@ C  so don't now need to get them explicitly).
 
       IF (NAX(IX).LE.1 .OR. NAX(IY).LE.1) THEN
         IFAIL = 49
-        RETURN
+        GO TO 998
       END IF
 
 C  Get virtual memory for map: Note change to ADAM type status return

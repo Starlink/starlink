@@ -103,7 +103,7 @@
       IF (ZWID.EQ.0.0) THEN
         PRINT *,'Cannot make channel maps with zero channel width!'
         IFAIL = 16
-        RETURN
+        GO TO 1000
       END IF
 
 *     Now find windowing function for each axis (uses information set by
