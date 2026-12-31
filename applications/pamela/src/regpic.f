@@ -57,6 +57,14 @@
 *  DEVICE -- The graphics device for the plot. KAPPA's GDSET sets the one
 *            that is used if you do not give any.
 *
+*  CLEAR  -- .TRUE. to clear the current picture of the device before
+*            plotting. You are not asked for it. The default is .TRUE.
+*
+*  STYLE  -- The style of the axes, their labels and the title, as in
+*            KAPPA, for example style='colour(border)=red'. You are not
+*            asked for it. The default is the last style, or that of
+*            KAPPA.
+*
 *  METHOD -- Method for selecting regions. C=cursor,T=terminal.
 *
 *REGPIC
@@ -75,7 +83,6 @@ C
       LOGICAL BASE, THERE, TRACE, AUTO, GREY, DLOAD
       CHARACTER*(DAT__SZLOC) LOC
       CHARACTER*128 FILE
-      CHARACTER*256 DEVICE
       CHARACTER*1 METHOD
       DOUBLE PRECISION YREF
 C
@@ -180,12 +187,9 @@ C
       CALL PAR_GET0L('GREY', GREY, STATUS)
       CALL PAR_GET0L('AUTO', AUTO, STATUS)
       IF(.NOT.AUTO) CALL PAR_GET1R('LIMITS',2,LIMITS,NSET,STATUS)
-      IF(GREY) THEN
-         CALL PAM_DEV(DEVICE,STATUS)
-      ELSE
-         CALL PAR_GODD('NWIDTH',11,1,1001,.FALSE.,NWIDTH,STATUS)
-         CALL PAM_DEV(DEVICE,STATUS)
-      END IF
+      IF(.NOT.GREY)
+     &     CALL PAR_GODD('NWIDTH',11,1,1001,.FALSE.,NWIDTH,STATUS)
+      CALL PAM_DEV(STATUS)
       CALL PAR_CHOIC('METHOD','C','C,T',.FALSE.,METHOD,STATUS)
 C
 C     Get work space
@@ -214,8 +218,9 @@ C
      &     %VAL(CNF_PVAL(DPTR)), %VAL(CNF_PVAL(RPTR)),
      &     LEFT, RIGHT, DIM(1), DIM(2), LBND(1), LBND(2),
      &     GREY, AUTO, TRACE, LIMITS(1), LIMITS(2),
-     &     %VAL(CNF_PVAL(WPTR)), NWIDTH, DEVICE, FILE, YREF,
+     &     %VAL(CNF_PVAL(WPTR)), NWIDTH, FILE(:FLEN), YREF,
      &     METHOD, STATUS)
+      CALL PAM_DONE(STATUS)
 C
 C     Store limits for next time
 C
@@ -251,7 +256,7 @@ C
 
       SUBROUTINE PICK_SKY(DATA, BAL, DARK, MASK, LEFT, RIGHT, NXS,
      &     NYS, XLO, YLO, GREY, AUTO, TRACE, LOW, HIGH, WORK, NWIDTH,
-     &     DEVICE, TOPLABEL, YREF, METHOD, STATUS)
+     &     TOPLABEL, YREF, METHOD, STATUS)
 C
 C     PICK_SKY
 C
@@ -259,13 +264,16 @@ C     Written by T.R. Marsh, June 1988.
 C     Modified by TRM @STSCI June 1989 to have a median filter option.
 C     modified 13/01/98 for NDF sections
 C     modified 31/12/2026 to use the part of a region that is in the
-C     frame. (TIMJ)
+C     frame, and to draw in a picture of the graphics database. (TIMJ)
 C
 C     PICK_SKY allows the display of a data frame either as
 C     a greyscale image or a profile in X. The user must then
 C     pick sky and object regions for a number of objects.
 C     This can be done with a cursor if one is available or
 C     through the terminal.
+C
+C     The plot is still open on return. The calling program has to end
+C     it with PAM_DONE, also after an error.
 C
 C Arguments
 C
@@ -299,8 +307,6 @@ C     INTEGER NWIDTH     -- Width of median filter. .LE. 1 to ignore. This
 C     is applied in Y (after any rebinning) to remove
 C     cosmic rays.
 C
-C     CHARACTER*(*) DEVICE  Plot device
-C
 C     CHARACTER*(*) TOPLABEL  Plot label
 C
 C     REAL WORK(NXS*NYS)  -- Work array required if GREY used to store
@@ -321,14 +327,14 @@ C
       INCLUDE 'SAE_PAR'
       INCLUDE 'PRM_PAR'
       INTEGER NXS, NYS, IX, IY, IFAIL, STATUS
-      REAL DATA(NXS,NYS), TR(6), HIGH, LOW
+      REAL DATA(NXS,NYS), LIMITS(4), HIGH, LOW
       REAL BAL(NXS,NYS), WORK(NXS,NYS), DARK(NXS,NYS)
       INTEGER MASK(NXS), NWIDTH, IX1, IX2, N1, N2, N3
-      INTEGER LENGTH, NOK, I1, I2, XLO, YLO, PGOPEN, ID
+      INTEGER NOK, I1, I2, XLO, YLO
       REAL LEFT, RIGHT, R1, R2, XX1, XX2, YY1, YY2, Q1, Q2, Q3
       REAL X1, X2, Y1, Y2, SPREAD, XSHIFT
-      CHARACTER*40 BACK, REPLY*5
-      CHARACTER*(*) DEVICE, TOPLABEL, METHOD
+      CHARACTER*5 REPLY
+      CHARACTER*(*) TOPLABEL, METHOD
       LOGICAL GREY, AUTO, TRACE
       DOUBLE PRECISION XREF, YREF, D1, D2, YD, XD
 C
@@ -371,40 +377,7 @@ C
       IF(TRACE)
      &     CALL GET_TRACK(YREF, XREF, STATUS)
 C
-C     Open device
-C
-      ID = PGOPEN(DEVICE)
-      IF(ID.LT.1) THEN
-         STATUS = SAI__ERROR
-         CALL MSG_SETC('DEVICE',DEVICE)
-         CALL ERR_REP(' ','Failed to open plot device ^DEVICE',
-     &        STATUS)
-         RETURN
-      END IF
-C
-C     Check that cursor is possible
-C
-      CALL PGQINF('CURSOR', BACK, LENGTH)
-      IF(BACK(1:3).EQ.'YES' .AND. METHOD.EQ.'C') THEN
-         REPLY = 'C'
-      ELSE IF(BACK(1:3).NE.'YES' .AND. METHOD.EQ.'C') THEN
-         STATUS = SAI__ERROR
-         CALL MSG_SETC('DEVICE',DEVICE)
-         CALL ERR_REP(' ',
-     &        'Cursor not possible on device ^DEVICE',STATUS)
-         CALL PGCLOS
-         RETURN
-      ELSE
-         REPLY = 'T'
-      END IF
-C
       IF(GREY) THEN
-         TR(1) = REAL(XLO-1)
-         TR(2) = 1.
-         TR(3) = 0.
-         TR(4) = REAL(YLO-1)
-         TR(5) = 0.
-         TR(6) = 1.
          X1 = REAL(XLO) - 0.5
          X2 = REAL(XLO+NXS-1) + 0.5
          Y1 = REAL(YLO) - 0.5
@@ -436,10 +409,14 @@ C
             CALL CDF_LOC(WORK, NXS, NYS, HIST, NHIST, 0.9, 2,
      &           DATMIN, DATMAX, HIGH)
          END IF
-         CALL PGENV(X1,X2,Y1,Y2,0,-2)
-         CALL PGGRAY(WORK,NXS,NYS,1,NXS,1,NYS,HIGH,LOW,TR)
-         CALL PGBOX('BCNST', 0., 0, 'BCNST', 0., 0)
-         CALL PGLAB('X pixels','Y pixels',TOPLABEL)
+         LIMITS(1) = X1
+         LIMITS(2) = X2
+         LIMITS(3) = Y1
+         LIMITS(4) = Y2
+         CALL PAM_PLOT('REGPIC', LIMITS, .FALSE., 'X pixels',
+     &        'Y pixels', TOPLABEL, STATUS)
+         CALL CURSOR_OR_NOT(METHOD, REPLY, STATUS)
+         CALL PAM_GRAY(NXS, NYS, WORK, XLO, YLO, LOW, HIGH, STATUS)
       ELSE
 C
 C     Compute average profile by collapsing in Y
@@ -563,10 +540,19 @@ C
             HIGH = Q2 + 4.*SPREAD
             IF(LOW.GT.0. .AND. LOW/SPREAD.LT.10) LOW = 0.
          END IF
-         Y1 = LOW
-         Y2 = HIGH
-         CALL PGENV(X1,X2,Y1,Y2,0,0)
-         CALL PGLAB('X pixels', 'Average profile', TOPLABEL)
+         LIMITS(1) = X1
+         LIMITS(2) = X2
+         LIMITS(3) = LOW
+         LIMITS(4) = HIGH
+         CALL PAM_PLOT('REGPIC', LIMITS, .FALSE., 'X pixels',
+     &        'Average profile', TOPLABEL, STATUS)
+         CALL CURSOR_OR_NOT(METHOD, REPLY, STATUS)
+         IF(STATUS.NE.SAI__OK) RETURN
+C
+C     The regions are drawn over the whole height, which is not that
+C     from LOW to HIGH if the two are equal.
+C
+         CALL PGQWIN(X1,X2,Y1,Y2)
 C
 C     Plot good parts of profile
 C
@@ -592,6 +578,11 @@ C
      &           PROF(I1),.TRUE.)
          END DO
       END IF
+C
+C     The user needs the axes to select the regions
+C
+      CALL PAM_AXES(STATUS)
+      IF(STATUS.NE.SAI__OK) RETURN
 C
 C     Now select regions
 C
@@ -638,10 +629,7 @@ C
                CALL PGSCI(2)
                CALL PGSLS(2)
                CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
-               IF(STATUS.NE.SAI__OK) THEN
-                  CALL PGCLOS
-                  RETURN
-               END IF
+               IF(STATUS.NE.SAI__OK) RETURN
             END IF
          END IF
       END DO
@@ -671,7 +659,34 @@ C
       XX1 = MAX(X1, LEFT)
       XX2 = MIN(X2, RIGHT)
       CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
-      CALL PGCLOS
+      RETURN
+      END
+
+      SUBROUTINE CURSOR_OR_NOT(METHOD, REPLY, STATUS)
+C
+C     Returns 'C' in REPLY if METHOD asks for the cursor, and 'T' for
+C     the terminal otherwise. It is an error if the open device has no
+C     cursor.
+C
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INTEGER STATUS, LENGTH
+      CHARACTER*(*) METHOD, REPLY
+      CHARACTER*16 HAS, DEVICE*256
+C
+      IF(STATUS.NE.SAI__OK) RETURN
+      REPLY = 'T'
+      IF(METHOD.EQ.'C') THEN
+         REPLY = 'C'
+         CALL PGQINF('CURSOR', HAS, LENGTH)
+         IF(HAS(1:3).NE.'YES') THEN
+            STATUS = SAI__ERROR
+            CALL PGQINF('DEV/TYPE', DEVICE, LENGTH)
+            CALL MSG_SETC('DEVICE',DEVICE)
+            CALL ERR_REP(' ',
+     &           'Cursor not possible on device ^DEVICE',STATUS)
+         END IF
+      END IF
       RETURN
       END
 

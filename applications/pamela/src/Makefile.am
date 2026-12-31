@@ -34,7 +34,11 @@ pam_axes.f \
 pam_block.f \
 pam_dev.f \
 pam_done.f \
+pam_gray.f \
+pam_keep.f \
 pam_plot.f \
+pam_rep.f \
+pam_zero.f \
 pglimit.f \
 picstat.f \
 polfit.f \

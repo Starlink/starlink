@@ -19,13 +19,16 @@ from __future__ import annotations
 import argparse
 import functools
 import math
+import os
 import re
+import select
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from typing import ClassVar, NamedTuple
 
@@ -63,6 +66,7 @@ NOT_OPENED = "Problems opening workstation"
 # A number in what KAPPA prints.
 NUMBER = r"(-?[\d.]+(?:E[-+]?\d+)?)"
 
+WHITE = b"\xff\xff\xff"
 RED = b"\xff\x00\x00"
 GREEN = b"\x00\xff\x00"
 MAGENTA = b"\xff\x00\xff"
@@ -125,6 +129,12 @@ class Task(NamedTuple):
     empty: Limits | str | None
     # What a user types while the task runs.
     lines: tuple[str, ...] = ()
+    # What is different from another plot of the same task.
+    kind: str = ""
+
+    def title(self) -> str:
+        """Return a name for the plot, also for a directory."""
+        return f"{self.name}{self.kind}"
 
 
 FIT = ("output=fitted", "thrlo=-3", "thrhi=3", "ncycle=5", "plot=yes", "auto=yes")
@@ -232,7 +242,118 @@ NOISE = Task(
     ("3 1 0", ""),
 )
 
-TASKS = (POLFIT, SPLFIT, PICSTAT, PROFIT, OPTEXT, PPLOT, NOISE)
+
+IMAGE_TITLE = "frame(20:80,1:200)"
+
+REGIONS = (
+    *("flat=flat", "dload=no", "trace=yes", "track=trace", "region=others"),
+    *(*COLUMNS, *ROWS, "method=t"),
+)
+
+REGPIC_PROFILE = Task(
+    "regpic",
+    ("X pixels", "Average profile", IMAGE_TITLE),
+    Limits(19.5, 80.5, 0, 250),
+    "image=frame",
+    (*REGIONS, "grey=no", "nwidth=1", "auto=no", "limits=[0,250]"),
+    Limits(19.5, 80.5, 0, 250),
+    Limits(19.5, 80.5, 0, 250),
+    ("22,38", "62,78", "Q", "42,58"),
+    kind="-profile",
+)
+
+REGPIC_IMAGE = Task(
+    "regpic",
+    ("X pixels", "Y pixels", IMAGE_TITLE),
+    Limits(19.5, 80.5, 0.5, 200.5),
+    "image=frame",
+    (*REGIONS, "grey=yes", "auto=no", "limits=[0,250]"),
+    Limits(19.5, 80.5, 0.5, 200.5),
+    Limits(19.5, 80.5, 0.5, 200.5),
+    ("22,20,38,180", "62,20,78,180", "Q", "42,20,58,180"),
+    kind="-image",
+)
+
+TRACKING = (
+    *("flat=flat", "old=no", "track=other", "nspline=2", "order=4", "nfpoly=2"),
+    *(*COLUMNS, *ROWS, "pick=yes", "nobj=1", "iobj=1", "iblock=20", "ypos=100"),
+    *("width=20", "esig=5", "fwhm=0", *DETECTOR, "clip=4", "nblock=2", "psig=4"),
+    *("tcycle=1", "change=1"),
+)
+
+TRACK_IMAGE = Task(
+    "track",
+    ("Column number, i", "Row number, j", IMAGE_TITLE),
+    Limits(19.5, 80.5, 0.5, 200.5),
+    "image=frame",
+    (*TRACKING, "plot=yes", "auto=no", "limits=[0,250]"),
+    "Failed to fit spline",
+    "Not enough objects located",
+    ("y", "n"),
+    kind="-image",
+)
+
+TRACK_FIT = TRACK_IMAGE._replace(
+    labels=("Y position", "X position - order 2 fit", IMAGE_TITLE),
+    # The residuals are up to 0.026, and there is a tenth beyond them.
+    limits=Limits(0, 201, -0.126, 0.126),
+    lines=("n", "y"),
+    kind="-fit",
+)
+
+FRACTIONS = (
+    *("region=regions", "sky=sky", "spect=extracted", *REDUCTION, "old=no"),
+    *("npoly=3", "profit=polynomials", "thresh=4", "nblock=4", "nmed=5"),
+    *("zaprats=yes", "ratlo=-4", "rathi=4", "eps=0.02", "plot=yes"),
+)
+
+EXTOPT_CUTS = Task(
+    "extopt",
+    ("X-column", "Fraction", "Profiles"),
+    Limits(41, 59, 0, 1),
+    "image=struck",
+    FRACTIONS,
+    None,
+    "Insufficient OK blocks to fit polys",
+    ("y", "n", "n"),
+    kind="-cuts",
+)
+
+EXTOPT_FIT = EXTOPT_CUTS._replace(
+    labels=("Y-row", "Fraction", "Fit of column 42"),
+    limits=Limits(0, 201, -0.1, 1.1),
+    lines=("n", "y", "E", "n"),
+    kind="-fit",
+)
+
+EXTOPT_REJECTED = EXTOPT_CUTS._replace(
+    labels=("X-column", "Profile", "ROW 60"),
+    limits=Limits(41, 59, -99, 1089),
+    lines=("n", "n", "y", "y"),
+    kind="-rejected",
+)
+
+# The column and the row in the middle of the squares of mark_frame.
+MARKS = ((25, 40), (75, 160))
+
+# Whether a plot is in the right half of a window, and the size that the window gets
+# while a task waits for the cursor.
+WINDOWS = (
+    ("whole", False, None),
+    ("half", True, None),
+    ("larger", True, (1170, 900)),
+)
+
+# With this style only the data are white.
+MAGENTA_AXES = "style='colour=magenta'"
+
+SELECTIONS = (REGPIC_PROFILE, REGPIC_IMAGE)
+TRACKS = (TRACK_IMAGE, TRACK_FIT)
+EXTRACTIONS = (EXTOPT_CUTS, EXTOPT_FIT, EXTOPT_REJECTED)
+TASKS = (
+    *(POLFIT, SPLFIT, PICSTAT, PROFIT, OPTEXT, PPLOT, NOISE),
+    *(*SELECTIONS, *TRACKS, *EXTRACTIONS),
+)
 
 
 def execute(
@@ -297,6 +418,43 @@ def pamela_error(
             f"{task} {' '.join(parameters)}\n{text}"
         )
     return text
+
+
+def abort_at_device(session: Session, task: Task) -> str:
+    """Give up when a task asks for another device for its first plot.
+
+    The first question of the task itself takes all that has been typed.  So the
+    answer for the device has to come later.
+    """
+    environment = dict(session.environment)
+    del environment["ADAM_NOPROMPT"]
+    command = [
+        str(session.starlink / "bin" / "pamela" / task.name),
+        *(task.data, *task.parameters, "device=plotter"),
+    ]
+    reader, writer = os.pipe()
+    with (
+        open(reader, "rb") as typed,
+        open(writer, "wb", buffering=0) as keyboard,
+        session.started(
+            command,
+            environment,
+            stdin=typed,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        ) as process,
+    ):
+        keyboard.write("".join(f"{line}\n" for line in task.lines).encode())
+        stop = time.monotonic() + TIME_LIMIT
+        while select.select([typed], [], [], 0)[0]:
+            if process.poll() is not None or time.monotonic() > stop:
+                raise CommandFailure(f"{task.name} asked nothing")
+            time.sleep(0.01)
+        keyboard.write(b"!!\n")
+        output, _ = process.communicate(timeout=TIME_LIMIT)
+    if process.returncode != 1:
+        raise CommandFailure(f"exit {process.returncode}:\n{output.decode()}")
+    return output.decode()
 
 
 def error_lines(text: str) -> list[str]:
@@ -481,6 +639,81 @@ def select_half(session: Session, device: str, side: str) -> None:
     session.kappa("piclabel", f"label={side}", f"device={device}")
 
 
+def open_window(session: Session, is_half: bool = False) -> None:
+    """Open the window, and select the whole of it or its right half."""
+    session.kappa("gdclear", f"device={WINDOW}")
+    if is_half:
+        select_half(session, WINDOW, "right")
+
+
+def gray_levels(page: Page) -> set[int]:
+    """Return the levels between black and white that the pixels of an image have."""
+    pixels = zip(*(page.pixels[i::3] for i in range(3)))
+    return {red for red, *others in pixels if others == [red, red]} - {0, 255}
+
+
+def mark_frame(session: Session, original: str) -> None:
+    """Make a frame with two squares of three by three pixels beside the star."""
+    for number, (column, row) in enumerate(MARKS):
+        name = f"marked{number}"
+        session.kappa(
+            "chpix",
+            f"in={original}",
+            f"out={name}",
+            f"section='{column - 1}:{column + 1},{row - 1}:{row + 1}'",
+            "newval=1000",
+        )
+        original = name
+
+
+def clicks_on_image(
+    session: Session,
+    pixels: tuple[tuple[int, int, str], ...],
+    size: tuple[int, int] | None = None,
+) -> tuple[Callable[[], None], ...]:
+    """Return what a user does who clicks at pixels of the frame of mark_frame.
+
+    The user presses some keys at each of them, and gives the window another size
+    before that.  The marks show where the pixels are.  They have to be the only
+    white things in the window, but the user looks only once.
+    """
+    marks: list[tuple[float, float]] = []
+
+    def look() -> None:
+        if size is not None:
+            session.resize(WINDOW, *size)
+        places = session.window(WINDOW).places(WHITE)
+        columns = [column for _, column in places]
+        middle = (min(columns) + max(columns)) / 2
+        for is_right in (False, True):
+            mark = [place for place in places if (place[1] > middle) == is_right]
+            y, x = ((min(ends) + max(ends) + 1) / 2 for ends in zip(*mark))
+            marks.append((x, y))
+
+    def click(column: int, row: int) -> None:
+        if not marks:
+            look()
+        (left, lower), (right, upper) = marks
+        (first, bottom), (last, top) = MARKS
+        session.click(
+            WINDOW,
+            left + (column - first) * (right - left) / (last - first),
+            lower + (row - bottom) * (upper - lower) / (top - bottom),
+        )
+
+    actions: list[Callable[[], None]] = []
+    for column, row, keys in pixels:
+        actions.append(functools.partial(click, column, row))
+        actions += (functools.partial(session.press, WINDOW, key) for key in keys)
+    return tuple(actions)
+
+
+def shown_coordinates(text: str) -> list[tuple[float, float]]:
+    """Return the coordinates that a task has printed for the key S."""
+    pattern = rf"Coordinates are X: +{NUMBER}, Y: +{NUMBER}"
+    return [(float(x), float(y)) for x, y in re.findall(pattern, text)]
+
+
 def region_limits(session: Session, name: str) -> tuple[float, float]:
     """Return the first and the last column of the object that REGPIC has stored."""
     trace = str(session.starlink / "bin" / "hdstrace")
@@ -550,6 +783,14 @@ def pixel_values(
         for column in range(columns[0], columns[1] + 1)
     ]
     return dict(zip(pixels, values(session, f"'{name}({section})'"), strict=True))
+
+
+def pamela_extension(session: Session, name: str) -> list[str]:
+    """Return the components of the PAMELA extension of an NDF, and their values."""
+    trace = str(session.starlink / "bin" / "hdstrace")
+    text = session.run(trace, f"{name}.more.pamela", "full=yes").decode()
+    # The first line has the name of the file.
+    return text.strip().splitlines()[1:]
 
 
 def chi_squared(text: str) -> float:
@@ -653,16 +894,16 @@ class PlotTaskTest(PlotTest):
     def test_labels(self) -> None:
         """The labels of the axes and the title are on the page."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 draw(session, task, "device=pdf_l")
                 self.assert_text(session, task.labels)
 
     def test_limits(self) -> None:
         """The graphics database has a picture with the limits of the plot."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 draw(session, task, "device=pdf_l")
                 self.assert_limits(data_limits(session, "pdf_l"), task.limits)
 
@@ -711,8 +952,8 @@ class PlotTaskTest(PlotTest):
         """A plot in the right half of a page leaves the left half as it is."""
         device = "apdf_l"
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 self.draw_left_half(session, device)
                 before = session.page("pgplot.pdf")
                 picture = current_picture(session, device)
@@ -729,8 +970,8 @@ class PlotTaskTest(PlotTest):
     def test_old_devices(self) -> None:
         """The names of devices in old scripts still work."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 draw(session, task, "device=plot.ps/cps")
                 self.assertIn("plot.ps", session.files())
                 draw(session, task, "device=/xserve")
@@ -740,9 +981,12 @@ class PlotTaskTest(PlotTest):
     def test_constant(self) -> None:
         """Data with one value, or with none, give a plot or a clear message."""
         for task in TASKS:
-            session = self.session(task.name)
+            session = self.session(task.title())
             for name, expected in (("constant", task.constant), ("empty", task.empty)):
-                with self.subTest(task=task.name, data=name):
+                if task is REGPIC_PROFILE and name == "empty":
+                    # REGPIC does not end if the last column of its profile is bad.
+                    continue
+                with self.subTest(task=task.title(), data=name):
                     parameters = (
                         other_data(task, name),
                         *task.parameters,
@@ -753,7 +997,10 @@ class PlotTaskTest(PlotTest):
                             session, task.name, *parameters, lines=task.lines
                         )
                         self.assertEqual(error_lines(text), [expected])
-                        self.assertNotIn(f"{name}.pdf", session.files())
+                        # Only this task has drawn a plot before it ends.
+                        self.assertEqual(
+                            f"{name}.pdf" in session.files(), task is TRACK_IMAGE
+                        )
                         continue
                     text = pamela(session, task.name, *parameters, lines=task.lines)
                     self.assertNotRegex(text, "PGPLOT|giza|NaN|Infinity")
@@ -766,12 +1013,12 @@ class PlotTaskTest(PlotTest):
         """A file that cannot be made is an error, which changes no picture."""
         device = "apdf_l"
         for task in TASKS:
-            session = self.session(task.name)
+            session = self.session(task.title())
             self.draw_left_half(session, device)
             picture = current_picture(session, device)
             file = session.plots / "pgplot.pdf"
             for name in (NO_DIRECTORY, device):
-                with self.subTest(task=task.name, device=name):
+                with self.subTest(task=task.title(), device=name):
                     # The file with the left half cannot be changed.
                     file.chmod(0o400)
                     try:
@@ -789,10 +1036,10 @@ class PlotTaskTest(PlotTest):
                     self.assertEqual(current_picture(session, device), picture)
 
     def test_unknown_device(self) -> None:
-        """A name that is not one of a device is an error at once."""
+        """A name that is not one of a device is an error."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 text = pamela_error(
                     session,
                     task.name,
@@ -807,8 +1054,8 @@ class PlotTaskTest(PlotTest):
         """Two exclamation marks as the answer for the device end the task."""
         # PPLOT uses its default without a question.
         for task in (task for task in TASKS if task is not PPLOT):
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 del session.environment["ADAM_NOPROMPT"]
                 text = pamela_error(
                     session,
@@ -837,8 +1084,8 @@ class PlotTaskTest(PlotTest):
     def test_long_device_name(self) -> None:
         """A device can have the longest name that GDSET takes."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 ending = "/plot.pdf/pdf"
                 directory = "directory/" * 11
                 directory += "d" * (132 - len(directory) - len(ending))
@@ -877,8 +1124,8 @@ class PlotTaskTest(PlotTest):
     def test_gdset(self) -> None:
         """The tasks draw on the device that GDSET has chosen, and ask for none."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 session.kappa("gdset", "pdf_l")
                 draw(session, task)
                 self.assertIn("pgplot.pdf", session.files())
@@ -893,16 +1140,16 @@ class PlotTaskTest(PlotTest):
         for task in TASKS:
             if "plot=yes" not in task.parameters:
                 continue
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 parameters = (item for item in task.parameters if item != "plot=yes")
                 pamela(session, task.name, task.data, *parameters, "plot=no")
 
     def test_null_device(self) -> None:
         """The null value for the device is an error with a message of its own."""
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 text = pamela_error(
                     session,
                     task.name,
@@ -1572,8 +1819,8 @@ class PlotTaskTest(PlotTest):
         """The plot is added to what is there if CLEAR is false."""
         device = "apdf_l"
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 session.kappa(
                     "display",
                     "in=ramp",
@@ -1618,12 +1865,338 @@ class PlotTaskTest(PlotTest):
         names = ("label(1)", "label(2)", "title")
         style = ",".join(f"{name}={label}" for name, label in zip(names, labels))
         for task in TASKS:
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 draw(session, task, f"style='{style}'", "device=pdf_l")
                 self.assert_text(session, labels)
                 draw(session, task, "device=pdf_l")
                 self.assert_text(session, labels)
+
+    def assert_places(
+        self, found: list[tuple[float, float]], expected: list[tuple[int, int]]
+    ) -> None:
+        """Compare places in pixels of the frame, to half a pixel."""
+        self.assertEqual(len(found), len(expected), found)
+        for place, pixel in zip(found, expected):
+            for value, wanted in zip(place, pixel):
+                self.assertAlmostEqual(value, wanted, delta=0.5, msg=f"{place}")
+
+    def test_regpic_cursor(self) -> None:
+        """REGPIC gets the pixel that a user clicks at in its image."""
+        regions = ((25, 40), (35, 160), (42, 60), (58, 140))
+        clicks = (
+            *((*regions[0], "sc"), (*regions[1], "sc"), (*regions[1], "q")),
+            *((*regions[2], "sc"), (*regions[3], "sc")),
+        )
+        for name, is_half, size in WINDOWS:
+            with self.subTest(name=name):
+                session = self.session(name)
+                mark_frame(session, "frame")
+                open_window(session, is_half)
+                text = with_user(
+                    session,
+                    functools.partial(
+                        choose_regions,
+                        session,
+                        STRAIGHT._replace(frame="marked1"),
+                        "others",
+                        *("grey=yes", "method=c", "trace=no"),
+                        *("auto=no", "limits=[0,1000]"),
+                        *(MAGENTA_AXES, f"device={WINDOW}"),
+                        lines=(),
+                    ),
+                    *clicks_on_image(session, clicks, size),
+                )
+                self.assert_places(shown_coordinates(text), list(regions))
+                self.assertEqual(region_limits(session, "others"), (42, 58))
+                self.assertEqual(sky_columns(session, "others"), (25, 11))
+
+    def test_regpic_cursor_in_profile(self) -> None:
+        """REGPIC gets the column that a user clicks at in its profile."""
+        columns = (22, 38, 42, 58)
+        for name, is_half, size in WINDOWS:
+            with self.subTest(name=name):
+                session = self.session(name)
+                open_window(session, is_half)
+
+                def click(column: int, session: Session = session) -> None:
+                    page = session.window(WINDOW)
+                    box = page.color_box(MAGENTA)
+                    if box is None:
+                        self.fail("the plot has no border")
+                    width = (box.right - box.left) / 61
+                    x = box.left + (column - 19.5) * width
+                    session.click(WINDOW, x, page.height / 2)
+
+                actions: list[Callable[[], None]] = []
+                if size is not None:
+                    actions.append(functools.partial(session.resize, WINDOW, *size))
+                for column, keys in zip(columns, ("sc", "scq", "sc", "sc")):
+                    actions.append(functools.partial(click, column))
+                    actions += (
+                        functools.partial(session.press, WINDOW, key) for key in keys
+                    )
+                text = with_user(
+                    session,
+                    functools.partial(
+                        choose_regions,
+                        session,
+                        STRAIGHT,
+                        "others",
+                        *("grey=no", "method=c", "trace=no"),
+                        *(BORDER, f"device={WINDOW}"),
+                        lines=(),
+                    ),
+                    *actions,
+                )
+                found = [x for x, _ in shown_coordinates(text)]
+                self.assertEqual(len(found), len(columns), text)
+                for value, column in zip(found, columns):
+                    self.assertAlmostEqual(value, column, delta=0.5)
+                self.assertEqual(region_limits(session, "others"), (42, 58))
+                self.assertEqual(sky_columns(session, "others"), (22, 17))
+
+    def test_regpic_limits(self) -> None:
+        """Two clicks from top to bottom give the limits of those in the other order."""
+        session = self.session()
+        make_tilted(session)
+        track_star(session, TILTED)
+        mark_frame(session, TILTED.frame)
+        open_window(session)
+        # The spectrum is at column 41 in row 10, and at column 59 in row 190.
+        limits = []
+        for sky, star in (
+            (((31, 190), (29, 10)), ((51, 190), (49, 10))),
+            (((29, 10), (31, 190)), ((49, 10), (51, 190))),
+        ):
+            clicks = (
+                *((*sky[0], "c"), (*sky[1], "c"), (*sky[1], "q")),
+                *((*star[0], "c"), (*star[1], "c")),
+            )
+            with_user(
+                session,
+                functools.partial(
+                    choose_regions,
+                    session,
+                    TILTED._replace(frame="marked1"),
+                    "corners",
+                    *("grey=yes", "method=c", "auto=no", "limits=[0,1000]"),
+                    *(MAGENTA_AXES, f"device={WINDOW}"),
+                    lines=(),
+                ),
+                *clicks_on_image(session, clicks),
+            )
+            left, right = region_limits(session, "corners")
+            self.assertAlmostEqual(left, 42, delta=0.5)
+            self.assertAlmostEqual(right, 58, delta=0.5)
+            limits.append((left, right, *sky_columns(session, "corners")))
+        self.assertEqual(*limits)
+
+    def test_track_cursor(self) -> None:
+        """TRACK gets the pixel that a user clicks at in its image."""
+        pixels = (*MARKS, (50, 100))
+        clicks = tuple(
+            (column, row, keys) for (column, row), keys in zip(pixels, ("s", "s", "sc"))
+        )
+        for name, is_half, size in WINDOWS:
+            with self.subTest(name=name):
+                session = self.session(name)
+                mark_frame(session, "frame")
+                open_window(session, is_half)
+                text = with_user(
+                    session,
+                    functools.partial(
+                        pamela,
+                        session,
+                        "track",
+                        "image=marked1",
+                        *(item for item in TRACKING if item != "pick=yes"),
+                        *("pick=no", "plot=yes", "auto=no", "limits=[0,1000]"),
+                        *(MAGENTA_AXES, f"device={WINDOW}"),
+                        lines=("c", "n"),
+                    ),
+                    *clicks_on_image(session, clicks, size),
+                )
+                self.assert_places(shown_coordinates(text), list(pixels))
+                self.assert_star_found(text)
+
+    def assert_star_found(self, text: str) -> None:
+        """Check that TRACK has found the star of make_input in all rows."""
+        found = re.findall(rf"Y = {NUMBER}, X = +{NUMBER}", text)
+        self.assertGreater(len(found), 2, text)
+        for _, column in found:
+            self.assertAlmostEqual(float(column), 50, delta=0.1)
+
+    def test_point_without_cursor(self) -> None:
+        """TRACK asks for the pixel at the terminal if there is no cursor."""
+        parameters = tuple(item for item in TRACKING if item != "pick=yes")
+        for name, plot, files in (
+            ("file", ("plot=yes", "auto=yes", "device=pdf_l"), {"pgplot.pdf"}),
+            ("nothing", ("plot=no",), set()),
+        ):
+            with self.subTest(name=name):
+                session = self.session(name)
+                before = session.files()
+                text = pamela(
+                    session,
+                    "track",
+                    "image=frame",
+                    *parameters,
+                    "pick=no",
+                    *plot,
+                    lines=("50,100", "n"),
+                )
+                self.assert_star_found(text)
+                self.assertEqual(session.files() - before - {"other.sdf"}, files)
+
+    def test_closed_window(self) -> None:
+        """REGPIC asks at the terminal after a user has closed its window."""
+        for task in SELECTIONS:
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
+                open_window(session)
+                text = with_user(
+                    session,
+                    functools.partial(
+                        pamela,
+                        session,
+                        "regpic",
+                        task.data,
+                        *(item for item in task.parameters if item != "method=t"),
+                        *("method=c", f"device={WINDOW}"),
+                        lines=task.lines,
+                    ),
+                    functools.partial(session.close, WINDOW),
+                )
+                self.assertEqual(text.count("There is no cursor"), 1, text)
+                left, right = region_limits(session, "others")
+                self.assertAlmostEqual(left, 42, delta=0.1)
+                self.assertAlmostEqual(right, 58, delta=0.1)
+
+    def pages(self, session: Session) -> list[str]:
+        """Return the text on each page of the PDF file."""
+        text = session.run("pdftotext", "pgplot.pdf", "-").decode()
+        *pages, rest = (" ".join(page.split()) for page in text.split("\f"))
+        self.assertEqual(rest, "")
+        return pages
+
+    @needs("gs")
+    def test_image_without_range(self) -> None:
+        """A user is told why an image is blank if its two limits are the same."""
+        for task in (REGPIC_IMAGE, TRACK_IMAGE):
+            for limits, is_blank in (("[0,250]", False), ("[10,10]", True)):
+                with self.subTest(task=task.title(), limits=limits):
+                    session = self.session(f"{task.title()}-{is_blank}")
+                    parameters = (
+                        item for item in task.parameters if "limits=" not in item
+                    )
+                    text = pamela(
+                        session,
+                        task.name,
+                        task.data,
+                        *parameters,
+                        f"limits={limits}",
+                        "device=pdf_l",
+                        lines=task.lines,
+                    )
+                    self.assertEqual("The image is blank" in text, is_blank, text)
+                    self.assertNotIn("giza", text)
+                    page = session.page("pgplot.pdf")
+                    self.assertEqual(not gray_levels(page), is_blank)
+
+    @needs("pdftotext", "gs")
+    def test_image_and_fit(self) -> None:
+        """TRACK draws the fit over its image, and the residuals in another plot."""
+        session = self.session("line")
+        draw(session, TRACK_IMAGE, BORDER, "device=pdf_l")
+        self.assertEqual(len(self.pages(session)), 1)
+        line = drawn_values(session.page("pgplot.pdf"), TRACK_IMAGE.limits, RED)
+        # The star is at column 50.
+        self.assertAlmostEqual(line.left, 50, delta=0.5)
+        self.assertAlmostEqual(line.right, 50, delta=0.5)
+        self.assertAlmostEqual(line.bottom, 0.5, delta=2)
+        self.assertAlmostEqual(line.top, 200.5, delta=2)
+
+        both = TRACK_IMAGE._replace(lines=("y", "y"))
+        session = self.session("pages")
+        draw(session, both, "device=pdf_l")
+        pages = self.pages(session)
+        self.assertEqual(len(pages), 2, pages)
+        for page, plot in zip(pages, TRACKS):
+            for label in plot.labels:
+                self.assertIn(label, page)
+
+        for device in (WINDOW, "apdf_l"):
+            with self.subTest(device=device):
+                shown = []
+                for name, task in (("both", both), ("last", TRACK_FIT)):
+                    session = self.session(f"{name}-{device}")
+                    self.draw_left_half(session, device)
+                    draw(session, task, f"device={device}")
+                    if device != WINDOW:
+                        self.assertEqual(len(self.pages(session)), 1)
+                    shown.append(self.shown(session, device))
+                self.assertTrue(shown[0] == shown[1], "the image is still there")
+
+    @needs("pdftotext", "gs")
+    def test_extopt_pages(self) -> None:
+        """Each plot of EXTOPT has its own page, or replaces the last one."""
+        lines = ("y", "y", "", "", "E", "y", "y")
+        fits = [f"Fit of column {column}" for column in (42, 43, 44)]
+        titles = ["Profiles", *fits, "ROW 60"]
+        session = self.session("pages")
+        draw(session, EXTOPT_CUTS._replace(lines=lines), "device=pdf_l")
+        pages = self.pages(session)
+        self.assertEqual(len(pages), len(titles), pages)
+        for page, title in zip(pages, titles):
+            self.assertIn(title, page)
+
+        for device in (WINDOW, "apdf_l"):
+            for name, typed in (("last", lines), ("fit", ("n", *lines[1:-2], "n"))):
+                with self.subTest(device=device, name=name):
+                    session = self.session(f"{name}-{device}")
+                    self.draw_left_half(session, device)
+                    before = self.shown(session, device)
+                    draw(
+                        session,
+                        EXTOPT_CUTS._replace(lines=typed),
+                        f"device={device}",
+                    )
+                    after = self.shown(session, device)
+                    self.assertTrue(half(after, "left") == half(before, "left"))
+                    self.assertFalse(half(after, "right") == half(before, "right"))
+                    plot = EXTOPT_REJECTED if name == "last" else EXTOPT_FIT
+                    title = "ROW 60" if name == "last" else fits[-1]
+                    self.assert_limits(data_limits(session, device), plot.limits)
+                    if device != WINDOW:
+                        (page,) = self.pages(session)
+                        for other in {*titles} - {title}:
+                            self.assertNotIn(other, page)
+                        self.assertIn(title, page)
+
+    def shown(self, session: Session, device: str) -> Page:
+        """Return what is in the window or on the only page of the PDF file."""
+        if device == WINDOW:
+            return session.window(WINDOW)
+        return session.page("pgplot.pdf")
+
+    @needs("pdftotext")
+    def test_extopt_skip(self) -> None:
+        """S leaves out the plot of the next column, and E those of all others."""
+        for name, lines, plots, questions in (
+            # The object has 17 columns.
+            ("all", ("n", "y", *[""] * 17, "n"), 17, 17),
+            ("skipped", ("n", "y", "s", "", "S", "s", "", "e", "n"), 3, 6),
+            ("first", ("n", "y", "e", "n"), 1, 1),
+            ("none", ("n", "n", "n"), 0, 0),
+        ):
+            with self.subTest(name=name):
+                session = self.session(name)
+                text = draw(session, EXTOPT_CUTS._replace(lines=lines), "device=pdf_l")
+                self.assertEqual(text.count("<CR> for next plot"), questions)
+                self.assertEqual("pgplot.pdf" in session.files(), plots > 0)
+                if plots:
+                    self.assertEqual(len(self.pages(session)), plots)
 
     @needs("pdfinfo", "pdftotext", "gs")
     def test_two_plots(self) -> None:
@@ -1657,9 +2230,18 @@ class PlotTaskTest(PlotTest):
 
     def test_shown_at_question(self) -> None:
         """A user sees the plot when a task asks what else to draw."""
-        for task in (NOISE, PROFIT):
-            with self.subTest(task=task.name):
-                session = self.session(task.name)
+        for task, before in (
+            (NOISE, 0),
+            (PROFIT, 0),
+            (REGPIC_PROFILE, 0),
+            (REGPIC_IMAGE, 0),
+            (TRACK_IMAGE, 1),
+            (EXTOPT_CUTS, 1),
+            (EXTOPT_FIT, 2),
+        ):
+            typed = [f"{line}\n".encode() for line in task.lines]
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
                 with session.started(
                     [
                         str(session.starlink / "bin" / "pamela" / task.name),
@@ -1672,6 +2254,10 @@ class PlotTaskTest(PlotTest):
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 ) as process:
+                    if process.stdin is None:
+                        self.fail("nobody can type")
+                    process.stdin.write(b"".join(typed[:before]))
+                    process.stdin.flush()
                     stop = time.monotonic() + TIME_LIMIT
                     while (
                         WINDOW not in session.window_names()
@@ -1680,21 +2266,20 @@ class PlotTaskTest(PlotTest):
                         self.assertIsNone(process.poll(), "nobody saw the plot")
                         self.assertLess(time.monotonic(), stop, "there is no plot")
                         time.sleep(0.05)
-                    typed = "".join(f"{line}\n" for line in task.lines).encode()
-                    process.communicate(typed, timeout=TIME_LIMIT)
+                    process.communicate(b"".join(typed[before:]), timeout=TIME_LIMIT)
                 self.assertEqual(process.returncode, 0)
 
     def test_full_disk(self) -> None:
         """A plot that cannot be written is an error."""
         for task in TASKS:
-            with self.subTest(task=task.name):
+            with self.subTest(task=task.title()):
                 # The plot is the largest file that the task writes, also with the
                 # graphics database of a new session.
-                session = self.session(task.name)
+                session = self.session(task.title())
                 draw(session, task, "device=plot.svg/svg")
                 size = (session.plots / "plot.svg").stat().st_size
                 text = pamela_error(
-                    self.session(f"{task.name}-full"),
+                    self.session(f"{task.title()}-full"),
                     task.name,
                     task.data,
                     *task.parameters,
@@ -1707,6 +2292,68 @@ class PlotTaskTest(PlotTest):
                 )
 
     @needs("gs")
+    def test_results_without_plot(self) -> None:
+        """A task that has its results writes them, also if their plot fails."""
+        for task, names in ((EXTOPT_REJECTED, ("extracted", "polynomials")),):
+            for problem in ("directory", "disk"):
+                with self.subTest(task=task.title(), problem=problem):
+                    session = self.session(f"{task.title()}-{problem}")
+                    draw(session, task, "device=plot.svg/svg")
+                    size = (session.plots / "plot.svg").stat().st_size
+                    for name in names:
+                        session.kappa("ndfcopy", f"in={name}", f"out=whole_{name}")
+                        (session.plots / f"{name}.sdf").unlink()
+                    failing = self.session(f"{task.title()}-{problem}-fails")
+                    text = pamela_error(
+                        failing,
+                        task.name,
+                        task.data,
+                        *task.parameters,
+                        f"device={NO_DIRECTORY}"
+                        if problem == "directory"
+                        else "device=plot.svg/svg",
+                        lines=task.lines,
+                        size_limit=None if problem == "directory" else size - 1000,
+                    )
+                    self.assertRegex(
+                        error_lines(text)[0], f"{NOT_OPENED}|The plot could not be"
+                    )
+                    for name in names:
+                        shutil.copy(failing.plots / f"{name}.sdf", session.plots)
+                        text = session.kappa(
+                            "ndfcompare", f"in1={name}", f"in2=whole_{name}"
+                        )
+                        self.assertIn("No differences were found", text)
+                        self.assertEqual(
+                            pamela_extension(session, name),
+                            pamela_extension(session, f"whole_{name}"),
+                        )
+
+    def test_rows_without_spectrum(self) -> None:
+        """The rows are bad that an extraction has not reached."""
+        for task in (EXTOPT_REJECTED,):
+            with self.subTest(task=task.title()):
+                session = self.session(task.title())
+                # The plot of row 60 is the first one.
+                text = abort_at_device(session, task)
+                self.assertRegex(text, "[Aa]bort")
+                for component in ("data", "variance"):
+                    found = values(session, "extracted", component)
+                    self.assertGreater(min(found[:60]), 0)
+                    self.assertTrue(all(map(math.isnan, found[60:])), found[60:])
+        with self.subTest(task=EXTOPT_FIT.title()):
+            session = self.session(EXTOPT_FIT.title())
+            pamela_error(
+                session,
+                EXTOPT_FIT.name,
+                EXTOPT_FIT.data,
+                *EXTOPT_FIT.parameters,
+                f"device={NO_DIRECTORY}",
+                lines=EXTOPT_FIT.lines,
+            )
+            for name in ("extracted", "polynomials"):
+                self.assertTrue(all(map(math.isnan, values(session, name))), name)
+
     def test_failure_closes_device(self) -> None:
         """A task that ends after it has opened the device leaves a whole file."""
         frame = (

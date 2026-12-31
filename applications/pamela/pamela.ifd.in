@@ -322,6 +322,22 @@ package pamela {
             prompt {Name of graphics device}
           }
 
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
+
       }
 
       action faker {
@@ -1553,6 +1569,22 @@ package pamela {
             prompt {Name of graphics device}
           }
 
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
+
          parameter method {
             position 13
             type _CHAR
@@ -2246,6 +2278,22 @@ package pamela {
             association <-GLOBAL.GRAPHICS_DEVICE
             prompt {Name of graphics device}
           }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Is the current picture to be cleared before plotting?}
+         }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+         }
 
          parameter limits {
             position 19

@@ -2,31 +2,53 @@ PAMELA - Reduction of two-dimensional spectra
 
  v1.0.6
 
-  NOISE, OPTEXT, PICSTAT, POLFIT, PPLOT, PROFIT and SPLFIT save their plots
-  as pictures of the graphics database.  You can use them with KAPPA after
-  the task, for example read positions with CURSOR in the units of the axes,
-  divide the page with PICDEF and plot in one part of it, or draw another
-  curve over the plot with LINPLOT CLEAR=NO.  LINPLOT needs linear axes for
-  this, and those of NOISE are logarithmic.
+  EXTOPT, NOISE, OPTEXT, PICSTAT, POLFIT, PPLOT, PROFIT, REGPIC, SPLFIT and
+  TRACK save their plots as pictures of the graphics database.  You can use
+  them with KAPPA after the task, for example read positions with CURSOR in
+  the units of the axes, divide the page with PICDEF and plot in one part of
+  it, or draw another curve over the plot with LINPLOT CLEAR=NO.  LINPLOT
+  needs linear axes for this, and those of NOISE are logarithmic.
 
   The graphics device of all tasks is the one that KAPPA's GDSET sets, and
-  no longer the one of the last PAMELA task.  You can still give another one
-  with DEVICE.  The names of devices are those of KAPPA.
+  no longer the one of the last PAMELA task.  A device that you give with
+  DEVICE is for that task only.  The names of devices are those of KAPPA.
 
-  These seven tasks have two new parameters, for which they do not ask.
+  These ten tasks have two new parameters, for which they do not ask.
   CLEAR=NO keeps what is in the current picture.  STYLE sets the look of the
   axes, their labels and the title, as in KAPPA.  The colors and the fonts
-  of the axes are those of KAPPA too.  PPLOT no longer writes your name and
-  the time below the plot.
+  of the axes are those of KAPPA too.  PPLOT and TRACK no longer write your
+  name and the time below the plot.
 
   A device that cannot be opened, or a plot that cannot be written, for
-  example on a full disk, is an error now in all seven tasks.
+  example on a full disk, is an error now in all ten tasks.
+
+  EXTOPT and TRACK keep all their plots in a file, each on a page of its own.
+  The file had only the last of the cuts, the column fits and the rejected
+  profiles of EXTOPT, and only the residuals of TRACK if you asked for the
+  frame too.  In a window, or in a part of a page, each plot replaces the one
+  before.
+
+  EXTOPT draws a new plot for each column that you ask for.  Its title has
+  the number of the column.  It has the points and the fit of this column,
+  and in red the fits that you have seen before.
+
+  EXTOPT writes the whole spectrum if the plot of a rejected profile fails,
+  and then ends with the error.  If it cannot finish the spectrum, the rows
+  without a value are bad.  They were 0.
+
+  The frame of TRACK fills the picture, as other plots do.  REGPIC and TRACK
+  tell you that an image is blank if its two LIMITS are the same.
+
+  The error of each point in TRACK's plot of the fit has the color of the
+  point.  It had that of the point before.
+
+  TRACK with PICK=NO and PLOT=NO asks for the point on the spectrum at the
+  terminal.  It ended with an error, as it needed a plot for this.
 
   NOISE ends at the first error, for example if it cannot open the device.
   It used to go on and to report others that were not there.
 
-  REGPIC and TRACK finish the file of their plot also if they end with an
-  error.
+  All tasks finish the file of their plot also if they end with an error.
 
   NOISE has its boxes in the right rows if NXBOX and NYBOX are not the same.
   They could be one row too low or too high, so that the points of the plot
