@@ -100,7 +100,7 @@
           ELSE IF(SAMECI(RANGE,'Y')) THEN
             READ(STRING, *, IOSTAT=IFAIL) Y1, Y2
             IF(Y1.LT.YLO .OR. Y1.GT.YHI .OR. Y2.LT.YLO
-     &      .OR.Y2.GT.XHI) IFAIL = 1
+     &      .OR.Y2.GT.YHI) IFAIL = 1
           ELSE IF(SAMECI(RANGE,'B')) THEN
             READ(STRING, *, IOSTAT=IFAIL) X1, Y1, X2, Y2
             IF(X1.LT.XLO .OR. X1.GT.XHI .OR. X2.LT.XLO
@@ -116,13 +116,13 @@
           X2 = X
           Y = Y1
           Y1 = Y2
-          Y2 = Y1
+          Y2 = Y
         END IF
       ELSE
         IF(Y2.LT.Y1) THEN
           Y = Y1
           Y1 = Y2
-          Y2 = Y1
+          Y2 = Y
         END IF
       END IF
       IFAIL = 0

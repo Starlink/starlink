@@ -27,3 +27,9 @@ PAMELA - Reduction of two-dimensional spectra
 
   REGPIC and TRACK finish the file of their plot also if they end with an
   error.
+
+  REGPIC with GREY=YES and a track takes the two corners of a region in any
+  order.  If the right one came first, it used the row of the left one for
+  both, and chose other columns if the spectrum is tilted.
+  In any order of the corners, the region had no columns or the wrong ones if
+  the spectrum moves by more than the width of the region between their rows.

@@ -84,8 +84,10 @@ class Star(NamedTuple):
         return f"track={self.track}", f"region={self.region}", f"sky={self.sky}"
 
 
-# The spectrum of this one is parallel to the columns.
+# The spectrum of the first one is parallel to the columns.  The other one goes from
+# column 40 to column 60.
 STRAIGHT = Star("frame", "trace", "regions", "sky", "fractions")
+TILTED = Star("tilted", "tilt", "tilt_regions", "tilt_sky", "tilt_fractions")
 
 
 class Limits(NamedTuple):
@@ -342,6 +344,17 @@ def make_input(session: Session) -> None:
     reduce_star(session, STRAIGHT)
 
 
+def make_tilted(session: Session) -> None:
+    """Make the frame with the tilted spectrum."""
+    session.kappa(
+        "maths",
+        "exp='200*exp(-((XA-39.5-0.1*XB)/3)**2)+10+3*sin(97*XA*XB)'",
+        f"out={TILTED.frame}",
+        "type=_REAL",
+        *BOUNDS,
+    )
+
+
 def reduce_star(session: Session, star: Star) -> None:
     """Make the files that OPTEXT needs for the spectrum of a star."""
     track_star(session, star)
@@ -452,6 +465,30 @@ def select_half(session: Session, device: str, side: str) -> None:
         f"device={device}",
     )
     session.kappa("piclabel", f"label={side}", f"device={device}")
+
+
+def region_limits(session: Session, name: str) -> tuple[float, float]:
+    """Return the first and the last column of the object that REGPIC has stored."""
+    trace = str(session.starlink / "bin" / "hdstrace")
+    text = session.run(trace, f"{name}.more.pamela.regpic").decode()
+    found = [
+        re.search(rf"^ *{edge} +<_REAL> +{NUMBER}", text, re.MULTILINE)
+        for edge in ("LEFT", "RIGHT")
+    ]
+    if None in found:
+        raise AssertionError(f"no limits:\n{text}")
+    left, right = (float(match.group(1)) for match in found if match)
+    return left, right
+
+
+def sky_columns(session: Session, name: str) -> tuple[int, int]:
+    """Return the first column of the sky, and how many there are."""
+    text = session.kappa("stats", f"ndf={name}")
+    total = re.search(rf"Pixel sum +: +{NUMBER}", text)
+    first = re.search(r"Maximum pixel value +: +1\n +At pixel +: +\((\d+)\)", text)
+    if total is None or first is None:
+        raise AssertionError(f"no sky:\n{text}")
+    return int(first.group(1)), int(float(total.group(1)))
 
 
 def half(page: Page, side: str) -> Page:
@@ -832,6 +869,72 @@ class PlotTaskTest(PlotTest):
                 self.assertIn(expected, errors)
                 self.assertLessEqual(errors.count("Images must be 2D"), 1)
                 self.assertNotIn("Requested region outside range of file", errors)
+
+    def test_order_of_corners(self) -> None:
+        """REGPIC takes the two corners of a region in any order."""
+        session = self.session()
+        # A column of a corner has a meaning only with the row of the same corner.
+        make_tilted(session)
+        track_star(session, TILTED)
+        contents = []
+        for lines in (
+            ("22,20,42,180", "Q", "34,20,66,180"),
+            ("42,180,22,20", "Q", "66,180,34,20"),
+        ):
+            choose_regions(
+                session,
+                TILTED,
+                "corners",
+                "grey=yes",
+                "device=corners.ps/cps",
+                lines=lines,
+            )
+            trace = str(session.starlink / "bin" / "hdstrace")
+            contents.append(session.run(trace, "corners", "nlines=all").decode())
+        self.assertEqual(*contents)
+
+    def test_corners_along_track(self) -> None:
+        """The corners are ordered by their distance from the tilted spectrum."""
+        session = self.session()
+        make_tilted(session)
+        track_star(session, TILTED)
+        # The spectrum is at column 41 in row 10, and at column 59 in row 190.  So the
+        # corner with the larger column is the left one.
+        choose_regions(
+            session,
+            TILTED,
+            "corners",
+            "grey=yes",
+            "device=corners.ps/cps",
+            lines=("31,190,29,10", "Q", "51,190,49,10"),
+        )
+        left, right = region_limits(session, "corners")
+        self.assertAlmostEqual(left, 42, delta=0.1)
+        self.assertAlmostEqual(right, 58, delta=0.1)
+        self.assertEqual(sky_columns(session, "corners"), (22, 17))
+
+    def test_corner_outside(self) -> None:
+        """REGPIC asks again for a corner that is not in the frame."""
+        session = self.session()
+        choose_regions(
+            session,
+            STRAIGHT,
+            "corners",
+            "grey=yes",
+            "device=corners.ps/cps",
+            lines=(
+                "22,20,38,201",
+                "22,0,38,180",
+                "22,20,81,180",
+                "22,20,38,180",
+                "Q",
+                "42,20,58,201",
+                "44,20,56,180",
+            ),
+        )
+        for limit, expected in zip(region_limits(session, "corners"), (44, 56)):
+            self.assertAlmostEqual(limit, expected, delta=0.1)
+        self.assertEqual(sky_columns(session, "corners"), (22, 17))
 
     @needs("gs")
     def test_clear(self) -> None:

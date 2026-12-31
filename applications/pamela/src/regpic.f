@@ -613,10 +613,7 @@ C
 C
 C     Refer chosen region back to centre
 C
-               CALL GET_TRACK(DBLE(YY1), XD, STATUS)
-               XX1 = REAL(XX1 + XREF - XD)
-               CALL GET_TRACK(DBLE(YY2), XD, STATUS)
-               XX2 = REAL(XX2 + XREF - XD)
+               CALL TO_CENTRE(XX1,XX2,YY1,YY2,XREF,STATUS)
             END IF
             IX1 = NINT(XX1)
             IX2 = NINT(XX2)
@@ -652,10 +649,7 @@ C
          IF(IFAIL.NE.0) WRITE(*,*) 'Try again'
       END DO
       IF(GREY .AND. TRACE) THEN
-         CALL GET_TRACK(DBLE(YY1),XD,STATUS)
-         LEFT  = REAL(LEFT + XREF - XD)
-         CALL GET_TRACK(DBLE(YY2),XD,STATUS)
-         RIGHT = REAL(RIGHT + XREF - XD)
+         CALL TO_CENTRE(LEFT,RIGHT,YY1,YY2,XREF,STATUS)
       ELSE
          LEFT  = REAL(NINT(LEFT))
          RIGHT = REAL(NINT(RIGHT))
@@ -669,6 +663,29 @@ C
       XX2 = MIN(X2, RIGHT)
       CALL PLOTREG(XX1,XX2,Y1,Y2,XREF,TRACE,GREY,STATUS)
       CALL PGCLOS
+      RETURN
+      END
+
+      SUBROUTINE TO_CENTRE(X1,X2,Y1,Y2,XREF,STATUS)
+C
+C     Refers the X values of two corners at Y1 and Y2 to the row in
+C     which the track is at XREF. X1 is the smaller one on return,
+C     whatever the order of the corners in their own rows.
+C
+      IMPLICIT NONE
+      INTEGER STATUS
+      REAL X1, X2, Y1, Y2, X
+      DOUBLE PRECISION XREF, XD
+C
+      CALL GET_TRACK(DBLE(Y1), XD, STATUS)
+      X1 = REAL(X1 + XREF - XD)
+      CALL GET_TRACK(DBLE(Y2), XD, STATUS)
+      X2 = REAL(X2 + XREF - XD)
+      IF(X2.LT.X1) THEN
+         X  = X1
+         X1 = X2
+         X2 = X
+      END IF
       RETURN
       END
 
