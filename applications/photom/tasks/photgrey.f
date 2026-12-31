@@ -13,28 +13,47 @@
 *     ADAM A-task
 
 *  Description:
-*     Plots an image as a greyscale on a suitable device.
+*     Plots an image as a greyscale on a suitable device. The image is
+*     put in the current picture, and is stored as a DATA picture in the
+*     graphics database.
 
 *  Usage:
 *     PHOTGREY
 
 *  ADAM Parameters:
-*     IN = NDF (Read)
-*        Name of the image.
-*     XSTART = _REAL (Read)
-*        The first X pixel of the image to be displayed.
-*     XEND = _REAL (Read)
-*        The last X pixel of the image to be displayed.
-*     YSTART = _REAL (Read)
-*        The first Y pixel of the image to be displayed.
-*     YEND = _REAL (Read)
-*        The last Y pixel of the image to be displayed.
-*     LOW = _REAL (Read)
-*        The data value corresponding to black on the display.
+*     AXES = _LOGICAL (Read)
+*        TRUE if annotated axes are to be drawn round the image. They have
+*        the co-ordinates of the current WCS Frame of the image. [FALSE]
+*     CLEAR = _LOGICAL (Read)
+*        TRUE if the current picture is to be cleared before the image is
+*        displayed. [TRUE]
+*     DEVICE = DEVICE (Read)
+*        The image display device.
+*     FILL = _LOGICAL (Read)
+*        TRUE if the image is to fill the current picture. If it is FALSE
+*        the pixels are square. [FALSE]
 *     HIGH = _REAL (Read)
 *        The data value corresponding to white on the display
-*     DEVICE = DEVICE (Read)
-*           The image display device.
+*     IN = NDF (Read)
+*        Name of the image.
+*     LOW = _REAL (Read)
+*        The data value corresponding to black on the display.
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the annotated axes. See section "Plotting Styles and
+*        Attributes" in SUN/95 for details. [current value]
+*     USEAXIS = GROUP (Read)
+*        The two axes to annotate if the current WCS Frame of the image
+*        has more than two. They can be given by number or by symbol.
+*        The default is the axes with the same numbers as the pixel axes.
+*     XEND = _INTEGER (Read)
+*        The last X pixel of the image to be displayed.
+*     XSTART = _INTEGER (Read)
+*        The first X pixel of the image to be displayed.
+*     YEND = _INTEGER (Read)
+*        The last Y pixel of the image to be displayed.
+*     YSTART = _INTEGER (Read)
+*        The first Y pixel of the image to be displayed.
 
 *  Authors:
 *     NE: Nick Eaton (STARLINK - Durham University)
@@ -52,6 +71,10 @@
 *        Converted prologue to new standard.
 *     28-SEP-2004 (TIMJ):
 *        Use CNF_PVAL
+*     31-DEC-2026 (TIMJ):
+*        Use KAPLIBS and AST. The image is put in the current picture, and
+*        has its WCS in the graphics database. Added parameters AXES,
+*        CLEAR, FILL, STYLE and USEAXIS.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -63,31 +86,32 @@
       IMPLICIT NONE              ! No implicit typing
 
 *  Global Constants:
-      INCLUDE 'PRM_PAR'
-      INCLUDE 'SAE_PAR'
-      INCLUDE 'DAT_PAR'
-      INCLUDE 'CNF_PAR'
+      INCLUDE 'PRM_PAR'          ! VAL__ constants
+      INCLUDE 'SAE_PAR'          ! Standard SAE constants
+      INCLUDE 'AST_PAR'          ! AST constants and functions
+      INCLUDE 'CNF_PAR'          ! For CNF_PVAL function
+      INCLUDE 'CTM_PAR'          ! Colour table management constants
 
 *  Status:
       INTEGER STATUS             ! Global status
 
 *  Local variables:
-      INTEGER XSTART, XEND, YSTART, YEND
-      REAL VMAX, VMIN
-      LOGICAL DISPOK
-      CHARACTER * ( DAT__SZLOC ) WLOC
-      INTEGER BASID, BZONE, DATPIN, DX, DY, IDIMS( 2 ), INDF, ITEMP,
-     :        IZONE, LBND( 2 ), MAXPOS( 2 ), MINPOS( 2 ), NDIM, NEL,
-     :        NINVAL, NPENS, NPIX, PICID1, PICID2, PICID3, UBND( 2 ),
-     :        WDIMS( 2 ), WORPIN
-      REAL X1, X2, Y1, Y2
+      CHARACTER NAME * ( 256 )
+      DOUBLE PRECISION BOX( 4 )
+      INTEGER COLPIN, DATPIN, DX, DY, I, IDIMS( 2 ), IDUMMY( 1 ), INDF,
+     :        IPICD, IPICF, IPLOT, ITEMP, IWCS, LBND( 2 ), LP, MAXPOS,
+     :        MINPOS, NC, NDIM, NEL, NFRM, NINVAL, SDIM( 2 ), SECT,
+     :        SLBND( 2 ), SUBND( 2 ), UBND( 2 ), UP, XEND, XSTART,
+     :        YEND, YSTART
+      LOGICAL ALIGN, AXES
+      REAL GREY, MARGIN( 4 ), VMAX, VMIN, WLBND( 2 ), WUBND( 2 )
 *.
 
 *  Check inherited global status.
       IF ( STATUS .NE. SAI__OK ) RETURN
 
-
 * Get the picture to plot. Abort if there are any problems.
+      call AST_BEGIN( status )
       call NDF_BEGIN
       call NDF_ASSOC( 'IN', 'READ', indf, status )
       if ( status .ne. SAI__OK ) goto 99
@@ -109,10 +133,6 @@
       call MSG_SETI( 'NY', idims( 2 ) )
       call MSG_OUT( ' ', 'Array dimensions are ^NX, ^NY', status )
 
-* Map the data. If an error occurs then abort
-      call NDF_MAP( indf, 'DATA', '_REAL', 'READ', datpin, nel, status )
-      if ( status .ne. SAI__OK ) goto 99
-
 * Find out the dimensions of the array to plot
       call PAR_DEF0I( 'XSTART', 1, status )
       call PAR_GET0I( 'XSTART', xstart, status )
@@ -122,6 +142,7 @@
       call PAR_GET0I( 'YSTART', ystart, status )
       call PAR_DEF0I( 'YEND', idims( 2 ), status )
       call PAR_GET0I( 'YEND', yend, status )
+      if ( status .ne. SAI__OK ) goto 99
 
 * Check that these have sensible values. If not set to default values
       if ( xstart .gt. xend ) then
@@ -139,20 +160,29 @@
       if ( ystart .lt. 1 ) ystart = 1
       if ( yend .gt. idims( 2 ) ) yend = idims( 2 )
 
-* Get some workspace for the temporary array. Abort on error
-      wdims( 1 ) = xend - xstart + 1
-      wdims( 2 ) = yend - ystart + 1
-      dx = wdims( 1 )
-      dy = wdims( 2 )
-      call AIF_TEMP( '_INTEGER', 2, wdims, wloc, status )
-      call DAT_MAPI( wloc, 'WRITE', 2, wdims, worpin, status )
+* Report an error if there is no part of the image between them
+      if ( xstart .gt. xend .or. ystart .gt. yend ) then
+         status = SAI__ERROR
+         call ERR_REP( 'PHOTGREY_LIMITS',
+     :                 'The limits are outside the image', status )
+         goto 99
+      endif
+
+* Get the part of the image to be displayed, with the pixel indices of
+* the whole image. Abort on error
+      dx = xend - xstart + 1
+      dy = yend - ystart + 1
+      slbnd( 1 ) = lbnd( 1 ) + xstart - 1
+      slbnd( 2 ) = lbnd( 2 ) + ystart - 1
+      subnd( 1 ) = lbnd( 1 ) + xend - 1
+      subnd( 2 ) = lbnd( 2 ) + yend - 1
+      call NDF_SECT( indf, 2, slbnd, subnd, sect, status )
+      call NDF_MAP( sect, 'DATA', '_REAL', 'READ', datpin, nel, status )
       if ( status .ne. SAI__OK ) goto 99
 
-* Find the maximum and minimum data values in the subarray
-* Use the KAPGEN routine MAXMIN
-      call MAXMIN( idims( 1 ), idims( 2 ), %val( CNF_PVAL(datpin) ),
-     :             xstart, ystart, xend, yend, npix, ninval, vmax, vmin,
-     :             maxpos, minpos, status )
+* Find the maximum and minimum data values
+      call KPG1_MXMNR( .true., nel, %val( CNF_PVAL( datpin ) ), ninval,
+     :                 vmax, vmin, maxpos, minpos, status )
 
 * Get the black and white parameters, using max and min as defaults
       call PAR_DEF0R( 'LOW', vmin, status )
@@ -160,76 +190,85 @@
       call PAR_DEF0R( 'HIGH', vmax, status )
       call PAR_GET0R( 'HIGH', vmax, status )
 
+      if ( status .ne. SAI__OK ) goto 99
+
 * Abort if the levels are the same
-      if ( ( abs( vmax - vmin ) .lt. 1.001 / abs( VAL__BADR ) ) .or.
-     :     ( status .ne. SAI__OK ) ) then
+      if ( abs( vmax - vmin ) .lt. 1.001 / abs( VAL__BADR ) ) then
+         status = SAI__ERROR
          call ERR_REP( 'PHOTGREY_VALUES',
      :                 'The values must be different', status )
          goto 99
       endif
 
-* Open the database. Clear the workstation entry.
-      call AGI_ASSOC( 'DEVICE', 'WRITE', picid1, status )
-      call AGI_BEGIN
-      call AGI_IBASE( basid, status )
-      call AGI_SELP( basid, status )
-      call AGI_PDEL( status )
+* Get the WCS of the image
+      call KPG1_ASGET( sect, 2, .false., .true., .true., sdim, slbnd,
+     :                 subnd, iwcs, status )
 
-* Start up SGS on that device.
-      call AGS_ACTIV( status )
-      call AGS_NZONE( bzone, status )
+* Leave space for the axes only if they are wanted
+      call PAR_GET0L( 'AXES', axes, status )
+      do i = 1, 4
+         if ( axes ) then
+            margin( i ) = 0.15
+         else
+            margin( i ) = 0.0
+         endif
+      enddo
 
-* Save the base zone in the database
-      call AGS_SZONE( 'FRAME', 'PHOTGREY', picid2, status )
+* Open the device and create a DATA picture for the image, with its name
+* and WCS. The world coordinates of the picture are pixel coordinates
+      do i = 1, 2
+         wlbnd( i ) = real( slbnd( i ) - 1 )
+         wubnd( i ) = real( subnd( i ) )
+         box( i ) = dble( wlbnd( i ) )
+         box( i + 2 ) = dble( wubnd( i ) )
+      enddo
+      call KPG1_NDFNM( indf, name, nc, status )
+      call KPG1_PLOT( iwcs, 'NEW', 'PHOTOM_PHOTGREY', name( : nc ),
+     :                margin, 0, ' ', ' ', 0.0, real( dy ) / real( dx ),
+     :                'PIXEL', box, ipicd, ipicf, idummy, iplot, nfrm,
+     :                align, status )
+      if ( status .ne. SAI__OK ) goto 98
 
-* Check that the status is OK
-      if ( status .ne. SAI__OK ) goto 99
-
-* Check the device and set up the colour table
-      call SETCOL( dispok, npens, status )
-      if ( .not. dispok ) then
+* Use the pens above those reserved for lines and text. Check that there
+* are at least 8
+      call PGQCOL( lp, up )
+      lp = CTM__RSVPN
+      if ( up - lp .lt. 7 ) then
+         status = SAI__ERROR
          call ERR_REP( 'PHOTGREY_DEVICE', 'Device not suitable',
      :                 status )
-         goto 99
+         goto 98
       endif
 
-* Scale the data array into the workspace array
+* Set up the colour table as grey levels between 0 and 1
+      do i = lp, up
+         grey = real( i - lp ) / real( up - lp )
+         call PGSCR( i, grey, grey, grey )
+      enddo
+
+* Scale the data to pens. Bad pixels have the colour of the background
       call MSG_OUT( ' ', 'Scaling image', status )
-      call GREY( idims( 1 ), idims( 2 ), %val( CNF_PVAL( datpin ) ),
-     :           xstart, xend, ystart, yend, dx, dy,
-     :           %val( CNF_PVAL( worpin ) ),
-     :           npens, vmax, vmin )
+      call PSX_CALLOC( nel, '_INTEGER', colpin, status )
+      call KPG1_ISCLR( .true., dx, dy, %val( CNF_PVAL( datpin ) ),
+     :                 .false., vmin, vmax, lp, up, 0,
+     :                 %val( CNF_PVAL( colpin ) ), status )
 
-* Create an SGS zone of the correct shape, best filling the display
-      call SGS_ZSHAP( real( dx ) / real( dy ), 'CC', izone, status )
-
-* Set up the world coordinates to reflect the pixel coordinates
-      x1 = real( xstart ) - 1.0
-      x2 = real( xend )
-      y1 = real( ystart ) - 1.0
-      y2 = real( yend )
-      call SGS_SW( x1, x2, y1, y2, status )
-
-* Plot out the image
+* Plot out the image, and the axes if they are wanted
       call MSG_OUT( ' ', 'Plotting image', status )
-      call GCA( x1, y2, x2, y1, dx, dy, 1, 1, dx, dy,
-     :             %val( CNF_PVAL( worpin ) ) )
+      call KPG1_PGPIX( iplot, 'PIXEL', wlbnd, wubnd, dx, dy,
+     :                 %val( CNF_PVAL( colpin ) ), status )
+      if ( axes ) call KPG1_ASGRD( iplot, ipicf, .true., status )
+      call PSX_FREE( colpin, status )
 
-* Make a database entry
-      call AGS_SZONE( 'DATA', 'PHOTGREY', picid3, status )
-
-* Make sure the frame is the current picture on closing AGI
-      call AGI_END( picid2, status )
-
-* Close down SGS and AGI
-      call AGS_DEACT( status )
-      call AGI_CANCL( 'DEVICE', status )
+* Close the device, with the same current picture as before
+  98  continue
+      call KPG1_PGCLS( 'DEVICE', .false., status )
 
   99  continue
 
 * Close down
-      call AIF_ANTMP( wloc, status )
       call NDF_END( status )
+      call AST_END( status )
 
 *  If an error occurred, then report a contextual message.
       IF ( STATUS .NE. SAI__OK ) THEN
@@ -238,468 +277,5 @@
       END IF
 
       END
-
-*-----------------------------------------------------------------------
-*+  MAXMIN - returns the max and min values found in a defined 2-d
-*            sub-array
-
-      SUBROUTINE MAXMIN ( DIM1, DIM2, ARRAY, XSTART, YSTART, XFINSH,
-     :                    YFINSH, NUMPIX, NINVAL, MAXMUM, MINMUM,
-     :                    MAXPOS, MINPOS, STATUS )
-*
-*    Description :
-*
-*     This routine returns the maximum and minimum values found in
-*     a specified subsection of an input 2-d array, where it found
-*     the maxima and minima, and the number of good and bad pixels in
-*     the sub-array.
-*
-*    Invocation :
-*
-*     CALL MAXMIN( DIM1, DIM2, ARRAY, XSTART, YSTART, XFINSH, YFINSH,
-*    :             NUMPIX, NINVAL, MAXMUM, MINMUM, MAXPOS, MINPOS,
-*    :             STATUS )
-*
-*    Arguments :
-*
-*     DIM1 = INTEGER( READ )
-*         The first dimension of the 2-d array.
-*     DIM2 = INTEGER( READ )
-*         The second dimension of the 2-d array.
-*     ARRAY( DIM1, DIM2 )  =  REAL( READ )
-*         Input array of data
-*     XSTART  =  INTEGER( READ )
-*         X start co-ordinate of sub-array
-*     YSTART  =  INTEGER( READ )
-*         Y start co-ordinate of sub-array
-*     XFINSH  =  INTEGER( READ )
-*         X finish co-ordinate of sub-array
-*     YFINSH  =  INTEGER( READ )
-*         Y finish co-ordinate of sub-array
-*     NUMPIX  =  INTEGER ( WRITE )
-*         Number of pixels in sub-array
-*     NINVAL  =  INTEGER ( WRITE )
-*         Number of bad pixels in sub-array
-*     MAXMUM  =  REAL ( WRITE )
-*         Maximum value found in sub-array
-*     MINMUM  =  REAL ( WRITE )
-*         Minimum value found in sub-array
-*     MAXPOS( 2 )  =  INTEGER ( WRITE )
-*         X,Y co-ordinates of the pixel where the maximum value is
-*           (first) found.
-*     MINPOS( 2 )  =  INTEGER ( WRITE )
-*         X,Y co-ordinates of the pixel where the minimum value is
-*           (first) found.
-*     STATUS = INTEGER ( READ )
-*         Global status value
-*
-*    Method :
-*
-*     Check for error on entry - return if not o.k.
-*     If sub-array co-ordinates are invalid then
-*        Report error and set bad status
-*        Set all returned values to zero or undefined
-*        Return
-*     Endif
-*     If sub-array co-ordinates are transposed then
-*        Swap them
-*     Endif
-*     Work out number of pixels in sub-array
-*     Initialise max and min to be equal to value of the
-*       bottom left pixel of the specified subarray
-*     For all lines of the sub-array
-*        For all valid pixels in the current line
-*           If pixel not bad then
-*              Compare current max and min with current pixel value,
-*                swap if necessary, and keep positions updated
-*           Else
-*              Count bad pixel
-*           Endif
-*        Endfor
-*     Endfor
-*     If all pixels in sub-array were invalid then
-*        Report error and set bad status
-*     Endif
-*     Return
-*
-*    Bugs :
-*
-*     None known.
-*
-*    Authors :
-*
-*     Mark McCaughrean UoE ( REVA::MJM )
-*     Malcolm J. Currie  STARLINK (RAL::CUR)
-*
-*    History :
-*
-*     14-04-1986 : First implementation (REVA::MJM)
-*     1986 Aug 12: Completed prologue and nearly conformed to
-*                  Starlink standards (RAL::CUR).
-*     1986 Sep  2: Renamed parameters -> arguments section in prologue,
-*                  added bad-pixel handling and tidied (RAL::CUR).
-*     1988 Jul 13: Added error reporting and check for all undefined
-*                  pixels (RAL::CUR).
-*     1989 Aug  7: Passed array dimensions as separate variables
-*                  (RAL::CUR).
-*     1990 Feb 18: Added argument for the number of invalid pixels
-*                  (RAL::CUR).
-*     1990 Mar  8: Made position of the minimum and maximum undefined
-*                  when the sub-array definition is in error (RAL::CUR).
-*
-*    Type definitions :
-
-      IMPLICIT  NONE              ! no default typing allowed
-
-*    Global constants :
-
-      INCLUDE 'SAE_PAR'          ! SSE global definitions
-      INCLUDE 'PRM_PAR'          ! Magic-value definitions
-
-*    Import :
-
-      INTEGER
-     :  DIM1, DIM2,
-     :  XSTART,
-     :  YSTART,
-     :  XFINSH,
-     :  YFINSH
-
-      REAL
-     :  ARRAY( DIM1, DIM2 )
-
-*    Export :
-
-      INTEGER
-     :  NINVAL,
-     :  NUMPIX,
-     :  MAXPOS( 2 ),
-     :  MINPOS( 2 )
-
-      REAL
-     :  MAXMUM,
-     :  MINMUM
-
-*    Status :
-
-      INTEGER  STATUS
-
-*    Local variables :
-
-      INTEGER
-     :  DUMMY,                    ! Used in transposing sub-array coords
-     :  I, J                      ! Counters
-
-*-
-*    check status on entry - return if not o.k.
-
-      IF ( STATUS .NE. SAI__OK ) GOTO 999
-
-*    check the sub-array co-ordinates for validity
-
-      IF ( XSTART .LT. 1 .OR. XSTART .GT. DIM1 .OR.
-     :     YSTART .LT. 1 .OR. YSTART .GT. DIM2 .OR.
-     :     XFINSH .LT. 1 .OR. XFINSH .GT. DIM1 .OR.
-     :     YFINSH .LT. 1 .OR. YFINSH .GT. DIM2 ) THEN
-
-*       report error
-
-         CALL ERR_REP( 'ERR_MAXMIN_ARLIM',
-     :     'MAXMIN: Sub-array limits outside array dimensions', STATUS )
-
-         STATUS = SAI__ERROR
-
-*       set returned values to sensible numbers and return
-
-         NUMPIX       =  0
-         NINVAL       =  0
-         MAXMUM       =  VAL__BADR
-         MINMUM       =  VAL__BADR
-         MAXPOS( 1 )  =  VAL__BADI
-         MAXPOS( 2 )  =  VAL__BADI
-         MINPOS( 1 )  =  VAL__BADI
-         MINPOS( 2 )  =  VAL__BADI
-
-         GOTO 999
-      END IF
-
-*    check sub-array x co-ordinates for order
-
-      IF ( XSTART .GT. XFINSH ) THEN
-         DUMMY   =  XSTART
-         XSTART  =  XFINSH
-         XFINSH  =  DUMMY
-      END IF
-
-*    check sub-array y co-ordinates for order
-
-      IF ( YSTART .GT. YFINSH ) THEN
-         DUMMY   =  YSTART
-         YSTART  =  YFINSH
-         YFINSH  =  DUMMY
-      END IF
-
-*    work out number of pixels in sub-array
-
-      NUMPIX  =  ( XFINSH - XSTART + 1 ) * ( YFINSH - YSTART + 1 )
-
-*    initialise max and min variables to be equal to the value of
-*    the lower left corner of the specified subarray, and the
-*    positions of each to be there
-
-      MINMUM      =  ABS( VAL__BADR )
-      MAXMUM      =  -MINMUM
-      MAXPOS( 1 ) =  XSTART
-      MAXPOS( 2 ) =  YSTART
-      MINPOS( 1 ) =  XSTART
-      MINPOS( 2 ) =  YSTART
-      NINVAL      =  0
-
-*    loop round all the lines of the specified subarray
-
-      DO  J  =  YSTART, YFINSH
-
-*       loop round all the pixels in the current line
-
-         DO  I  =  XSTART, XFINSH
-
-*          test for valid pixel
-
-            IF ( ARRAY( I, J ) .NE. VAL__BADR ) THEN
-
-*             check current maximum against current pixel value
-
-               IF ( ARRAY( I, J ) .GT. MAXMUM ) THEN
-                  MAXMUM  =  ARRAY( I, J )
-                  MAXPOS( 1 )  =  XSTART + I - 1
-                  MAXPOS( 2 )  =  YSTART + J - 1
-               END IF
-
-*             check current minimum against current pixel value
-
-               IF ( ARRAY( I, J ) .LT. MINMUM ) THEN
-                  MINMUM  =  ARRAY( I, J )
-                  MINPOS( 1 )  =  XSTART + I - 1
-                  MINPOS( 2 )  =  YSTART + J - 1
-               END IF
-            ELSE
-
-*             One more bad pixel to the count.
-
-               NINVAL = NINVAL + 1
-            END IF
-
-*        end of loop round pixels in current line
-
-         END DO
-
-*    end of loop round specified lines
-
-      END DO
-
-*    check to see if all pixels are undefined
-
-      IF ( MINMUM .EQ. ABS( VAL__BADR ) .AND. MAXMUM .EQ. -MINMUM ) THEN
-         CALL ERR_REP( 'ERR_MAXMIN_ARINV',
-     :     'MAXMIN: All pixels in the sub-array are invalid', STATUS )
-         STATUS = SAI__ERROR
-      END IF
-
- 999  CONTINUE
-
-*    return and end
-
-      END
-*-----------------------------------------------------------------------
-*+  SETCOL - set the colour table for the device
-      subroutine setcol( dispok, npens, status )
-*
-*    Description :
-*     This checks that the image display is suitable, and then sets the
-*     colours to be grey levels with equal spacing between the pens.
-*     Pens 0 and 1 are not set.
-*
-*    Invocation :
-*     call setcol( dispok, npens, status )
-*
-*    Arguments
-*     dispok=logical(returned)
-*      is the display device suitable
-*     npens=integer(returned)
-*      number of pens on device
-*     status=integer(given and returned)
-*
-*    Method :
-*     Check status on entry.
-*     Get workstation id and type for the current workstation.
-*     Check it is a raster device, and enquire the number of pens supported.
-*     Set the colour of each pen, not including pens 0 and 1, to be
-*     a grey level, with equal intensity spacings between pens.
-*
-*    Bugs :
-*     None known.
-*
-*    Authors :
-*     Nick Eaton  ( DUVAD::NE )
-*
-*    History :
-*     26 May 1988
-*    endhistory
-*
-*    Type Definitions :
-      implicit none
-
-*    Global constants :
-      INCLUDE 'SAE_PAR'
-      INCLUDE 'GKS_PAR'
-
-*    Export :
-      logical dispok
-      integer npens
-
-*    Status :
-      integer status
-
-*    Local variables :
-      integer conid, j, n1, n2, n3, n4, n5, wkclas, wkid, wtype
-      real colour, scale
-*-
-
-* Check status on entry
-      if ( status .ne. SAI__OK ) goto 99
-
-* Get workstation id and type
-      call SGS_ICURW( wkid )
-      call GQWKC( wkid, status, conid, wtype )
-
-* Check that it is a raster display and enquire the number of pens
-      call GQWKCL( wtype, status, wkclas )
-      call GQLWK( wtype, status, n1, n2, n3, n4, n5, npens )
-
-* Does the display live up to expectations, that is
-* a raster display with at least 8 pens.
-      if ( ( wkclas .eq. GRASTR ) .and. ( npens .ge. 8 ) .and.
-     :     ( status .eq. SAI__OK ) ) then
-         dispok = .true.
-      else
-         dispok = .false.
-         goto 99
-      endif
-
-* Set up the colour table as grey levels between 0 and 1
-      scale = real( npens - 3 )
-      do j = 2, npens - 1
-         colour = real( j - 2 ) / scale
-         call GSCR( wkid, j, colour, colour, colour )
-      enddo
-
-  99  continue
-
-      end
-
-*-----------------------------------------------------------------------
-*+  GREY - scale data array to represent colour pen indices
-      subroutine grey( nx, ny, data, xstart, xend, ystart, yend,
-     :                 ix, iy, image, npens, vmax, vmin )
-*
-*    Description :
-*     Scale the subarray of the data so that the image array contains
-*     colour pen indices, corresponding to the grey level to be plotted.
-*
-*    Invocation :
-*     call grey( nx, ny, data, xstart, xend, ystart, yend, ix, iy,
-*    :           image, npens, vmax, vmin )
-*
-*    Arguments :
-*     nx=integer(given)
-*           first dimension of data array
-*     ny=integer(given)
-*           second dimension of data array
-*     data=real(nx,ny)(given)
-*           data array
-*     xstart=integer(given)
-*           starting index of subarray
-*     xend=integer(given)
-*           finishing index of subarray
-*     ystart=integer(given)
-*           starting index of subarray
-*     yend=integer(given)
-*           finishing index of subarray
-*     ix=integer(given)
-*           first dimension of image array
-*     iy=integer(given)
-*           second dimension of image array
-*     image=integer(dx,dy)(given and returned)
-*           image array
-*     npens=integer(given)
-*           number of pens available on diplay
-*     vmax=real(given)
-*           data value corresponding to highest plotted value
-*     vmin=real(given)
-*           data value corresponding to lowest plotted value
-*
-*    Method :
-*     Calculate the scaling factor corresponding to the data interval
-*     between each pen.
-*     For each column
-*        For each row
-*           Convert each data point to a rough pen number using the
-*           scaling factor.
-*           Convert this into an integer pen number, ensuring that it
-*           will be within the range of the number of pens set.
-*           Convert this into the true pen number and store in image array.
-*        Endfor
-*     Endfor
-*
-*    Bugs :
-*     None known.
-*
-*    Authors :
-*     Nick Eaton  ( DUVAD::NE )
-*
-*    History :
-*     	26 May 1988
-*       19 Aug 1991  Added bad pixel handling
-*    endhistory
-*
-*    Type Definitions :
-      implicit none
-
-*    Global constants :
-      INCLUDE 'PRM_PAR'
-
-*    Import :
-      integer ix, iy, npens, nx, ny, xend, xstart, yend, ystart
-      real data( nx, ny ), vmax, vmin
-
-*    Import-Export :
-      integer image( ix, iy )
-
-*    Local variables :
-      integer idata, ii, j, jj, jx, jy
-      real factor, rdata
-*-
-
-* Calculate the scaling factor
-      factor = real( npens - 3 ) / ( vmax - vmin )
-
-* Calculate the pen indices corresponding to the data values
-* Note, have to reverse the y axis for normal orientation
-      do j = 1, iy
-         jj = iy - j + 1
-         jy = j + ystart - 1
-         do ii = 1, ix
-            jx = ii + xstart - 1
-            if ( data( jx, jy ) .ne. val__badr ) then
-               rdata = ( data( jx, jy ) - vmin ) * factor
-               idata = max( 0, min( int( rdata ), npens - 3 ) )
-            else
-               idata = -2
-            endif
-            image( ii, jj ) = idata + 2
-         enddo
-      enddo
-
-      end
 
 * $Id$

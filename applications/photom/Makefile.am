@@ -7,8 +7,8 @@ photom_mon_SOURCES = photom_mon.f
 photom_mon_TASKS = photom autophotom photgrey photopt
 
 photom_mon_LDADD = tasks/libphotom_tasks.la subs/libphotom_subs.la \
-        `ndf_link_adam` `ard_link_adam` `agi_link_adam` `fio_link_adam` \
-        `starutil_link`
+        `$(srcdir)/photom_link_adam`
+dist_noinst_SCRIPTS = photom_link_adam
 
 pkgdata_DATA = $(DATA_FILES)
 DATA_FILES = testphotom.dat testphotom.sdf
@@ -42,7 +42,7 @@ testphotom: testphotom.in
 
 SUBDIRS = subs tasks help
 
-EXTRA_DIST = testphotom.in $(DATA_FILES)
+EXTRA_DIST = plot_test.py testphotom.in $(DATA_FILES)
 
 dist_starnews_DATA = photom.news
 

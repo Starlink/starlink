@@ -13,11 +13,11 @@
 \stardocsource      {sun\stardocnumber}
 
 % Variable part - replace [xxx] as appropriate.
-\stardocnumber      {45.16}
+\stardocnumber      {45.17}
 \stardocauthors     {Nicholas Eaton, Peter W.\ Draper \& Alasdair Allan}
-\stardocdate        {27th November 2009}
+\stardocdate        {31st December 2026}
 \stardoctitle       {PHOTOM --- A Photometry Package }
-\stardocversion     {Version 1.12-0}
+\stardocversion     {Version 1.13-0}
 \stardocmanual      {User's Manual}
 \startitlepic{\includegraphics{sun45_cover}}
 \stardocabstract  {
@@ -128,18 +128,7 @@ toolbox which is part of the \xref{GAIA}{sun214}{} (SUN/214) display
 tool. In the following discussion it is assumed that you are using
 the PHOTOM program.
 
-The first thing you need to do is display your image. Although PHOTOM
-can work using a display that does not have an overlay, it is best
-to have one. This is so that any line graphics which PHOTOM draws can
-be erased. Without this ability the display becomes quickly confused,
-particularly when setting the size and orientation of the aperture.
-
-You can create a \xref{GWM X-windows}{sun130}{} display with an overlay
-using the command:
-\begin{terminalv}
-% xmake xwindows -overlay -ovcolour green
-\end{terminalv}
-and can display an image in this window either using the
+The first thing you need to do is display your image, either using the
 \xref{KAPPA (SUN/95)}{sun95}{}
 \xref{DISPLAY}{sun95}{DISPLAY} program, or if this isn't available
 the \htmlref{PHOTGREY}{PHOTGREY} program.
@@ -163,16 +152,20 @@ commands return a \st{h} (or \st{H}).
 The first time one of the interactive graphical options: I --
 interactive shape (aperture photometry only); or M -- interactive
 measurement is selected the name of the display device is requested.
-If you are using an image display with overlay capabilities then
-remember that the overlay device is not the same as the device you
-displayed your image in, e.g. if you displayed on an X-windows device
-\st{xw}, then the overlay device is called \st{xov}.
+This is the device you displayed your image on, e.g. \st{xw}. PHOTOM
+finds the image on the display and aligns it with the image that you
+gave, so the display can also be of another image that has some
+co-ordinate system, such as the sky, in common with it.
 
-Typically the cursor position is controlled by the mouse and the mouse
-button meanings are indicated by three menu boxes drawn on the screen.
-If you use an unusual display device without a mouse then the graphics
-are controlled by the keyboard. A message from PHOTOM shows which of
-these options applies to you.
+Typically the cursor position is controlled by the mouse and a message on
+the terminal lists the meanings of the mouse buttons. The keys 1, 2 and 0
+can be pressed in the display window instead of the three buttons.
+
+The apertures are drawn on top of the image and stay there. If the
+display becomes confused, exit PHOTOM and display the image again. The
+colours and widths of the lines are controlled by the parameter
+STYLE. By default the apertures of objects are green,
+those of the sky are red and the one of the PSF star is blue.
 
 \subsection{\xlabel{the_photom_menu_options}The PHOTOM menu options}
 The following section describes each of the menu items that you can use
@@ -291,11 +284,10 @@ given in degrees and specifies the orientation of the semi-major axis
 of the ellipse anti-clockwise with respect to the vertical axis of the
 screen.
 
-When this option is chosen five boxes appear on the graphics display.
-The upper two show the parameter that will be changed and its current
-value. The lower three boxes show the functions that are performed by
-the mouse buttons (or keys if your device doesn't support a
-mouse). Mouse button 1 (or key 1) changes the parameter to one of
+When this option is chosen the terminal shows the functions that are
+performed by the mouse buttons (or keys), followed by the parameter that
+will be changed and its current value, which are shown again after each
+change. Mouse button 1 (or key 1) changes the parameter to one of
 SEMI-MAJOR, ECCENTRICITY or ORIENTATION. Mouse button 2 (or key 2)
 changes the value of the parameter and finally mouse button 3 (or key
 0) completes defining the aperture shape and returns you to the
@@ -308,8 +300,8 @@ If the range or interval of the values associated with a parameter
 aren't suitable then you can override these by setting a specific
 value using the N menu option.
 
-When a parameter value is changed, the aperture displayed at the
-cursor position is updated to reflect this. The aperture is also
+When a parameter value is changed, the new aperture is displayed at the
+cursor position. The aperture is also
 redisplayed whenever the first mouse button is pressed (or key 1).
 As this only changes the current parameter rather than any of the
 actual values, you can use this function to reposition the aperture to
@@ -337,21 +329,22 @@ extraction.
 There are two basic methods for measurement of background. Either the
 background is sampled from an annulus around the object aperture, or
 from a separately chosen area of sky (see command A). The two cases can be
-distinguished at this stage from the on-screen display.
+distinguished at this stage from the message on the terminal.
 
-In the case of the manual sky measurement the middle box is
-labelled with \texttt{SKY}, while for automatic sky measurement it
-will remain empty. The left-hand box with either be labelled \texttt{STAR},
-in the case of  aperture extraction, or \texttt{PSF} when optimal extraction is
-selected. The remaining right-hand box will be annotated \texttt{RETURN~TO~KEYBOARD}.
+In the case of the manual sky measurement the message has a line for the
+middle button, which is to measure the sky, while for automatic sky
+measurement there is no such line. The left-hand button is either to
+measure a star, in the case of aperture extraction, or to measure the PSF
+star when optimal extraction is selected. The right-hand button is to
+return to the keyboard.
 
 To perform the measurements with the automatic sampling of the sky,
 the cursor is positioned over the chosen object and the left-hand
 mouse button (or key 1) is pressed. If optimal extraction is selected
 the first measurement will define the point spread function (PSF) for
 the technique. It is important to pick a bright star which is unsaturated
-for this task. After this measurement has been taken, if you are using a terminal capable of erasable line graphics such as an \texttt{xoverlay},
-then the left-hand box  label will change to read \texttt{STAR} to denote that
+for this task. After this measurement has been taken, the message is shown
+again, and the left-hand button is to measure a star, to denote that
 further measurements will be photometric.
 
 For further measurements using optimal extraction, or all measurements
@@ -765,9 +758,8 @@ on the IRAF image \st{pix.imh} you'd use a command sequence like:
 \begin{terminalv}
 % convert
 % kappa
-% xmake xwindows -overlay -ovcolour green
 % display in=pix.imh device=xw
-% photom in=pix.imh device=xov
+% photom in=pix.imh device=xw
 ... enter interactive command loop ...
 \end{terminalv}
 In this case the file extension ``tells'' PHOTOM and the
@@ -1250,27 +1242,27 @@ addition, the following Starlink packages have been used: PHOTOM,} ...
    }
    \sstparameters{
       \sstsubsection{
-         IMAGE = IMAGE (Read)
+         IN = NDF (Read)
       }{
          Name of the image.
       }
       \sstsubsection{
-         XSTART = \_REAL (Read)
+         XSTART = \_INTEGER (Read)
       }{
          The first X pixel of the image to be displayed.
       }
       \sstsubsection{
-         XEND = \_REAL (Read)
+         XEND = \_INTEGER (Read)
       }{
          The last X pixel of the image to be displayed.
       }
       \sstsubsection{
-         YSTART = \_REAL (Read)
+         YSTART = \_INTEGER (Read)
       }{
          The first Y pixel of the image to be displayed.
       }
       \sstsubsection{
-         YEND = \_REAL (Read)
+         YEND = \_INTEGER (Read)
       }{
          The last Y pixel of the image to be displayed.
       }
@@ -1288,6 +1280,39 @@ addition, the following Starlink packages have been used: PHOTOM,} ...
          DEVICE = DEVICE (Read)
       }{
          The image display device.
+      }
+      \sstsubsection{
+         AXES = \_LOGICAL (Read)
+      }{
+         TRUE if annotated axes are to be drawn round the image. They have the
+         co-ordinates of the current WCS Frame of the image. [FALSE]
+      }
+      \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         TRUE if the current picture is to be cleared before the image is
+         displayed. [TRUE]
+      }
+      \sstsubsection{
+         FILL = \_LOGICAL (Read)
+      }{
+         TRUE if the image is to fill the current picture. If it is FALSE the
+         pixels are square. [FALSE]
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the annotated axes. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details.
+         [current value]
+      }
+      \sstsubsection{
+         USEAXIS = GROUP (Read)
+      }{
+         The two axes to annotate if the current WCS Frame of the image has
+         more than two. They can be given by number or by symbol. The default
+         is the axes with the same numbers as the pixel axes.
       }
    }
 }
@@ -1417,8 +1442,7 @@ addition, the following Starlink packages have been used: PHOTOM,} ...
          DEVICE = DEVICE (Read)
       }{
          The name of the device to be used for interactive measurements
-         on which the data has been displayed. If the device has an
-         overlay plane then this should be selected.
+         on which the data has been displayed.
       }
       \sstsubsection{
          ECCEN = \_REAL (Read)
@@ -1649,6 +1673,19 @@ addition, the following Starlink packages have been used: PHOTOM,} ...
         the standard deviation in the sky level in data units and is
         used when SKYEST is 4.
 
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the apertures. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details.
+         The apertures of objects, of the sky and of the PSF star can have
+         styles of their own, with the qualifiers `(star)', `(sky)' and
+         `(psf)', as in `\texttt{colour(sky)=yellow}'. Attributes without
+         one of these are used for all apertures. By default they are green,
+         red and blue.
+         [current value]
       }
       \sstsubsection{
          TOLER = \_REAL (Read)
@@ -2130,6 +2167,12 @@ The full description of PHOTOPT follows.
          y-axis. This is equivalent to a position angle.
       }
       \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         TRUE if the current picture is to be cleared before the graphs are
+         drawn. [TRUE]
+      }
+      \sstsubsection{
          DEVICE = DEVICE (Read)
       }{
          The name of the device to receive the graphical output.
@@ -2193,6 +2236,17 @@ The full description of PHOTOPT follows.
          The semi-major axis of the ellipse defining the aperture in
          pixel units. For a circular aperture this corresponds to the
          radius in pixel units.
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the graphs. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details.
+         The lines and the histograms are drawn with the attributes for
+         `Curves', and the samples with those for `Markers', as in
+         `\texttt{colour(markers)=red}'.
+         [current value]
       }
    }
 }

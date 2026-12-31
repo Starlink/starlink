@@ -1,8 +1,8 @@
 ************************************************************************
 
-      SUBROUTINE APTOP ( NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR, USEMSK,
-     :                   MASK, ETIME, NE, ELLIPS, L, R, YLIST, LYLIST,
-     :                   RYLIST, INSL, INSR, POLY, STATUS )
+      SUBROUTINE APTOP ( INDF, NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR,
+     :                   USEMSK, MASK, ETIME, NE, ELLIPS, L, R, YLIST,
+     :                   LYLIST, RYLIST, INSL, INSR, POLY, STATUS )
 
 *+
 *  Name :
@@ -15,14 +15,16 @@
 *     FORTRAN
 *
 *  Invocation :
-*     CALL APTOP ( NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR, USEMSK,
-*    :             MASK, ETIME, NE, ELLIPS, L, R, YLIST, LYLIST,
-*    :             RYLIST, INSL, INSR, POLY, STATUS )
+*     CALL APTOP ( INDF, NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR,
+*    :             USEMSK, MASK, ETIME, NE, ELLIPS, L, R, YLIST,
+*    :             LYLIST, RYLIST, INSL, INSR, POLY, STATUS )
 *
 *  Description :
 *     Main routine for PHOTOM.
 *
 *  Arguments :
+*     INDF = INTEGER (Given)
+*        Identifier of the NDF to be measured
 *     NX = INTEGER (Given)
 *        Size of data array in X direction
 *     NY = INTEGER (Given)
@@ -67,7 +69,7 @@
 *  Algorithm :
 *     Open the results file.
 *     Initialise the work space array to zero.
-*     Indicate that SGS has not been initialised.
+*     Indicate that the graphics device has not been opened.
 *     Initialise the mask array to one.
 *     If a mask is required then mask off the positions
 *     Get a lot of the parameters from the interface.
@@ -84,6 +86,7 @@
 *     NE: Nick Eaton (Durham University)
 *     PWD: Peter W. Draper (Starlink, Durham University)
 *     AA: Alasdair Allan (Starlink, Keele University)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 *
 *  History :
@@ -122,6 +125,8 @@
 *     21-FEB-2008 (PWD):
 *        Stop using internal writes to copy constant strings. Increase
 *        the output buffer size to stop overwrites.
+*     31-DEC-2026 (TIMJ):
+*        Use KAPLIBS and AST instead of SGS. Added argument INDF.
 *     {enter_changes_here}
 *
 *  Bugs :
@@ -141,6 +146,7 @@
       INCLUDE 'MSG_PAR'
 
 *  Arguments Given :
+      INTEGER INDF
       INTEGER NX
       INTEGER NY
       INTEGER ORIGIN( 2 )
@@ -169,12 +175,11 @@
       PARAMETER ( GS = 256 )
 
 *  Local Variables :
-      LOGICAL CENTRO, CLEAR, CONCEN, MORE, POSTVE, SGSOFF, MAGS,
-     :        IMGDIS, OPTIMA
+      LOGICAL CENTRO, CONCEN, MORE, POSTVE, GROFF, MAGS, OPTIMA
 
-      INTEGER BZONE, FIN, FMSK, FOUT, GSIZE, I, IDIMS( 2 ), IG, INDEX,
-     :        IZONE, J, MXITER, NC, PENO, PENS, PENP, PHOTON, SEARCH,
-     :        SKYEST, X1, X2, Y1, Y2
+      INTEGER FIN, FMSK, FOUT, GSIZE, I, IDIMS( 2 ), IG, INDEX,
+     :        IPLOT( 3 ), J, MXITER, NC, PHOTON, SEARCH, SKYEST, X1,
+     :        X2, Y1, Y2
 
       REAL A, A2, A3, BIASLE, E, GRID( GS, GS ), INNER, MRAD, MXSHFT,
      :     OLDSIG, OLDSKY, OUTER, PADU, RAD, SATURE, SKY, SKYMAG,
@@ -185,9 +190,8 @@
 *.
       IF ( STATUS .NE. SAI__OK ) RETURN
 
-*   Flag that SGS has not been initialised
-      SGSOFF = .TRUE.
-      IMGDIS = .FALSE.
+*   Flag that the graphics device has not been opened
+      GROFF = .TRUE.
 
 *   Open the results file
    5  CONTINUE
@@ -591,21 +595,19 @@
      :                'the clipping radius'
                CALL MSG_OUT( ' ', TEXT, STATUS )
 	    ELSE
-               IF ( SGSOFF ) THEN
-                  CALL SETSGS ( ORIGIN, BZONE, IZONE, CLEAR, PENO,
-     :                          PENS, PENP, IMGDIS, STATUS )
-                  SGSOFF = .FALSE.
+               IF ( GROFF ) THEN
+                  CALL PHO1_GROPN ( INDF, IPLOT, STATUS )
+                  GROFF = STATUS .NE. SAI__OK
                ENDIF
 
                IF ( STATUS .EQ. PAR__NULL ) THEN
                   CALL AGI_CANCL( 'DEVICE', STATUS )
                   CALL ERR_ANNUL( STATUS )
-                  SGSOFF = .TRUE.
                ELSEIF ( STATUS .NE. SAI__OK ) THEN
                   GOTO 99
                ELSE
-                  CALL CUSHAP ( BZONE, IZONE, CLEAR, NE, ELLIPS,
-     :                          A, E, THETA, IMGDIS, STATUS )
+                  CALL CUSHAP ( IPLOT( 1 ), NX, NY, NE, ELLIPS, A, E,
+     :                          THETA, STATUS )
                ENDIF
 	    ENDIF
 
@@ -614,16 +616,14 @@
 ***************
 *   Perform the measurements
          ELSEIF ( ( COMMAND .EQ. 'M' ) .OR. ( COMMAND .EQ. 'm' ) ) THEN
-            IF ( SGSOFF ) THEN
-               CALL SETSGS ( ORIGIN, BZONE, IZONE, CLEAR, PENO, PENS,
-     :                       PENP, IMGDIS, STATUS )
-               SGSOFF = .FALSE.
+            IF ( GROFF ) THEN
+               CALL PHO1_GROPN ( INDF, IPLOT, STATUS )
+               GROFF = STATUS .NE. SAI__OK
             ENDIF
 
             IF ( STATUS .EQ. PAR__NULL ) THEN
                CALL AGI_CANCL( 'DEVICE', STATUS )
                CALL ERR_ANNUL( STATUS )
-               SGSOFF = .TRUE.
             ELSEIF ( STATUS .NE. SAI__OK ) THEN
                GOTO 99
             ELSE
@@ -643,15 +643,14 @@
                IF ( GSIZE .LE. GS ) THEN
 
 *   Do the photometry
-                  CALL MEASUR ( BZONE, IZONE, CLEAR, PENO, PENS, PENP,
-     :                          NE, ELLIPS, A, A2, A3, E, THETA, NX,
-     :                          NY, ORIGIN, IMAGE, ISVAR, IMVAR, GRID,
-     :                          GS, MASK, USEMSK, L, R, YLIST, LYLIST,
-     :                          RYLIST, INSL, INSR, POLY, CENTRO,
-     :                          CONCEN, SEARCH, POSTVE, MXSHFT, MXITER,
-     :                          TOLER, PADU, MAGS, SKYMAG, SKYEST, SKY,
-     :                          SKYSIG, PHOTON, BIASLE, SATURE, ETIME,
-     :                          FOUT, IMGDIS, OPTIMA, CLIP, SEE,
+                  CALL MEASUR ( IPLOT, NE, ELLIPS, A, A2, A3, E, THETA,
+     :                          NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR,
+     :                          GRID, GS, MASK, USEMSK, L, R, YLIST,
+     :                          LYLIST, RYLIST, INSL, INSR, POLY,
+     :                          CENTRO, CONCEN, SEARCH, POSTVE, MXSHFT,
+     :                          MXITER, TOLER, PADU, MAGS, SKYMAG,
+     :                          SKYEST, SKY, SKYSIG, PHOTON, BIASLE,
+     :                          SATURE, ETIME, FOUT, OPTIMA, CLIP, SEE,
      :                          STATUS )
 
 *   Otherwise get some temporary workspace for an aperture of this size
@@ -665,15 +664,14 @@
 *   Clear the workspace array and pass it to the photometry routine
                   CALL CLGRID( GSIZE, GSIZE, %VAL( CNF_PVAL( IG ) ),
      :                         1, GSIZE, 1, GSIZE )
-                  CALL MEASUR ( BZONE, IZONE, CLEAR, PENO, PENS, PENP,
-     :                          NE, ELLIPS, A, A2, A3, E, THETA, NX,
-     :                          NY, ORIGIN, IMAGE, ISVAR, IMVAR, GRID,
-     :                          GS, MASK, USEMSK, L, R, YLIST, LYLIST,
-     :                          RYLIST, INSL, INSR, POLY, CENTRO,
-     :                          CONCEN, SEARCH, POSTVE, MXSHFT, MXITER,
-     :                          TOLER, PADU, MAGS, SKYMAG, SKYEST, SKY,
-     :                          SKYSIG, PHOTON, BIASLE, SATURE, ETIME,
-     :                          FOUT, IMGDIS, OPTIMA, CLIP, SEE,
+                  CALL MEASUR ( IPLOT, NE, ELLIPS, A, A2, A3, E, THETA,
+     :                          NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR,
+     :                          GRID, GS, MASK, USEMSK, L, R, YLIST,
+     :                          LYLIST, RYLIST, INSL, INSR, POLY,
+     :                          CENTRO, CONCEN, SEARCH, POSTVE, MXSHFT,
+     :                          MXITER, TOLER, PADU, MAGS, SKYMAG,
+     :                          SKYEST, SKY, SKYSIG, PHOTON, BIASLE,
+     :                          SATURE, ETIME, FOUT, OPTIMA, CLIP, SEE,
      :                          STATUS )
 
 *   Annul the workspace
@@ -902,9 +900,9 @@
 * Standard loop exit
   99  CONTINUE
 
-* Switch off SGS if it is on
-      IF ( .NOT. SGSOFF ) THEN
-         CALL ENDSGS
+* Close the graphics device if it is open
+      IF ( .NOT. GROFF ) THEN
+         CALL PHO1_GRCLS( IPLOT, STATUS )
       ENDIF
 
 * Close the results file and cancel the parameter

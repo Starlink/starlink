@@ -8,6 +8,29 @@
   Major Changes
   -------------
 
+    v 1.13
+    ------
+    The graphics use the same libraries as KAPPA instead of SGS, GKS
+    and GNS.
+
+    PHOTOM finds the image on the display and aligns it with its own
+    image. The display can also be of another image, as long as both
+    have a co-ordinate system in common, such as the sky. An overlay
+    device is no longer needed.
+
+    The meanings of the mouse buttons, and the values of the parameters
+    of the aperture in the I command, are shown on the terminal instead
+    of in boxes on the display. The apertures stay on the display.
+
+    PHOTOM, PHOTGREY and PHOTOPT have the parameter STYLE, which sets
+    the colours, widths and fonts of what they draw. The apertures of
+    objects are green, those of the sky are red and the one of the PSF
+    star is blue unless STYLE changes them.
+
+    PHOTGREY and PHOTOPT draw in the current picture, and have the
+    parameter CLEAR. PHOTGREY can draw axes: see its parameters AXES,
+    FILL and USEAXIS.
+
    v 1.10
    ------
     A new aperture photometry error estimator has been added. This

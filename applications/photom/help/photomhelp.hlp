@@ -399,16 +399,16 @@ For information on individual parameters, select from the list below:
 IN = NDF (Read)
    Name of the image.
 3 XSTART
-XSTART = _REAL (Read)
+XSTART = _INTEGER (Read)
    The first X pixel of the image to be displayed.
 3 XEND
-XEND = _REAL (Read)
+XEND = _INTEGER (Read)
    The last X pixel of the image to be displayed.
 3 YSTART
-YSTART = _REAL (Read)
+YSTART = _INTEGER (Read)
    The first Y pixel of the image to be displayed.
 3 YEND
-YEND = _REAL (Read)
+YEND = _INTEGER (Read)
    The last Y pixel of the image to be displayed.
 3 LOW
 LOW = _REAL (Read)
@@ -419,6 +419,29 @@ HIGH = _REAL (Read)
 3 DEVICE
 DEVICE = DEVICE (Read)
    The image display device.
+3 AXES
+AXES = _LOGICAL (Read)
+   TRUE if annotated axes are to be drawn round the image. They have
+   the co-ordinates of the current WCS Frame of the image. [FALSE]
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   TRUE if the current picture is to be cleared before the image is
+   displayed. [TRUE]
+3 FILL
+FILL = _LOGICAL (Read)
+   TRUE if the image is to fill the current picture. If it is FALSE
+   the pixels are square. [FALSE]
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the annotated axes. See section "Plotting Styles and Attributes" in
+   SUN/95 for details.
+   [current value]
+3 USEAXIS
+USEAXIS = GROUP (Read)
+   The two axes to annotate if the current WCS Frame of the image has
+   more than two. They can be given by number or by symbol. The
+   default is the axes with the same numbers as the pixel axes.
 2 Authors
 NE: Nick Eaton (STARLINK - Durham University)
 PDRAPER: Peter Draper (STARLINK - Durham University)
@@ -552,8 +575,7 @@ CONCEN = _LOGICAL (Read)
 3 DEVICE
 DEVICE = DEVICE (Read)
    The name of the device to be used for interactive measurements
-   on which the data has been displayed. If the device has an
-   overlay plane then this should be selected.
+   on which the data has been displayed.
 3 ECCEN
 ECCEN = _REAL (Read)
    The eccentricity of the ellipse defining the aperture. For a
@@ -694,6 +716,16 @@ SKYSIG = _REAL (Read)
    the standard deviation in the sky level in data units and is
    used when SKYEST is 4.
 
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the apertures. See section "Plotting Styles and Attributes" in
+   SUN/95 for details.
+   The apertures of objects, of the sky and of the PSF star can have
+   styles of their own, with the qualifiers (star), (sky) and (psf),
+   as in "colour(sky)=yellow". Attributes without one of these are
+   used for all apertures. By default they are green, red and blue.
+   [current value]
 3 TOLER
 TOLER = _REAL (Read)
    The required positional accuracy in pixels to terminate the
@@ -801,6 +833,10 @@ ANGLE = _REAL (Read)
    The orientation of the ellipse defining the aperture. This is
    defined in degrees going anti-clockwise from the positive
    y-axis. This is equivalent to a position angle.
+3 CLEAR
+CLEAR = _LOGICAL (Read)
+   TRUE if the current picture is to be cleared before the graphs are
+   drawn. [TRUE]
 3 DEVICE
 DEVICE = DEVICE (Read)
    The name of the device to receive the graphical output.
@@ -847,6 +883,15 @@ SEMIM = _REAL (Read)
    The semi-major axis of the ellipse defining the aperture in
    pixel units. For a circular aperture this corresponds to the
    radius in pixel units.
+3 STYLE
+STYLE = GROUP (Read)
+   A group of attribute settings describing the plotting style to use
+   for the graphs. See section "Plotting Styles and Attributes" in
+   SUN/95 for details.
+   The lines and the histograms are drawn with the attributes for
+   Curves, and the samples with those for Markers, as in
+   "colour(markers)=red".
+   [current value]
 2 Authors
 NE: Nick Eaton (University of Durham)
 2 History
