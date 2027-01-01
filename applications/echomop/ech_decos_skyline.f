@@ -286,8 +286,8 @@
 
 *     Find median cosmic ray pixel intensity.
          IF ( NCOSMIC .GT. 0 ) THEN
-            CALL ECH_MEAN_MEDIAN( NCOSMIC, COSMICS, .TRUE., MEDIAN,
-     :           .FALSE., STATUS )
+            CALL ECH_MEAN_MEDIAN( NCOSMIC, COSMICS, .TRUE., .FALSE.,
+     :           MEDIAN, STATUS )
          END IF
          CALL CHR_RTOC( MEDIAN, REF_STR1, NCHAR1 )
          REPORT_STRING = ' Median Cosmic-ray count per pixel: ' //

@@ -129,8 +129,8 @@ C
                 peak_value = arc_profile ( ii )
              END IF
           END DO
-          CALL ECH_MEAN_MEDIAN( 101, ARC_PROFILE( -50 ), .TRUE., MEDIAN,
-     :         .FALSE., STATUS )
+          CALL ECH_MEAN_MEDIAN( 101, ARC_PROFILE( -50 ), .TRUE.,
+     :         .FALSE., MEDIAN, STATUS )
           peak_value = arc_profile ( 0 ) - median
           hmax_low_at = 0
           hmax_hi_at = 0

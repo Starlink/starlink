@@ -8,6 +8,9 @@
  The commands other than echmenu stopped without doing anything and
  without a message. They now run.
 
+ ech_decos2 no longer stops with a bus error. It wrote a median into a
+ constant.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on
