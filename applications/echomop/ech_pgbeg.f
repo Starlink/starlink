@@ -23,7 +23,7 @@
 
 *  Returned Value:
 *     ECH_PGBEG = INTEGER
-*        One if the device is open, as PGBEG returns it.
+*        One if the device is open, and -1 if it could not be opened.
 
 *  Copyright:
 *     Copyright (C) 2026 Science & Technology Facilities Council.
@@ -82,5 +82,8 @@
          CALL ERR_FLUSH( STATUS )
       END IF
       CALL ERR_RLSE
+
+*  A negative value makes the caller go on without plots.
+      IF ( ECH_PGBEG .NE. 1 ) ECH_PGBEG = -1
 
       END

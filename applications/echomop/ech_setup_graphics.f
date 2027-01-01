@@ -138,8 +138,8 @@
          ELSE
              ISTAT = ECH_PGBEG( CHDEV, IXZONE, IYZONE )
          ENDIF
-         CALL PGASK( .FALSE. )
          IF ( ISTAT .EQ. 1 ) THEN
+             CALL PGASK( .FALSE. )
              GRAPHICS_SETUP = .TRUE.
              STATUS = 0
 
