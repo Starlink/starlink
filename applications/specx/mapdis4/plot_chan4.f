@@ -37,6 +37,7 @@
       LOGICAL   SXGCOLOROK
       INTEGER   I,  J
       INTEGER   IX, IY, IZ
+      INTEGER   ICURS
       INTEGER   ISTAT
       INTEGER   IMX,         IMY
       INTEGER   BOFF,        IPTR_MAP
@@ -80,6 +81,7 @@
       CALL MAPIMAGE ('mapplane.tmp', IPTR_MAP, NMAPS, IMX, IMY, ISTAT)
       IF (ISTAT.ne.0) THEN
         IFAIL = 67
+        CALL PUT_BACK_ZRANGE
         RETURN
       END IF
 
@@ -202,7 +204,7 @@ C   Greyscale or contours?
       ELSE
         GREYSCALE = PLOTGREY
       END IF
-      IF (.NOT.(GREYSCALE.OR.CONTOURS)) RETURN
+      IF (.NOT.(GREYSCALE.OR.CONTOURS)) GO TO 998
 
 C   Set colour table if grey-scaling
 
@@ -315,7 +317,11 @@ C   If interactive mode ON then invoke the cursor
           IF (GREYSCALE)    OPTIONS = ' 0 1 3'//OPTIONS
           IF (SXGCOLOROK()) OPTIONS = ' 2 4 5'//OPTIONS
           CALL I2DOPT (%VAL(CNF_PVAL(IPTR_MAP)), OPTIONS,
-     &                 REPEAT, CONTOURS, GREYSCALE, GRLIMITS)
+     &                 REPEAT, CONTOURS, GREYSCALE, GRLIMITS, ICURS)
+          IF (ICURS.NE.0) THEN
+            IFAIL = ICURS
+            GO TO 998
+          END IF
         END IF
       END DO
 
@@ -329,8 +335,7 @@ C   Close the plot
 
 C   Restore the range values for the Z-dimension
 
-      PBEG(IZ) = BEGZ
-      PEND(IZ) = ENDZ
+      CALL PUT_BACK_ZRANGE
 
 C   Close the map file
 

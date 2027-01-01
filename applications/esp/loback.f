@@ -212,13 +212,13 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
 *   Show the user that the program is running.
       CALL MSG_BLANK(STATUS)
       CALL MSG_OUT(' ','ESP LOBACK running.',STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
 
 *   Obtain an identifier for the NDF structure to be examined.
       CALL NDF_ASSOC('IN','READ',NDF1,STATUS)

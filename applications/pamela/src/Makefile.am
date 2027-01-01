@@ -1,7 +1,9 @@
 
 noinst_LTLIBRARIES = libpamela.la
 
-libpamela_la_SOURCES = $(F_ROUTINES)
+libpamela_la_SOURCES = $(F_ROUTINES) $(PRIVATE_INCLUDES)
+
+PRIVATE_INCLUDES = PAM_PLT PAM_TRK
 
 F_ROUTINES = \
 cdf_loc.f \
@@ -26,13 +28,19 @@ medprf.f \
 medval.f \
 nist.f \
 noise.f \
+open_track.f \
 optext.f \
+pam_axes.f \
+pam_block.f \
+pam_dev.f \
+pam_done.f \
+pam_gray.f \
+pam_keep.f \
+pam_plot.f \
+pam_rep.f \
+pam_zero.f \
 pglimit.f \
-pgsetlims.f \
-pgstart.f \
-pgstop.f \
 picstat.f \
-plotfit.f \
 polfit.f \
 poly.f \
 polyfit.f \

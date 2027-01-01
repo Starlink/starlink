@@ -4,8 +4,7 @@
 *     KPG1_PLCIP
 
 *  Purpose:
-*     Finds the nearest colour in the palette to a named colour
-*     (PGPLOT version of KPG1_PALCI).
+*     Finds the pen for a named colour (PGPLOT version of KPG1_PALCI).
 
 *  Language:
 *     Starlink Fortran 77
@@ -14,14 +13,27 @@
 *     CALL KPG1_PLCIP( COLOUR, COLIND, STATUS )
 
 *  Description:
-*     This routine finds the PGPLOT colour index within the palette of a
+*     This routine finds the PGPLOT colour index of a
 *     named colour.  The required colour must be in the standard colour
 *     set, and SAI__ERROR status is returned if it is not.  If the
-*     named colour is not present the index of the colour nearest to
+*     named colour is not present, and there is no spare pen for it (see
+*     below), the index of the colour nearest to
 *     the requested colour is returned.  A city-block metric is used.
 *
 *     A close colour is only accepted if the close colour is not equal
 *     to the background colour.  This avoids pens becoming invisible.
+*
+*     A spare pen is one outside of the palette and of those used for
+*     images, which is set to the named colour.  Giza has 64 of them, and
+*     the same colour always gets the same one.  They are set for the
+*     device that is open, and only until it is closed.  So the index
+*     means nothing to another program, and must not be saved for one
+*     (see KPG1_ASLPN).
+*
+*     There is no spare pen for a colour if they are all in use, if the
+*     device cannot have the colour (because it only has shades of grey,
+*     for instance), and with a PGPLOT that has no spare pens.  All
+*     colours that the device cannot have take one spare pen at most.
 
 *  Arguments:
 *     COLOUR = CHARACTER * ( * ) (Given)
@@ -29,8 +41,9 @@
 *        Note at least eighteen characters are required to avoid
 *        truncation.  The name may be abbreviated.  If there is any
 *        ambiguity, the first match (in alphabetical order) is selected.
+*        It can also be an HTML code (see KPG1_NMCOL).
 *     COLIND = INTEGER (Returned)
-*        The colour index within the palette of the colour or its
+*        The colour index of the colour or its
 *        nearest equivalent.
 *     STATUS = INTEGER (Given and Returned)
 *        The global status.
@@ -42,6 +55,7 @@
 *     Copyright (C) 1991 Science & Engineering Research Council.
 *     Copyright (C) 1998, 1999 Central Laboratory of the Research
 *                   Councils.
+*     Copyright (C) 2026 Science & Technology Facilities Council.
 *     All Rights Reserved.
 
 *  Licence:
@@ -63,6 +77,7 @@
 *  Authors:
 *     MJC: Malcolm J. Currie (STARLINK)
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -74,6 +89,9 @@
 *     9-JUN-1999 (DSB):
 *        Avoid accepting close colours which are equal to the background
 *        colour, and thus invisible.
+*     2026 December 28 (TIMJ):
+*        Set a spare pen to a colour that is not in the palette. Search
+*        the palette with KPG1_PLNEA.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -86,7 +104,6 @@
 
 *  Global Constants:
       INCLUDE 'SAE_PAR'          ! Standard SAE constants
-      INCLUDE 'CTM_PAR'          ! Colour-table management definitions
 
 *  Arguments Given:
       CHARACTER COLOUR*(*)
@@ -98,28 +115,31 @@
       INTEGER STATUS             ! Global status
 
 *  Local Constants:
-      INTEGER NPRICL             ! Number of primary colours
-      PARAMETER ( NPRICL = 3 )
-
       REAL COPREC                ! Colour precision for colours to be
       PARAMETER ( COPREC = 0.001 ) ! identical
 
 *  Local Variables:
+      CHARACTER VALUE*40         ! Answer to a question about PGPLOT
       INTEGER CI1                ! Lowest available colour index
       INTEGER CI2                ! Highest available colour index
-      INTEGER HI                 ! Highest palette colour index
-      INTEGER I                  ! Loop counter
-      LOGICAL BACKG              ! Is this the background colour?
-      LOGICAL MATCH              ! A colour match found?
+      INTEGER DEVID              ! PGPLOT identifier of the device
+      INTEGER FIRST              ! First spare pen
+      INTEGER I                  ! Loop count
+      INTEGER IOERR              ! Fortran I/O status
+      INTEGER LAST               ! Last spare pen
+      INTEGER LENGTH             ! Used length of the answer
+      INTEGER NEXT               ! First spare pen that is not set
+      INTEGER PEN                ! Spare pen
+      INTEGER TRIED              ! Pen that did not take a colour, or 0
+      INTEGER TRYDEV             ! Identifier of the device that has it
+      LOGICAL EXACT              ! Does the pen have the colour?
       REAL B                     ! Blue intensity
-      REAL B0                    ! Blue intensity of background
-      REAL CLOMET                ! Closest metric
       REAL G                     ! Green intensity
-      REAL G0                    ! Green intensity of background
-      REAL METRIC                ! Metric for a colour in the colour set
-      REAL PALETT( NPRICL, 0:CTM__RSVPN - 1 ) ! Palette colours
+      REAL PENRGB( 3 )           ! Colour of a pen
       REAL R                     ! Red intensity
-      REAL R0                    ! Red intensity of background
+
+      SAVE TRIED, TRYDEV
+      DATA TRIED / 0 /, TRYDEV / 0 /
 *.
 
 *  Check the inherited global status.
@@ -127,8 +147,9 @@
 
 *  Find the RGB intensities of the named colour.
       CALL KPG1_NMCOL( COLOUR, R, G, B, STATUS )
+      IF ( STATUS .NE. SAI__OK ) RETURN
 
-*  Find the range of colour indices available on the cureent graphics
+*  Find the range of colour indices available on the current graphics
 *  device.
       CALL PGQCOL( CI1, CI2 )
 
@@ -145,65 +166,50 @@
 *  Otherwise...
       ELSE
 
-*  Note the highest colour index in the palete.
-         HI = MIN( CI2, CTM__RSVPN - 1 )
+*  Look for the colour in the palette.
+         CALL KPG1_PLNEA( R, G, B, COLIND, EXACT, STATUS )
 
-*  Inquire the palette colour indices.
-         DO  I = 0, HI
-            CALL PGQCR( I, PALETT( 1, I ), PALETT( 2, I ),
-     :                  PALETT( 3, I ) )
-         END DO
+*  If it is not there, ask for the spare pens.  Giza returns three
+*  numbers, and a PGPLOT without spare pens a question mark.
+         IF ( .NOT. EXACT ) THEN
+            CALL PGQINF( 'SPARE COLORS', VALUE, LENGTH )
+            READ( VALUE, *, IOSTAT = IOERR ) FIRST, NEXT, LAST
 
-*  Note the background colour.
-         R0 = PALETT( 1, 0 )
-         G0 = PALETT( 2, 0 )
-         B0 = PALETT( 3, 0 )
+            IF ( IOERR .EQ. 0 ) THEN
 
-*  Loop to find a colour corresponding to the input colour's RGB.
-*  ==============================================================
+*  A pen that did not take its colour is free for others, as nothing has
+*  been drawn with it.  It is lost when the device is closed, and one
+*  that has just been opened has no spare pen that is set.
+               CALL PGQID( DEVID )
+               IF ( DEVID .NE. TRYDEV .OR. NEXT .EQ. FIRST ) TRIED = 0
+               TRYDEV = DEVID
 
-*  If a match is found within the colour precision then the loop can
-*  be exited.  For efficiency use a city-block metric to find the
-*  closest colour.  The closest match must therefore be less than
-*  three.
-         MATCH = .FALSE.
-         I = 0
-         CLOMET = 3.0
-         COLIND = HI
+*  Use the first one that has the colour, and at the latest one that is
+*  free, which is set to it.  On a device that cannot have the colour
+*  that pen has another one now, and is not used.
+               I = FIRST
+               DO WHILE ( .NOT. EXACT .AND. I .LE. NEXT )
+                  PEN = I
+                  IF ( I .EQ. NEXT .AND. TRIED .NE. 0 ) PEN = TRIED
+                  IF ( PEN .LE. LAST ) THEN
+                     IF ( I .EQ. NEXT ) CALL PGSCR( PEN, R, G, B )
+                     CALL PGQCR( PEN, PENRGB( 1 ), PENRGB( 2 ),
+     :                           PENRGB( 3 ) )
+                     EXACT = ABS( R - PENRGB( 1 ) ) +
+     :                       ABS( G - PENRGB( 2 ) ) +
+     :                       ABS( B - PENRGB( 3 ) ) .LT. 3 * COPREC
+                  END IF
+                  I = I + 1
+               END DO
 
-         DO WHILE ( .NOT. MATCH .AND. I .LE. HI )
-            METRIC = ABS( R - PALETT( 1, I ) ) +
-     :               ABS( G - PALETT( 2, I ) ) +
-     :               ABS( B - PALETT( 3, I ) )
-
-*  Set a flag if this colour is close to the background colour, and thus
-*  would be difficult to see if used.
-            BACKG = ( ABS( R0 - PALETT( 1, I ) ) +
-     :                ABS( G0 - PALETT( 2, I ) ) +
-     :                ABS( B0 - PALETT( 3, I ) ) .LE. 0.5 )
-
-*  Accept this colour if it matches the requested colour exactly, or if
-*  it is close to the requested colour and is not close to the
-*  background colour.
-            IF ( METRIC .EQ. 0 .OR.
-     :           METRIC .LT. 3 * COPREC .AND. .NOT. BACKG ) THEN
-
-*  A match is found so exit and record the colour index.
-               MATCH = .TRUE.
-               COLIND = I
-
-            ELSE
-
-*  Look to see whether or not the latest colour is nearer than the
-*  previous nearest.
-               IF ( METRIC .LT. CLOMET .AND. .NOT. BACKG ) THEN
-                  CLOMET = METRIC
-                  COLIND = I
+               IF ( EXACT ) THEN
+                  COLIND = PEN
+                  IF ( PEN .EQ. TRIED ) TRIED = 0
+               ELSE IF ( PEN .LE. LAST ) THEN
+                  TRIED = PEN
                END IF
-
-               I = I + 1
             END IF
-         END DO
+         END IF
       END IF
 
       END

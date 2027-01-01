@@ -25,13 +25,19 @@
 *     for the device.  Optionally, only the current picture is cleared
 *     and the database unchanged. (Note the clearing of the current
 *     picture may not work on some graphics devices.)
+*
+*     If the device is a window that you have resized, the next plot
+*     will have the new size and shape of the window.  Without running
+*     GDCLEAR a plot is merely enlarged or reduced with its window, and
+*     retains its original shape.
 
 *  Usage:
 *     gdclear [device] [current]
 
 *  ADAM Parameters:
 *     CURRENT = _LOGICAL (Read)
-*        If TRUE then only the current picture is cleared. [FALSE]
+*        If TRUE then only the current picture is cleared.  The plot in
+*        a resized window then retains its shape.  [FALSE]
 *     DEVICE = DEVICE (Read)
 *        The device to be cleared. [Current graphics device]
 
@@ -43,6 +49,8 @@
 *        Clears the current picture on the current graphics device.
 *     gdclear xw
 *        Clears the xw device and purges its graphics database entries.
+*        If you have enlarged the window, for instance, the next plot
+*        will fill it.
 
 *  Related Applications:
 *     KAPPA: GDSET, GDSTATE.
@@ -72,6 +80,7 @@
 *     MJC: Malcolm J. Currie  (STARLINK)
 *     TDCA: Tim Ash (STARLINK)
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -98,6 +107,8 @@
 *     24-APR-2013 (DSB):
 *        Truncate the AGI database in order to keep the file size at a
 *        minimum.
+*     30-DEC-2026 (TIMJ):
+*        Give a window a page of the size that the window has now.
 
 *-
 
@@ -112,9 +123,15 @@
       INTEGER STATUS
 
 *  Local Variables:
+      CHARACTER TEXT*40        ! Size of the window
+      INTEGER IOS              ! Fortran I/O status
       INTEGER IPIC             ! AGI input picture identifier
       INTEGER IPICB            ! AGI Base picture identifier
+      INTEGER NC               ! Length of the text
       LOGICAL CURRNT           ! Only the current picture is to be cleared?
+      LOGICAL NEWPAG           ! Has the device got another page?
+      REAL HEIGHT              ! Height of the window in inches
+      REAL WIDTH               ! Width of the window in inches
 *.
 
 *  Check the inherited status on entry.
@@ -130,10 +147,37 @@
       CALL KPG1_PGOPN( 'DEVICE', 'WRITE', IPIC, STATUS )
 
 *  If the whole display is to be cleared. Select the Base picture as the
-*  current picture, and create a PGPLOT viewport from it.
+*  current picture.
+      NEWPAG = .FALSE.
       IF( .NOT. CURRNT ) THEN
          CALL AGI_IBASE( IPICB, STATUS )
          CALL AGI_SELP( IPICB, STATUS )
+
+*  See if the device is a window, which says what size it has now. The
+*  reply is "?" for any other device, which cannot be read as numbers.
+         IF( STATUS .EQ. SAI__OK ) THEN
+            CALL PGQINF( 'WINDOW SIZE', TEXT, NC )
+            READ( TEXT, *, IOSTAT = IOS ) WIDTH, HEIGHT
+            IF( IOS .EQ. 0 ) NEWPAG = WIDTH .GT. 0.0 .AND.
+     :                                HEIGHT .GT. 0.0
+         END IF
+
+*  If so, give it a page of that size. AGI opens a device so that a plot
+*  is added to its page, and such a page keeps its size until it has been
+*  cleared. The first PGPAGE goes to that page, and the second clears it.
+         IF( NEWPAG ) THEN
+            CALL PGASK( .FALSE. )
+            CALL PGPAGE
+            CALL PGPAGE
+            CALL PGPAP( WIDTH, HEIGHT/WIDTH )
+            CALL PGPAGE
+
+*  Empty the database of all pictures, and store a Base picture for the
+*  new page.
+            CALL AGI_NBASE( STATUS )
+         END IF
+
+*  Create a PGPLOT viewport from the Base picture.
          CALL AGP_NVIEW( .FALSE., STATUS )
       END IF
 
@@ -142,8 +186,8 @@
       CALL KPG1_PGCLR( STATUS )
 
 *  If the whole screen was cleared, empty the database of all pictures
-*  (except the Base picture).
-      IF( .NOT. CURRNT ) CALL AGI_PDEL( STATUS )
+*  (except the Base picture), unless this has been done above.
+      IF( .NOT. CURRNT .AND. .NOT. NEWPAG ) CALL AGI_PDEL( STATUS )
 
 *  Shut down the workstation and database, retaining the original current
 *  picture only if the whole screen has not been cleared.

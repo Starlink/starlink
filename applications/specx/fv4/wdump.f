@@ -21,11 +21,14 @@ C---------------------------------------------------------------------------
 
 C   Subroutine to dump contents of common blocks onto
 C   a permanent disc file.
+C   A new file takes the place of the old one when it is complete, so
+C   there is always a whole one.
 
       PARAMETER (ISIZTOT = 9216+10880)
 
       CHARACTER NAMEFD*(*)
       CHARACTER DUMPFILE*132
+      CHARACTER NEWFILE*1024
       CHARACTER CHFLG*512
       CHARACTER PROGNAME*40,LISTDEV*1
       LOGICAL*4 PRINT_OUTPUT
@@ -73,9 +76,19 @@ C   Main stack space
         STATUS   = 0
       END IF
 
+      CALL HOLD_SIGNALS
+      CALL NEW_DUMP (DUMPFILE, NEWFILE, ERRCODE)
+      IF (ERRCODE.NE.0) THEN
+        PRINT *,'Trouble making a new dump file'
+        CALL GEN_ERMSG (ERRCODE)
+        IERR=10
+        CALL RELEASE_SIGNALS
+        RETURN
+      END IF
+
       ISTAT = IGETLUN (LUN, 'wdump', .TRUE.)
       OPEN (LUN,
-     &      FILE   =  DUMPFILE,
+     &      FILE   =  NEWFILE,
      &      STATUS = 'UNKNOWN',
      &      ACCESS = 'SEQUENTIAL',
      &      FORM   = 'UNFORMATTED',
@@ -83,26 +96,52 @@ C   Main stack space
       IF (ERRCODE.NE.0) THEN
         PRINT *,'Trouble opening dump file'
         CALL GEN_ERMSG (ERRCODE)
+        CALL KEEP_DUMP (ERRCODE)
         IERR=10
         GO TO 99
       END IF
 
-      WRITE(LUN) IHEAD
-
-      WRITE(LUN) ISTK,IEDS,ITITL,ISSF,ILIN,IFILES,ILOUT
-      WRITE(LUN) I4FLG,R4FLG,R8FLG,CHFLG,LFLAG
-
       NBLK = ((ISIZTOT-1)/2048)+1
+
+      WRITE(LUN,IOSTAT=ERRCODE,ERR=90) IHEAD
+
+      WRITE(LUN,IOSTAT=ERRCODE,ERR=90)
+     &      ISTK,IEDS,ITITL,ISSF,ILIN,IFILES,ILOUT
+      WRITE(LUN,IOSTAT=ERRCODE,ERR=90) I4FLG,R4FLG,R8FLG,CHFLG,LFLAG
+
       DO J = 1,NBLK
         IST = (J-1)*2048 + 1
         NW  = MIN (ISIZTOT-(J-1)*2048,2048)
-        WRITE (LUN) (STACK(I),I=IST,IST+NW-1)
+        WRITE (LUN,IOSTAT=ERRCODE,ERR=90) (STACK(I),I=IST,IST+NW-1)
       END DO
 
-      CLOSE(LUN)
+   90 CLOSE(LUN)
+
+C   Look whether all is there before the old file goes, as CLOSE does
+C   not tell that the disk is full.
+
+      IF (ERRCODE.EQ.0 .AND. NEWFILE.NE.DUMPFILE) THEN
+        OPEN (LUN,
+     &        FILE   =  NEWFILE,
+     &        STATUS = 'OLD',
+     &        ACCESS = 'SEQUENTIAL',
+     &        FORM   = 'UNFORMATTED',
+     &        IOSTAT =  ERRCODE)
+        DO J = 1,NBLK+3
+          IF (ERRCODE.EQ.0) READ (LUN,IOSTAT=ERRCODE)
+        END DO
+        CLOSE (LUN)
+      END IF
+
+      CALL KEEP_DUMP (ERRCODE)
+      IF (ERRCODE.NE.0) THEN
+        PRINT *,'Trouble writing dump file'
+        IERR=10
+      END IF
 
    99 CONTINUE
       ISTAT = IFREELUN (LUN)
+      CALL RELEASE_SIGNALS
 
       RETURN
       END

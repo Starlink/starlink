@@ -543,7 +543,7 @@ package pisa {
             vpath CURRENT PROMPT
             ppath GLOBAL CURRENT DEFAULT
             association <->GLOBAL.GRAPHICS_DEVICE
-            default IKON
+            default xwindows
             prompt {Name of graphics device}
             helpkey *
           }
@@ -944,7 +944,7 @@ package pisa {
             vpath GLOBAL PROMPT
             ppath GLOBAL CURRENT DEFAULT
             association <->GLOBAL.GRAPHICS_DEVICE
-            default IKON
+            default xwindows
             prompt {Name of graphics device}
             helpkey *
           }
@@ -1369,7 +1369,7 @@ package pisa {
             vpath GLOBAL PROMPT
             ppath GLOBAL CURRENT DEFAULT
             association <->GLOBAL.GRAPHICS_DEVICE
-            default IKON
+            default xwindows
             prompt {Name of graphics device}
             helpkey *
           }
@@ -1923,7 +1923,7 @@ package pisa {
             vpath CURRENT PROMPT
             ppath GLOBAL CURRENT DEFAULT
             association <->GLOBAL.GRAPHICS_DEVICE
-            default IKON
+            default xwindows
             prompt {Name of graphics device}
             helpkey *
           }

@@ -6,9 +6,9 @@
 \stardocsource    {sun95.46}
 \stardocnumber    {95.46}
 \stardocauthors   {Malcolm J. Currie \& David S. Berry}
-\stardocdate      {2025 July 23}
+\stardocdate      {2026 December 31}
 \stardoctitle     {KAPPA --- Kernel Application Package}
-\stardocversion   {2.6-13}
+\stardocversion   {2.7-0}
 \stardocmanual    {User's Guide}
 % -----------------------------------------------------------------------------
 \stardocabstract{
@@ -2267,10 +2267,12 @@ which the graphical output should be stored or a specification for a
 particular device of the specified type.  For instance, \verb+m31.ps/VPS+
 produces a file called \verb+m31.ps+ containing output suitable for
 sending to a PostScript printer in portrait mode, and
-\verb+xwindows2/GWM+ sends graphical output to the GWM X-window with name
+\verb+xwindows2/GWM+ sends graphical output to the X-window with name
 \verb+xwindows2+.  If the \verb+<file>+ string is omitted, a default
 device-dependent value is used (for instance, \verb+pgplot.ps+ for
-postscipt files and \verb+xwindows+ for X-windows).
+PostScript files and \verb+xwindows+ for X-windows).
+PDF files are called \verb+pgplot.pdf+ by default, and SVG files
+\verb+pgplot.svg+.
 
 \item [GNS] For compatibility with previous versions of \KAPPA\
 graphics devices may also be specified using a scheme that approximates
@@ -2325,13 +2327,16 @@ some applications, by position.  Here is an example.
 \subsubsection{\xlabel{se_x-windows}X-windows\label{se:x-windows}}
 
 The most commonly used devices are X-windows.  These can require a little
-preparation before you select a device.  Starlink graphics use
-\GWMref\ to manage windows.  It enables a window to persist between
+preparation before you select a device.  \KAPPA\ uses a programme
+called \texttt{giza-window} to manage windows.  It enables a window to persist between
 separate applications; or to be shared by different applications,
 potentially even running on different machines.  See
 \xref{SUN/130}{sun130}{} for details of \GWM\ and how to
 change your X-defaults file (\file{{\$HOME/.Xdefaults}}), but the salient
-points are given below.
+points are given below.  You do not need to start \texttt{giza-window}
+yourself.  It does not require an X server on macOS, and on Linux it works
+under both Wayland and X11, but for convenience we still call its windows
+X-windows.
 
 If the window appears on a terminal or workstation other than the one
 running the \KAPPA\ executables you will need to redirect
@@ -2350,13 +2355,27 @@ your screen.
 You substitute your machine's address or IP number.  (Ask your
 computer manager.)
 
+This only works if your screen has an X server and the other machine runs
+Linux.  A simpler way is to log in to the other machine with
+\texttt{giza-window ssh} in place of \texttt{ssh}.
+
+\begin{terminalv}
+    % giza-window ssh myhost.mysite.mydomain.mycountry
+\end{terminalv}
+It accepts most of the options of \texttt{ssh}.  The \KAPPA\ applications
+that you then run on that machine draw in windows on your screen, and
+neither machine needs an X server.  Both machines must have the same
+release of the Starlink software.  Only do this with a machine that you
+trust, since its programmes can draw in your windows, and can read the
+cursor positions and keystrokes that you enter in them.
+
 If you do not create the window before running \KAPPA, the
 first graphics application to open an X-windows device will create the
 window, using certain defaults.  The defaults control amongst others
-the foreground and background colours, the number of colours
-allocated, the size and location of the window.  These defaults may be
+the foreground and background colours,
+the size and location of the window.  These defaults may be
 altered with an X-defaults file, or a window created with the
-\GWM\ {\bf xmake} command.
+{\bf xmake} command.
 
 \begin{terminalv}
     % xmake xwindows -geom 600x450 -fg yellow -bg black
@@ -2366,19 +2385,46 @@ background colour is black and colour for the line graphics is
 yellow.
 
 The following set up to place in your X-defaults file is a reasonable
-compromise, as it maximises the number of colour indices for the
+compromise, as it has a wide
 graphics window (xwindows), and has a second graphics window (x2windows).
 In the defaults file there are the following lines
 
 \begin{terminalv}
-     gwm*xwindows*colours:         80
-     gwm*xwindows2*colours:        20
+     gwm*xwindows*geometry:        850x500
+     gwm*xwindows2*geometry:       400x300
 \end{terminalv}
-and you can also set the sizes of the windows too.  Notice that the
+and you can also set the colours of the windows too.  Notice that the
 second device name is x2windows, but the window name is xwindows2.
 Don't ask why.  This
-confusing name rule applies also to all but the first window of the
-maximum of four windows allowed.
+confusing name rule applies also to all but the first of the nine windows
+from xwindows to x9windows.
+
+If you need more windows, or would like more memorable names, you can name a
+window yourself with a \PGPLOT-style device specification.  For example,
+\texttt{map7/GWM} is the device for a window called map7.  Every window has
+its own pictures in the \htmlref{graphics database}{se:agitate}.
+
+A line without a window name applies to every window.  For instance,
+
+\begin{terminalv}
+     gwm*background:               white
+     gwm*foreground:               black
+\end{terminalv}
+makes all the windows white with black line graphics.  If you choose a light
+background, set the foreground too because it is white by default.
+
+The X-defaults file is read whenever a window is created, so there is no
+need to run \texttt{xrdb}.  If you logged in to another machine with
+\texttt{giza-window ssh}, it is the file on the machine in front of you that
+counts.  An existing window does not change; to give it the new defaults
+first delete it, say with \texttt{xdestroy xwindows}.
+
+You can resize a window at any time.  The plot is enlarged or reduced with
+its window, but retains its shape.  Run \htmlref{GDCLEAR}{GDCLEAR} to make
+the next plot adopt the new size and shape of the window.  If you close a
+window, it re-appears when an application next draws in it.  It still shows
+its old plot, unless the application clears it, or you closed your last
+window more than an hour ago.
 
 The device names can be abbreviated, to give unambiguous names.  Thus you
 can enter \texttt{xw} for the xwindows device; \texttt{x2w} for the x2windows
@@ -2394,7 +2440,7 @@ issue this command that often.
 \end{terminalv}
 \bigskip
 
-\subsection{Composite Hardcopy Plots}
+\subsection{\xlabel{se_composite}Composite Hardcopy Plots\label{se:composite}}
 
 \KAPPA\ applications are modular so that you can build up
 more-complicated plots, and possibly add annotations with other packages
@@ -2431,6 +2477,10 @@ the \file{pgplot.ps} file to something more covenenient\footnote{You
 could alternatively include the required final file name in the device
 name before running the graphics applications.}.
 
+There are also accumulating devices for PDF files, \texttt{apdf\_l} and
+\texttt{apdf\_p}, and for SVG files, \texttt{asvg\_l} and \texttt{asvg\_p}.
+Their output goes into \file{pgplot.pdf} or \file{pgplot.svg}.
+
 To give an example, suppose we wanted to overlay a contour plot
 on an image.
 
@@ -2442,6 +2492,26 @@ on an image.
 
 \end{terminalv}
 
+For a PDF file, select \texttt{apdf\_l} instead, and rename
+\file{pgplot.pdf}.
+
+Note, an accumulating device retains the plot that is already in its file.
+So if you run a script for a second time, its plots are added to those from
+the first run.  When a new plot clears its picture, whatever was there
+disappears, but the rest of the old page remains.  To start with an empty
+page, make \htmlref{GDCLEAR}{GDCLEAR} the first graphics command in your
+script.  This clears the page, and purges the old pictures from the
+graphics database.
+
+An accumulating PDF or SVG device can only add to a file that was written
+by \KAPPA\ or another Starlink application, and that has not been altered
+since.  If some other programme, such as an editor, has saved the file, the
+next graphics application will report an error and leave the file untouched.
+So complete the plot first, or edit a copy of the file.  Also a plot with
+hundreds of thousands of points may be too large to be added, or to have
+anything added to it.  The application that draws it will tell you if this
+is the case.
+
 \item The hard way---use \PSMERGEref\ to merge separate PostScript files.
 If you use one of the non-accumulating PostScript devices, the output
 from each graphics application goes into a separate file which must then
@@ -2449,7 +2519,7 @@ be merged.  Here is what you must do.
 
 \begin{itemize}
 \item  Select one of the non-acculumlating encapsulated PostScript device, be
-it colour or monochrome.
+it colour or monochrome.  PSMERGE cannot merge PDF or SVG files.
 \item  Produce your graphics, being careful to rename the output file
 (usually \verb+pgplot.ps+) created by each command to avoid it being
 over-written by the output from the next command.  Alternatively, you can
@@ -2914,11 +2984,24 @@ be used in place of \texttt{"\#"}.
 
 \end{itemize}
 
+On the command line, or in response to a prompt, a \texttt{"\#"} that is
+followed by exactly six hexadecimal digits is part of the value wherever it
+appears in a style, and does not introduce a comment.  So a colour code can
+be given as it is, and a title may contain such a number: the title that
+\texttt{"Title=Field \#123456"} gives is ``Field \#123456'', and not
+``Field''.  Any other \texttt{"\#"} introduces a comment there too, so
+avoid starting a comment with six such digits.
+
 If no pen is currently available in the palette with the requested
-colour, then the `nearest' colour will be used instead---sometimes
+colour, then the colour will still be drawn exactly, unless the application
+already uses 64 such colours.  In that case
+the `nearest' colour will be used instead---sometimes
 this may not be very near at all!  If you specifically want the requested
 colour, then you should use PALENTRY first to set one of the available
 pens to the required colour.
+
+The nearest colour is also used by devices that only support shades of grey,
+such as \texttt{ps\_l}, although these draw any shade of grey exactly.
 
 Note, if you produce a plot on an X-window and then change the representation
 of pens using PALENTRY, then any components of the existing plot that were
@@ -3808,13 +3891,10 @@ pixels---is available.  To create such a window use the \texttt{xmake}
 (\xref{SUN/130}{sun130}{}) command:
 
 \begin{terminalv}
-     % xmake xwindows -height 500 -width 850 -colours 64
+     % xmake xwindows -height 500 -width 850 -fg black -bg grey50
 \end{terminalv}
 
-This command limits the number of colours used by the X-window to
-64.  It is usually a good idea to be sparing with X-window colours.
-Creating X-windows with too many colours can restrict the availability of
-colours for other X applications.
+The mid-grey background allows both black and white lines to be seen.
 
 First of all we make the X-window the current graphics device
 (as described in \latexhtml{Section~\ref{se:devglobal}).}{in
@@ -3864,7 +3944,7 @@ a little larger since no margins need to be left for the axes):
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd1}
+   \includegraphics[clip,width=\textwidth]{sun95_gd1}
    \caption{An IRAS 12 $\mu$m image of M31 displayed in the middle of the BASE picture.}
    \label{fi:agi1}
    \end{center}
@@ -3977,7 +4057,7 @@ scale the pixel values to produce a negative image in which 1\% of
 the pixels appear black and 30\% appear white:
 
 \begin{terminalv}
-     % display axes
+     % display axes style='colour=black'
      IN - NDF to be displayed /@$KAPPA_DIR/iras/ > $KAPPA_DIR/m31
      MODE - Method to define scaling limits /'perc'/ >
      PERCENTILES - Percentiles for scaling /[10,99]/ > 99,30
@@ -3986,7 +4066,7 @@ the pixels appear black and 30\% appear white:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd2}
+   \includegraphics[clip,width=\textwidth]{sun95_gd2}
    \caption{Optical M31 image with axes displayed toward the left of the BASE picture.}
    \label{fi:agi2}
    \end{center}
@@ -4043,7 +4123,7 @@ right corners of a box enclosing the required sub-section of the image:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd3}
+   \includegraphics[clip,width=\textwidth]{sun95_gd3}
    \caption{A box is drawn using the CURSOR application.}
    \label{fi:agi3}
    \end{center}
@@ -4147,7 +4227,7 @@ pixel bounds in the specification of the input NDF when we run DISPLAY:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd4}
+   \includegraphics[clip,width=\textwidth]{sun95_gd4}
    \caption{The selected section of the NDF is re-displayed.}
    \label{fi:agi4}
    \end{center}
@@ -4181,7 +4261,8 @@ image.} In addition, we also use CURSOR to mark a position with a text
 string giving a title for the contour plot:
 
 \begin{terminalv}
-     % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\]
+     % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\] \
+               style='colour=black'
      Alignment has occurred within the SKY Domain.
 
      Contour heights used:
@@ -4201,7 +4282,7 @@ string giving a title for the contour plot:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd5}
+   \includegraphics[clip,width=\textwidth]{sun95_gd5}
    \caption{IRAS contours overlayed on the visual image.}
    \label{fi:agi5}
    \end{center}
@@ -4303,7 +4384,7 @@ We now draw the first of the two line profiles:
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd6}
+   \includegraphics[clip,width=\textwidth]{sun95_gd6}
    \caption{Data trace through the visual image.}
    \label{fi:agi6}
    \end{center}
@@ -4342,7 +4423,7 @@ drawn in white, and data label is different.
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd7}
+   \includegraphics[clip,width=\textwidth]{sun95_gd7}
    \caption{Data traces through both images.}
    \label{fi:agi7}
    \end{center}
@@ -4375,8 +4456,11 @@ PICLIST, remembering that the BASE picture is always picture number 1:
 We now run CURSOR to draw the first warp line:
 
 \begin{terminalv}
-     % cursor plot=poly mode=current maxpos=2
+     % cursor plot=poly mode=current maxpos=2 style='colour=black'
 \end{terminalv}
+
+CURSOR remembers the style of its previous graphics, which was a white line,
+and so we have to ask for black.
 
 Position the pointer over the top left corner of the black box marking
 the selected image section in the main image display, and click the left
@@ -4395,7 +4479,7 @@ The final X-window should look now look like Figure~
 \latexhtml{\ref{fi:agi8}}{8}.
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd8}
+   \includegraphics[clip,width=\textwidth]{sun95_gd8}
    \caption{The complete display with warps.}
    \label{fi:agi8}
    \end{center}
@@ -4567,9 +4651,11 @@ Thus by default the file is \file{\$HOME/agi\_}{\it $<$node$>$}\file{{.sdf}},
 where you substitute your computer's node name for {\it
 $<$node$>$}, {\it{e.g.}}\ \file{/home/dro/agi\_rlsaxp.sdf}.  A new
 database is created when you run a graphics application if none exists.
-AGI will purge the database for a device if the graph window has
-changed size, or if you switch between portrait and landscape formats
+AGI will purge the database for a device if the graph window is replaced
+by one of a different size, or if you switch between portrait and landscape formats
 for a printer device.
+Resizing an existing window does not affect the database until you run
+\htmlref{GDCLEAR}{GDCLEAR}.
 
 The contents of the graphics database are ephemeral.  Therefore you
 should regularly purge the database entries with
@@ -4591,8 +4677,8 @@ a screen-shot (\emph{i.e.} copy the pixel values from the X-window into a
 PNG file, or some other suitable graphics format), and then print the file
 on a suitable printer.  There are many ways to do this, depending on your
 operating system (\texttt{GIMP}, \texttt{ImageMagick}, \texttt{ksnapshot},
-\texttt{print screen}, \emph{etc}). The figures in this chapter were created
-using this method.  It's easy---but the results only have the resolution of
+\texttt{print screen}, \emph{etc}).
+It's easy---but the results only have the resolution of
 your X screen (typically 72 dots per inch) which is usually not good enough
 for general publication.
 
@@ -4611,6 +4697,12 @@ combined using \PSMERGEref\ to create a single PostScript file containing
 the entire plot, which can be printed or included in another document.
 
 We will look at these method in more detail in the rest of this section.
+
+The advice on PostScript files applies equally to PDF files, except that
+PSMERGE cannot combine these, and that a landscape PDF page does not appear
+on its side when it is included in a document.
+\latexhtml{Section~\ref{se:pdfsvg}}{\htmlref{PDF and SVG Files}{se:pdfsvg}}
+lists the devices to use.
 
 \subsubsection{The Choice of Graphics Device}
 
@@ -4663,6 +4755,40 @@ graphics command (rather than just allowing it to default to the value of the gl
 parameter set using GDSET).  For instance, \emph{\texttt{DEVICE="epsf\_l;contour.ps"}}
 would cause the command to write its output to file \file{contour.ps}.}
 \end{quote}
+
+\subsubsection{\xlabel{se_pdfsvg}PDF and SVG Files\label{se:pdfsvg}}
+
+You can produce a PDF or SVG file in the same way as a PostScript file, by
+choosing one of the following devices.
+
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline
+File & Accumulating & Not accumulating & Default file name \\
+\hline
+PDF & \texttt{apdf\_l}, \texttt{apdf\_p} & \texttt{pdf\_l}, \texttt{pdf\_p} & \texttt{pgplot.pdf} \\
+SVG & \texttt{asvg\_l}, \texttt{asvg\_p} & \texttt{svg\_l}, \texttt{svg\_p} & \texttt{pgplot.svg} \\
+\hline
+\end{tabular}
+\end{center}
+
+The names that end in \texttt{\_l} are for landscape pages, and those that
+end in \texttt{\_p} are for portrait pages.  Unlike PostScript, a landscape
+page is upright in these files, so it does not need to be rotated when it
+is included in a document.  All these devices support colour.
+
+Choose an accumulating device if you use more than one application to
+produce a plot.  The others write a new file for each application, which
+replaces any earlier file of the same name, and PSMERGE cannot merge PDF or
+SVG files.
+\latexhtml{Section~\ref{se:composite}}{\htmlref{Composite Hardcopy
+Plots}{se:composite}} describes when a plot is added to an existing file,
+and how to start afresh.
+
+The page has no background, and any area that is erased is transparent.
+Examples are the area behind a label on an image, and a picture that has
+been cleared.  So if you place the plot on a coloured slide, the colour of
+the slide will show through.  In a PostScript file such areas are white.
 
 \subsubsection{Combining the Files into a Single File}
 
@@ -4802,6 +4928,9 @@ portrait, encapsulated PostScript device:
    % okular pgplot.ps &
 \end{terminalv}
 
+An accumulating device adds to any plot that is already in
+\file{pgplot.ps}, and so GDCLEAR has to be run to start with an empty page.
+
 Since we are using an accumulating PostScript device, we have chosen to use
 \OKULARref\ above to display the contents of \file{pgplot.ps}.  We have
 just run \htmlref{GDCLEAR}{GDCLEAR}, and so this will produce a blank display.
@@ -4813,16 +4942,30 @@ be displayed immediately within the \OKULAR\ window, allowing you to review
 progress.  Other modern document viewers such as \EVINCEref\ work in the same
 way.
 
-In order to produce higher quality axis annotations, we now tell \PGPLOT\ to use
-embedded PostScript fonts rather than it's own internal lower-quality
-fonts. Specifically, we use a Times New Roman font:
+We draw the axis annotations in \PGPLOT's own default font, which is similar
+to Helvetica. The environment variable \texttt{PGPLOT\_PS\_FONT} selects other
+embedded PostScript fonts. For instance, this is how to get a Times New Roman
+font:
 
 \begin{terminalv}
    % setenv PGPLOT_PS_FONT Times
 \end{terminalv}
 
-We could instead have set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
+We could instead set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
 ``Courier'', ``NewCentury'' or ``Zapf'', to use other fonts.
+This variable also selects the font of PDF and SVG files, but it has no
+effect on PNG files and X-windows.  To select the font of these, use the
+environment variable \texttt{GIZA\_FONT}.  It takes the name of any font that
+is installed on your system, for example:
+
+\begin{terminalv}
+   % setenv GIZA_FONT Verdana
+\end{terminalv}
+
+\texttt{GIZA\_FONT} applies to all graphics devices, and so it is used instead
+of \texttt{PGPLOT\_PS\_FONT} if both are set.  A
+\htmlattref{Font}{Font(element)} attribute in a plotting style takes
+precedence over \texttt{GIZA\_FONT}.
 
 We will sometimes need to specify positions within the BASE picture.
 To do this we can either use the GRAPHICS, the BASEPIC or the NDC Frame,
@@ -4875,8 +5018,8 @@ optical image within it, including annotated axes:
 \begin{terminalv}
    % picdef mode=xy lbound=\[0.0,0.0\] ubound=\[0.6,0.6\] outline=no
    % piclabel main
-   % display m31 axes mode=perc percentiles=\[30,99\] style="'colour=black,size=0.6'" \
-             margin=\[0.2,0.02\]
+   % display m31 axes mode=perc percentiles=\[99,30\] style="'colour=black,size=0.6'" \
+             margin=\[0.12,0.02\]
 \end{terminalv}
 
 Note, we are using a monochrome PostScript device, and so the colour of
@@ -4887,7 +5030,7 @@ the MARGIN parameter when running DISPLAY in order to reduce the margin
 on the right hand side of the image.  By default, DISPLAY leaves a
 margin equal to 0.2 of the width of the DATA picture.  We reduced this to
 0.02 to make more room for the other components of the plot (the first
-value supplied for MARGIN is the bottom margin and is left at 0.2).
+value supplied for MARGIN is the bottom margin and is set to 0.12).
 
 We now draw a box over this image to mark the `selected region'
 indicated in Figure~ \latexhtml{\ref{fi:agi3}}{3}.  In this
@@ -4930,8 +5073,8 @@ created, and overlay contours from \file{iras.sdf}.  We draw the border
 with twice the default width:
 
 \begin{terminalv}
-   % display 'm31(173:213,79:114)' border noaxes mode=scale low=3889 high=10854.78 \
-              borstyle='width=2'
+   % display 'm31(173:213,79:114)' border noaxes mode=scale low=10854.78 high=3889 \
+              margin=! borstyle='width=2'
    % picdata
    % piclabel mag
    % contour noclear noaxes nokey iras mode=perc percentiles=\[55,75,95\]
@@ -4943,6 +5086,9 @@ the warp-lines.  To do this we need to label the picture now.  For this
 reason, we use \htmlref{PICDATA}{PICDATA} to select the DATA picture
 created by DISPLAY as the current picture, and then use
 \htmlref{PICLABEL}{PICLABEL} to give the label \texttt{"mag"} to the picture.
+
+MARGIN retains its last value, and so we supplied a null value to DISPLAY to
+restore its default.
 
 We now display a title above this DATA picture.  The string is centred
 horizontally within the enclosing FRAME picture ({\it{i.e.}} half way
@@ -5015,12 +5161,17 @@ The file \file{style2} contains the following attribute settings:
    gap(2)=0.2
    tickall=0
    colour=black
-   style(curve)=2
+   style(curve)=4
    drawtitle=0
-   label(2)=IRAS data value (dashed)
+   numlab(1)=0
+   textlab(1)=0
+   label(2)=IRAS data value (dotted)
    textlabgap(1)=0.02
    labelunits=0
 \end{terminalv}
+
+Here \texttt{numlab(1)=0} and \texttt{textlab(1)=0} prevent the second
+LINPLOT from annotating the lower axis again.
 
 Now comes the complicated bit---the warp lines! The problem is that we
 used the cursor to define the start and end of these lines when
@@ -5064,8 +5215,8 @@ the current picture), and then run LISTSHOW:
      identifier
      -----------------------------------
 
-       #1         0.3657834   0.1911708
-       #2         0.4269177   0.245274
+       #1         0.364       0.191
+       #2         0.425       0.245
 
 \end{terminalv}
 
@@ -5118,8 +5269,8 @@ picture when it was created and so we can just use PICSEL to re-select it:
      identifier
      -----------------------------------
 
-       #1         0.6473798   0.3159827
-       #2         0.9524395   0.5838399
+       #1         0.643       0.312
+       #2         0.957       0.588
 
 \end{terminalv}
 
@@ -5132,15 +5283,15 @@ Parameter NAME to BASE (we also revert to drawing in black):
 
 \begin{terminalv}
    % listmake frame=basepic outcat=war1pos
-     POSITION - A position for the output list /!/ > 0.3657834 0.245274
-     POSITION - A position for the output list /!/ > 0.6473798 0.5838399
+     POSITION - A position for the output list /!/ > 0.364 0.245
+     POSITION - A position for the output list /!/ > 0.643 0.588
      POSITION - A position for the output list /!/ >
    % listshow war1pos plot=poly style='colour=black' name=base
 \end{terminalv}
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=110mm]{sun95_gd9}
+   \includegraphics[clip,width=\textwidth]{sun95_gd9}
    \caption{The equivalent plot produced directly in PostScript.}
    \label{fi:agi9}
    \end{center}
@@ -5151,8 +5302,8 @@ same way:
 
 \begin{terminalv}
    % listmake frame=basepic outcat=war2pos
-     POSITION - A position for the output list /!/ > 0.4269177 0.1911708
-     POSITION - A position for the output list /!/ > 0.9524395 0.3159827
+     POSITION - A position for the output list /!/ > 0.425 0.191
+     POSITION - A position for the output list /!/ > 0.957 0.312
      POSITION - A position for the output list /!/ >
    % listshow war2pos plot=poly name=base
 \end{terminalv}
@@ -6221,6 +6372,11 @@ would make palette index 1 sky blue and index 14 a pale yellow.  Once
 you have a palette you like, save it in an NDF with
 \htmlref{PALSAVE}{PALSAVE}.
 
+You do not need to change the palette merely to draw something in a colour
+that it does not contain (see
+\latexhtml{Section~\ref{se:colattr}}{\htmlref{Colour
+Attributes}{se:colattr}}).
+
 Palette entry 0 is the background colour.  By choosing a palette colour
 equal to the background colour, features may be `erased'.
 
@@ -6588,7 +6744,7 @@ outline of the selected regions on top of a display image using
 
    \begin{figure}[hbt]
    \begin{center}
-   \includegraphics[clip,height=118mm]{sun95_ardwork}
+   \includegraphics[clip,width=\textwidth]{sun95_ardwork}
    \caption{Masking of \file{\$KAPPA\_DIR/ccdframec}.  To the left shows
    the original ARDMASK regions, and to the right shows the final
    masked regions after some have been combined.}
@@ -14200,7 +14356,10 @@ KAPPA: \htmlref{ARDMASK}{ARDMASK},
          If \texttt{TRUE} each spectrum is downsampled prior to plotting so that
          there are no more samples than device pixels.  If MODE is
          "Histogram" or "GapHistogram" there should be four pixels
-         per sample.  \texttt{[TRUE]}
+         per sample.  For a window, the device pixels are those that it
+         currently occupies on the screen, and so there will be more
+         samples if you enlarge the window and run CLINPLOT again.
+         \texttt{[TRUE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -14831,7 +14990,8 @@ KAPPA: \htmlref{ADD}{ADD},
 
             \sstitem
             A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
-            is not present, the nearest colour from the palette is selected.
+            is not present, the nearest colour from the palette is selected for
+            the output NDF.
 
             \sstitem
             An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
@@ -14841,6 +15001,12 @@ KAPPA: \htmlref{ADD}{ADD},
          manipulated choose an integer between 0 and 15, or a named
          colour.  Note, if only the PPM output is to be created (see
          Parameter PPM), then a named colour must be given for BADCOL.
+
+         Bad pixels in the PPM output have exactly the chosen colour,
+         whereas those in the output NDF have the nearest colour in the
+         palette.  However, should an output NDF also be created and
+         the device specified by Parameter DEVICE only support shades
+         of grey, the bad pixels in the PPM output will be grey too.
          \texttt{[}current value\texttt{{]}}
       }
       \sstsubsection{
@@ -18316,12 +18482,18 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
 
             \sstitem
             A named colour --- Uses the \htmlref{named colour}{ap:colset} from the \htmlref{palette}{se:palette}, and if it
-            is not present, the nearest colour from the palette is selected.
+            is not present, the colour is drawn exactly.
 
             \sstitem
             An \htmlref{HTML colour code}{htmlcolour} such as \texttt{\#ff002d}.
 
          }
+         On devices that only support shades of grey, the nearest
+         colour in the palette is used instead, unless the chosen
+         colour is itself a shade of grey.  Bad pixels in the output
+         NDF (see Parameter OUT) always have the nearest colour in the
+         palette.
+
          If the colour is to remain unaltered as the lookup table is
          manipulated choose an integer between 0 and 15, or a named
          colour.  The suggested default is the current value.  \texttt{{[}}current value\texttt{{]}}
@@ -18885,6 +19057,18 @@ KAPPA: \htmlref{LISTSHOW}{LISTSHOW},
          Note that the default values for Parameters LOW and HIGH are
          the minimum and maximum values in the compressed floating-point
          data.
+
+         \sstitem
+         The resolution of a window is that of the pixels it occupies on
+         the screen when DISPLAY is run.  If you then enlarge the window,
+         the image is magnified but shows no more detail.  To see more
+         detail in a large image, enlarge the window and run DISPLAY again.
+         Note that all the scaling limits determined by DISPLAY itself are
+         those of the averaged data, and so change with the number of these
+         pixels.  Therefore use Scale mode with explicit values for LOW and
+         HIGH where the numbers matter.  A plot retains its shape when its
+         window is resized; run \htmlref{GDCLEAR}{GDCLEAR} before DISPLAY
+         to give the plot the shape of the window.
 
          \sstitem
          If no \htmlattref{Title}{plotel:Title}~ is specified via the
@@ -24071,6 +24255,11 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       for the device.  Optionally, only the current picture is cleared
       and the database unchanged. (Note the clearing of the current
       picture may not work on some graphics devices.)
+
+      If the device is a window that you have resized, the next plot
+      will have the new size and shape of the window.  Without running
+      GDCLEAR a plot is merely enlarged or reduced with its window, and
+      retains its original shape.
    }
    \sstusage{
       gdclear [device] [current]
@@ -24079,7 +24268,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
       \sstsubsection{
          CURRENT = \_LOGICAL (Read)
       }{
-         If \texttt{TRUE} then only the current picture is cleared.  \texttt{[FALSE]}
+         If \texttt{TRUE} then only the current picture is cleared.  The
+         plot in a resized window then retains its shape.  \texttt{[FALSE]}
       }
       \sstsubsection{
          DEVICE = \htmlref{DEVICE}{se:selgradev} (Read)
@@ -24104,6 +24294,8 @@ KAPPA: \htmlref{BLOCK}{BLOCK},
          gdclear xw
       }{
          Clears the xw device and purges its graphics-database entries.
+         If you have enlarged the window, for instance, the next plot
+         will fill it.
       }
    }
    \sstdiytopic{
@@ -52425,7 +52617,8 @@ It is often useful to specify values for some of the attributes of the current
       (optionally using a \texttt{"@"} inplace of a \texttt{"\#"} to avoid the code
       being interpreted as a comment within a style file) can also be
       specified, and the nearest available colour will be used if
-      the requested colour is not currently in the palette.
+      the requested colour is not currently in the palette and cannot be
+      drawn exactly (see \slhyperref{here}{Section~}{}{se:colattr}).
 
       The default behaviour is for all graphical elements to be drawn
       using Pen~1.
@@ -53083,7 +53276,8 @@ It is often useful to specify values for some of the attributes of the current
       drawing textual strings---the foreground colour is determined by
       the \htmlattref{Colour(strings)}{Colour(element)}~ attribute.  Standard
       X colour names can also be specified, and the nearest colour will be used
-      if the requested colour is not currently in the palette.
+      if the requested colour is not currently in the palette and cannot be
+      drawn exactly.
 
       If the value \texttt{"-1"} or \texttt{"clear"} is given, the background
       will be transparent.
@@ -54522,7 +54716,121 @@ and HDS data types is as follows:
 
 \newpage
 
-\section{\xlabel{se_changes}Release Notes---V2.6\label{se:changes}}
+\section{\xlabel{se_changes}Release Notes---V2.7\label{se:changes}}
+
+\subsection{General Changes}
+Graphics are now drawn by a library called Giza, which replaces \PGPLOT.
+This has the following effects.
+\begin{itemize}
+   \item There are new devices for \htmlref{PDF and SVG files}{se:pdfsvg}.
+   Those whose names begin with \texttt{a} are
+   \htmlref{accumulating}{se:composite}, so that several commands can build
+   up a single page without using PSMERGE.
+   \item The devices \texttt{gif\_l}, \texttt{gif\_p}, \texttt{hpgl2},
+   \texttt{hpgl\_l}, \texttt{hpgl\_p}, \texttt{tek\_4010},
+   \texttt{tek\_4107}, \texttt{wd\_l}, \texttt{wd\_p}, and \texttt{xterm}
+   have been removed.
+   \item A new device called \texttt{null} draws nothing and writes no
+   file.  Its pictures are recorded in the graphics database, as for any
+   other device.
+   \item The window devices, such as \texttt{xwindows}, have new windows,
+   which are managed by a programme called \texttt{giza-window} instead of
+   \GWM\@.  They do not need an X server on macOS, and on Linux they work
+   under both Wayland and X11.  A plot is enlarged with its window, and
+   retains its shape.  To see more detail in a large image, enlarge the
+   window and run \htmlref{DISPLAY}{DISPLAY} again.  Run
+   \htmlref{GDCLEAR}{GDCLEAR} to give the next plot the size and shape of
+   the window.  A window that you have closed is re-opened by the next
+   command to draw in it.  It will still contain its plot, unless you
+   closed the last window more than an hour ago, or terminated all the
+   windows with Command-Q on macOS\@.  In an \texttt{ssh} session this
+   period is a minute instead of an hour, because \texttt{ssh} waits for
+   the windows before it exits.  The command \texttt{giza-window stop}
+   terminates all windows at once.
+   \item There are five more window devices, \texttt{x5windows} to
+   \texttt{x9windows}.  You may also name a window yourself, as in
+   \texttt{map7/GWM}.  Each window now has its own pictures in the graphics
+   database, whereas previously the windows that you had named yourself
+   shared those of \texttt{xwindows}.
+   \item The commands \texttt{xmake} and \texttt{xdestroy} now create and
+   delete these windows.
+   \item The X-defaults file (\file{\$HOME/.Xdefaults}) still sets the size
+   and colours of \htmlref{new windows}{se:x-windows}.  Only the properties
+   \texttt{background}, \texttt{foreground}, \texttt{geometry},
+   \texttt{iconic}, and \texttt{title} are used; the others, such as
+   \texttt{colours}, have no effect.  The file is read whenever a window is
+   created, and so \texttt{xrdb} is no longer needed.  See
+   \xref{SUN/130}{sun130}{xdefaults} for details.
+   \item Packages that use GKS graphics, such as \FIGAROref, still have the X11
+   windows of \GWM, which are not shared with \KAPPA.
+   \item \htmlref{Colours}{se:colattr} that are not in the palette are drawn
+   exactly, where previously the nearest colour in the palette was used.
+   \item HTML colour codes that begin with \texttt{\#} may be used in styles
+   on the command line and in response to prompts, and in Parameter PENS of
+   \htmlref{CONTOUR}{CONTOUR} and \htmlref{MLINPLOT}{MLINPLOT}.
+   \item If a programme draws several pages on a PNG or SVG device, each
+   page is written to its own file.  The page after \file{plot.png} is now
+   called \file{plot\_2.png}, where previously it was \file{plot.png\_2}.
+   Any scripts that use the old names will need to be changed.
+   \item Negative numbers in plots now have a proper minus sign, whereas
+   hyphens, such as those in the date 2026-12-31, are short.  Previously
+   both were drawn as the same long line.  \KAPPA\ guesses which hyphens are
+   meant as minus signs, and so the one in ``Abell -12'' becomes a minus
+   sign too.  In your own titles and labels \verb+\m45+ always gives a
+   hyphen, and \verb+\(2231)+ always gives a minus sign.
+   \item A command now ends with an error if its plot could not be written
+   to the file, for instance because the disc is full.
+   \item A command run from \ICL\ now leaves the same files as it does when
+   it is run from the shell.
+\end{itemize}
+
+\subsection{Modified Commands}
+The following applications have been modified:
+\begin{description}[style=nextline]
+
+   \item [\htmlref{CLINPLOT}{CLINPLOT}]\mbox{}
+      \begin{itemize}
+        \item The colour \texttt{grey}, in which the axes and grids of the
+        spectra are drawn by default, is now drawn exactly, and so they are
+        slightly lighter (an intensity of 75\% instead of 67\%).
+        \item A long spectrum has more samples if you have enlarged the
+        window, as their number depends on the pixels that the window
+        occupies on the screen.
+      \end{itemize}
+
+   \item [\htmlref{COLCOMP}{COLCOMP}]\mbox{}
+      \begin{itemize}
+        \item Bad pixels in the PPM output have exactly the colour given
+        by Parameter BADCOL.  Those in the output NDF have the nearest
+        colour in the palette, as before.
+      \end{itemize}
+
+   \item [\htmlref{DISPLAY}{DISPLAY}]\mbox{}
+      \begin{itemize}
+        \item Bad pixels are drawn in exactly the colour given by
+        Parameter BADCOL.  Those in the output NDF have the nearest colour
+        in the palette, as before.
+        \item A large image is now averaged to suit the pixels that a
+        window occupies on the screen when DISPLAY is run, and not those
+        that it had originally.  Thus it shows more detail in a window that
+        you have enlarged, or on a screen with small pixels.  The scaling
+        limits determined by DISPLAY itself, as in
+        MODE=\texttt{"Percentiles"}, are those of the averaged data and so
+        can change too.  Use MODE=\texttt{"Scale"} with explicit LOW and
+        HIGH where the numbers matter.
+      \end{itemize}
+
+   \item [\htmlref{GDCLEAR}{GDCLEAR}]\mbox{}
+      \begin{itemize}
+        \item If you have resized a window, the next plot will have the
+        new size and shape of the window.  The graphics database starts
+        afresh with a BASE picture of that shape.  Clearing just the
+        current picture still changes neither.
+      \end{itemize}
+
+\end{description}
+
+\section{Release Notes---V2.6}
 
 \subsection{New Commands}
 The following new applications have been added:

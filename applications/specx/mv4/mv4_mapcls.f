@@ -43,6 +43,7 @@
 *  Global Constants:
       INCLUDE 'SAE_PAR'          ! Standard SAE constants
       INCLUDE 'DAT_PAR'          ! Standard DAT constants
+      INCLUDE 'NDF_PAR'          ! Standard NDF constants
 
 *  Global Variables:
       INCLUDE 'MAPHD'
@@ -65,8 +66,10 @@
 
 *  Release index NDF and position array.
 *  Release file by annulling the only HDS locator.
+*  (There is no position array yet if the file has not been opened
+*  completely.)
       CALL NDF_ANNUL( IDXNDF, STATUS )
-      CALL NDF_ANNUL( POSNDF, STATUS )
+      IF ( POSNDF .NE. NDF__NOID ) CALL NDF_ANNUL( POSNDF, STATUS )
 
 
 *  Tidy up.

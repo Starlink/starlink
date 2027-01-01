@@ -23,7 +23,7 @@ echmono_DEPENDENCIES = libechomop.la
 ## following line (and gets confused)
 echmono_LDADD = libechomop.la \
 	 `$(srcdir)/ech_coalesce_link_flags \
-	 pda_link_adam pgp_link_adam sla_link_adam one_link_adam \
+	 pda_link_adam agp_link_adam pgplot_link sla_link_adam one_link_adam \
 	 hlp_link fio_link_adam ndf_link_adam starutil_link \
 	 kaplibs_link_adam ast_link_adam`
 
@@ -33,7 +33,7 @@ ech_ftrdb_SOURCES = ech_ftrdb.f
 ech_ftrdb_DEPENDENCIES = libechomop.la
 ech_ftrdb_LDADD = libechomop.la \
 	`$(srcdir)/ech_coalesce_link_flags \
-	hlp_link pgp_link_adam sla_link_adam pda_link one_link_adam \
+	hlp_link agp_link_adam pgplot_link sla_link_adam pda_link one_link_adam \
 	psx_link_adam fio_link_adam ndf_link_adam \
 	kaplibs_link_adam ast_link_adam`
 
@@ -41,7 +41,7 @@ ech_scrn2d_SOURCES = ech_scrn2d.f
 ech_scrn2d_DEPENDENCIES = libechomop.la
 ech_scrn2d_LDADD = libechomop.la \
 	`$(srcdir)/ech_coalesce_link_flags \
-	hlp_link pgp_link_adam sla_link_adam pda_link one_link_adam \
+	hlp_link agp_link_adam pgplot_link sla_link_adam pda_link one_link_adam \
 	psx_link_adam fio_link_adam ndf_link_adam \
 	kaplibs_link_adam ast_link_adam`
 
@@ -71,7 +71,7 @@ PRIVATE_INCLUDES = AAA_COMMON.INC ECH_ADAM_SPECIFICS.INC   \
    ECH_ENVIR_CONSTANTS.INC ECH_FEATURE.INC ECH_FEATURE_DB.INC \
    ECH_FOREIGN_PAR.INC ECH_FTR_DB.INC ECH_GRAPHICS.INC ECH_IMG_NAMES.INC \
    ECH_INIT_RDCTN.INC ECH_MAPPING.INC ECH_MODULES.INC ECH_MODLUT.INC \
-   ECH_ORDER_WAVES.INC ECH_QUALITIES.INC ECH_REPORT.INC \
+   ECH_ORDER_PNTRS.INC ECH_ORDER_WAVES.INC ECH_QUALITIES.INC ECH_REPORT.INC \
    ECH_SERVER.INC ECH_USE_DIMEN.INC \
    ECH_USE_RDCTN.INC ECH_WORKSPACE.INC ECH_PSX.INC ECH_PLOT_PARS.INC \
    ECH_POLYSPLINE.INC
@@ -121,12 +121,12 @@ F_ROUTINES = aaa_indexing.f ech_2dext_opt.f \
     ech_normal_scrunched.f ech_normal_yblaze.f ech_obj_ind.f \
     ech_object_limits.f ech_objinfo.f ech_open_file.f \
     ech_pack_results.f \
-    ech_par_object.f ech_parameter_init.f ech_parse_env.f ech_plot_graph.f \
+    ech_par_object.f ech_parameter_init.f ech_order_pntr.f ech_parse_env.f ech_pgbeg.f ech_plot_graph.f \
     ech_plot_profile.f ech_plot_traces.f ech_plotter_smooth.f \
     ech_plotter_rebin.f ech_plotter_rembad.f ech_plotter_style.f \
     ech_plotter_browse_menu.f ech_plotter_main_menu.f ech_plotter_unmap.f \
     ech_poly.f ech_poly_profile.f ech_profile_attrib.f \
-    ech_read_ftr_src.f ech_read_grph_cursor.f ech_read_type.f \
+    ech_read_ftr_src.f ech_read_grph_cursor.f ech_read_array.f ech_read_type.f \
     ech_read_keyboard.f ech_rebin_arcorder.f ech_rebin_order.f \
     ech_report.f ech_save_ascii.f ech_save_orders.f ech_save_dipstk.f \
     ech_scrunch_2d_order.f ech_scrunch_order.f \

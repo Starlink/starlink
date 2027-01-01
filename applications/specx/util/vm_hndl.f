@@ -162,6 +162,38 @@ C       Remove the allocation from the VM_table
 
 C--------------------------------------------------------------------
 
+      SUBROUTINE KEEPVM (IPTR)
+
+C  Routine to tell that TIDYVM does not have to release the area of virtual
+C  memory at the address IPTR any more: it has to outlast the command.
+
+      IMPLICIT   NONE
+
+C     Formal parameter:
+
+      INTEGER    IPTR
+
+C     Local variables:
+
+      INTEGER    J
+
+C     Define the virtual memory table
+
+      INCLUDE    'VMTAB.INC'
+
+C  Ok, go...
+
+      DO J = 1, MAXENT
+        IF (VM_BYTES(J).NE.0 .AND. VM_PTR(J).EQ.IPTR) THEN
+          VM_TIDY(J) = .FALSE.
+        END IF
+      END DO
+
+      RETURN
+      END
+
+C--------------------------------------------------------------------
+
       SUBROUTINE TIDYVM
 
 C  Routine to tidy up the virtual memory in a sensible manner

@@ -1,0 +1,20 @@
+interface kaplibs_pens
+   parameter DEVICE
+      ptype 'DEVICE'
+      vpath 'DEFAULT'
+      prompt 'Name of a device with colours'
+      default 'png'
+   endparameter
+   parameter PRINTER
+      ptype 'DEVICE'
+      vpath 'DEFAULT'
+      prompt 'Name of a device with shades of grey'
+      default 'ps_l'
+   endparameter
+   parameter STYLE
+      type 'LITERAL'
+      vpath 'DEFAULT'
+      prompt 'Attributes of a Plot'
+      default ''
+   endparameter
+endinterface

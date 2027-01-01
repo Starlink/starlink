@@ -19,6 +19,37 @@ problems that you might encounter:
    this; it likes this to be on your local machine.
 
 
+Plots
+
+The tasks extopt, noise, optext, picstat, polfit, pplot, profit, regpic,
+splfit and track can plot.
+
+Choose the graphics device for them with gdset of KAPPA, for example:
+
+   gdset xwindows
+
+All tasks of PAMELA and KAPPA use this device until you choose another one.
+Give the parameter DEVICE to use another device for one task, for example
+device=plot.pdf/pdf.
+The next task does not keep it.
+
+Each plot is a picture of the graphics database of KAPPA.
+So you can draw a plot of PAMELA beside one of KAPPA, if you divide the page
+with picdef before, and read positions in a plot with cursor.
+The task gdclear removes all plots of a device.
+
+Set CLEAR=NO to draw over what is there.
+Set STYLE to change the axes, their labels and the title, for example:
+
+   polfit style="'title=Standard star,colour(border)=red'"
+
+KAPPA's document SUN/95 describes styles.
+The tasks do not ask for CLEAR and STYLE.
+
+If a task draws several plots, each is a page of its own in a file.
+In a window, or in a part of a page, each plot replaces the one before.
+
+
 Installing on Macs (intel)
 
 Install the scisoft software suite from ESO, it has the pgplot that works (you

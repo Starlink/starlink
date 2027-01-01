@@ -613,6 +613,11 @@ There follows a full description of the library routines in alphabetical order:
       match the supplied WORDS string following expansion. EXPAN
       will be an empty string if there are no matches and CONECT
       will be set to 0.
+
+      If WORDS is a single word of characters that a shell never treats
+      specially (letters, digits and any of {\tt "}\_./-+,:@{\tt "}), it can
+      only expand to itself, so PSX\_WORDEXP is not called. Some systems,
+      such as macOS, start a new process for each expansion.
    }
    \sstinvocation{
       CALL ONE\_WORDEXP\_FILE( WORDS, CONTEXT, EXPAN, STATUS )

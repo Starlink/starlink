@@ -34,6 +34,7 @@ C     Common blocks:
 C     Functions:
 
       INTEGER   NFILE
+      INTEGER   GET_ALINE_ENDED
       LOGICAL   CHKACC
 
 C     Local variables
@@ -71,7 +72,12 @@ CD    PRINT *, '    Proc-mode = ', PROC_MODE
 CD      PRINT *, '    gen_geti4 return: ifile = ', ifile
 CD      PRINT *, '    gen_geti4 return: jdef  = ', jdef
 
-        IF (JDEF.EQ.2 .AND. PROC_MODE.EQ.3) THEN
+C  (EOF asks for a list, but no answer can follow the end of the input)
+
+        IF (JDEF.EQ.2 .AND. GET_ALINE_ENDED().NE.0) THEN
+          IFAIL = 13
+          RETURN
+        ELSE IF (JDEF.EQ.2 .AND. PROC_MODE.EQ.3) THEN
           CALL LSTFIL
           GO TO 10
         ELSE IF (JDEF.LT.0 .OR. IFILE.LE.0) THEN

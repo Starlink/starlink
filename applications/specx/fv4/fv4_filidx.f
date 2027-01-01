@@ -197,6 +197,9 @@
      &     STATUS )
          CALL DAT_ANNUL( TLOC(3), STATUS )
          IF ( IFAIL .NE. 0 ) GO TO 500
+
+*     The user can stop the list here.
+         CALL CAN_STOP
  1001 CONTINUE
 
 *  Tidy up.

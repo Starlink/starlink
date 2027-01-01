@@ -18,7 +18,9 @@
 *  Description:
 *     If the number of pixels in the supplied image is much larger than
 *     the number of pixels in the current pgplot viewport, then block
-*     average the values in the specified NDF array component. Then scale
+*     average the values in the specified NDF array component. The number
+*     of pixels in a window is that on the screen, which changes if the
+*     user makes the window larger or smaller. Then scale
 *     the data using the method specified by parameter MODE to produce
 *     the required integer colour indices.
 *
@@ -131,6 +133,8 @@
 *        chr_ctoi to report an error. Now the strings are converted to
 *        integer form if required before using them as the defaults for
 *        the scaling limits.
+*     30-DEC-2026 (TIMJ):
+*        Use the number of pixels that a window has on the screen.
 *     {enter_further_changes_here}
 
 *-
@@ -234,7 +238,7 @@
       REAL RMINV               ! Maximum value in the array
       REAL SIGDEF( 2 )         ! Suggested default standard-deviation limits
       REAL SIGRNG( 2 )         ! Standard-deviation limits
-      REAL X1, X2, Y1, Y2      ! Viewport size in device pixels
+      REAL XSIZE, YSIZE        ! Viewport size in pixels
 
 *  Internal References:
       INCLUDE 'NUM_DEC_CVT'    ! NUM declarations for conversions
@@ -274,10 +278,11 @@
 *  transmitting them to the image display.
 *
 *  First find whether compression is possible. Get the size of the
-*  current PGPLOT viewport in pixels.
-      CALL PGQVP( 3, X1, X2, Y1, Y2 )
-      NXP = NINT( X2 - X1 )
-      NYP = NINT( Y2 - Y1 )
+*  current PGPLOT viewport in pixels. These are the pixels of the screen
+*  if the device is a window.
+      CALL AGP_NPIX( .FALSE., XSIZE, YSIZE, STATUS )
+      NXP = NINT( XSIZE )
+      NYP = NINT( YSIZE )
       IF( NXP .LE. 0 ) NXP = 1
       IF( NYP .LE. 0 ) NYP = 1
 

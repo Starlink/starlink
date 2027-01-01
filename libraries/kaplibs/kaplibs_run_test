@@ -1,0 +1,78 @@
+#!/bin/sh
+#+
+#  Name:
+#     kaplibs_run_test
+
+#  Purpose:
+#     Run a KAPLIBS test program in a directory of its own.
+
+#  Description:
+#     Automake runs each test program with this script. The program
+#     starts in a new and empty directory, which is also the home
+#     directory and the one for the parameter files, the graphics
+#     database and the scratch files, so that a test neither uses nor
+#     changes anything of the person who runs it. The directory is
+#     deleted at the end. A parameter without a value is an error and
+#     not a question.
+#
+#     Environment variables whose names start with KAPPA_, GIZA_ or
+#     PGPLOT_ are not set for the program, as they can change a plot.
+#     KAPPA_DIR and variables such as KAPPA_STYLE name files with the
+#     defaults for its style, and others give its colors, font or size.
+#     Only PGPLOT_DIR and PGPLOT_FONT are kept, which say where the files
+#     of PGPLOT are.
+
+#  Usage:
+#     kaplibs_run_test program [argument...]
+
+#  Exit Value:
+#     That of the program, which is not zero if its STATUS is bad.
+
+#  Authors:
+#     TIMJ: Tim Jenness
+
+#  History:
+#     28-DEC-2026 (TIMJ):
+#        Original version.
+#     31-DEC-2026 (TIMJ):
+#        Do not use the settings of KAPPA, Giza and PGPLOT.
+#-
+
+#  The interface files are in the build directory with the programs.
+build=`pwd`
+ADAM_IFL=$build
+export ADAM_IFL
+
+work=`mktemp -d "${TMPDIR:-/tmp}/kaplibs.XXXXXX"` || exit 1
+trap 'rm -rf "$work"' 0
+trap 'exit 1' 1 2 15
+cd "$work" || exit 1
+HOME=$work
+ADAM_USER=$work
+AGI_USER=$work
+HDS_SCRATCH=$work
+ADAM_NOPROMPT=1
+ADAM_EXIT=1
+export HOME ADAM_USER AGI_USER HDS_SCRATCH ADAM_NOPROMPT ADAM_EXIT
+
+#  The user's own settings must not change the plots.
+for name in `env | LC_ALL=C sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p'`; do
+   case $name in
+      PGPLOT_DIR | PGPLOT_FONT) ;;
+      GIZA_* | KAPPA_* | PGPLOT_*) unset "$name" ;;
+   esac
+done
+
+#  PGPLOT needs its font file, which is installed with PGPLOT.
+if test -z "$PGPLOT_FONT" && test -z "$PGPLOT_DIR" && test -n "$STARLINK_DIR"; then
+   PGPLOT_DIR=$STARLINK_DIR/bin/
+   export PGPLOT_DIR
+fi
+
+program=$1
+shift
+case $program in
+   /*) ;;
+   *) program=$build/$program ;;
+esac
+"$program" "$@"

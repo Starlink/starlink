@@ -75,10 +75,15 @@
 *        between 0 and the maximum colour index available on the device.
 *
 *        - A named colour -- Uses the named colour from the palette, and
-*        if it is not present, the nearest colour from the palette is
-*        selected.
+*        if it is not present, the colour is drawn exactly.
 *
 *        -  An HTML colour code such as \#ff002d.
+*
+*        On devices that only support shades of grey, the nearest
+*        colour in the palette is used instead, unless the chosen
+*        colour is itself a shade of grey.  Bad pixels in the output
+*        NDF (see Parameter OUT) always have the nearest colour in the
+*        palette.
 *
 *        If the colour is to remain unaltered as the lookup table is
 *        manipulated choose an integer between 0 and 15, or a named
@@ -508,6 +513,16 @@
 *     the image display.  Note that the default values for Parameters
 *     LOW and HIGH are the minimum and maximum values in the compressed
 *     floating-point data.
+*     -  The resolution of a window is that of the pixels it occupies on
+*     the screen when DISPLAY is run.  If you then enlarge the window,
+*     the image is magnified but shows no more detail.  To see more
+*     detail in a large image, enlarge the window and run DISPLAY again.
+*     Note that all the scaling limits determined by DISPLAY itself are
+*     those of the averaged data, and so change with the number of these
+*     pixels.  Therefore use Scale mode with explicit values for LOW and
+*     HIGH where the numbers matter.  A plot retains its shape when its
+*     window is resized; run GDCLEAR before DISPLAY to give the plot the
+*     shape of the window.
 *     -  If no Title is specified via the STYLE parameter, then the
 *     TITLE component in the NDF is used as the default title for the
 *     annotated axes.  If the NDF does not have a TITLE component, then
@@ -700,6 +715,13 @@
 *        Paramter KEYPOS's second value.  Fix bug in call to KPG1_LUTKY.
 *        Added note on the AGI KEY picture, and an example using this
 *        new feature.
+*     28-DEC-2026 (TIMJ):
+*        Bad pixels in the output NDF have a pen of the palette. If
+*        SCALE is FALSE, do not draw data with pens above those of
+*        images.
+*     30-DEC-2026 (TIMJ):
+*        Use the number of pixels that a window has on the screen to
+*        compress a large image.
 *     {enter_further_changes_here}
 
 *-
@@ -758,6 +780,7 @@
       DOUBLE PRECISION GX      ! X GRID co-ord at image centre
       DOUBLE PRECISION GY      ! Y GRID co-ord at image centre
       INTEGER BPCI             ! Bad-pixel colour index
+      INTEGER BPNEAR           ! Colour index for bad pixels in the NDF
       INTEGER CFRM             ! Pointer to current Frame
       INTEGER DIMS( NDIM )     ! Dimensions of input array
       INTEGER EL               ! Number of elements in the mapped array
@@ -768,6 +791,7 @@
       INTEGER INDF3            ! NDF id for output NDF
       INTEGER INDF4            ! NDF id for NDF containing LUT
       INTEGER IPCOL            ! Pointer to colour index array
+      INTEGER IPDRAW           ! Pointer to colour indices to draw
       INTEGER IPIC0            ! AGI id. for original current picture
       INTEGER IPICD            ! AGI id. for DATA picture
       INTEGER IPICF            ! AGI id. for new FRAME picture
@@ -789,7 +813,10 @@
       INTEGER NDIMS            ! Total number of NDF dimensions
       INTEGER NERR             ! Number of conversion errors
       INTEGER NFRM             ! Number of Frames in Plot
+      INTEGER NHIGH            ! No. of data above the pens (not used)
+      INTEGER NLOW             ! No. of data below the pens (not used)
       INTEGER NMARG            ! No. of margin values given
+      INTEGER NREP             ! Number of bad pixels (not used)
       INTEGER NX               ! First dimension of colour index array
       INTEGER NY               ! Second dimension of colour index array
       INTEGER OPNTR( 1 )       ! Pointer to output array data
@@ -811,6 +838,7 @@
       LOGICAL CLIPAX           ! Should annotated axes be clipped?
       LOGICAL DATKEY           ! Should key position align with image?
       LOGICAL DEVCAN           ! Cancel DEVICE parameter?
+      LOGICAL EXACT            ! Does BPNEAR have the colour itself?
       LOGICAL KEY              ! Produce a colour ramp as a key?
       LOGICAL NN               ! Map the LUT via nearest-neighbour?
       LOGICAL SCALE            ! Does the input array need to be scaled?
@@ -832,6 +860,7 @@
       REAL PENRNG( 2 )         ! Fractional range of pens to use
       REAL PIXRAT              ! Used pixel aspect ratio
       REAL PRAT                ! Pixel aspect ratio
+      REAL RGBBAD( 3 )         ! Colour of bad pixels
       REAL WPLBND( NDIM )      ! Low pixel co-ord bounds of NDF section
       REAL WPUBND( NDIM )      ! High pixel co-ord bounds of NDFsection
       REAL X1, X2, Y1, Y2      ! Bounds of current pic viewport in mm
@@ -1527,8 +1556,22 @@
 
 *  Draw the image, extending over the pixel co-ordinate bounds of the
 *  DATA picture.
-      CALL KPG1_PGPIX( IPLOT, 'PIXEL', WPLBND, WPUBND, NX, NY,
-     :                 %VAL( CNF_PVAL( IPCOL ) ), STATUS )
+      IF( SCALE ) THEN
+         CALL KPG1_PGPIX( IPLOT, 'PIXEL', WPLBND, WPUBND, NX, NY,
+     :                    %VAL( CNF_PVAL( IPCOL ) ), STATUS )
+
+*  PGPLOT draws numbers that are not pens of the device with pen 1. Do
+*  the same with data above the pens for images, as there can be a pen
+*  with a colour that is not in the palette (see KPG1_PLCIP).
+      ELSE
+         CALL PSX_CALLOC( EL, '_INTEGER', IPDRAW, STATUS )
+         CALL KPG1_THRSI( .TRUE., EL, %VAL( CNF_PVAL( IPCOL ) ), 0, UP,
+     :                    1, 1, %VAL( CNF_PVAL( IPDRAW ) ), NLOW, NHIGH,
+     :                    STATUS )
+         CALL KPG1_PGPIX( IPLOT, 'PIXEL', WPLBND, WPUBND, NX, NY,
+     :                    %VAL( CNF_PVAL( IPDRAW ) ), STATUS )
+         CALL PSX_FREE( IPDRAW, STATUS )
+      END IF
 
 *  See if the WCS FrameSet in the supplied NDF defines any "Regions of
 *  interest". If so, each such region is given a separate set of
@@ -1729,6 +1772,18 @@
             CALL NDF_FORM( INDF3, 'Data', FORM, STATUS )
             IF ( FORM .NE. 'PRIMITIVE' ) THEN
                CALL NDF_SBAD( BAD, INDF3, 'Data', STATUS )
+            END IF
+
+*  A pen outside the palette only has the colour of bad pixels in this
+*  program (see KPG1_PLCIP). Use the nearest colour of the palette for
+*  the bad pixels in the NDF.
+            IF ( BPCI .GE. CTM__RSVPN ) THEN
+               CALL PGQCR( BPCI, RGBBAD( 1 ), RGBBAD( 2 ), RGBBAD( 3 ) )
+               CALL KPG1_PLNEA( RGBBAD( 1 ), RGBBAD( 2 ), RGBBAD( 3 ),
+     :                          BPNEAR, EXACT, STATUS )
+               CALL KPG1_CHVAI( EL, %VAL( CNF_PVAL( IPCOL ) ), BPCI,
+     :                          BPNEAR, %VAL( CNF_PVAL( IPCOL ) ), NREP,
+     :                          STATUS )
             END IF
 
 *  Move the contents from the scaled array to the NDF data component.

@@ -689,8 +689,9 @@
 
  20      CONTINUE
 
-*      Find the average of each parameter.
+*      Find the average of each parameter, if there are any solutions.
          DO 91 J=1,4
+            IF (NFOUND.EQ.0) GOTO 91
 
             TOTAL=0.0
             DO 90 K=1,NFOUND
@@ -711,8 +712,9 @@
 
 *      Now must find most likely direction.
 *      Will take mean standard deviation of 5 orthogonal
-*      angles and find the biggest ratio.
-         IF(NFOUND.LT.6) THEN
+*      angles and find the biggest ratio. This needs solutions for
+*      more than half of the 90 angles.
+         IF(NFOUND.LT.50) THEN
 
 *         Make a guess at parameters.
             VALUE=RLIM(I)/3.
@@ -723,7 +725,8 @@
 
             GUESS(I,3)=VALUE
 
-            GUESS(I,4)=GUESS(I,4)
+*         There is no peak if all the pixels are BAD.
+            IF (GUESS(I,4).LT.-1E19) GUESS(I,4)=0.0
 
             GUESS(I,5)=VALUE
             GUESS(I,6)=VALUE
@@ -737,8 +740,9 @@
 
          ELSE
 
-*         Look at sum of 5 sdevs in orthogonal directions.
-            RMAX=0.0
+*         Look at sum of 5 sdevs in orthogonal directions. They are
+*         all the same if the source is round.
+            RMAX=-1.0
             DO 100 J=3,NFOUND-2-45
 
 *            Sum in each direction.
@@ -782,17 +786,19 @@
 *   the background is to be fitted from the data, rather than subtracted
 *   before fitting.
       IF (BACK .GE. 0.0) THEN
+
+*      Count the sources that have a peak above the background, which
+*      has already been subtracted.
          BIGGER=0
-         DO 95 K=1,NFOUND
-            IF(GUESS(I,4).GT.BACK) BIGGER=BIGGER+1
+         DO 95 K=1,NSOUR
+            IF(GUESS(K,4).GT.0.0) BIGGER=BIGGER+1
  95      CONTINUE
 
-*      Abort if that is the case.
-         IF (BIGGER.EQ.NFOUND) THEN
-            CALL MSG_OUT(' ','All the peaks are below'//
-     :           ' the proposed background!',STATUS)
-            CALL MSG_OUT(' ','Quitting!',STATUS)
+*      Abort if there are none.
+         IF (BIGGER.EQ.0) THEN
             STATUS=SAI__ERROR
+            CALL ERR_REP(' ','All the peaks are below'//
+     :           ' the proposed background!',STATUS)
             GOTO 9999
          END IF
       END IF

@@ -37,8 +37,8 @@ C  Ok, go...
       IF (STACK_DATA) THEN
         WRITE (6,*)
         WRITE (6,'('' ('',I2,'' stack positions, length '','//
-     &             'I4'' points)'')') JSTK,LSTK-LHEAD
-        WRITE (6,'('' (Y-register data starts at STACK(''I4''))''/)')
+     &             'I4,'' points)'')') JSTK,LSTK-LHEAD
+        WRITE (6,'('' (Y-register data starts at STACK('',I4,''))''/)')
      &             IDAT2
         WRITE (6,*)
         WRITE (6,'(15X,''Data stack contents'')')
@@ -47,6 +47,9 @@ C  Ok, go...
       WRITE (6,*)
       WRITE (6,1000)
 
+C     An interrupt of the user waits until each spectrum is in its place again
+
+      CALL HOLD_SIGNALS
       J1 = JTOP
       DO J = 1,JSTK
         TITLE = ' '
@@ -63,6 +66,7 @@ C  Ok, go...
       END DO
 
       JTOP = J1
+      CALL RELEASE_SIGNALS
       RETURN
 
  1000 FORMAT(/' Stack posn',4X,'Scan no',4X,'Title')

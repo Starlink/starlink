@@ -2915,15 +2915,9 @@ You should then answer the following prompts.
 
   \item[ \texttt{GRPHDV} ] Enter the name of the graphics device on which
    the plot is to be produced.  The names of some common graphics
-   devices are listed in Table~\ref{GRPHDV}.  On Starlink systems you
-   can run a program to list all the graphics devices which are
-   currently available by typing:
-
-  \begin{terminalv}
-/star/bin/examples/gnsrun_gks
-  \end{terminalv}
-
-   See \xref{SUN/57}{sun57}{}\cite{SUN57} for further details.  Where
+   devices are listed in Table~\ref{GRPHDV}.  The KAPPA command
+   \texttt{gdnames} lists all the graphics devices which are currently
+   available.  See \xref{SUN/48}{sun48}{} for further details.  Where
    the alternative exists the plots usually look better with with a
    `landscape' rather than `portrait' orientation.
 
@@ -3571,7 +3565,7 @@ catchart ~ title=\'PKS 1417-19\'
   \end{tabular}
 
    The position of PKS 1417-19 will be marked by an open cross.  Here
-   the finding chart has been written as a postscript file, called \texttt{gks74.ps}, which may be printed, displayed interactively \emph{etc},
+   the finding chart has been written as a postscript file, called \texttt{pgplot.ps}, which may be printed, displayed interactively \emph{etc},
    as desired.
 
 \end{enumerate}

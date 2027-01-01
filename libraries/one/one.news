@@ -35,6 +35,11 @@
 
 2 Changes_in_ONE
 
+3 V1.6
+
+  - ONE_WORDEXP_FILE no longer starts a new process on macOS to expand a
+    file name that has no characters that are special to a shell.
+
 3 V1.5
 
   - Add one_snprintf to provide a standardised wrapper around the

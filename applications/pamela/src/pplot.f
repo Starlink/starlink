@@ -29,8 +29,17 @@
 *
 *   LIMITS      -- Plot limits.
 *
-*   DEVICE      -- Plot device. This will be ignored if one is already
-*                  open.
+*   DEVICE      -- The graphics device for the plot. KAPPA's GDSET sets
+*                  the one that is used if you do not give any.
+*
+*   CLEAR       -- .TRUE. to clear the current picture of the device
+*                  before plotting. You are not asked for it. The default
+*                  is .TRUE.
+*
+*   STYLE       -- The style of the axes, their labels and the title, as
+*                  in KAPPA, for example style='colour(border)=red'. You
+*                  are not asked for it. The default is the last style,
+*                  or that of KAPPA.
 *
 * History:
 *
@@ -38,6 +47,10 @@
 *
 *  Changed to account for specification of region through NDF section
 *  as well as old method.
+*
+*  31/12/2026 The plot is a picture of the graphics database. The errors
+*  of a Y profile are those of each row. Limits are chosen for data
+*  without a range too. (TIMJ)
 *
 *PPLOT
       SUBROUTINE PPLOT(STATUS)
@@ -54,7 +67,7 @@ C
       LOGICAL EXIST, STATE, AUTO, BASE
       CHARACTER*1 PDIR
       REAL LIMITS(4)
-      CHARACTER*128 DEVICE, TOPLABEL
+      CHARACTER*128 TOPLABEL
       CHARACTER*64 XLABEL, YLABEL, FILE
 
       IF(STATUS.NE.SAI__OK) RETURN
@@ -121,7 +134,7 @@ C
       IF(.NOT.AUTO) THEN
          CALL PAR_GET1R('LIMITS',4,LIMITS,NSET,STATUS)
       END IF
-      CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+      CALL PAM_DEV(STATUS)
 C
 C Map data
 C
@@ -204,7 +217,7 @@ C
      &     %VAL(CNF_PVAL(APTR)), EXIST, %VAL(CNF_PVAL(VPTR)),
      :     %VAL(CNF_PVAL(WPTR1)),
      &     %VAL(CNF_PVAL(WPTR2)), DIM(IAXIS), AUTO, LIMITS,
-     &     DEVICE, XLABEL, YLABEL, TOPLABEL, STATUS)
+     &     XLABEL, YLABEL, TOPLABEL, STATUS)
 C
 C Now finish off AUTO case.
 C
@@ -220,7 +233,7 @@ C
       END
 
       SUBROUTINE PLOT_SLICE(IMAGE,NX,NY,PDIR,XDATA,EXIST,VAR,
-     &     PLOT1,PLOT2,MXWORK,AUTO,LIMITS,DEVICE,XLABEL,YLABEL,
+     &     PLOT1,PLOT2,MXWORK,AUTO,LIMITS,XLABEL,YLABEL,
      &     TOPLABEL,STATUS)
 C
 C     Collapses region and derives suggested plot limits if needed
@@ -237,8 +250,7 @@ C
       REAL LIMITS(4), YMIN, YMAX, XMIN, XMAX, DIFFY, DIFFX
       REAL X1, X2, Y1, Y2
       DOUBLE PRECISION SUM, SUM1
-      CHARACTER*(*) PDIR, DEVICE, XLABEL, YLABEL, TOPLABEL
-      INTEGER ID, PGOPEN
+      CHARACTER*(*) PDIR, XLABEL, YLABEL, TOPLABEL
 *
       IF(STATUS.NE.SAI__OK) RETURN
 
@@ -283,6 +295,7 @@ C
         END DO
         DO J = 1, NY
            SUM  = 0.
+           SUM1 = 0.
            NPL  = 0
            DO I = 1, NX
               IF(IMAGE(I,J).NE.VAL__BADR) THEN
@@ -313,24 +326,39 @@ C
                YMAX = MAX(PLOT1(I),YMAX)
             END IF
          END DO
+         IF(YMAX.LT.YMIN) THEN
+            YMIN = 0.
+            YMAX = 0.
+         END IF
          DO I = 1, NPLOT
             IF(NPIX(I).EQ.0) THEN
                PLOT1(I) = (YMIN+YMAX)/2.
             END IF
          END DO
-         DIFFY = 10**REAL(NINT(LOG10((YMAX-YMIN)/20.)))
          XMIN = XDATA(1)
          XMAX = XMIN
          DO I = 2, NPLOT
             XMIN = MIN(XDATA(I),XMIN)
             XMAX = MAX(XDATA(I),XMAX)
          END DO
-         DIFFX = 10**REAL(NINT(LOG10((XMAX-XMIN)/20.)))
 C
-C     Get plot limits
+C     Get plot limits. PAM_PLOT gives a width to those of data that
+C     all have the same value
 C
-         CALL PGLIMIT(NPLOT, XDATA, X1, X2, DIFFX)
-         CALL PGLIMIT(NPLOT, PLOT1, Y1, Y2, DIFFY)
+         IF(XMAX.GT.XMIN) THEN
+            DIFFX = 10**REAL(NINT(LOG10((XMAX-XMIN)/20.)))
+            CALL PGLIMIT(NPLOT, XDATA, X1, X2, DIFFX)
+         ELSE
+            X1 = XMIN
+            X2 = XMIN
+         END IF
+         IF(YMAX.GT.YMIN) THEN
+            DIFFY = 10**REAL(NINT(LOG10((YMAX-YMIN)/20.)))
+            CALL PGLIMIT(NPLOT, PLOT1, Y1, Y2, DIFFY)
+         ELSE
+            Y1 = YMIN
+            Y2 = YMIN
+         END IF
          LIMITS(1) = X1
          LIMITS(2) = X2
          LIMITS(3) = Y1
@@ -339,40 +367,32 @@ C
 C
 C     Plot
 C
-      ID = PGOPEN(DEVICE)
-      IF(ID.LE.0) THEN
-         STATUS = SAI__ERROR
-         CALL MSG_SETC('DEVICE',DEVICE)
-         CALL ERR_REP(' ','Failed to open plot device ^DEVICE',
-     &        STATUS)
-         RETURN
-      END IF
-      CALL PGSCI(5)
-      CALL PGENV(LIMITS(1),LIMITS(2),LIMITS(3),LIMITS(4),0,0)
-      CALL PGSCI(7)
-      CALL PGLABEL(XLABEL,YLABEL,TOPLABEL)
-      CALL PGSCI(1)
-      I1 = 1
-      DO WHILE(I1.LT.NPLOT)
-         DO WHILE(NPIX(I1).EQ.0 .AND. I1.LT.NPLOT)
-            I1 = I1 + 1
-         END DO
-         IF(NPIX(I1).GT.0) THEN
-            I2 = I1
-            DO WHILE(I2+1.LE.NPLOT .AND. NPIX(I2+1).GT.0)
-               I2 = I2 + 1
+      CALL PAM_PLOT('PPLOT', LIMITS, .FALSE., XLABEL, YLABEL, TOPLABEL,
+     &     STATUS)
+      IF(STATUS.EQ.SAI__OK) THEN
+         CALL PGSCI(1)
+         I1 = 1
+         DO WHILE(I1.LT.NPLOT)
+            DO WHILE(NPIX(I1).EQ.0 .AND. I1.LT.NPLOT)
+               I1 = I1 + 1
             END DO
-            CALL PGBIN(I2-I1+1, XDATA(I1), PLOT1(I1), .TRUE.)
-            IF(EXIST) THEN
-               CALL PGSCI(2)
-               CALL PGBIN(I2-I1+1, XDATA(I1), PLOT2(I1), .TRUE.)
-               CALL PGSCI(1)
+            IF(NPIX(I1).GT.0) THEN
+               I2 = I1
+               DO WHILE(I2+1.LE.NPLOT .AND. NPIX(I2+1).GT.0)
+                  I2 = I2 + 1
+               END DO
+               CALL PGBIN(I2-I1+1, XDATA(I1), PLOT1(I1), .TRUE.)
+               IF(EXIST) THEN
+                  CALL PGSCI(2)
+                  CALL PGBIN(I2-I1+1, XDATA(I1), PLOT2(I1), .TRUE.)
+                  CALL PGSCI(1)
+               END IF
+               I1 = I2 + 1
             END IF
-            I1 = I2 + 1
-         END IF
-      END DO
-      CALL PGIDEN
-      CALL PGCLOS
+         END DO
+         CALL PAM_AXES(STATUS)
+      END IF
+      CALL PAM_DONE(STATUS)
       IF(NBAD.EQ.0) THEN
          CALL MSG_OUT(' ',
      &        'There were no bad pixels in selected region',

@@ -3,7 +3,10 @@
 *       Unused XLIMS
 C--------------------------------------------------------------------------
 
-      INTEGER FUNCTION TPAIR (XSCALE, DATA, NCH, OFFER, P, Q)
+      INTEGER FUNCTION TPAIR (XSCALE, DATA, NCH, OFFER, P, Q, IFAIL)
+
+C   Routine to get a pair of points with the cursor.
+C   IFAIL is 115 if there is no cursor, and 0 otherwise.
 
       INCLUDE   'FLAGCOMM'
       INCLUDE   'PLOTPAR1'
@@ -42,10 +45,10 @@ C--------------------------------------------------------------------------
           CALL DRAW_DEFBOX (P, YLIMS, 2)
         END IF
 
-        ISTAT = IVTOPT (IDEV, VALOPT, PNEW, QNEW, REPEAT)
+        ISTAT = IVTOPT (IDEV, VALOPT, PNEW, QNEW, REPEAT, IFAIL)
 
         IF (REPEAT) THEN
-          CALL PLOTXY (XSCALE, DATA, NCH, IFAIL)
+          CALL PLOTXY (XSCALE, DATA, NCH, IERR)
         END IF
 
       END DO

@@ -38,6 +38,7 @@
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_CONTEXT.INC'
       INCLUDE 'ECH_USE_DIMEN.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments:
       CHARACTER*( * ) REQ_OBJ
@@ -400,11 +401,12 @@
      :                    MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
                      IF ( OPERATION .NE. 'WRITE' ) THEN
                         IF ( MAPPED_ADDRESS .NE. 0 ) THEN
-                           MAPPED_ADDRESS =
-     :                       MAPPED_ADDRESS + AUNIT * (
+                           CALL ECH_ORDER_PNTR( OBJECT_ADDRESS( I ),
+     :                       AUNIT * (
      :                       ( DIMEN_VALUE( STATIC_INDICES ) - 1 ) *
      :                       NEW_OBJECT_SIZE /
-     :                       DIMENSIONS( STATIC_INDICES ) )
+     :                       DIMENSIONS( STATIC_INDICES ) ),
+     :                       MAPPED_ADDRESS, STATUS )
                         END IF
                      END IF
                   END IF
@@ -513,7 +515,8 @@
                   CALL ECH_UPDATE_OBJECT_REF( DIMEN_INDEX( I ),
      :                 DUMMY, DUMMY, DUMMY, ' ', RVALUE, .FALSE.,
      :                 STATUS )
-                  CALL ECH_TRANSFER_INT( %VAL( DUMMY ), USED_DIM )
+                  CALL ECH_TRANSFER_INT( %VAL( CNF_PVAL( DUMMY ) ),
+     :                                   USED_DIM )
                END IF
 
 *           This bit appears to deal with accesses to objects with
@@ -815,10 +818,11 @@
      :              'IDX_NUM_ORDERS' ) THEN
                   IF ( OPERATION .NE. 'WRITE' ) THEN
                      IF ( MAPPED_ADDRESS .NE. 0 ) THEN
-                        MAPPED_ADDRESS = MAPPED_ADDRESS + AUNIT * (
+                        CALL ECH_ORDER_PNTR( NEW_ADDRESS, AUNIT * (
      :                        ( DIMEN_VALUE( STATIC_INDICES ) - 1 ) *
      :                        NEW_OBJECT_SIZE /
-     :                        DIMENSIONS( STATIC_INDICES ) )
+     :                        DIMENSIONS( STATIC_INDICES ) ),
+     :                        MAPPED_ADDRESS, STATUS )
                      END IF
                   END IF
                END IF
@@ -832,7 +836,8 @@
      :               DUMDIM, 1, 0, ' ', STATUS )
                 IF ( STATUS .EQ. 0 ) THEN
                    CALL ECH_COPY_BYTES( NEW_OBJECT_SIZE * AUNIT,
-     :                  %VAL( CLONE_ADDRESS ), %VAL( NEW_ADDRESS ) )
+     :                  %VAL( CNF_PVAL( CLONE_ADDRESS ) ),
+     :                  %VAL( CNF_PVAL( NEW_ADDRESS ) ) )
                 END IF
                 CALL ECH_ACCESS_OBJECT( FULL_OBJECT_PATH, 'WRITE',
      :               TYPE, NEW_OBJECT_SIZE, NEW_ADDRESS, 0, DUMDIM, 1,

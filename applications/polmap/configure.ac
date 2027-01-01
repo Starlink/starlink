@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([polmap],[1.0-1],[starlink@jiscmail.ac.uk])
+AC_INIT([polmap],[1.0-2],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -15,18 +15,20 @@ AC_CONFIG_SRCDIR([polmap.news])
 
 dnl    Include defaults for Starlink configurations
 STAR_DEFAULTS(per-package-dirs)
-STAR_MONOLITHS
 
 dnl    Find required versions of the programs we need for configuration
+AC_PROG_CC
 AC_PROG_FC
 
 dnl    Use libtool for linking since it will try to use the -rpath option
 LT_INIT
 
+STAR_MONOLITHS
+
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Declare the build and use dependencies for this package
-STAR_DECLARE_DEPENDENCIES([build],[psx ndf pgplot],[link])
+STAR_DECLARE_DEPENDENCIES([build],[psx ndf giza],[link])
 STAR_DECLARE_DEPENDENCIES([use], [tsp])
 
 dnl    List the sun/ssn/... numbers which document this package and

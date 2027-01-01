@@ -191,22 +191,21 @@
 
       real*4    r,g,b
 
-      integer colmin,colmax,nstep,jdef,istep,isize,icol,istart,iend
+      integer colmin,colmax,nstep,jdef,istep,ncol,icol,istart,iend
       data nstep/9/
 
       write(*,*) 'Setting colour table 2: colour contours '
 
       call gen_geti4('Number of steps:',nstep,'i3',nstep,jdef)
 
-      isize=(colmax-colmin)/nstep
+*  The steps have the same size, to one color, and use all of the colors
+
+      ncol = colmax-colmin+1
 
       do istep = 1,nstep
 
-       istart = colmin + ((istep-1)*isize)
-       iend =  istart+isize
-
-       istart = min(istart,colmax)
-       iend   = min(iend,colmax)
+       istart = colmin + ((istep-1)*ncol)/nstep
+       iend   = colmin + (istep*ncol)/nstep - 1
 
        call get_colour(istep,r,g,b)
 

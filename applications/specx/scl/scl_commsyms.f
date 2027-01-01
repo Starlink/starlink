@@ -219,6 +219,8 @@ CD    PRINT *, NAME, ' := ', VALUE
             WRITE(ILOUT2, *) COMMS(NFUNC+I)(1:LNAMES)//' := '//
      &              SYMBOLS(I)(:GEN_ILEN(SYMBOLS(I)))
             NMATCH = NMATCH + 1
+*           The user can stop the list here.
+            CALL CAN_STOP
           END IF
         END DO
 
@@ -234,6 +236,8 @@ CD    PRINT *, NAME, ' := ', VALUE
               WRITE (ILOUT2, *) COMMS(NFUNC+J)(1:LNAMES)//' := '//
      &                SYMBOLS(J)(:GEN_ILEN(SYMBOLS(J)))
               NMATCH = NMATCH + 1
+*             The user can stop the list here.
+              CALL CAN_STOP
             END IF
           END IF
         END DO

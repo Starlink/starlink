@@ -3,7 +3,7 @@
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
 <component id="polmap" support="U">
-  <version>1.0-1</version>
+  <version>1.0-2</version>
   <path>applications/polmap</path>
   <description>POLMAP - Interactive analysis of linear spectropolarimetry</description>
   <abstract><p>
@@ -11,7 +11,7 @@ POLMAP is a package designed for interactive analysis of linear
 spectropolarimetry data, complimenting facilities available in TSP.
   </p></abstract>
   <dependencies >
-    <build>pcs</build><build option='link'>psx</build><build option='link'>ndf</build><build option='link'>pgplot</build><use>tsp</use><sourceset>star2html</sourceset>
+    <build>pcs</build><build option='link'>psx</build><build option='link'>ndf</build><build option='link'>giza</build><use>tsp</use><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>

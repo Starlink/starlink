@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
  
 dnl    Initialisation: package name and version number
-AC_INIT([pongo],[2.0-3],[starlink@jiscmail.ac.uk])
+AC_INIT([pongo],[2.0-4],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
  
 dnl    Require autoconf-2.50 at least
@@ -31,7 +31,7 @@ dnl  Extenral programs
 STAR_CHECK_PROGS([hlib])
 
 dnl dependances on starlink packages
-STAR_DECLARE_DEPENDENCIES([build], [agi sla fio pda], [link])
+STAR_DECLARE_DEPENDENCIES([build], [agi giza sla fio pda], [link])
 
 dnl    Should investigate whether we really need this for a non-starlink
 dnl    encumbered pgplot

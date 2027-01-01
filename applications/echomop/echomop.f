@@ -62,6 +62,7 @@
       INCLUDE 'ECH_ENVIR_CONSTANTS.INC'
       INCLUDE 'ECH_PSX.INC'
       INCLUDE 'ECH_USE_RDCTN.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Input/Output variables used:
       CHARACTER*( * ) ACTION
@@ -316,7 +317,8 @@
 
 *  Setup first recommended operation.
       IF ( .NOT. USR_TUNE_SERVER ) THEN
-         CALL ECH_TRANSFER_INT( %VAL( IADDR_SO_FAR ), DEFAULT_OPTION )
+         CALL ECH_TRANSFER_INT( %VAL( CNF_PVAL( IADDR_SO_FAR ) ),
+     :                          DEFAULT_OPTION )
       END IF
       DEFAULT_OPTION = MAX( DEFAULT_OPTION, 1 )
       IF ( DEFAULT_OPTION .GT. OPTION_STD_END ) DEFAULT_OPTION = 1
@@ -797,7 +799,8 @@
 
             IF ( .NOT. ECH_FATAL_ERROR( STATUS ) .AND.
      :           .NOT. USR_TUNE_SERVER )
-     :         CALL ECH_TRANSFER_INT( OPTION, %VAL( IADDR_SO_FAR ) )
+     :         CALL ECH_TRANSFER_INT( OPTION,
+     :                                %VAL( CNF_PVAL( IADDR_SO_FAR ) ) )
 
 *     If valid option number provided then call the option processor
 *     routine for option.
@@ -817,7 +820,8 @@
 
             IF ( .NOT. ECH_FATAL_ERROR( STATUS )  .AND.
      :           .NOT. USR_TUNE_SERVER  )
-     :         CALL ECH_TRANSFER_INT( OPTION, %VAL( IADDR_SO_FAR ) )
+     :         CALL ECH_TRANSFER_INT( OPTION,
+     :                                %VAL( CNF_PVAL( IADDR_SO_FAR ) ) )
             WRITE ( REPORT_STRING, 1002 )
             CALL ECH_REPORT( 0, REPORT_STRING )
             CALL ECH_REPORT( 0, ' ' )

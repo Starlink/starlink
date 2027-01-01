@@ -65,6 +65,11 @@
       DATA OLDEPS / ' ' /
       DATA NEWEPS / ' ' /
       DATA CLREPS / .FALSE. /
+      DATA ADDPLT / .FALSE. /
+      DATA AGPOPN / .FALSE. /
+      DATA AGPCLS / .FALSE. /
+      DATA AGPID / 0 /
+      DATA AGPDEV / ' ' /
 *.
 
       END

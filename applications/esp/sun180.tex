@@ -6,11 +6,11 @@
 \stardoccategory    {Starlink User Note}
 \stardocinitials    {SUN}
 \stardocsource      {sun\stardocnumber}
-\stardocnumber      {180.5}
+\stardocnumber      {180.6}
 \stardocauthors     {Norman Gray\\Mark Taylor\\Grant Privett}
-\stardocdate        {30 September 2008}
+\stardocdate        {31 December 2026}
 \stardoctitle       {ESP --- Extended Surface Photometry}
-\stardocversion     {Version 0.11-4}	%%VERSION%%
+\stardocversion     {Version 0.12-0}	%%VERSION%%
 \stardocmanual      {User's Manual}
 \stardocabstract  {%
 ESP (\textbf{E}xtended \textbf{S}urface \textbf{P}hotometry) is a package
@@ -91,6 +91,30 @@ The ESP web page is at
 
 \subsection{What's new in this release}
 \xlabel{WHATSNEW}
+
+ELLFOU, ELLPRO, GAUFIT, GRAPHS, HISTPEAK and SECTOR have the parameter
+STYLE, which sets the colours, widths and fonts of what they draw in the
+same way as in \xref{KAPPA}{sun95}{} (see Section \xref{Plotting Styles and
+Attributes}{sun95}{se_style} in SUN/95). The graphs are drawn in the
+current picture, and the parameter CLEAR controls whether it is cleared
+first.
+
+ELLFOU, ELLPRO, GAUFIT and SECTOR use the image on the display as before.
+Another image can be given with the parameter IN on the command line, as
+long as both have a co-ordinate system in common, such as the sky.
+
+GRAPHS and SECTOR draw the fits on the same page as the data in files too.
+
+The Fourier descriptors that ELLFOU and ELLPRO calculate for ellipses with
+more than 90 points change by a few percent as a rule, because an error has
+been corrected.
+
+ELLFOU fitted the right ellipses, but measured the counts along their
+mirror images. This has been corrected, so its counts, deviations and
+Fourier descriptors change, unless the galaxy is round or its position
+angle is 0 or 90 degrees.
+
+The news file of ESP lists these and the other corrections.
 
 ESP has been modified to be aware of the World Coordinate
 System (WCS) components of NDFs.
@@ -662,6 +686,12 @@ command line parameter COLOUR when starting ELLPRO, i.e.:
 \end{terminalv}
 
 Where the valid range of colours (N) for drawing the lines is 0--3.
+The parameter STYLE can be used for any other colour, and for the widths
+of the lines, i.e.:
+
+\begin{terminalv}
+% ellpro style="'colour(curves)=yellow,width(curves)=3'"
+\end{terminalv}
 
 The next prompts displayed are simple to understand.
 
@@ -1255,7 +1285,6 @@ session might proceed as follows:
 ESP GAUFIT running.
 
 MODE - Use the application interactively? /TRUE/ >
-COLOUR - Pen colour? /1/ >
 ANGCON - Use clockwise positive rotation convention? /FALSE/ >
 ANGOFF - Position angle offset /0/ >
 IMGDEV - Which device is displaying the image? /@xwindows/ >
@@ -1290,10 +1319,10 @@ Using info from SKY frame - pixels are  0.961 arcseconds square.
 \end{terminalv}
 
 This is very similar to the way in which ELLPRO, ELLFOU and SECTOR works.
-After first defining the colour (COLOUR) of the ink to be used to mark the
-image locations specified, the angle convention to be used is
-defined (via ANGCON and ANGOFF) and then the device displaying the
-source image chosen (IMGDEV).
+After first defining the angle convention to be used (via ANGCON and
+ANGOFF), the device displaying the source image is chosen (IMGDEV). The
+colour of the ink to be used to mark the image locations specified can be
+given on the command line (COLOUR or STYLE).
 
 
 \begin{terminalv}
@@ -2809,6 +2838,8 @@ The ESP routine descriptions are contained in the following pages.
              [RLIM] (LIM1) (LIM2) [SAME] [AGAIN] [INFILE]
 \LineBreak
              [IMGDEV] (COLOUR) (ANGCON) (ANGOFF) (FRACT)
+\LineBreak
+             (CLEAR) (STYLE)
    }
    \sstparameters{
       \sstsubsection{
@@ -2853,10 +2884,18 @@ The ESP routine descriptions are contained in the following pages.
          The background count value for the image. Units counts.
       }
       \sstsubsection{
+         CLEAR=\_LOGICAL (Read)
+      }{
+         Is the current picture to be cleared before the graph is drawn? The
+         default is TRUE. It is not used if the graph is displayed on the
+         image (see SAME).
+      }
+      \sstsubsection{
          COLOUR=\_INTEGER (Read)
       }{
          Colour of the pen used to mark the position of the galaxy
-         centre.
+         centre. It replaces the colours that are given by STYLE, and is only
+         used if it is on the command line.
       }
       \sstsubsection{
          CURSOR=\_LOGICAL (Read)
@@ -2910,7 +2949,10 @@ The ESP routine descriptions are contained in the following pages.
       \sstsubsection{
          IN=\_NDF (Read)
       }{
-         The name of the source NDF data structure/file.
+         The name of the source NDF data structure/file. If CURSOR is true,
+         this is the image that is displayed unless another one is given on
+         the command line. That one must have a co-ordinate system in common
+         with the displayed image.
       }
       \sstsubsection{
          LIM1=\_REAL (Read)
@@ -2980,6 +3022,17 @@ The ESP routine descriptions are contained in the following pages.
          SIGMA=\_REAL (Read)
       }{
          The standard deviation of the background count value. Units counts.
+      }
+      \sstsubsection{
+         STYLE=GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the marks on the image and the graph. See Section \xref{Plotting
+         Styles and Attributes}{sun95}{se_style} in SUN/95 for details. On the
+         image, the lines have the attributes for Curves and the cross has
+         those for Markers. On the graph, the points have the attributes for
+         Markers, and the error bars have those for ErrBars, as in
+         \texttt{colour(errbars)=red}.
       }
       \sstsubsection{
          ZEROP=\_REAL (Read)
@@ -3105,6 +3158,8 @@ The ESP routine descriptions are contained in the following pages.
              (FINE) [RLIM] (LIM1) (LIM2) (LIM3) (FRACT) [SAME]
 \LineBreak
              [AGAIN] [INFILE) [IMGDEV] (COLOUR) (ANGCON) (ANGOFF)
+\LineBreak
+             (CLEAR) (STYLE)
    }
    \sstparameters{
       \sstsubsection{
@@ -3153,9 +3208,18 @@ The ESP routine descriptions are contained in the following pages.
          The background count value for the image. Units counts.
       }
       \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         Is the current picture to be cleared before the graph is drawn? The
+         default is TRUE. It is not used if the graph is displayed on the
+         image (see SAME).
+      }
+      \sstsubsection{
          COLOUR = \_INTEGER (Given)
       }{
-         Colour of the pen used to mark galaxy centres.
+         Colour of the pen used to mark galaxy centres. It replaces the
+         colours that are given by STYLE, and is only used if it is on the
+         command line.
       }
       \sstsubsection{
          CURSOR=\_LOGICAL (Read)
@@ -3222,7 +3286,10 @@ The ESP routine descriptions are contained in the following pages.
       \sstsubsection{
          IN=\_NDF (Read)
       }{
-         The name of the source NDF data structure/file.
+         The name of the source NDF data structure/file. If CURSOR is true,
+         this is the image that is displayed unless another one is given on
+         the command line. That one must have a co-ordinate system in common
+         with the displayed image.
       }
       \sstsubsection{
          LIM1=\_REAL (Read)
@@ -3323,6 +3390,17 @@ The ESP routine descriptions are contained in the following pages.
          SIGMA=\_REAL (Read)
       }{
          The standard deviation of the background value. Units counts.
+      }
+      \sstsubsection{
+         STYLE=GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the marks on the image and the graph. See Section \xref{Plotting
+         Styles and Attributes}{sun95}{se_style} in SUN/95 for details. On the
+         image, the lines have the attributes for Curves and the cross has
+         those for Markers. On the graph, the points have the attributes for
+         Markers, and the error bars have those for ErrBars, as in
+         \texttt{colour(errbars)=red}.
       }
       \sstsubsection{
          ZEROP=\_REAL (Read)
@@ -3541,7 +3619,9 @@ The ESP routine descriptions are contained in the following pages.
       \sstsubsection{
          COLOUR = \_INTEGER (Read)
       }{
-         Colour of the pen used to mark source centres.
+         Colour of the pen used to mark source centres. It replaces the
+         colours that are given by STYLE, and is only used if it is on the
+         command line.
       }
       \sstsubsection{
          FWHM = \_LOGICAL (Read)
@@ -3565,7 +3645,10 @@ The ESP routine descriptions are contained in the following pages.
       \sstsubsection{
          IN = \_NDF (Read)
       }{
-         The name of the source NDF data structure/file.
+         The name of the source NDF data structure/file. If MODE is true, this
+         is the image that is displayed unless another one is given on the
+         command line. That one must have a co-ordinate system in common with
+         the displayed image.
       }
       \sstsubsection{
          LSQFIT = \_LOGICAL (Read)
@@ -3654,6 +3737,14 @@ The ESP routine descriptions are contained in the following pages.
          back=-1, then this is ignored.
       }
       \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the marks on the image. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details. The circles have
+         the attributes for Curves and the crosses have those for Markers.
+      }
+      \sstsubsection{
          XINC = \_REAL (Read)
       }{
          [PS:] The amount by which the x coordinate of a source may vary
@@ -3737,6 +3828,8 @@ The ESP routine descriptions are contained in the following pages.
       GRAPHS MODE INFILE OUT RRANGE [AGAIN] [CURSOR] [DEVICE]
 \LineBreak
              [FITLIM] [RADISP] [WHATD] (LOWLIM) (ANGCON) (ANGOFF)
+\LineBreak
+             (CLEAR) (STYLE)
    }
    \sstparameters{
       \sstsubsection{
@@ -3753,6 +3846,12 @@ The ESP routine descriptions are contained in the following pages.
          ANGOFF = \_REAL (Read)
       }{
          Position angle offset. Units degrees.
+      }
+      \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         Is the current picture to be cleared before the graph is drawn? The
+         default is TRUE.
       }
       \sstsubsection{
          CURSOR = \_LOGICAL (Read)
@@ -3822,6 +3921,16 @@ The ESP routine descriptions are contained in the following pages.
          RRANGE =\_CHAR (Read)
       }{
          Should the radius range be selected automatically?
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the graph. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details. The points have
+         the attributes for Markers, and the fits have those for Curves. The
+         names Spiral and Elliptical can be used instead of Curves to give the
+         two fits different styles, as in \texttt{colour(spiral)=red}.
       }
       \sstsubsection{
          WHATD = \_CHAR (Read)
@@ -3986,7 +4095,7 @@ The ESP routine descriptions are contained in the following pages.
       and the background count standard deviation are generated.
    }
    \sstusage{
-      HISTPEAK IN USE SFACT DEVICE [ARDFIL]
+      HISTPEAK IN USE SFACT DEVICE [ARDFIL] (CLEAR) (STYLE)
    }
    \sstparameters{
       \sstsubsection{
@@ -3994,6 +4103,12 @@ The ESP routine descriptions are contained in the following pages.
       }{
          The name of the ARD file containing a description of
          the parts of the image to be ignored.
+      }
+      \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         Is the current picture to be cleared before the histogram is drawn?
+         The default is TRUE.
       }
       \sstsubsection{
          DEVICE = \_DEVICE (Read)
@@ -4133,6 +4248,15 @@ The ESP routine descriptions are contained in the following pages.
          UNUPIX = \_INTEGER (Write)
       }{
          The number of unused pixels in the final image.
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the histogram. See Section \xref{Plotting Styles and
+         Attributes}{sun95}{se_style} in SUN/95 for details. The points have
+         the attributes for Markers, and the chords through the peak have
+         those for Curves. The name Chords can be used instead of Curves.
       }
       \sstsubsection{
          USE = \_CHAR (Read)
@@ -4582,6 +4706,8 @@ The ESP routine descriptions are contained in the following pages.
              ZEROP OUT [IN] [DEVICE] [IMGDEV] [FITLIM] [POSANG]
 \LineBreak
              [ANGWID] [RLIM] [SAME] [AGAIN] [ORIGIN] (COLOUR)
+\LineBreak
+             (CLEAR) (STYLE)
    }
    \sstparameters{
       \sstsubsection{
@@ -4614,9 +4740,18 @@ The ESP routine descriptions are contained in the following pages.
          The background value for the image. Units counts.
       }
       \sstsubsection{
+         CLEAR = \_LOGICAL (Read)
+      }{
+         Is the current picture to be cleared before the graph is drawn? The
+         default is TRUE. It is not used if the graph is displayed on the
+         image (see SAME).
+      }
+      \sstsubsection{
          COLOUR = \_INTEGER (Read)
       }{
-         Colour used when showing the galaxy centre and profiling radius.
+         Colour used when showing the galaxy centre and profiling radius. It
+         replaces the colours that are given by STYLE, and is only used if it
+         is on the command line.
       }
       \sstsubsection{
          CURSOR = \_LOGICAL (Read)
@@ -4644,7 +4779,10 @@ The ESP routine descriptions are contained in the following pages.
       \sstsubsection{
          IN = \_NDF (Read)
       }{
-         The name of the source NDF data structure/file.
+         The name of the source NDF data structure/file. If CURSOR is true,
+         this is the image that is displayed unless another one is given on
+         the command line. That one must have a co-ordinate system in common
+         with the displayed image.
       }
       \sstsubsection{
          MIRROR = \_LOGICAL (Read)
@@ -4725,6 +4863,18 @@ The ESP routine descriptions are contained in the following pages.
          SIGMA = \_REAL (Read)
       }{
          The standard deviation of the background value. Units counts.
+      }
+      \sstsubsection{
+         STYLE = GROUP (Read)
+      }{
+         A group of attribute settings describing the plotting style to use
+         for the marks on the image and the graph. See Section \xref{Plotting
+         Styles and Attributes}{sun95}{se_style} in SUN/95 for details. On the
+         image, the lines have the attributes for Curves and the cross has
+         those for Markers. On the graph, the points have the attributes for
+         Markers, and the fits have those for Curves. The names Spiral and
+         Elliptical can be used instead of Curves to give the two fits
+         different styles, as in \texttt{colour(spiral)=red}.
       }
       \sstsubsection{
          SURF = \_LOGICAL (Read)

@@ -59,6 +59,7 @@
 *  Authors:
 *     MJC: Malcolm J. Currie  (STARLINK)
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -73,6 +74,13 @@
 *        Use CNF_PVAL
 *     21-MAR-2013 (DSB):
 *        Report output file when using PS devices.
+*     27-DEC-2026 (TIMJ):
+*        Report the whole name of an output file in another directory,
+*        and report the output file of every device that writes one.
+*     28-DEC-2026 (TIMJ):
+*        Use AGP_ACCUM to find out if plots are added to the file.
+*     31-DEC-2026 (TIMJ):
+*        Report that the null device draws nothing.
 *     {enter_further_changes_here}
 
 *-
@@ -88,10 +96,14 @@
       INTEGER STATUS
 
 *  Local Variables:
-      CHARACTER STRING*80     ! PGPLOT information
-      INTEGER LENSTR          ! Used length of STRING
+      CHARACTER FILE*300      ! Name of the file without its prefix
+      CHARACTER STRING*300    ! PGPLOT information
+      CHARACTER TYPE*20       ! PGPLOT device type
+      INTEGER IDIR            ! Index of last "/" in the file name
+      INTEGER LENSTR          ! Used length of STRING or TYPE
       INTEGER LPX             ! Length of AGI__APSPX string
       INTEGER PICID           ! AGI input picture identifier
+      LOGICAL ACCUM           ! Does the device add plots to its file?
 *.
 
 *  Check the inherited status on entry.
@@ -100,48 +112,54 @@
 *  Open the AGI workstation to read the device.
       CALL AGI_ASSOC( 'DEVICE', 'READ', PICID, STATUS )
 
-*  If a postscript device has been opened, tell the user the name of the
-*  output file, and tell them whether this file will be over-writen or
-*  appended to by each subsequent graphics command (if the PGPLOT file
-*  name starts with the string given by AGI__APSPX, then it is an
-*  "accumulating" PS device and so output will be appended to the file
-*  *without* the AGI__APSPX prefix).
+*  If a device that writes a file has been opened, tell the user the name
+*  of the output file, and tell them whether this file will be
+*  over-writen or appended to by each subsequent plot. An "accumulating"
+*  PS device has a PGPLOT file name that, after any directory, starts
+*  with the string given by AGI__APSPX. Its output will be appended to
+*  the file *without* the AGI__APSPX prefix. The null device is also a
+*  hardcopy device with a file name, but it never writes the file.
       CALL PGQINF( 'STATE', STRING, LENSTR )
       IF( STRING .EQ. 'OPEN' ) THEN
 
-         CALL PGQINF( 'TYPE', STRING, LENSTR )
-         IF( INDEX( STRING, 'PS' ) .GT. 0 ) THEN
+         CALL PGQINF( 'TYPE', TYPE, LENSTR )
+         CALL PGQINF( 'HARDCOPY', STRING, LENSTR )
+         IF( TYPE .EQ. 'NULL' ) THEN
+            CALL MSG_BLANK( STATUS )
+            CALL MSG_OUT( ' ', 'Nothing will be drawn by default, '//
+     :                    'and no file will be written.', STATUS )
+            CALL MSG_BLANK( STATUS )
 
-            CALL PGQINF( 'HARDCOPY', STRING, LENSTR )
-            IF( STRING .EQ. 'YES' ) THEN
+         ELSE IF( STRING .EQ. 'YES' ) THEN
 
-               CALL PGQINF( 'FILE', STRING, LENSTR )
-               IF( STRING .NE. ' ' ) THEN
-                  CALL MSG_BLANK( STATUS )
+            CALL PGQINF( 'FILE', STRING, LENSTR )
+            IF( STRING .NE. ' ' ) THEN
+               CALL MSG_BLANK( STATUS )
 
+               CALL AGP_ACCUM( ACCUM, STATUS )
+               IF( ACCUM ) THEN
+
+*  Remove any prefix added by AGI.
                   LPX = LEN( AGI__APSPX )
-                  IF( STRING( : LPX ) .EQ. AGI__APSPX ) THEN
-
-*  Remove the prefix added by AGI.
-                     STRING( : LPX ) = ' '
-                     CALL CHR_LDBLK( STRING )
-
-                     CALL MSG_SETC( 'X', 'Each subsequent graphics '//
-     :                              'command will append output to '//
-     :                              'any existing file with this '//
-     :                              'name.' )
-                  ELSE
-                     CALL MSG_SETC( 'X', 'Each subsequent graphics '//
-     :                              'command will overwrite any '//
-     :                              'existing file with this name.' )
+                  CALL CHR_LASTO( STRING, '/', IDIR )
+                  FILE = STRING( IDIR + 1 : )
+                  IF( FILE( : LPX ) .EQ. AGI__APSPX ) THEN
+                     STRING( IDIR + 1 : ) = FILE( LPX + 1 : )
                   END IF
 
-                  CALL MSG_SETC( 'F', STRING )
-                  CALL MSG_OUT( ' ', 'All output will go to file ^F '//
-     :                          'by default. ^X ', STATUS )
-                  CALL MSG_BLANK( STATUS )
+                  CALL MSG_SETC( 'X', 'Each subsequent plot will be '//
+     :                           'appended to any existing file with '//
+     :                           'this name.' )
+               ELSE
+                  CALL MSG_SETC( 'X', 'Each subsequent plot will '//
+     :                           'overwrite any existing file with '//
+     :                           'this name.' )
                END IF
 
+               CALL MSG_SETC( 'F', STRING )
+               CALL MSG_OUT( ' ', 'All output will go to file ^F by '//
+     :                       'default. ^X ', STATUS )
+               CALL MSG_BLANK( STATUS )
             END IF
 
          END IF

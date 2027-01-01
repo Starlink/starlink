@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([period],[5.0-4],[starlink@jiscmail.ac.uk])
+AC_INIT([period],[5.0-5],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -25,7 +25,7 @@ LT_INIT
 STAR_CNF_COMPATIBLE_SYMBOLS
 
 dnl    Build dependencies for this package.
-STAR_DECLARE_DEPENDENCIES([build], [sae fio psx cfitsio pgp], [link])
+STAR_DECLARE_DEPENDENCIES([build], [sae fio psx cfitsio agi giza mers], [link])
 STAR_DECLARE_DEPENDENCIES(sourceset, star2html)
 
 dnl    STAR_LATEX_DOCUMENTATION([sun167 ssn25 period_history])

@@ -325,6 +325,7 @@
       INCLUDE 'ECH_FEATURE.INC'
       INCLUDE 'ECH_CONTEXT.INC'
       INCLUDE 'ECH_FEATURE_DB.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       INTEGER NX
@@ -611,9 +612,10 @@
      :               ID_WAVELENGTH, ID_STATUS, WAVE_NPOLY,
      :               WAVE_FIT_DELTA, EXTRACTED_REF,
      :               CSTR_ECHARC_LABELX, CSTR_ECHARC_LABELY,
-     :               CSTR_ECHARC_LABELZ, %VAL( IADDR_ECHARC_DATAX ),
-     :               %VAL( IADDR_ECHARC_DATAY ),
-     :               %VAL( IADDR_ECHARC_DATAZ ), STATUS )
+     :               CSTR_ECHARC_LABELZ,
+     :               %VAL( CNF_PVAL( IADDR_ECHARC_DATAX ) ),
+     :               %VAL( CNF_PVAL( IADDR_ECHARC_DATAY ) ),
+     :               %VAL( CNF_PVAL( IADDR_ECHARC_DATAZ ) ), STATUS )
                 CALL ECH_MODULE_TIDYUP( 'ECH_XCHNG_ECHARC', STATUS )
              END IF
           END DO

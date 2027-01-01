@@ -90,7 +90,8 @@ GENPTR_INTEGER( status )
 
 /*Local Variables:
  */
-F77_REAL_TYPE rlist[MAX_BINS];
+/* The sorting uses elements 1 to n_points of this list. */
+F77_REAL_TYPE rlist[MAX_BINS + 1];
 F77_REAL_TYPE *ptr;
 F77_REAL_TYPE *ptr2;
 F77_REAL_TYPE minval;
@@ -98,7 +99,9 @@ F77_REAL_TYPE maxval;
 F77_REAL_TYPE scale;
 F77_REAL_TYPE swp;
 
-F77_INTEGER_TYPE hist[MAX_BINS];
+/* The bins of the data are 1 to use_points, and the largest value can fall
+ * into bin use_points + 1. */
+F77_INTEGER_TYPE hist[MAX_BINS + 2];
 F77_INTEGER_TYPE *iptr;
 F77_INTEGER_TYPE median_point;
 F77_INTEGER_TYPE most_common_point;
@@ -145,27 +148,7 @@ F77_INTEGER_TYPE good_points;
 
 /*        Fill histogram bins.
  */
-            iptr = hist;
-            i = use_points >> 4;
-            switch ( use_points % 16 ) {
-                case(  0 ): do { *iptr++ = 0;
-                case( 15 ): *iptr++ = 0;
-                case( 14 ): *iptr++ = 0;
-                case( 13 ): *iptr++ = 0;
-                case( 12 ): *iptr++ = 0;
-                case( 11 ): *iptr++ = 0;
-                case( 10 ): *iptr++ = 0;
-                case(  9 ): *iptr++ = 0;
-                case(  8 ): *iptr++ = 0;
-                case(  7 ): *iptr++ = 0;
-                case(  6 ): *iptr++ = 0;
-                case(  5 ): *iptr++ = 0;
-                case(  4 ): *iptr++ = 0;
-                case(  3 ): *iptr++ = 0;
-                case(  2 ): *iptr++ = 0;
-                case(  1 ): *iptr++ = 0;
-                } while ( --i > 0 );
-            }
+            for ( i = 0; i < use_points + 2; i++ ) hist[i] = 0;
             scale = ( maxval - minval ) / (float)( use_points );
             if ( scale == 0.0 || use_points < 2 ) {
                 *result = maxval;
@@ -217,28 +200,7 @@ F77_INTEGER_TYPE good_points;
 
 /*        Copy input array.
  */
-            ptr = array;
-            ptr2 = rlist;
-            i = *n_points >> 4;
-            switch ( *n_points % 16 ) {
-                case(  0 ): do { *ptr2++ = *ptr++;
-                case( 15 ) : *ptr2++ = *ptr++;
-                case( 14 ) : *ptr2++ = *ptr++;
-                case( 13 ) : *ptr2++ = *ptr++;
-                case( 12 ) : *ptr2++ = *ptr++;
-                case( 11 ) : *ptr2++ = *ptr++;
-                case( 10 ) : *ptr2++ = *ptr++;
-                case(  9 ) : *ptr2++ = *ptr++;
-                case(  8 ) : *ptr2++ = *ptr++;
-                case(  7 ) : *ptr2++ = *ptr++;
-                case(  6 ) : *ptr2++ = *ptr++;
-                case(  5 ) : *ptr2++ = *ptr++;
-                case(  4 ) : *ptr2++ = *ptr++;
-                case(  3 ) : *ptr2++ = *ptr++;
-                case(  2 ) : *ptr2++ = *ptr++;
-                case(  1 ) : *ptr2++ = *ptr++;
-                } while ( --i > 0 );
-            }
+            for ( i = 1; i <= *n_points; i++ ) rlist[i] = array[i - 1];
 
 /*        Select sorting method depending on number of points.
  */
@@ -267,7 +229,7 @@ F77_INTEGER_TYPE good_points;
 
 /*            (Bubble) sort the array.
  */
-                ptr = rlist;
+                ptr = rlist + 1;
                 for ( i = *n_points; i > 0; i-- ) {
                     ptr2 = ptr;
                     for ( j = i - 1; j > 0; j-- ) {
@@ -300,42 +262,13 @@ F77_INTEGER_TYPE good_points;
     } else {
         count = 0;
         *result = 0.0;
-        i = *n_points >> 4;
         ptr = array;
-        switch ( *n_points % 16 ) {
-            case(  0 ): do {
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 15 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 14 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 13 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 12 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 11 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case( 10 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  9 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  8 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  7 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  6 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  5 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  4 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  3 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  2 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            case(  1 ):
-                if ( *ptr >= 0.0 ) { *result += *ptr; count++; } ptr++;
-            } while ( --i > 0 );
+        for ( i = *n_points; i > 0; i-- ) {
+            if ( *ptr >= 0.0 ) {
+                *result += *ptr;
+                count++;
+            }
+            ptr++;
         }
         if ( count > 0 ) {
             *result = *result / (float)( count );

@@ -15,11 +15,18 @@
 *        Also end and begin NDF.
 *     20 July 2000 (ajc):
 *        Change TYPE * to PRINT *
+*     31 Dec 2026 (timj):
+*        Close an open map before its file goes with HDS.
 C------------------------------------------------------------------------
 
       SUBROUTINE RDUMP (NAMEFD,IERR)
 
 C   Subroutine to retrieve contents of common blocks from P.F.
+C   If there is no such file, or if it cannot be opened, nothing changes.
+C   Otherwise a map that is open is closed, and MAP_OPEN tells whether one
+C   was open when the file was written. The caller has to open that again,
+C   and has to set MAP_OPEN to false before. After an error in the file
+C   MAP_OPEN is false.
 
       PARAMETER (ISIZTOT = 9216+10880)
 
@@ -94,8 +101,9 @@ C  Ok, go...
         GO TO 99
       END IF
 
-*     Close any open data files
+*     Close any open data files, and the map
 
+      CALL CLOSE_SPECX_MAP( ISTAT )
       STATUS = 0
       CALL NDF_END( STATUS )
       CALL HDS_STOP( STATUS )
@@ -121,6 +129,8 @@ C  Ok, go...
       IF (ERRCODE .ne. 0) THEN
         CALL GEN_ERMSG (ERRCODE)
         IERR = 18
+C       (No map is open, whatever has been read)
+        CALL CLOSE_SPECX_MAP( ISTAT )
       ELSE
         WRITE(6,40) CDATIM(1:24)
    40   FORMAT(/' Dump retrieved'/' Produced ',A24)

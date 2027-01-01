@@ -37,6 +37,11 @@ C   Other variables
 
       IF (IFAIL.EQ.0) THEN
 
+C       An interrupt of the user waits until the spectra, the index and the
+C       header agree
+
+        CALL HOLD_SIGNALS
+
 C       Delete spectrum from file. This will do nothing unless it is the
 C       last spectrum of the sequence that is being deleted. In that
 C       case the POSN() array of NDFs will be altered.
@@ -60,6 +65,7 @@ C       that entry null.
           NSPEC = NSPEC - 1
           CALL MV4_HEADWR( )
         END IF
+        CALL RELEASE_SIGNALS
 
       ELSE
         WRITE( *, * ) 'No such spectrum in file'

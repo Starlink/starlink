@@ -3,7 +3,7 @@
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
 <component id="observe" support="U">
-  <version>2.3-2</version>
+  <version>2.3-3</version>
   <path>applications/observe</path>
   <description>OBSERVE --- Check Star Observability</description>
   <abstract><p>
@@ -19,7 +19,7 @@
       well as its distance from the star in question.
   </p></abstract>
   <dependencies >
-    <build>pcs</build><build>par</build><build>sae</build><build option='link'>chr</build><build option='link'>fio</build><build option='link'>mers</build><build option='link'>par</build><build option='link'>pgp</build><build option='link'>sla</build><sourceset>star2html</sourceset><sourceset>star2html</sourceset>
+    <build>pcs</build><build>par</build><build>sae</build><build option='link'>chr</build><build option='link'>fio</build><build option='link'>giza</build><build option='link'>mers</build><build option='link'>par</build><build option='link'>sla</build><sourceset>star2html</sourceset><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>

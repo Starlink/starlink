@@ -356,7 +356,7 @@
 
 *  Functions Called:
       EXTERNAL ARC_ARFIND
-      INTEGER PGBEG
+      INTEGER ECH_PGBEG
       LOGICAL ECH_FATAL_ERROR
       EXTERNAL ECH_FATAL_ERROR
       INTEGER ICH_ENCODE
@@ -662,7 +662,7 @@
            IF ( HARDCOPY ) THEN
               HARDCOPY = .FALSE.
               CALL PGEND
-              STATUS = PGBEG( 0, GRAPHICS_DEVICE_NAME, 1, 1 )
+              STATUS = ECH_PGBEG( GRAPHICS_DEVICE_NAME, 1, 1 )
            END IF
 
 *          Display choices avaliable
@@ -1522,7 +1522,7 @@
               REFRESH = .TRUE.
               HARDCOPY = .TRUE.
               CALL PGEND
-              STATUS = PGBEG( 0, HARDCOPY_DEVICE_NAME, 1, 1 )
+              STATUS = ECH_PGBEG( HARDCOPY_DEVICE_NAME, 1, 1 )
 
            ELSE IF ( USER_INPUT_CHAR .EQ. '!' ) THEN
               REFRESH = .TRUE.

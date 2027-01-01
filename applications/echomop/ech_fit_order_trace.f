@@ -198,6 +198,7 @@
       PLOTTING = .TRUE.
       RMS_DEVIATION = 0.5
       CLIPPED = 0
+      SAMPLES_USED = 0
 
 *  We will use the existing fit...
       FITTER = '?'

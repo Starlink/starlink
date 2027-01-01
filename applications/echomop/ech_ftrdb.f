@@ -36,6 +36,7 @@
 *  Include Files:
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_MAPPING.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Status:
       INTEGER STATUS
@@ -62,14 +63,14 @@
 
       CALL ECH_INITIALISE( STATUS )
       CALL ECH_MODULE_INIT( 'ECH_GENERATE_FDB', STATUS )
-      CALL NINI( %VAL( IADDR_WINDEX_SIZE ) )
+      CALL NINI( %VAL( CNF_PVAL( IADDR_WINDEX_SIZE ) ) )
       IF ( .NOT. ECH_FATAL_ERROR( STATUS ) ) THEN
          CALL ECH_READ_FTR_SRC(
      :        USR_ARC_TYPE,
      :        MAX_FTRS,
      :        FEATURES,
      :        STRENGTHS,
-     :        %VAL( IADDR_WINDEX_SIZE ),
+     :        %VAL( CNF_PVAL( IADDR_WINDEX_SIZE ) ),
      :        CSTR_EFTRDB_SOURCE,
      :        STATUS
      :       )
@@ -79,23 +80,23 @@
       IF ( .NOT. ECH_FATAL_ERROR( STATUS ) ) THEN
          CALL ECH_GENERATE_FDB(
      :        USR_ARC_TYPE,
-     :        %VAL( IADDR_WINDEX_SIZE ),
+     :        %VAL( CNF_PVAL( IADDR_WINDEX_SIZE ) ),
      :        USR_TUNE_DB_SCOPE,
-     :        %VAL( IADDR_QINDEX_SIZE ),
+     :        %VAL( CNF_PVAL( IADDR_QINDEX_SIZE ) ),
      :        MAX_FTRS,
      :        FEATURES,
      :        STRENGTHS,
-     :        %VAL( IADDR_FDB_WAVELENGTH ),
-     :        %VAL( IADDR_FDB_INTENSITY ),
-     :        %VAL( IADDR_FDB_DATABASE ),
-     :        %VAL( IADDR_FDB_LEFT ),
-     :        %VAL( IADDR_FDB_RIGHT ),
-     :        %VAL( IADDR_FDB_WAVE_INDEX ),
-     :        %VAL( IADDR_FDB_QUICK_INDEX ),
-     :        %VAL( IADDR_FDB_QUICK_VALUE ),
-     :        %VAL( IADDR_WFDB_LEFT ),
-     :        %VAL( IADDR_WFDB_RIGHT ),
-     :        %VAL( IADDR_WFDB_DATABASE ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_WAVELENGTH ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_INTENSITY ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_DATABASE ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_LEFT ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_RIGHT ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_WAVE_INDEX ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_QUICK_INDEX ) ),
+     :        %VAL( CNF_PVAL( IADDR_FDB_QUICK_VALUE ) ),
+     :        %VAL( CNF_PVAL( IADDR_WFDB_LEFT ) ),
+     :        %VAL( CNF_PVAL( IADDR_WFDB_RIGHT ) ),
+     :        %VAL( CNF_PVAL( IADDR_WFDB_DATABASE ) ),
      :        STATUS
      :       )
       END IF

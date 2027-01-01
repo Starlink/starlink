@@ -38,10 +38,15 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     31-OCT-2001 (DSB):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Leave out windows.
+*     29-DEC-2026 (TIMJ):
+*        List windows again.
 *-
 
 *  Type Definitions:

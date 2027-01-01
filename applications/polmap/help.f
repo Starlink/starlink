@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Return if the input has ended
 C
 C
 C
@@ -61,7 +62,7 @@ C
         IF (J.EQ.20) THEN
           WRITE(OUT_LU,*) ' '
           WRITE(OUT_LU,*) 'Press <return> for more'
-          READ(IN_LU,'(A)') DUMMY
+          READ(IN_LU,'(A)',ERR=999,END=999) DUMMY
           J=0
         ENDIF
        ENDDO

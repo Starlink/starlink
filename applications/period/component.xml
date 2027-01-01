@@ -3,14 +3,14 @@
 <!-- component.xml.  Generated from component.xml.in by configure. -->
 
 <component id="period" support="U">
-  <version>5.0-4</version>
+  <version>5.0-5</version>
   <path>applications/period</path>
   <description>PERIOD - A Time-series analysis package</description>
   <abstract><p>
 A software package designed to search for periodicities in data.
   </p></abstract>
   <dependencies >
-    <build option='link'>sae</build><build option='link'>fio</build><build option='link'>psx</build><build option='link'>cfitsio</build><build option='link'>pgp</build><sourceset>star2html</sourceset><sourceset>star2html</sourceset>
+    <build option='link'>sae</build><build option='link'>fio</build><build option='link'>psx</build><build option='link'>cfitsio</build><build option='link'>agi</build><build option='link'>giza</build><build option='link'>mers</build><sourceset>star2html</sourceset><sourceset>star2html</sourceset>
   </dependencies>
   <developers>
     <person>

@@ -18,6 +18,9 @@
 *     current when the matching AGI_BEGIN was called is made current.
 *     All identifiers allocated within this begin-end block are annulled.
 *     If the last active identifier is annulled the database is closed.
+*     A PGPLOT device that AGP has opened is closed too, if AGP_DEACT
+*     has not done so already, and an error is returned if its plot
+*     could not be written to the file.
 *
 *  Arguments:
 *     PICID = INTEGER (Given)

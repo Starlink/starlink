@@ -42,6 +42,7 @@
       NST  = NTOT(NQ-1)+1
       CALL GETPTS (IBLRPT, 2, 2, NOLD, NP, XSCALE(NST),
      &             DATA(NST), NPTS, IFAIL)
+      IF (IFAIL.NE.0) RETURN
 
       DO I = 1, 4
         IF (IBLRPT(I).LT.1 .OR. IBLRPT(I).GT.NPTS(NQ)) IFAIL = 19

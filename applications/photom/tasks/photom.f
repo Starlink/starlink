@@ -486,7 +486,7 @@
 
 *   Call the main routine
       IF ( STATUS .EQ. SAI__OK ) THEN
-         CALL APTOP ( IDIMS( 1 ), IDIMS( 2 ), LBND,
+         CALL APTOP ( INDF, IDIMS( 1 ), IDIMS( 2 ), LBND,
      :                %VAL( CNF_PVAL( IDATA ) ), ISVAR,
      :                %VAL( CNF_PVAL( IVAR ) ), USEMSK,
      :                %VAL( CNF_PVAL( IMASK ) ), ETIME, NE, ELLIPS,

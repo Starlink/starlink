@@ -14,6 +14,7 @@
 *     the device that was in use is an accumulating postscript device, then
 *     the file holding the new postscript output is appended to any
 *     existing file holding postscript output from a previous command.
+*     This is not done if there is an error on entry.
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -41,10 +42,13 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     20-MAR-2013 (DSB):
 *        Original version.
+*     28-DEC-2026 (TIMJ):
+*        Leave it to the callers to close PGPLOT.
 *-
 
 *  Type Definitions:
@@ -66,10 +70,8 @@
       IF( STATUS .NE. SAI__OK ) RETURN
 
 *  If both old and new EPS files have been recorded in common, then
-*  merge them. First ensure PGPLOT is closed down so that any remaining
-*  postscript output is written to the output file.
+*  merge them.
       IF( OLDEPS .NE. ' ' .AND. NEWEPS .NE. ' ' ) THEN
-         CALL PGEND
          CALL AGP1_MERGE( OLDEPS, NEWEPS, CLREPS, STATUS )
       END IF
 

@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
  
 dnl    Initialisation: package name and version number
-AC_INIT([photom],[1.12-2],[starlink@jiscmail.ac.uk])
+AC_INIT([photom],[1.13-0],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
  
 dnl    Require autoconf-2.50 at least
@@ -28,7 +28,7 @@ STAR_CHECK_PROGS([hlib])
 STAR_CHECK_PROGS([ifd2star])
 
 dnl dependances on starlink packages
-STAR_DECLARE_DEPENDENCIES([build],[ard fio grp ndf agi sgs shl pgp gns gks],
+STAR_DECLARE_DEPENDENCIES([build],[agi ard ast fio giza grp kaplibs ndf shl],
                           [link])
 
 dnl    Should investigate whether we really need this for a non-starlink

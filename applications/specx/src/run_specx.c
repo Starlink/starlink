@@ -62,10 +62,13 @@
 #  include <config.h>
 #endif
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <signal.h>
+#include <errno.h>
 #include <setjmp.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 #include "f77.h"
 
 #if HAVE_FLOATINGPOINT_H
@@ -76,12 +79,44 @@ void hand1( int );
 void hand2( int );
 struct sigaction act, oact;
 
+/* What the signal handlers and the Fortran routines tell each other. */
+static volatile sig_atomic_t started = 0;  /* Specx has read its dump file */
+static volatile sig_atomic_t leaving = 0;  /* The command EXIT has begun */
+static volatile sig_atomic_t waiting = 0;  /* Specx waits for the user */
+static volatile sig_atomic_t holding = 0;  /* Number of HOLD_SIGNALS calls */
+
+/* Signals that came and still have to have their effect. */
+static volatile sig_atomic_t gone = 0;     /* A hangup: no more terminal */
+static volatile sig_atomic_t ending = 0;   /* A request to terminate */
+static volatile sig_atomic_t noted = 0;    /* The first interrupt */
+static volatile sig_atomic_t again = 0;    /* The next, in the same command */
+
+/* The signals that the user or the system sends to stop something, and the
+ * one that tells that a command has not stopped in time. */
+static sigset_t requests;
+
+/* The seconds that a command has to get to a place where it can stop. */
+#define GRACE 1
+
+/* The seconds that were left of an alarm that was set before SPECX began. */
+static volatile sig_atomic_t alarm_left = 0;
+
 extern F77_SUBROUTINE(scl_main)( INTEGER(n) );
 extern F77_SUBROUTINE(ndf_end)( INTEGER(status) );
 extern F77_SUBROUTINE(hds_stop)( INTEGER(status) );
 
+F77_SUBROUTINE(can_stop)( void );
+F77_SUBROUTINE(hold_signals)( void );
+F77_SUBROUTINE(release_signals)( void );
+F77_SUBROUTINE(at_input)( INTEGER(state) );
+F77_SUBROUTINE(end_command)( void );
+F77_SUBROUTINE(begin_exit)( void );
+F77_INTEGER_FUNCTION(hung_up)( void );
+
+static void describe( int sig );
+
 /*  Global Variables: */
-jmp_buf here;
+sigjmp_buf here;
 
 /* FC_MAIN can be a macro expanding to the entry point used by the
  * Fortran RTL. When that is true assume all Fortran initialisations are
@@ -113,20 +148,26 @@ int main ( void ) {
       cnfInitRTL( 0, NULL );
 #endif
 
-/*  Use the setjmp function to define here to be the place to which the
+/*  Use the sigsetjmp function to define here to be the place to which the
  *  signal handling function will jump when a signal is detected. Zero is
- *  returned on the first invocation of setjmp. If a signal is detected,
- *  a jump is made into setjmp which then returns a positive signal
- *  identifier. */
-      n = setjmp( here );
-
+ *  returned on the first invocation of sigsetjmp. If a signal is detected,
+ *  a jump is made into sigsetjmp which then returns a positive signal
+ *  identifier. The jump also unblocks the signals that the handler or
+ *  readline has blocked. */
+      n = sigsetjmp( here, 1 );
+      if( n ) describe( n );
 
 /*  Set up handlers for the signals we want to catch. If any of these
  *  signals occur, the function "hand" will be called.
  *  One requirement in Specx is to catch user interrupts via Ctrl-C.
- *  These should in effect be ignored. The other requirement is that
+ *  These should go back to the prompt. The other requirement is that
  *  signals that abort Specx should cause NDF and HDS to be closed down
  *  properly so that open HDS files are not corrupted.
+ *  A hangup does not interrupt a command, as it can come at any time, also
+ *  while a file is written, and more than once. scl_main ends Specx after the
+ *  command. If the hangup signal is ignored, e.g. by nohup, it stays so.
+ *  A command can go on after these signals, so that system calls are
+ *  restarted.
  *  The first requirement has been addressed by Remo Tilanus and the
  *  list of signals is (explanation after Nemeth et al., p. 65):
  *  SIGHUP   hangup, generated when terminal disconnects
@@ -154,18 +195,27 @@ int main ( void ) {
  *  SIGUSR2   second user-defined signal
  */
       act.sa_handler = hand1;
-      act.sa_flags = 0;
-      sigemptyset (&act.sa_mask);
+      act.sa_flags = SA_RESTART;
+      sigemptyset (&requests);
+      sigaddset (&requests, SIGHUP);
+      sigaddset (&requests, SIGINT);
+      sigaddset (&requests, SIGQUIT);
+      sigaddset (&requests, SIGTERM);
+      sigaddset (&requests, SIGALRM);
+      act.sa_mask = requests;
       sigemptyset (&oact.sa_mask);
-      sigaction( SIGHUP,   &act, &oact );
+      sigaction( SIGHUP,   NULL, &oact );
+      if( oact.sa_handler != SIG_IGN ) sigaction( SIGHUP,   &act, &oact );
       sigaction( SIGINT,   &act, &oact );
       sigaction( SIGQUIT,  &act, &oact );
       sigaction( SIGFPE,   &act, &oact );
+      sigaction( SIGALRM,  &act, &oact );
 
 #ifdef SIGSYS
       sigaction( SIGSYS,   &act, &oact );
 #endif
       act.sa_handler = hand2;
+      sigemptyset (&act.sa_mask);
 #ifdef SIGEMT
       sigaction( SIGEMT,   &act, &oact );
 #endif
@@ -176,7 +226,6 @@ int main ( void ) {
       sigaction( SIGSEGV,  &act, &oact );
       sigaction( SIGKILL,  &act, &oact );
       sigaction( SIGPIPE,  &act, &oact );
-      sigaction( SIGALRM,  &act, &oact );
       sigaction( SIGTERM,  &act, &oact );
       sigaction( SIGXCPU,  &act, &oact );
       sigaction( SIGXFSZ,  &act, &oact );
@@ -198,6 +247,131 @@ int main ( void ) {
 
 /*+
  * Name:
+ *    describe
+
+ * Purpose:
+ *    Tell the user which signal came.
+
+ * Language:
+ *    ANSI C
+
+*-
+*/
+static void describe( int sig )
+{
+   const char *text;
+
+   switch( sig )
+     {
+     case SIGHUP:  text = "(sighup): hangup"; break;
+     case SIGINT:  text = "(sigint): interrupt (rubout)"; break;
+     case SIGQUIT: text = "(sigquit): quit (ascii fs)"; break;
+     case SIGILL:  text = "(sigill): illegal instruction"; break;
+     case SIGABRT: text = "(sigabrt): abort"; break;
+     case SIGFPE:  text = "(sigfpe): floating point exception"; break;
+     case SIGBUS:  text = "(sigbus): bus error"; break;
+     case SIGSEGV: text = "(sigsegv): segmentation violation"; break;
+#ifdef SIGSYS
+     case SIGSYS:  text = "(sigsys): bad argument to system call"; break;
+#endif
+     case SIGTERM: text = "(sigterm): termination signal from kill"; break;
+     case SIGXCPU: text = "(sigxcpu): exceeded cpu limit"; break;
+     case SIGXFSZ: text = "(sigxfsz): exceeded file size limit"; break;
+     default:      text = "detected by signal handler"; break;
+     }
+   printf( "\n\n Signal %d %s\n\n", sig, text );
+   fflush( stdout );
+}
+
+
+
+
+/*+
+ * Name:
+ *    say
+
+ * Purpose:
+ *    Print a line from a signal handler.
+
+ * Language:
+ *    ANSI C
+
+ * Description:
+ *    A handler may use neither the C library nor the Fortran library for
+ *    this, as the signal can have interrupted them.
+
+*-
+*/
+static void say( const char *line )
+{
+   size_t length = strlen( line );
+   ssize_t done;
+
+   while( length > 0 )
+     {
+        done = write( STDOUT_FILENO, line, length );
+        if( done < 0 ) return;
+        line += done;
+        length -= (size_t) done;
+     }
+}
+
+
+
+
+/*+
+ * Name:
+ *    go_back
+
+ * Purpose:
+ *    Abandon what Specx does, and go back to the prompt.
+
+ * Language:
+ *    ANSI C
+
+ * Description:
+ *    This function jumps to the location defined by the global variable
+ *    "here", with the number of the signal. It is called in a signal handler
+ *    or outside.
+ *
+ *    Before Specx has read its dump file it ends instead. EXIT would replace
+ *    that file by one without the state of the last session. It also ends if
+ *    a request to terminate has come that waits for the end of something.
+
+*-
+*/
+static void go_back( int sig )
+{
+   struct sigaction ignore, handler;
+
+   sigprocmask( SIG_BLOCK, &requests, NULL );
+   leaving = 0;
+   waiting = 0;
+   holding = 0;
+   if( ending ) hand2( SIGTERM );
+   if( !started ) hand2( sig );
+   if( again )
+     {
+/*  The alarm can have come since the signals are blocked. A signal that is
+ *  pending is discarded as it is ignored. */
+        alarm( 0 );
+        ignore.sa_handler = SIG_IGN;
+        ignore.sa_flags = 0;
+        sigemptyset( &ignore.sa_mask );
+        sigaction( SIGALRM, &ignore, &handler );
+        sigaction( SIGALRM, &handler, NULL );
+        alarm( alarm_left > GRACE ? alarm_left - GRACE : alarm_left );
+     }
+   noted = 0;
+   again = 0;
+   siglongjmp( here, sig );
+}
+
+
+
+
+/*+
+ * Name:
  *    hand1
 
  * Purpose:
@@ -208,8 +382,23 @@ int main ( void ) {
 
  * Description:
  *    This function is called when an exception or interrupt
- *    signal is detected. It just jumps back to the location defined by
- *    the global variable "here", returning the signal value.
+ *    signal is detected.
+ *
+ *    While Specx waits for the user, it jumps back to the prompt. A jump out
+ *    of a command can do harm: files are left half written, the unit of a
+ *    Fortran I/O statement stays locked, so that the next one that uses it
+ *    ends Specx or waits forever, and Cairo cannot go on. So
+ *    - a hangup has no effect before the end of the command. HUNG_UP tells
+ *      that it came.
+ *    - the first interrupt has no effect before the end of the command
+ *      either, see END_COMMAND. After EXIT there is no more command, and
+ *      Specx ends.
+ *    - another interrupt in the same command has its effect at the next place
+ *      where the command can stop: HOLD_SIGNALS, RELEASE_SIGNALS, CAN_STOP or
+ *      its end. A command that does not get there in time calculates, or
+ *      waits for another program that does not answer. Then SIGALRM jumps
+ *      out of it, but not between HOLD_SIGNALS and RELEASE_SIGNALS.
+ *    - an interrupt has no effect if Specx ends because of another signal.
 
  * Authors:
  *    DSB: David Berry (STARLINK)
@@ -229,47 +418,46 @@ int main ( void ) {
 /*  Entry point: */
 void hand1( int sig )
 {
-   sigset_t set;
-/*
-** Give info on exception. This information was obtained
-** from the signal man pages and <sys/signal.h>
-*/
-  if( sig ==  1 )
-    printf( "\n\n Signal 1 (sighup): hangup\n\n" );
-  else if( sig ==  2 )
-    printf( "\n\n Signal 2 (sigint): interrupt (rubout)\n\n" );
-  else if( sig ==  3 )
-    printf( "\n\n Signal 3 (sigquit): quit (ascii fs)\n\n" );
-  else if( sig ==  4 )
-    printf( "\n\n Signal 4 (sigill): illegal instruction\n\n" );
-  else if( sig ==  8 )
-    printf( "\n\n Signal 8 (sigfpe): floating point exception\n\n" );
-  else if( sig ==  9 )
-    printf( "\n\n Signal 9 (sigkill): kill (cannot be caught or ignored)\n\n");
-  else if( sig == 10 )
-    printf( "\n\n Signal 10 (sigbus): bus error\n\n" );
-  else if( sig == 11 )
-    printf( "\n\n Signal 11 (sigsegv): segmentation violation\n\n" );
-  else if( sig == 12 )
-    printf( "\n\n Signal 12 (sigsys): bad argument to system call\n\n" );
-  else if( sig == 15 )
-    printf( "\n\n Signal 15 (sigterm): termination signal from kill\n\n" );
-  else if( sig == 26 )
-    printf( "\n\n Signal 26 (sigttin): background tty read attempted\n\n" );
-  else if( sig == 27 )
-    printf( "\n\n Signal 27 (sigttou): background tty write attempted\n\n" );
-  else if( sig == 30 )
-    printf( "\n\n Signal 30 (sigxcpu): exceeded cpu limit\n\n" );
-  else if( sig == 31 )
-    printf( "\n\n Signal 31 (sigxfsz): exceeded file size limit\n\n" );
-  else
-    printf( "\n\n Exception %d detected by signal handler\n\n", sig );
+   int error = errno;
 
-/*
-** Unblock SIGBLOCK e.g. set by readline.
-*/
-   sigprocmask (SIG_SETMASK, &set, (sigset_t *)NULL);
-   longjmp( here, sig);
+   if( sig == SIGHUP )
+     {
+        gone = 1;
+        if( waiting ) go_back( sig );
+     }
+   else if( sig == SIGALRM )
+     {
+        if( !again ) hand2( sig );
+        if( !holding ) go_back( again );
+     }
+   else if( sig != SIGINT && sig != SIGQUIT )
+     {
+        go_back( sig );
+     }
+   else if( waiting )
+     {
+        go_back( sig );
+     }
+   else if( gone || ending )
+     {
+        ;
+     }
+   else if( !noted )
+     {
+        noted = sig;
+        if( !leaving )
+          say( "\n Interrupt: SPECX stops after this command."
+               " Ctrl-C again stops it at once.\n" );
+        else if( !holding )
+          say( "\n Interrupt: SPECX ends all the same."
+               " Ctrl-C again goes back to the prompt.\n" );
+     }
+   else if( !again )
+     {
+        again = sig;
+        alarm_left = (sig_atomic_t) alarm( GRACE );
+     }
+   errno = error;
 }
 
 
@@ -288,6 +476,9 @@ void hand1( int sig )
  * Description:
  *    This function is called when an exception or interrupt
  *    signal is detected. It calls NDF_END and HDS_STOP before exit().
+ *    A request to terminate after HOLD_SIGNALS waits for RELEASE_SIGNALS,
+ *    unless Specx waits for the user. After EXIT the first request has no
+ *    effect, as Specx ends.
 
  * Authors:
  *    hme: Horst Meyerdierks (UoE, Starlink)
@@ -309,39 +500,167 @@ void hand2( int sig )
 {
    F77_INTEGER_TYPE status = 0;
 
-   if( sig ==  1 )
-     printf( "\n\n Signal 1 (sighup): hangup\n\n" );
-   else if( sig ==  2 )
-     printf( "\n\n Signal 2 (sigint): interrupt (rubout)\n\n" );
-   else if( sig ==  3 )
-     printf( "\n\n Signal 3 (sigquit): quit (ascii fs)\n\n" );
-   else if( sig ==  4 )
-     printf( "\n\n Signal 4 (sigill): illegal instruction\n\n" );
-   else if( sig ==  8 )
-     printf( "\n\n Signal 8 (sigfpe): floating point exception\n\n" );
-   else if( sig ==  9 )
-     printf( "\n\n Signal 9 (sigkill): kill (cannot be caught or ignored)\n\n");
-   else if( sig == 10 )
-     printf( "\n\n Signal 10 (sigbus): bus error\n\n" );
-   else if( sig == 11 )
-     printf( "\n\n Signal 11 (sigsegv): segmentation violation\n\n" );
-   else if( sig == 12 )
-     printf( "\n\n Signal 12 (sigsys): bad argument to system call\n\n" );
-   else if( sig == 15 )
-     printf( "\n\n Signal 15 (sigterm): termination signal from kill\n\n" );
-   else if( sig == 26 )
-     printf( "\n\n Signal 26 (sigttin): background tty read attempted\n\n" );
-   else if( sig == 27 )
-     printf( "\n\n Signal 27 (sigttou): background tty write attempted\n\n" );
-   else if( sig == 30 )
-     printf( "\n\n Signal 30 (sigxcpu): exceeded cpu limit\n\n" );
-   else if( sig == 31 )
-     printf( "\n\n Signal 31 (sigxfsz): exceeded file size limit\n\n" );
-   else
-     printf( "\n\n Exception %d detected by signal handler\n\n", sig );
+   if( sig == SIGTERM && !waiting && ( holding || ( leaving && !ending ) ) )
+     {
+        ending = 1;
+        return;
+     }
+
+   describe( sig );
 
    F77_CALL(ndf_end)(&status);
    F77_CALL(hds_stop)(&status);
 
    exit(sig);
+}
+
+
+
+
+/*+
+ * Name:
+ *    HOLD_SIGNALS, RELEASE_SIGNALS, CAN_STOP
+
+ * Purpose:
+ *    Complete something in spite of an interrupt, and tell where a command
+ *    can stop.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    No interrupt (Ctrl-C), quit or terminate signal stops what is between
+ *    the calls. RELEASE_SIGNALS makes up for it if it came. The calls can be
+ *    nested. The outermost ones do not return if the user has interrupted the
+ *    command twice, and neither does CAN_STOP, which is for a place that is
+ *    not between them.
+ *
+ *    They belong around input and output that must not stay incomplete, and
+ *    around values that change for a time. Where Specx can wait without
+ *    limit, e.g. for another program or for an answer, there has to be a way
+ *    out for the user, so that they do not belong there.
+ *
+ *    CAN_STOP belongs into each loop that can print many lines, once for a
+ *    line. A slow terminal can take longer for them than a command has, and
+ *    SIGALRM would jump out of a Fortran WRITE.
+
+*-
+*/
+F77_SUBROUTINE(can_stop)( void )
+{
+   if( again && !holding ) go_back( again );
+}
+
+F77_SUBROUTINE(hold_signals)( void )
+{
+   F77_CALL(can_stop)();
+   holding = holding + 1;
+}
+
+F77_SUBROUTINE(release_signals)( void )
+{
+   holding = holding - 1;
+   if( holding ) return;
+   if( ending && !leaving ) raise( SIGTERM );
+   F77_CALL(can_stop)();
+}
+
+
+
+
+/*+
+ * Name:
+ *    AT_INPUT
+
+ * Purpose:
+ *    Tell whether Specx waits for the user.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    Call it with 1 before Specx waits for a line or for the cursor, and with
+ *    0 after that. An interrupt or a hangup jumps back to the prompt from
+ *    there. If one has come before, the first call does not return, and
+ *    neither does it after a request to terminate.
+
+*-
+*/
+F77_SUBROUTINE(at_input)( INTEGER(state) )
+{
+   GENPTR_INTEGER(state)
+
+   waiting = *state;
+   if( waiting && ending ) go_back( SIGTERM );
+   if( waiting && gone ) go_back( SIGHUP );
+   if( waiting && noted ) go_back( noted );
+}
+
+
+
+
+/*+
+ * Name:
+ *    END_COMMAND
+
+ * Purpose:
+ *    Let an interrupt have its effect after a command.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    It does not return if an interrupt has come during the last command. The
+ *    first call tells that Specx has started and has read its dump file.
+
+*-
+*/
+F77_SUBROUTINE(end_command)( void )
+{
+   started = 1;
+   if( noted ) go_back( noted );
+}
+
+
+
+
+/*+
+ * Name:
+ *    BEGIN_EXIT
+
+ * Purpose:
+ *    Tell that the command EXIT has begun.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+ * Description:
+ *    The first interrupt or request to terminate has no effect from now on,
+ *    see hand1 and hand2.
+
+*-
+*/
+F77_SUBROUTINE(begin_exit)( void )
+{
+   leaving = 1;
+}
+
+
+
+
+/*+
+ * Name:
+ *    HUNG_UP
+
+ * Purpose:
+ *    Return 1 if the terminal is gone, and 0 otherwise.
+
+ * Language:
+ *    ANSI C, called from Fortran
+
+*-
+*/
+F77_INTEGER_FUNCTION(hung_up)( void )
+{
+   return gone;
 }

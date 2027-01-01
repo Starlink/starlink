@@ -53,6 +53,9 @@ C  Routine to produce summary listing of GSD Scan files
           PRINT *, 'Error opening GSD scan ', I
           IERR = 0
         END IF
+
+C       The user can stop the list here.
+        CALL CAN_STOP
       END DO
 
    99 CALL POP

@@ -1,0 +1,138 @@
+#!/bin/sh
+#+
+#  Name:
+#     xdestroy
+
+#  Purpose:
+#     Remove a window that has plots.
+
+#  Type of Module:
+#     Shell script.
+
+#  Description:
+#     This command removes a window that the command xmake or a program has
+#     made, and forgets what is drawn in it. It does so too if the user has
+#     closed the window.
+
+#  Invocation:
+#     xdestroy name [-display display]
+#     xdestroy -help
+
+#  Arguments:
+#     name
+#        The name of the window. That of the graphics device "xwindows" is
+#        "xwindows", and those of "x2windows" to "x9windows" are
+#        "xwindows2" to "xwindows9".
+#     -display display
+#        The X display that has the window, if it is not that of the
+#        environment variable DISPLAY. This has no effect on macOS, where
+#        there is one screen. The option can be abbreviated, and can also
+#        be before the name.
+#     -help
+#     --help
+#     -h
+#        Write how to use this command, and remove no window.
+
+#  Exit Status:
+#     Zero if there is no such window any more, and 1 otherwise. As with the
+#     program of the same name in GWM, there is a message if there was none,
+#     but the status is zero.
+
+#  Copyright:
+#     Copyright (C) 2026 Science & Technology Facilities Council.
+#     All Rights Reserved.
+
+#  Licence:
+#     This program is free software; you can redistribute it and/or
+#     modify it under the terms of the GNU General Public License as
+#     published by the Free Software Foundation; either version 2 of
+#     the License, or (at your option) any later version.
+#
+#     This program is distributed in the hope that it will be
+#     useful,but WITHOUT ANY WARRANTY; without even the implied
+#     warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+#     PURPOSE. See the GNU General Public License for more details.
+#
+#     You should have received a copy of the GNU General Public License
+#     along with this program; if not, write to the Free Software
+#     Foundation, Inc., 51 Franklin Street,Fifth Floor, Boston, MA
+#     02110-1301, USA
+
+#  Authors:
+#     TIMJ: Tim Jenness
+#     {enter_new_authors_here}
+
+#  History:
+#     29-DEC-2026 (TIMJ):
+#        Original version, with the arguments of the program of the same
+#        name in GWM.
+#     30-DEC-2026 (TIMJ):
+#        Add -help.
+#     {enter_further_changes_here}
+
+#-
+
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+bindir=@bindir@
+
+fail() {
+   echo "xdestroy: $1" >&2
+   exit 1
+}
+
+show_help() {
+   cat <<END
+Usage: xdestroy name [-display display]
+
+Remove the window with this name, and what is drawn in it. The window of the
+graphics device "xwindows" has the name "xwindows".
+
+  -display display   X display that has the window
+  -help, --help, -h  write this and remove no window
+END
+   exit 0
+}
+
+name=
+while test $# -gt 0; do
+   case $1 in
+
+#  On another display the window program is that of the display. A Wayland
+#  session has a display of its own, which would be used first.
+      -d | -di | -dis | -disp | -displ | -displa | -display)
+         test $# -gt 1 || fail "-display has no value"
+         if test "$2" != "$DISPLAY"; then
+            DISPLAY=$2
+            export DISPLAY
+            unset WAYLAND_DISPLAY
+         fi
+         shift;;
+      -help | --help | -h)
+         show_help;;
+      -*)
+         fail "There is no option $1";;
+      *)
+         test -z "$name" || fail "There can only be one window name"
+         name=$1;;
+   esac
+   shift
+done
+test -n "$name" || fail "No window name supplied"
+
+if test -n "$GIZA_WINDOW_PROGRAM"; then
+   program=$GIZA_WINDOW_PROGRAM
+else
+   program=`dirname "$0"`/giza-window
+   test -x "$program" || program=$bindir/giza-window
+fi
+
+message=`"$program" destroy "$name" 2>&1`
+status=$?
+test -z "$message" || printf '%s\n' "$message" |
+   sed 's/^giza-window: /xdestroy: /' >&2
+case $message in
+   *"There is no window $name") status=0;;
+esac
+test $status -eq 0 || exit 1
+exit 0

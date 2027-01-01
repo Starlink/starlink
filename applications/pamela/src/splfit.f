@@ -417,138 +417,6 @@ C
       RETURN
       END
 
-      SUBROUTINE SPLFITR( NDATA, XDATA, YDATA, YSIGMA, YFIT, IFAIL)
-*
-* Computes weighted least-squares spline fit to (x-y) data pairs.
-* with reject cycles.  Interactively controlled.
-*
-*  Inputs:
-*       NDATA   = NUMBER OF DATA VALUES
-*       XDATA   = X DATA VALUES
-*       YDATA   = Y DATA VALUES
-*       YSIGMA  = Y UNCERTAINTIES (1-SIGMA) (NEGATIVE TO REJECT)
-*  Output:
-*       YFIT    = Y FIT VALUES
-*       IFAIL   = 0 IF SUCCESSFUL, 1 IF FAILED.
-*
-* Jul 1984 Keith Horne @ IOA - Original version.
-* Oct 1986 KDH @ STScI - SPLFITA separated from SPLFITR.
-*
-        REAL*4 XDATA(1), YDATA(1), YSIGMA(1), YFIT(1)
-        CHARACTER*1 REPLY
-
-* Default spline fit parameters
-
-        PARAMETER (MAXSPLINE = 500)
-        DATA NSPLINE/3/
-        DATA NCYCLE/10/
-        DATA THRHI/100./
-        DATA THRLO/-2./
-
-* Trap invalid inputs.
-
-      IF(NDATA.LE.0) THEN
-        PRINT *,'** No data.', NDATA
-        GOTO 999
-      END IF
-
-        GOTO 100
-
-* command node
-
-   10   PRINT *,' '
-        PRINT '(A)', '$SPLFITR > '
-        READ(*,'(A)') REPLY
-        CALL UPPER_CASE( REPLY )
-
-        IF( REPLY.EQ.'Q') GOTO 1000
-        IF( REPLY.EQ.'A') GOTO 999
-        IF( REPLY.EQ.'C') GOTO 100
-        IF( REPLY.EQ.'P') GOTO 200
-        IF( REPLY.EQ.'R') GOTO 300
-
-* command summary
-
-        PRINT *,' '
-        PRINT *,'Type P -- to PLOT the fit'
-        PRINT *,'     C -- for more reject CYCLES'
-        PRINT *,'     R -- to RESTORE rejected pixels and try again'
-        PRINT *,'     A -- to ABORT'
-        PRINT *,'     Q -- to adopt this fit and continue'
-        GOTO 10
-
-* Report spline fit parameters
-
-  100   PRINT *,' '
-        PRINT *,'    Number of data pairs =', NDATA
-        PRINT *,'       Number of SPLINES =', NSPLINE
-        PRINT *,' Number of reject CYCLES =', NCYCLE
-        PRINT *,'HIGH rejection threshold =', THRHI, ' sigma.'
-        PRINT *,' LOW rejection threshold =', THRLO, ' sigma.'
-        PRINT *,' '
-        PRINT *,'Type A -- to ABORT this fit'
-        PRINT *,'     C -- to CHANGE spline parameters'
-        PRINT *,'   <CR>-- to proceed with the fit'
-        READ(*,'(A)') REPLY
-
-        IF( REPLY.EQ.'A') GOTO 10
-        IF( REPLY.EQ.'C') GOTO 150
-        IF( REPLY.EQ.' ') GOTO 180
-        GOTO 100
-
-* get new spline fit parameters
-
-  150   PRINT *,' '
-        PRINT *,'Enter (1) Number of SPLINES'
-        PRINT *,'      (2) Number of reject CYCLES'
-        PRINT *,'      (3) HIGH (>0) reject threshold'
-        PRINT *,'      (4) LOW (<0) reject threshold'
-        PRINT *,'(Note: Enter 0 to keep a default value.)'
-        READ(*,*,ERR=150) NEWSPLINE, NEWCYCLE, THRHINEW, THRLONEW
-
-        IF( NEWSPLINE.GT.0) NSPLINE = MIN(MAXSPLINE, NEWSPLINE)
-        IF( NEWSPLINE.GT.NSPLINE)
-     *  PRINT *,'** MAXIMUM ALLOWED NUMBER OF SPLINES IS', MAXSPLINE
-        IF( NEWCYCLE.GT.0) NCYCLE = NEWCYCLE
-        IF( THRHINEW.GT.0.) THRHI = THRHINEW
-        IF( THRLONEW.LT.0.) THRLO = THRLONEW
-        GOTO 100
-
-* fit the spline with automatic reject cycles
-
-  180   CALL SPLFITA( NDATA, XDATA, YDATA, YSIGMA, YFIT,
-     #  NSPLINE, NCYCLE, THRHI, THRLO, IFAIL)
-        GOTO 10
-
-* plot fit
-
-  200   CALL PLOTFIT( NDATA, XDATA, YDATA, YSIGMA, YFIT, ' ', ' ',
-     *  'Weighted Least-squares Spline Fit' )
-        GOTO 10
-
-* restore rejected data points
-
-  300   IRESET = 0
-      DO I=1,NDATA
-        IF( YSIGMA(I).LE.0. ) IRESET = IRESET + 1
-        YSIGMA(I) = ABS(YSIGMA(I))
-      END DO
-        PRINT *,IRESET, ' rejected data pairs restored.'
-        GOTO 100
-
-*  NORMAL RETURN
-
- 1000   IFAIL = 0
-        RETURN
-
-*  ERROR RETURN
-
-  999   IFAIL = 1
-        PRINT *,'SPLFITR aborted.'
-        RETURN
-
-        END
-
 C
 C     Next routine offers more control to calling routines
 C
@@ -646,16 +514,16 @@ C
 C
 C     Distribute interior knots
 C     
-      DO I = 0, NSPLINE
+      DO I = 1, NSPLINE-1
          XKNOT(I+NORD) = XMIN+I*(XMAX-XMIN)/NSPLINE
       END DO
 
 C     
-C     Initialize end knots (extra part to reduce chance of error)
+C     Initialize end knots. The NORD knots at each end are the same.
 C
-      DO I=1,NORD-1
-         XKNOT(I)              =  XMIN
-         XKNOT(NBKPT-NORD+1+I) =  XMAX
+      DO I=1,NORD
+         XKNOT(I)            =  XMIN
+         XKNOT(NBKPT-NORD+I) =  XMAX
       END DO
 
       IFAIL = 0
@@ -675,6 +543,7 @@ C
       END DO
       CALL SPLCALCB( NDATA, WORK, XKNOT, CSPLINE, NSPLINE, NORD, 
      &     YFIT, IFAIL)
+      IF(IFAIL.NE.0) GOTO 999
 *     
 *     Normal RETURN
 *     
@@ -713,12 +582,16 @@ C
 *
 * WORK array long enough to take 3x maximum value of NORD
 *
-      INTEGER I, J, KNOT, INBV, NKNOT, NCOEFF
+      INTEGER I, J, KNOT, INBV, NLAST, NCOEFF
       DOUBLE PRECISION DERIV, WORK(60), PDA_DBVALU
       DOUBLE PRECISION XKNOT(NSPLINE+2*NORD-1), CSPLINE(NSPLINE+NORD-1)
       
+C     PDA_DBVALU evaluates the spline up to knot NLAST. The knots after it
+C     have the same position, except for a rounding error in the files of
+C     some tracks.
+
       NCOEFF = NSPLINE+NORD-1
-      NKNOT  = NCOEFF+NORD
+      NLAST  = NCOEFF+1
       INBV   = 1
       IFAIL  = 0
 
@@ -728,7 +601,7 @@ C     Loop thru the data
          
 C  Evaluate spline at desired x-value
          
-         IF( XDATA(I).GE.XKNOT(1).AND. XDATA(I).LE.XKNOT(NKNOT) ) THEN
+         IF( XDATA(I).GE.XKNOT(1).AND. XDATA(I).LE.XKNOT(NLAST) ) THEN
 
             YFIT(I)  = PDA_DBVALU(XKNOT,CSPLINE,NCOEFF,NORD,0,XDATA(I),
      &           INBV,WORK,IFAIL)
@@ -737,15 +610,15 @@ C  Evaluate spline at desired x-value
      &              IFAIL
                print *,' XDATA(',I,') = ',XDATA(I)
                print *,' XKNOT(1) = ', XKNOT(1)
-               print *,' XKNOT(',NCOEFF,') = ', XKNOT(NCOEFF)
+               print *,' XKNOT(',NLAST,') = ', XKNOT(NLAST)
                RETURN  
             END IF
          ELSE
 C     
 C     Evaluate spline and first derivative at the end knot
 C     
-            IF (XDATA(I).GT.XKNOT(NCOEFF)) THEN
-               KNOT = NCOEFF
+            IF (XDATA(I).GT.XKNOT(NLAST)) THEN
+               KNOT = NLAST
             ELSE 
                KNOT = 1
             ENDIF

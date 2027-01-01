@@ -29,6 +29,7 @@
 #  Authors:
 #     RFWS: R.F. Warren-Smith (STARLINK, RAL)
 #     BLY:  M.J. Bly (Starlink, RAL)
+#     TIMJ: Tim Jenness
 #     {enter_new_authors_here}
 
 #  History:
@@ -44,6 +45,8 @@
 #        Removed PDA link.
 #     21-FEB-1997 (GJP):
 #        Removed NAG link and reintroduced PDA.
+#     31-DEC-2026 (TIMJ):
+#        Link the PGPLOT version of the AGI library, without GKS and SGS.
 #     {enter_further_changes_here}
 
 #  Bugs:
@@ -52,9 +55,10 @@
 #-
 
 
-      echo `kaplibs_link_adam -nogrf` `ndf_link_adam` `agi_link_adam` \
-           `fio_link_adam` `shl_link_adam` \
-           `ard_link_adam` `psx_link_adam` `pda_link` `cat_link_adam` \
+      echo `kaplibs_link_adam -nogks` `agp_link_adam` `pgplot_link` \
+           `ard_link_adam` `ast_link_adam` `cat_link_adam` \
+           `ndf_link_adam` `fio_link_adam` `shl_link_adam` \
+           `psx_link_adam` `pda_link` \
            | awk 'BEGIN{RS=" ";FS="\n"}
                   {f[i++]=$1}
                   END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'

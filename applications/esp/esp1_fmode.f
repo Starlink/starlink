@@ -128,17 +128,16 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
+*   Begin an AST context.
+      CALL AST_BEGIN(STATUS)
+
 *   Determine the input text file name.
       CALL FIO_ASSOC('INFILE','READ','LIST',80,FIOID,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
       IF (STATUS.EQ.SAI__OK) FILINP=.TRUE.
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
-      IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*   Begin an AST context.
-      CALL AST_BEGIN(STATUS)
 
 *   Obtain an identifier for the NDF structure to be examined.
       CALL NDF_ASSOC('IN','READ',NDF1,STATUS)
@@ -559,17 +558,16 @@
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
+*   Begin an NDF context.
+      CALL NDF_BEGIN
+
+*   Begin an AST context.
+      CALL AST_BEGIN(STATUS)
+
 *   Determine the input text file name.
       CALL FIO_ASSOC('INFILE','READ','LIST',80,FIOID,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
       IF (STATUS.EQ.SAI__OK) FILINP=.TRUE.
-
-*   Begin an NDF context.
-      CALL NDF_BEGIN
-      IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*   Begin an AST context.
-      CALL AST_BEGIN(STATUS)
 
 *   Obtain an identifier for the NDF structure to be examined.
       CALL NDF_ASSOC('IN','READ',NDF1,STATUS)
@@ -1008,12 +1006,11 @@ C      CALL HDS_SHOW ('LOCATORS', STATUS)
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
 
-*   Determine the input text file name.
-      CALL FIO_ASSOC('INFILE','READ','LIST',80,FIOID,STATUS)
-      IF (STATUS.NE.SAI__OK) GOTO 9999
-
 *   Begin an NDF context.
       CALL NDF_BEGIN
+
+*   Determine the input text file name.
+      CALL FIO_ASSOC('INFILE','READ','LIST',80,FIOID,STATUS)
       IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *   Obtain an identifier for the NDF structure to be examined.

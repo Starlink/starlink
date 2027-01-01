@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -29,14 +30,21 @@ C-
 
       IMPLICIT NONE
       INTEGER OUT_LU
-      REAL WMIN,WMAX,Y
+      REAL WMIN,WMAX,W1,W2,Y
       CHARACTER*1 CH
-      LOGICAL WAUTOLIM
+      LOGICAL WAUTOLIM,OK
 
-      WAUTOLIM = .FALSE.
+      W1 = WMIN
+      Y = 0.
       WRITE(OUT_LU,*) 'Press a key to set the minimum wavelength'
-      CALL PGCURSE(WMIN,Y,CH)
-      WMAX = WMIN
+      CALL GET_CURSOR(W1,Y,CH,OK,OUT_LU)
+      IF (.NOT.OK) GOTO 666
+      W2 = W1
       WRITE(OUT_LU,*) 'Press a key to set the maximum wavelength'
-      CALL PGCURSE(WMAX,Y,CH)
+      CALL GET_CURSOR(W2,Y,CH,OK,OUT_LU)
+      IF (.NOT.OK) GOTO 666
+      WAUTOLIM = .FALSE.
+      WMIN = W1
+      WMAX = W2
+ 666  CONTINUE
       END

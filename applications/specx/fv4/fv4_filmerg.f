@@ -299,6 +299,7 @@ CD     PRINT *, 'File B has : ',NUMSCAN(2)
       DO J = 1, 2
          CNT = 1
          DO I = START(J), FINISH(J)
+            CALL HOLD_SIGNALS
 *     Locate the cell's SPECX extension.
             CALL DAT_CELL( SPXLOC(MFILE(J)), 1, CNT, XLOC(1), STATUS )
             CALL DAT_FIND(  XLOC(1), 'MORE',  XLOC(2), STATUS )
@@ -326,6 +327,7 @@ CD     PRINT *, 'File B has : ',NUMSCAN(2)
                CALL DAT_ANNUL(XLOC(3), STATUS)
 
                IF (STATUS .NE. 0) THEN
+                  CALL RELEASE_SIGNALS
                   PRINT *, 'Problem occurred in read, I = ',I, ' J = ',J
                   RETURN
                END IF
@@ -342,6 +344,7 @@ C     Transfer all header information to indexed arrays
                TJRADEC(1,I) = RADEC(1)
                TJRADEC(2,I) = RADEC(2)
             END IF
+            CALL RELEASE_SIGNALS
          END DO
 
       END DO
@@ -443,6 +446,9 @@ C If there is a match with the previous scan then read it and average
 C otherwise write the current spectrum to the merged file
 
       DO I = 2, FOUND
+
+C The spectra that have been read so far stay on the stack
+         CALL KEEP_STACK
 
          CNT = INT(TJIDX(I))
          IMINONE = INT(TJIDX(I-1))

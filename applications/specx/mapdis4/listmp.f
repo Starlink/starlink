@@ -79,8 +79,8 @@ C   Write out details of map header
         CALL DEG_TO_STRING (RAM/15.D0,  RASTRING)
         CALL DEG_TO_STRING (DECM,       DECSTRING)
         WRITE (ILOUT, *) 'Map centre - from map header:'
-        WRITE (ILOUT,'(''    R.A. ''A12)', IOSTAT=IERR) RASTRING
-        WRITE (ILOUT,'(''    Dec. ''A11)', IOSTAT=IERR) DECSTRING
+        WRITE (ILOUT,'(''    R.A. '',A12)', IOSTAT=IERR) RASTRING
+        WRITE (ILOUT,'(''    Dec. '',A11)', IOSTAT=IERR) DECSTRING
       ELSE
         WRITE (ILOUT, *) 'Map centre not set:'
         WRITE (ILOUT, *) ' -- RA and Dec of prototype header used.'
@@ -169,6 +169,8 @@ C   Search INDEX area and output relevant data if scan present
                WRITE (ILOUT,1000,IOSTAT=IERR) NINT(R2),NINT(D2),IPOS
             ENDIF
             IF (NSP.EQ.NSPEC) GO TO 99
+C           The user can stop the list here.
+            CALL CAN_STOP
           END IF
         END DO
       END IF

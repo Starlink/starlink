@@ -38,6 +38,7 @@
       INCLUDE 'ECH_MAPPING.INC'
       INCLUDE 'ECH_MODULES.INC'
       INCLUDE 'ECH_CONTEXT.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Local Variables:
       INTEGER STATUS
@@ -57,47 +58,47 @@
          CALL ECH_MODULE_INIT( 'ECH_DECOSMIC_2', STATUS )
          IF ( .NOT. ECH_FATAL_ERROR( STATUS )  ) THEN
             CALL ECH_DECOSMIC_2(
-     :          %VAL( IADDR_INPTIM ),
-     :          %VAL( IADDR_INPTIMQ ),
-     :          %VAL( IADDR_NX_PIXELS ),
-     :          %VAL( IADDR_NY_PIXELS ),
-     :          %VAL( IADDR_NO_OF_ORDERS ),
+     :          %VAL( CNF_PVAL( IADDR_INPTIM ) ),
+     :          %VAL( CNF_PVAL( IADDR_INPTIMQ ) ),
+     :          %VAL( CNF_PVAL( IADDR_NX_PIXELS ) ),
+     :          %VAL( CNF_PVAL( IADDR_NY_PIXELS ) ),
+     :          %VAL( CNF_PVAL( IADDR_NO_OF_ORDERS ) ),
      :          USR_TUNE_MAXPOLY,
-     :          %VAL( IADDR_TRC_POLY ),
+     :          %VAL( CNF_PVAL( IADDR_TRC_POLY ) ),
      :          USR_TUNE_MXSKYPIX,
-     :          %VAL( IADDR_OBJ_MASK ),
-     :          %VAL( IADDR_SKY_MASK ),
-     :          %VAL( IADDR_DEK_BELOW ),
-     :          %VAL( IADDR_DEK_ABOVE ),
+     :          %VAL( CNF_PVAL( IADDR_OBJ_MASK ) ),
+     :          %VAL( CNF_PVAL( IADDR_SKY_MASK ) ),
+     :          %VAL( CNF_PVAL( IADDR_DEK_BELOW ) ),
+     :          %VAL( CNF_PVAL( IADDR_DEK_ABOVE ) ),
      :          USR_TUNE_FINCPLY,
-     :          %VAL( IADDR_PLY_ORDERINCS ),
+     :          %VAL( CNF_PVAL( IADDR_PLY_ORDERINCS ) ),
      :          USR_TUNE_DSGMTHR,
      :          USR_TUNE_DPRBTHR,
-     :          %VAL( IADDR_SKY_SPECTRUM ),
-     :          %VAL( IADDR_X_TRACE_COORD ),
-     :          %VAL( IADDR_Y_TRACE_COORD ),
-     :          %VAL( IADDR_DECOS_DATA ),
-     :          %VAL( IADDR_DECOS_SDATA ),
-     :          %VAL( IADDR_DECOS_XAXIS ),
-     :          %VAL( IADDR_DECOS_YAXIS ),
-     :          %VAL( IADDR_DECOS_GAUSS ),
-     :          %VAL( IADDR_DECOS_INDEX_X  ),
-     :          %VAL( IADDR_DECOS_INDEX_Y ),
-     :          %VAL( IADDR_FIT_WORK_XREAL ),
-     :          %VAL( IADDR_FIT_WORK_XREAL2 ),
-     :          %VAL( IADDR_FIT_WORK_XREAL3 ),
-     :          %VAL( IADDR_FIT_WORK_XREAL4 ),
-     :          %VAL( IADDR_FIT_WORK_XINT ),
+     :          %VAL( CNF_PVAL( IADDR_SKY_SPECTRUM ) ),
+     :          %VAL( CNF_PVAL( IADDR_X_TRACE_COORD ) ),
+     :          %VAL( CNF_PVAL( IADDR_Y_TRACE_COORD ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_DATA ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_SDATA ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_XAXIS ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_YAXIS ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_GAUSS ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_INDEX_X ) ),
+     :          %VAL( CNF_PVAL( IADDR_DECOS_INDEX_Y ) ),
+     :          %VAL( CNF_PVAL( IADDR_FIT_WORK_XREAL ) ),
+     :          %VAL( CNF_PVAL( IADDR_FIT_WORK_XREAL2 ) ),
+     :          %VAL( CNF_PVAL( IADDR_FIT_WORK_XREAL3 ) ),
+     :          %VAL( CNF_PVAL( IADDR_FIT_WORK_XREAL4 ) ),
+     :          %VAL( CNF_PVAL( IADDR_FIT_WORK_XINT ) ),
      :          STATUS
      :         )
          CALL ECH_MODULE_TIDYUP( 'ECH_DECOSMIC_2', STATUS )
          CALL ECH_MODULE_INIT( 'ECH_IMAGE_COSMIC', STATUS )
          CALL ECH_IMAGE_COSMIC(
-     :        %VAL( IADDR_NX_PIXELS ),
-     :        %VAL( IADDR_NY_PIXELS ),
-     :        %VAL( IADDR_INPTIM ),
-     :        %VAL( IADDR_INPTIMQ ),
-     :        %VAL( IADDR_OUTPUT_IMAGE ),
+     :        %VAL( CNF_PVAL( IADDR_NX_PIXELS ) ),
+     :        %VAL( CNF_PVAL( IADDR_NY_PIXELS ) ),
+     :        %VAL( CNF_PVAL( IADDR_INPTIM ) ),
+     :        %VAL( CNF_PVAL( IADDR_INPTIMQ ) ),
+     :        %VAL( CNF_PVAL( IADDR_OUTPUT_IMAGE ) ),
      :        STATUS )
          CALL ECH_MODULE_TIDYUP( 'ECH_IMAGE_COSMIC', STATUS )
       ENDIF

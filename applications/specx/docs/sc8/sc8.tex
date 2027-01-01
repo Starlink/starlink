@@ -518,6 +518,7 @@ commands, or typing \texttt{see-map}, will save the image to a file
 
 \subsection{Some other things}
 Any command may be aborted while it awaits input by typing \ctrlc .
+A command that is at work is completed first, and a second \ctrlc\ stops it.
 
 Data may be `binned' (averaged) over \textit{n} channels by typing
 
@@ -560,9 +561,10 @@ A More Complete Introduction to \SPECX }
 \SPECX\ should be run on a graphics-capable terminal for full use of its
 capabilities; at the JCMT and elsewhere the preferred device is a Sun
 workstation. Alternatives are other Xwindow devices (such as DECstation
-4000's and VXT2000's) and `dumb terminals' like VT330's. Plot display
+4000's and VXT2000's). Plot display
 can be redirected as required to these devices. If you don't want to
 plot you can run \SPECX\ on a non-graphics terminal (\eg\ a VT220).
+Plots in files can be made there too.
 
 
 \subsection{Finding your data}
@@ -641,6 +643,7 @@ operations. We will offer some simple examples later.
 One can exit from a command part-way through it using \ctrlc .
 Usually this gives back the \SPECX\ prompt along with an obscure
 message.
+It takes a second \ctrlc\ if the command is at work and not awaiting input.
 \item
 \SPECX\ offers both interactive and non-interactive modes. In the
 former case one can set parameters by clicking in a plot
@@ -710,10 +713,9 @@ and who may have reset some variables.
 \SP\  \texttt{s-t-d}
 
 If you are using a Sun workstation, such as \texttt{IIWI} itself, take
-\texttt{xw}, and the default device. For a VT330 answer with
-\texttt{tek\_4010}, and a carriage return to indicate that you will be
-plotting on the current terminal. \texttt{xserve} will keep the Xwindows
+\texttt{xw}, and the default device. \texttt{xserve} will keep the Xwindows
 display up until you close it, whatever happens.
+\texttt{gwm} does the same with the window \texttt{xwindows}, in which \xref{KAPPA}{sun95}{} and other Starlink programs also plot.
 
 2) \texttt{set-plot-device} allows you to select the eventual intended
 destination of plot files.  This can be a hardcopy device, such as a
@@ -733,6 +735,9 @@ advances made by \SPECX \texttt{6.7} is the inclusion of colour Postscript
 (\eg\ \texttt{cps\_l}) and GIF output (\eg\ \texttt{gif\_l}) by virtue of the
 upgrade to a modern version of PGPLOT. The latter are very useful for
 glossy publications and overheads, and Web presentations respectively.
+Giza, with which \SPECX\ draws, has no GIF output.
+Use PNG files (\texttt{png}) or SVG files (\texttt{svg\_l} and \texttt{svg\_p}) for Web presentations instead.
+PDF files (\texttt{pdf\_l} and \texttt{pdf\_p}) serve the same purpose as Postscript.
 
 \begin{aside}
 
@@ -2526,7 +2531,7 @@ this again.
 \label{sec:specx_12}
 If you really want to impress the tourists with your data you should
 plot out some spectra, or better still, maps, on the laserprinter, or make
-GIF files for WWW
+PNG files for WWW
 display.  There are two ways to do this.
 
 For spectra the easy way is to use the command \texttt{laser}.  This command
@@ -2552,19 +2557,20 @@ medium you want using the command \texttt{s-h-d}:
  >> s-h-d
  Printers available:
  cps_l,            cps_p,            ps_l,             ps_p,
- ln03_l,           ln03_p,           ecpsf_ltex,       ecpsf_ptex,
- epsf_ltex,        epsf_ptex,        gif_l,            gif_p
+ ecpsf_ltex,       ecpsf_ptex,       epsf_ltex,        epsf_ptex,
+ pdf_l,            pdf_p,            svg_l,            svg_p,
+ png
 
- Printer type? [gif_l] cps_l
+ Printer type? [png] cps_l
  >>
 \end{terminalv}
 
 As you can see there are quite a few possibilities, thanks to the use
 of up-to-date PGPLOT. In this case I wanted to change from a landscape
-GIF format to a color Postscript landscape plot. \SPECX\ always gives
+PNG format to a color Postscript landscape plot. \SPECX\ always gives
 the output file a default name; \verb|specx_pgplot.ps| for Postscript,
 \verb|specx_pgplot.eps| for Encapsulated Postscript,
-and \verb|specx_pgplot.gif| for GIF files, for instance. Unix being
+and \verb|specx_pgplot.png| for PNG files, for instance. Unix being
 what it is, this file will be overwritten every time you create a new
 plot file of the same type.  Therefore if you want to save the plot
 file, rather than have it overwritten when you make the next plot, you

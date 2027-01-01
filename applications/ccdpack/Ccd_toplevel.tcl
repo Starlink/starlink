@@ -76,7 +76,7 @@
 #         is given then the current value of any known option is returned
 #         in a form similar (but not identical to) the Tk widget command.
 #     busy option self
-#         This operates using the blt::busy command. The possible options
+#         This operates using the "tk busy" command. The possible options
 #         being "hold" and "forget". If "hold" is used then all
 #         top-level windows (created by this class) are put on hold,
 #         but, only if they are not already busy. If the current window
@@ -119,6 +119,7 @@
 #  Authors:
 #     PDRAPER: Peter Draper (STARLINK - Durham University)
 #     MBT: Mark Taylor (STARLINK)
+#     TIMJ: Tim Jenness
 #     {enter_new_authors_here}
 
 #  History:
@@ -141,6 +142,8 @@
 #        Upgraded for Tcl8.
 #     27-JAN-2006 (PWD):
 #        Updated for itcl::class syntax.
+#     30-DEC-2026 (TIMJ):
+#        Use Tk's own busy command, not that of BLT.
 #     {enter_changes_here}
 
 #  Bugs:
@@ -268,7 +271,7 @@
 
 #  If the widget is already busy then do nothing.
                         if { ! [ info exists widgetbusy($Widget) ] } {
-                           blt::busy hold $widget
+                           tk busy hold $widget
                            set widgetbusy($Widget) $Oldthis
                         }
                      }
@@ -285,7 +288,7 @@
 #  Only remove the busy flag if this is the correct window to do this.
                         if { [ info exists widgetbusy($Widget) ] } {
                            if { $widgetbusy($Widget) == $Oldthis } {
-                              blt::busy forget $widget
+                              tk busy forget $widget
                               unset widgetbusy($Widget)
                            }
                         }

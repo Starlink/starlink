@@ -67,8 +67,9 @@ C-----------------------------------------------------------------------
       Q(1) = PBEG(IY)
       Q(2) = PEND(IY)
 
-*     Open a file for output
+*     Open a file for output. An interrupt of the user waits until it is whole.
 
+      CALL HOLD_SIGNALS
       ISTAT = IGETLUN (LUN, 'EXPORT_MAP4', .TRUE.)
       OPEN (LUN,  FILE    = 'ascii_map.tmp',
      &            FORM    = 'FORMATTED',
@@ -84,6 +85,7 @@ C-----------------------------------------------------------------------
 
       CLOSE (LUN)
       ISTAT = IFREELUN (LUN)
+      CALL RELEASE_SIGNALS
 
 *     Release virtual memory
 

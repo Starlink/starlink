@@ -13,7 +13,7 @@ C  Routine to generate selective sum of current gaussians in model
       INCLUDE  'STACKCOMM'
       INCLUDE  'FLAGCOMM'
 
-      INTEGER*4 LIMITS(2)
+      INTEGER*4 LIMITS(2)           ! Kept as the next default
       REAL*4    XSCALE(*)
       CHARACTER XTITLE*10, XUNITS*6
 
@@ -21,6 +21,9 @@ C  Routine to generate selective sum of current gaussians in model
 
       LOGICAL   PUSHED
       INTEGER   GEN_ILEN
+
+      SAVE      LIMITS
+      DATA      LIMITS /2*0/
 
 C  Ok, go...
 
@@ -49,7 +52,7 @@ C     Find out which lines to use:
          IF (LIMITS(1).EQ.0) LIMITS(1) = 1
          CALL GEN_GETI4A
      &        ('Line or range of lines to model? (EOF to finish)',
-     &          LIMITS, 2, 'I2'',''I2', LIMITS, ISTAT)
+     &          LIMITS, 2, 'I2,'','',I2', LIMITS, ISTAT)
          IF (ISTAT.LT.0) THEN
            IFAIL = 18
            GO TO 999

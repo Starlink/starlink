@@ -52,6 +52,13 @@ AST deliberately does not link `libpal`; it bundles `ast_pal`, which duplicates 
 `liberr_adam` and `libndf_adam` select their ADAM routines from load-time constructors.
 A program linked against the static archives does not pull in those objects unless something references them.
 
+### Giza's link options name versioned directories
+
+`pgplot_link`, `pgplot_link_adam` and the `.la` files of Giza, such as `libgiza.la`, hold the directories that `pkg-config` gave for Cairo, FreeType and Fontconfig when Giza was configured.
+With Homebrew the ones for Cairo and Fontconfig have the version in them, for example `/opt/homebrew/Cellar/cairo/1.18.6/lib`.
+After an upgrade of either, Giza has to be configured and installed again before anything else is linked.
+Programs that are linked already are not affected, because they load the libraries through `/opt/homebrew/opt`.
+
 ### `hdsWild` is not implemented
 
 In the HDS library that chooses between v4 and v5, `hdsWild` and `hdsEwild` print "Special code required" and abort, and HDS v5 reports them as not implemented.
@@ -74,6 +81,18 @@ ECHOMOP links `libpgp` ahead of KAPLIBS, which brings in `libagp` and `libpgplot
 On Linux, where the first library to define a symbol wins, mixing them draws everything through `libpgp` in DIPSO and ECHOMOP, and broke KAPPA's `DISPLAY` while `libkpg_grf_adam` linked `libagi_adam`.
 `libkgs` also links `libgkspar_adam` for `GKS_GSTAT`; DIPSO carries its own `gks_gstat.f`, which belongs in GKS.
 Removing GKS and SGS is the planned next step.
+
+### Cairo is not bundled
+
+Giza draws with the Cairo of the system, which has to be 1.14 or later.
+SDL3 is built from `thirdparty/sdl3` where the system has none, and Cairo has no such component.
+A macOS release that runs without Homebrew needs one, because macOS has no Cairo.
+Linux does not need one so far.
+Giza's tests pass with the Cairo of Rocky Linux 8 (1.15.12), Ubuntu 22.04 (1.16.0) and Rocky Linux 9 (1.17.4), and older releases have not been tested.
+
+Cairo builds only with Meson and Ninja, which Starlink does not have.
+FreeType, Fontconfig, libpng and pixman have to be bundled with it, as submodules and with Meson's own downloads turned off.
+A trial of this on macOS is in "Bundled Cairo and SDL3" of `docs/superpowers/specs/2026-12-26-graphics-on-giza-design.md`.
 
 ## Build system
 
@@ -115,6 +134,26 @@ For a monolith with an `x_mon_TASKS` variable, automake writes a rule that build
 These packages also list `x_mon.ifl` in their own `IFL_FILES` rule, which runs `ifd2star` on the `.ifd` file, so make uses that later rule instead.
 The original Starlink automake fork wrote the same rule, so the warnings predate the rebase and the build behaves as before.
 Fix each package by dropping `x_mon.ifl` from `IFL_FILES` if `ifd2star` output for the tasks is enough, or have automake skip its rule when the Makefile.am already defines one.
+
+### KAPPA, CCDPACK and PISA do not build with parallel jobs
+
+They need `make -j1` after a `make clean`; with more jobs, KAPPA fails for one reason, and CCDPACK and PISA for another.
+
+KAPPA's `Makefile.am` has the rule `$(IFL_FILES) $(DYNSCRIPTS): kappa.ifd`, whose recipe makes all of these files at once.
+Make runs the recipe for each file that is missing, several at the same time, and each run edits `kappa.csh` and `kappa.icl` through the same file `temp`.
+The build then stops with `mv: temp: No such file or directory`.
+CCDPACK's rule for its `.ifl` files has the same form, but `ccdhelp.ifl` is in `BUILT_SOURCES`, so one run makes them all before the others are needed.
+PISA's rule has this form too, and with `make -j4` its recipe runs up to four times at once.
+That does not stop the build, as the recipe has no file `temp`, but all of them write the same files.
+Let one file have the recipe and the others depend on it, as `libraries/agi/agp/Makefile.am` does for the files of `make_agp_files`.
+
+CCDPACK stops where it links its monoliths and `ccdhelp`, and PISA where it links `pisa_mon`, `pisa_mon4` and `pisahelp`.
+`alink` (`libraries/pcs/dtask/ailink.in.m4`) writes `dtask_applic.f`, compiles it and `dtask_main.f`, and removes most of these files again, always under the same names in the current directory.
+Two of them at the same time take each other's files away, with messages such as `'dtask_applic.lo' is not a valid libtool object` or `mv: rename dtask_applic.loT to dtask_applic.lo: No such file or directory`.
+`dtask_applic.f` contains the call of the task, so a program could also be linked with that of another one without any message.
+This concerns every directory with more than one ADAM program, KAPPA's included.
+Let `alink` use file names that contain the name of the program.
+A comment in `alink` says that `make check` needs `dtask_applic.o` and `dtask_applic.lo` after linking, so the check rules have to know the new names.
 
 ### Moving off the Starlink automake fork
 
@@ -305,6 +344,45 @@ GAIA's VO support needs a refresh of its own, outside the build work: the items 
   Move it into one file installed with the scripts and loaded by each, and check whether the in-process HTTP code in `gaiavo/library/ClientSide.tcl` and `Utilities.tcl` should use it too.
   The scripts for the older registry interface (`queryreg`, `querynvoreg`, `queryastrogridreg`) were left as they are, since the services they query are almost certainly gone.
 - NED's `nph-objsearch` CGI interface, used by `querynedcone` and `querynedobject`, now answers 503 Service Unavailable; those scripts need porting to NED's current object and cone-search services.
+
+## KAPPA
+
+### The release notes of V2.7 are not complete
+
+The notes of KAPPA 2.7 have only the changes that come with Giza.
+Before the release somebody has to go through git and add what else has changed since V2.6.
+These notes belong in `kappa.news.in` and in the release notes of SUN/95, in the section for V2.7 of each.
+KAPPA 2.6-12 was in 2025A, as in 2023A, and 2.6-13 was never in a release.
+
+The notes of V2.6 were begun in `d0c96b0f53` (2018-09-20) and last edited in `9276617ac2` (written 2022-04-10).
+`git log 9276617ac2..` on `applications/kappa`, with its programs in `libkappa` and `libkapview`, and on `libraries/kaplibs` lists the candidates.
+Git puts some changes that were written after that date before `9276617ac2`, because it was merged later.
+`git log d0c96b0f53..9276617ac2` on the same directories shows these, and earlier changes that never got a note.
+
+After `9276617ac2`, and not in a release yet:
+
+- CLINPLOT has a new parameter DOWNSAMPLE, and takes four pixels for each point in the histogram modes and not in the line mode (`72d83934a1`).
+- CENTRE of SQORST has the new options Edge and Middle, which align the pixels of tiles (`1b7fa1f966`).
+- STATS gives the right skewness and kurtosis if KAPPA_THREADS is more than 2 (`0c85851839`).
+- COMPICK no longer reads beyond the end of its input (`f9c9603a2b`).
+- DISPLAY no longer crashes on AArch64 Linux (`646ef172e5`), and MFITTREND no longer ignores its mask there (`4db0800d05`).
+- `stardemo` works without the X11 fonts, and Pause works with automatic paging (`55fc92f249`, `2284abefa3`).
+
+After `9276617ac2`, and in 2025A without a note:
+
+- MLINPLOT draws up to 1000 lines (`d43de1105d`).
+  Its documentation still says 100.
+- The key of DISPLAY with a negative second value of KEYPOS has the full height of a picture that is taller than wide (`a57c50e752`).
+
+Before `9276617ac2` in git, and in 2023A or earlier without a note:
+
+- BLOCK is now in C, uses several threads, and supports huge NDFs (`40a5da1cdf`, `c00b4fd5e9`, `2aa9bf2b56`, `2b32090b98`).
+- CHANMAP supports huge NDFs (`7e2be05274`), but the list of such commands in the notes of V2.6 does not have it.
+- BEAMFIT uses the fixed FWHM of each beam, and not that of the first beam for all of them (`90e48e6f2c`).
+- NOMAGIC gives the noise the level that SIGMA asks for (`92729cc25b`).
+- NORMALIZE draws vertical error bars of the right length, and no longer of zero length (`17be25b8b1`).
+- FITSEDIT and FITSHEAD are Bourne shell scripts, and no longer need the C shell (`43cf152095`).
+- The parameter CENTRE of SQORST (`50a781ce97`) and the option BOTH of METHOD in NDFCOMPRESS (`26cd08ed61`) are in `kappa.news.in`, but not in the notes of SUN/95.
 
 ## HDF5
 

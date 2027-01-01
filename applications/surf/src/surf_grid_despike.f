@@ -125,6 +125,8 @@
 
 *  History:
 *     Original version: Timj, 1997 Oct 20
+*     28-DEC-2026 (TIMJ):
+*        Close the dummy plot after an error, too.
 *     $Log$
 *     Revision 1.8  2005/03/23 08:02:46  timj
 *     Use NYQUIST as the input parameter instead of DIAMETER and WAVELENGTH
@@ -465,11 +467,13 @@
 
          ELSE IF (STATUS .EQ. SAI__OK) THEN
 
-*     Close the dummy plot and indicate that a plot is required later
-            CALL KPG1_PGCLS( 'DEVICE', .FALSE., STATUS )
+*     Indicate that a plot is required later
             PLOT = .TRUE.
 
          END IF
+
+*     Close the dummy plot. This does nothing if there is no device.
+         CALL KPG1_PGCLS( 'DEVICE', .FALSE., STATUS )
 
       END IF
 

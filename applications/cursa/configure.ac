@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([cursa],[6.5],[starlink@jiscmail.ac.uk])
+AC_INIT([cursa],[6.6],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -41,10 +41,7 @@ AC_SEARCH_LIBS(inet_pton, nsl,[
 AC_CHECK_FUNCS([memset bzero])
 
 dnl    Build dependencies for this package.
-STAR_DECLARE_DEPENDENCIES([build], [sae cat fio par pda ndf pgplot startcl], [link])
-dnl    cursa_link_adam depends on pgplot_link_adam which is, oddly
-dnl    enough, in graphpar rather than pgplot.
-STAR_DECLARE_DEPENDENCIES([build], [graphpar])
+STAR_DECLARE_DEPENDENCIES([build], [sae cat fio par pda ndf agi giza startcl], [link])
 STAR_DECLARE_DEPENDENCIES([sourceset], [star2html])
 
 dnl    The starperl command is part of perl.

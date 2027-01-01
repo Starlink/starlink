@@ -37,6 +37,8 @@
 *        Initialise SHOW_BEAM and DMS
 *        Remove CARRIAGECONTROL and READONLY from OPEN
 *        Unused NFILE, IFILE1
+*     31 Dec 2026 (timj)
+*        Give ICOLOR a first value
 C-----------------------------------------------------------------------
 
       SUBROUTINE INITSP
@@ -136,6 +138,7 @@ C  Versatek, Anadex, VT240 and Tektronix plot parameters
       YEND   = +10.
       IPEN    = 0
       LWEIGHT = 1
+      ICOLOR  = 1
       ISETSC        = .TRUE.
       FREEX         = .TRUE.
       FREEY         = .TRUE.

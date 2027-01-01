@@ -350,4 +350,15 @@ interface GAUFIT
     helpkey *
   endparameter
 
+  parameter STYLE      # Plotting style.
+    type 'LITERAL'
+    access 'read'
+    keyword 'STYLE'
+    prompt 'Plotting style for the marks on the image'
+    ppath 'current,default'
+    vpath 'current,default'
+    default !
+    helpkey '*'
+  endparameter
+
  endinterface

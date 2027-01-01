@@ -1,0 +1,20 @@
+C-----------------------------------------------------------------------
+C     KEPT
+C     Include file for what a command changes until it is done. The
+C     routines in undo_command.f put it back if the user abandons the
+C     command.
+C-----------------------------------------------------------------------
+
+      INTEGER*4 NPUSHED            ! Calls of PUSH less those of POP
+
+      LOGICAL*4 LINK_KEPT          ! LINK has another value for a time,
+      INTEGER*4 OLDLINK(3)         ! and this is the one from before
+
+      LOGICAL*4 ZRANGE_KEPT        ! So have PBEG and PEND of the axis
+      INTEGER*4 IZKEPT             ! IZKEPT,
+      REAL*4    OLDPBEG, OLDPEND   ! and these are the ones from before
+
+      COMMON /KEPT/ NPUSHED, LINK_KEPT, OLDLINK, ZRANGE_KEPT, IZKEPT,
+     &              OLDPBEG, OLDPEND
+
+      SAVE   /KEPT/

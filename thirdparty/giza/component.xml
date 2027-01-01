@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!DOCTYPE component SYSTEM "componentinfo.dtd">
+<!-- component.xml.  Generated from component.xml.in by configure. -->
+
+<component id="giza" support="S">
+  <version>2.0.2</version>
+  <path>thirdparty/giza</path>
+  <description>PGPLOT graphics library on Cairo</description>
+  <!-- <abstract><p></p></abstract> -->
+  <dependencies >
+    <configure>sdl3</configure><link>chr</link><link>mers</link><link>psx</link>
+  </dependencies>
+  <developers>
+    <!-- Giza is maintained on GitHub at https://github.com/danieljprice/giza -->
+    <!-- UPSTREAM.md lists the changes that Starlink has made to it. -->
+    <person>
+      <name>Tim Jenness</name>
+      <uname>timj</uname>
+      <email>stardev@jiscmail.ac.uk</email>
+      <role>owner</role>
+    </person>
+  </developers>
+  <!-- <documentation></documentation> -->
+  <bugreports>starlink@jiscmail.ac.uk</bugreports>
+  <!-- <notes><p></p></notes> -->
+</component>

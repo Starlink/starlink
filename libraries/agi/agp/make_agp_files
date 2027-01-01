@@ -51,7 +51,9 @@
       fi
    done
 
-   anmlen=0
+#  The AGI name of a window can be made from that of the window, and then
+#  has up to 15 characters, which is the limit of HDS.
+   anmlen=15
    for v in $aname; do
       l=`echo $v | awk '{print length($0)}'`
       if [ $l -gt $anmlen ]; then

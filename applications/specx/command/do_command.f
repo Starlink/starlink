@@ -83,6 +83,8 @@
 *        Add SWITCH-DATE
 *     12 Apr 2004 (timj)
 *        Must use different dummy arguments for DASMERGE else things break
+*     31 Dec 2026 (timj)
+*        RESTART opens the map of the dump file with no other map open.
 C-----------------------------------------------------------------------
 
       LOGICAL FUNCTION DO_COMMAND (PROCEDURE, COMMAND, IFAIL)
@@ -129,6 +131,7 @@ C-----------------------------------------------------------------------
 *------------
       LOGICAL   DUMP_OK
       LOGICAL   SXGGREYOK
+      LOGICAL   USE_OLD_MAP
 
       REAL      XF
 
@@ -193,12 +196,20 @@ C---------------
 
       ELSE IF (COMMAND.EQ.'RESTART')  THEN
         CALL GEN_GETSTR ('Dump file name?',NAMEFD,'A',NAMEFD,JDEF)
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
+        IF (IFAIL.NE.0) RETURN
+C       (An interrupt of the user waits until the flags match the files.
+C       MAP_OPEN comes from the dump file, but that map is not open yet)
+        CALL HOLD_SIGNALS
         CALL RDUMP      (NAMEFD,IFAIL)
+        IF (IFAIL.EQ.0) THEN
+          USE_OLD_MAP = MAP_OPEN
+          MAP_OPEN    = .FALSE.
+          CALL FSYRES   (IFAIL)
+        END IF
+        CALL RELEASE_SIGNALS
         IF (IFAIL.NE.0) RETURN
-        CALL FSYRES     (IFAIL)
-        IF (IFAIL.NE.0) RETURN
-        IF (MAP_OPEN)   CALL OPEN_SPECX_MAP (IFAIL)
+        IF (USE_OLD_MAP) CALL OPEN_SPECX_MAP (IFAIL)
 
 C---------------
 C  DUMP : ( Common blocks onto perm.file )
@@ -257,8 +268,14 @@ C  EXIT :
 C---------------
 
       ELSE IF(COMMAND.EQ.'EXIT')  THEN
+        CALL BEGIN_EXIT
         CALL SXGDEVEND
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+C       (Close the plot file without a plot if the device fails)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
+        IF (IFAIL.NE.0) CALL CLOSE_PLOT (JPLOT, IPSEQ, 0, IFAIL)
+C       (No interrupt goes back to the prompt from here, as the data files
+C       are closed)
+        CALL HOLD_SIGNALS
         CALL WDUMP  ('SPECX_DUMP',IFAIL)
         STATUS = 0
         CALL NDF_END  (STATUS)
@@ -930,7 +947,7 @@ C  CLOSE-PLOT : Close current plot and send to device
 C-----------------
 
       ELSE IF (COMMAND.EQ.'CLOSE-PLOT')  THEN
-        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV)
+        CALL CLOSE_PLOT (JPLOT, IPSEQ, IDEV, IFAIL)
 
 C                  ****************************************
 C                  *                                      *
@@ -1136,7 +1153,7 @@ C-----------------
         CALL ASK_X_SCALE (IFAIL)
         IF(IFAIL.NE.0)   RETURN
 
-        WRITE (6,'(/'' X-scale units set - ''A)') XAXIS_UNITS
+        WRITE (6,'(/'' X-scale units set - '',A)') XAXIS_UNITS
         DUMP_OK = .TRUE.
 
 C-----------------
@@ -1599,6 +1616,10 @@ C-----------------------
       ELSE
         IFAIL = 81
       END IF
+
+*     The command is done. The dump file holds the stack as it is now.
+
+      CALL KEEP_STACK
 
       IF ( IFAIL.EQ.0                     ! Not an error
      &    .AND. DUMP_STATE                ! Auto dumping enabled

@@ -76,7 +76,16 @@
 *
 *  PLOT    -- TRUE to make plots.
 *
-*  DEVICE  -- Plot device
+*  DEVICE  -- The graphics device for the plot. KAPPA's GDSET sets the one
+*             that is used if you do not give any.
+*
+*  CLEAR   -- .TRUE. to clear the current picture of the device before
+*             plotting. You are not asked for it. The default is .TRUE.
+*
+*  STYLE   -- The style of the axes, their labels and the title, as in
+*             KAPPA, for example style='colour(border)=red'. You are not
+*             asked for it. The default is the last style, or that of
+*             KAPPA.
 *
 *PROFIT
       SUBROUTINE PROFIT(STATUS)
@@ -90,13 +99,12 @@ C
       INTEGER YLO, YHI, TEMP, NXS, NYS, NPOLYT, NBLOCK, NWORK, MWORK
       INTEGER EL, MPTR, RWORK, RPTR, PPOLY, IPTR, FPTR
       INTEGER SPTR, FRPTR, PPTR, TRIM(4), NPOLS, PLACE, SMALL
-      INTEGER DARK, DPTR, NMED
+      INTEGER DARK, DPTR, NMED, NKEPT
       LOGICAL BASE, IBASE, FBASE, SBASE, THERE, PLOT, DBASE
       LOGICAL DLOAD
       REAL LEFT, RIGHT, READOUT, PHOTON, SIZEX, THRESH
       REAL BADVAL
-      DOUBLE PRECISION YPOS, TOFF, YREF, XREF
-      CHARACTER*64 DEVICE
+      DOUBLE PRECISION YREF, XREF
       CHARACTER*(DAT__SZLOC) LOC
 C
       IF(STATUS.NE.SAI__OK) RETURN
@@ -140,7 +148,7 @@ C
 C
 C     Get track file
 C
-      CALL GET_TRACK(YPOS, TOFF, STATUS)
+      CALL OPEN_TRACK(STATUS)
 C
 C     There must be a reference X position in the sky region file
 C
@@ -251,7 +259,7 @@ C
       CALL PAR_GDR0I('NBLOCK',1,1,NYS,.FALSE.,NBLOCK,STATUS)
       CALL PAR_GODD( 'NMED',  5,1,   101,.FALSE.,NMED,STATUS)
       CALL PAR_GET0L('PLOT', PLOT, STATUS)
-      IF(PLOT) CALL PAR_GET0C('DEVICE', DEVICE, STATUS)
+      IF(PLOT) CALL PAM_DEV(STATUS)
 C
 C     Get workspace for matrix operations
 C
@@ -311,7 +319,7 @@ C
      &     READOUT,PHOTON,NBLOCK,THRESH,NSLOW,BADVAL,
      &     %VAL(CNF_PVAL(MPTR)),%VAL(CNF_PVAL(RPTR)),PLOT,
      &     %VAL(CNF_PVAL(FRPTR)),%VAL(CNF_PVAL(PPTR)),
-     :     XREF,DEVICE,NMED,STATUS)
+     :     XREF,NMED,NKEPT,STATUS)
 C
 C     Write final value need by RECOMP and also the YLO and YHI
 C     values which should not change
@@ -320,19 +328,29 @@ C
       CALL NDF_XPT0I(YLO,FRACT,'PAMELA','PROFIT.YLO',STATUS)
       CALL NDF_XPT0I(YHI,FRACT,'PAMELA','PROFIT.YHI',STATUS)
       CALL NDF_END(STATUS)
+      CALL PAM_REP(NKEPT, STATUS)
       RETURN
       END
 *
       SUBROUTINE FRACFIT(DATA,FLAT,DARK,SKY,NXS, NYS,XLO,YLO,
      &     YREF, LEFT, RIGHT, NPOLS, NPOLY, READOUT, PHOTON,
      &     NBLOCK, THRESH, NSLOW, BADVAL, WORK, REJECT, PLOT,
-     &     FRACTION, PROFILE, XREF, DEVICE, NMED, STATUS)
+     &     FRACTION, PROFILE, XREF, NMED, NKEPT, STATUS)
 *
 * F R A C F I T 2
 *
 * Written by T.R. Marsh February 1989
 *
 * Modified 31/5/89 to return the polynomial coefficients.
+*
+* Modified 31/12/2026 to save the plot as a picture of the graphics
+* database, and to report an error if there is nothing to fit. (TIMJ)
+*
+* Modified 31/12/2026 to subtract the dark from the points of the plot, and
+* to look for bad pixels of the dark in all columns of the fit. (TIMJ)
+*
+* Modified 31/12/2026 to keep the error of a plot, so that PROFIT can write all
+* its results. (TIMJ)
 *
 * Optimal extraction needs to know what fraction of the spectrum has fallen
 * into each pixel. For small tilts on a spectrum this is easily handled with
@@ -383,6 +401,12 @@ C
 *                      any change of profile width with Y into account, or any
 *                      long term mis-fit to the spectrum position.
 *
+* In a row in which the object is not completely in the frame, the fractions are
+* those of the flux that is in the frame. OPTEXT and EXTNOR extract that flux.
+* Rows in which the middle of the object region is outside the frame are not used
+* for the fit, and get their fractions from it. The fractions are 0 in a row in
+* which the fit finds no flux in the frame.
+*
 * Noise model of detector, readout noise plus photon noise with a scale
 * factor to account for any conversion between photons and counts.
 *
@@ -432,48 +456,58 @@ C
 *
 * R*8 XREF -- Position of spectrum at Y = YREF
 *
+* I*4 NKEPT          -- Number of errors of plots that PAM_KEEP keeps. If the
+*                       plot fails, the output is complete. The calling program
+*                       has to call PAM_REP after it has written its results.
+*
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
       INCLUDE 'PRM_PAR'
       INTEGER NXS, NYS, XLO, YLO, NPOLS, NPOLY, NBLOCK
-      INTEGER STATUS, IFAIL, NSLOW, NSOFAR
+      INTEGER STATUS, IFAIL, NSLOW, NSOFAR, NKEPT
       REAL DATA(NXS,NYS), FLAT(NXS,NYS), SKY(NXS,NYS)
       REAL FRACTION(NXS,NYS), DARK(NXS,NYS)
       LOGICAL REJECT(NXS, NYS/NBLOCK), PLOT, OK
       REAL LEFT, RIGHT, READOUT, PHOTON, BADVAL
       DOUBLE PRECISION XD, YD, XREF, YREF, WORK(*)
       DOUBLE PRECISION PROFILE(NPOLY,NPOLS)
-      CHARACTER*(*) DEVICE
 C
 C     Local variables and arrays
 C
       INTEGER MAXCOFF
       PARAMETER (MAXCOFF=1000)
-      INTEGER INDX(MAXCOFF), PGOPEN
+      INTEGER INDX(MAXCOFF)
       CHARACTER*10 REPLY
       DOUBLE PRECISION SUM1, SUM2, SUM3, CHISQ, D
       DOUBLE PRECISION OFFSET, HRANGE
       INTEGER MAXX, MAXY
       PARAMETER (MAXY=10000, MAXX=5000)
       LOGICAL POSIT(MAXY), MASK(MAXY), TYPE
+      INTEGER MAXPOLS
+      PARAMETER (MAXPOLS=400)
+      INTEGER NUSED(MAXPOLS), NCOEF
+      LOGICAL USED, CUT(MAXPOLS)
       REAL SPROF(MAXY), YPOS(MAXY), YSUM(MAXY)
       REAL PLOTY(MAXY), XS(MAXY), SPOSIT(MAXY)
       REAL GOOD(MAXY), MFGOOD(MAXY)
       REAL PREDICT(MAXX), OBSERVE(MAXX), VARIANC(MAXX)
-      REAL PROF(MAXX), VAR0, PFAC, XSHIFT, ADD, PART
+      REAL PROF(MAXX), VAR0, PFAC, XSHIFT, ADD, PART1, PART2
+      REAL XMID
       REAL RLEFT, RRIGHT, SPIX, SAVE, SAVE1, SAVE2, SAVE3
       REAL SAVE4, CHIOLD, X1, X2, SUM, DAT, FR, SK, BAL
       REAL XJL, XJL1, XJL2, XJ, XZ, XT, QFAC, XKL
       REAL XKL2, XK, QJ, QK, XADD, WEIGHT, RMAX, TFAC
-      REAL PRED, RESID, THRESH, PROB, FMAX, Y1, Y2, SNORM
+      REAL PRED, RESID, THRESH, PROB, FMAX, SNORM, LIMITS(4)
+      REAL BSCALE
       INTEGER MXCYCLE, NPOINT, NSIDE, IY, IX, NNEG
       INTEGER IY1, IY2, IX1, IX2, ILO, IHI, JJ, ICYCLE, NTOTAL
       INTEGER I, JL, IL, NADD, J, IP, NTEM1, NTEM2, KL, NMED
       INTEGER NL, INDEX1, NEXT, INDEX2, INDEX3, N1, N2
-      INTEGER IND1, IXL, IXR, IP1, IP2, NSUM, ID, ITL, ITH
+      INTEGER IND1, IXL, IXR, IP1, IP2, NSUM, ITL, ITH
       INTEGER IXMAX, IYMAX, NREJ, IXMIN, NPLOT, NCOUNTER
       PARAMETER (MXCYCLE=1020)
 *
+      NKEPT = 0
       IF(STATUS.NE.SAI__OK) RETURN
       IF(NPOLS.LT.1 .OR. NPOLY.LT.1 .OR. MXCYCLE.LT.0 .OR.
      &     NXS.LT.1 .OR. NYS.LT.1) THEN
@@ -583,8 +617,27 @@ C
 C
 C     Add data into an array in X. Pixels at
 C     the ends are added in partially to avoid
-C     discontinuities in the sum
+C     discontinuities in the sum. If an end is outside
+C     the frame, the sum is over the pixels in the frame,
+C     and the one at the edge is added in completely.
 C
+C     The fit takes this sum as the flux of the object. That does not
+C     hold for a block in which the middle of the object region is
+C     outside the frame, and the block is bad.
+C
+         PART1    = REAL(IX1+XLO-1)+0.5-LEFT-XSHIFT
+         PART2    = RIGHT+XSHIFT+0.5-REAL(IX2+XLO-1)
+         XMID     = (LEFT+RIGHT)/2.+XSHIFT-REAL(XLO-1)
+         OK       = XMID.GE.0.5 .AND. XMID.LT.REAL(NXS)+0.5
+         IF(IX1.LT.1) THEN
+            IX1   = 1
+            PART1 = 1.
+            IF(IX2.EQ.1) PART1 = PART2
+         END IF
+         IF(IX2.GT.NXS) THEN
+            IX2   = NXS
+            PART2 = 1.
+         END IF
          ILO = MAX(1, IX1-1)
          IHI = MIN(NXS, IX2+1)
          ITL = MAX(1,   ILO-1)
@@ -593,7 +646,6 @@ C
             PROF(IX) = 0.
          END DO
          JJ = IY1
-         OK = .TRUE.
          DO WHILE(JJ.LE.IY2 .AND. OK)
 
 C
@@ -613,7 +665,7 @@ C
                OK = FLAT(ITH,JJ).NE.VAL__BADR .AND.
      &              DATA(ITH,JJ).NE.VAL__BADR .AND.
      &              DATA(ITH,JJ).LT.BADVAL    .AND.
-     &              DATA(ITH,JJ).NE.VAL__BADR .AND.
+     &              DARK(ITH,JJ).NE.VAL__BADR .AND.
      &              SKY(ITH,JJ).NE.VAL__BADR
             END IF
             IF(OK .AND. ILO.LT.IX1) THEN
@@ -638,19 +690,21 @@ C
                   ADD = FLAT(IX1,JJ)*(DATA(IX1,JJ)-DARK(IX1,JJ))
      &                 -SKY(IX1,JJ)
                   PROF(IX1) = PROF(IX1) + ADD
-                  PART = REAL(IX1+XLO-1)+0.5-LEFT-XSHIFT
-                  SUM1 = SUM1 + PART*ADD
-                  OK = FLAT(IX2,JJ).NE.VAL__BADR .AND.
-     &                 DATA(IX2,JJ).NE.VAL__BADR .AND.
-     &                 DATA(IX2,JJ).LT.BADVAL    .AND.
-     &                 DARK(IX2,JJ).NE.VAL__BADR .AND.
-     &                 SKY(IX2,JJ).NE.VAL__BADR
+                  SUM1 = SUM1 + PART1*ADD
+                  IF(IX2.GT.IX1) THEN
+                     OK = FLAT(IX2,JJ).NE.VAL__BADR .AND.
+     &                    DATA(IX2,JJ).NE.VAL__BADR .AND.
+     &                    DATA(IX2,JJ).LT.BADVAL    .AND.
+     &                    DARK(IX2,JJ).NE.VAL__BADR .AND.
+     &                    SKY(IX2,JJ).NE.VAL__BADR
+                     IF(OK) THEN
+                        ADD = FLAT(IX2,JJ)*(DATA(IX2,JJ)-
+     &                       DARK(IX2,JJ))-SKY(IX2,JJ)
+                        PROF(IX2) = PROF(IX2) + ADD
+                        SUM1 = SUM1 + PART2*ADD
+                     END IF
+                  END IF
                   IF(OK) THEN
-                     ADD = FLAT(IX2,JJ)*(DATA(IX2,JJ)-DARK(IX2,JJ))
-     &                    -SKY(IX2,JJ)
-                     PROF(IX2) = PROF(IX2) + ADD
-                     PART = RIGHT+XSHIFT+0.5-REAL(IX2+XLO-1)
-                     SUM1 = SUM1 + PART*ADD
                      IF(IHI.GT.IX2) THEN
                         OK = FLAT(IHI,JJ).NE.VAL__BADR .AND.
      &                       DATA(IHI,JJ).NE.VAL__BADR .AND.
@@ -707,11 +761,23 @@ C
       CALL MSG_OUT(' ',
      &     'There were ^NNEG negative and ^NREJ bad blocks'//
      &     ' out of ^NPOINT', STATUS)
+      IF(NNEG+NREJ.EQ.NPOINT) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP(' ','There are no good blocks to fit.',STATUS)
+         RETURN
+      END IF
 C
 C     Median filter the sums. the idea is to kick out cosmic rays
 C     which can otherwise dominate the profile. Ignore bad points.
 C
+C     The last block has more rows than the others if NYS is not a
+C     multiple of NBLOCK. BSCALE turns its sum into one of NBLOCK rows,
+C     which can be compared with the others. For equal blocks it is
+C     exactly 1.
+C
       IF(NMED.GT.1) THEN
+         BSCALE = REAL(NBLOCK)/REAL(NYS-NBLOCK*(NPOINT-1))
+         IF(POSIT(NPOINT)) SPROF(NPOINT) = SPROF(NPOINT)*BSCALE
          NCOUNTER = 0
          DO IY = 1, NPOINT
             IF(POSIT(IY)) THEN
@@ -727,6 +793,7 @@ C
                SPROF(IY) = MFGOOD(NCOUNTER)
             END IF
          END DO
+         IF(POSIT(NPOINT)) SPROF(NPOINT) = SPROF(NPOINT)/BSCALE
       END IF
 C
       RLEFT  = LEFT  - 1. - REAL(XLO-1)
@@ -754,8 +821,12 @@ C
       CALL MSG_SETI('CYCLE',ICYCLE)
       CALL MSG_OUT(' ','Cycle number ^CYCLE',STATUS)
 C
-C     Intialise and evaluate least squares vector.
+C     Intialise and evaluate least squares vector. NUSED is the
+C     number of blocks with data for a polynomial, NCOEF the number
+C     of coefficients that all these data can determine. CUT is true
+C     if an edge of the frame cuts the polynomial in a fitted block.
 C
+      NCOEF = 0
       DO J = 1, NPOLS
          DO I = 1, NPOLY
             PROFILE(I,J) = 0.D0
@@ -766,6 +837,8 @@ C
          XJL1 = XJL - SPIX
          XJL2 = XJL + SPIX
          SUM1 = 0.D0
+         NUSED(JL) = 0
+         CUT(JL) = .FALSE.
          DO IY = 1, NPOINT
             IF(POSIT(IY)) THEN
                IY1 = NBLOCK*(IY-1) + 1
@@ -777,8 +850,9 @@ C
                X1  = XJL1+XSHIFT
                X2  = XJL2+XSHIFT
                XJ  = XJL +XSHIFT
-               IX1 = NINT(X1)
-               IX2 = NINT(X2)
+               IF(NINT(X1).LT.1 .OR. NINT(X2).GT.NXS) CUT(JL)=.TRUE.
+               IX1 = MAX(1,   NINT(X1))
+               IX2 = MIN(NXS, NINT(X2))
                DO IX = IX1, IX2
                   PROF(IX) = 0.
                   VARIANC(IX) = 0.
@@ -802,8 +876,10 @@ C
                   END DO
                END DO
                SUM2 = 0.D0
+               USED = .FALSE.
                DO IX = IX1, IX2
                   IF(REJECT(IX,IY)) THEN
+                     USED = .TRUE.
 C
 C     Evaluate QFAC, the contribution of polynomial number JL
 C     for the pixel IX1,JJ. Four cases are considered. The first
@@ -829,8 +905,10 @@ C
                   END IF
                END DO
                YSUM(IY) = REAL(SUM2)
+               IF(USED) NUSED(JL) = NUSED(JL) + 1
             END IF
          END DO
+         NCOEF = NCOEF + MIN(NPOLY, NUSED(JL))
          DO IL = 1, NPOLY
             SUM1 = 0.D0
             IP = IL - 1
@@ -840,6 +918,11 @@ C
             PROFILE(IL,JL) = SUM1
          END DO
       END DO
+      IF(NCOEF.EQ.0) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP(' ','All pixels have been rejected.',STATUS)
+         RETURN
+      END IF
 C
 C     Evaluate least squares matrix
 C
@@ -871,10 +954,10 @@ C
                      XSHIFT = XS(IY)
 C
 C     Compute left and right limits of polynomials JL and KL
-C     for this value of Y
+C     for this value of Y in the frame
 C
-                     IX1 = NINT(XJL1+XSHIFT)
-                     IX2 = NINT(XKL2+XSHIFT)
+                     IX1 = MAX(1,   NINT(XJL1+XSHIFT))
+                     IX2 = MIN(NXS, NINT(XKL2+XSHIFT))
                      IF(IX2.GE.IX1) THEN
                         XJ = XJL + XSHIFT
                         XK = XKL + XSHIFT
@@ -974,6 +1057,24 @@ C
                END DO
             END IF
          END DO
+C
+C     The coefficients of a polynomial need as many blocks. If an
+C     edge of the frame, or bad and rejected pixels, leave fewer,
+C     the matrix is singular. If an edge cuts the polynomial, few
+C     blocks may be left, or some with little of it, and the matrix
+C     is nearly singular. Each of these coefficients then gets one
+C     more data point, which is 0 with an error of 1. This adds
+C     the inverse of its variance, 1, to the diagonal. A fraction is
+C     between 0 and 1, so the point is compatible with any profile,
+C     and pixels that say more about the coefficient outweigh it. A
+C     polynomial without data gets the coefficients 0.
+C
+         IF(CUT(JL) .OR. NUSED(JL).LT.NPOLY) THEN
+            DO IL = 1, NPOLY
+               INDEX1 = NSIDE*(NPOLY*(JL-1)+IL-1)+NPOLY*(JL-1)+IL
+               WORK(INDEX1) = WORK(INDEX1) + 1.D0
+            END DO
+         END IF
       END DO
 C
 C     Solve matrix equation AX = B for X. A is a real symmetric,
@@ -1062,9 +1163,19 @@ C
 c            write(*,*) ix, iy, weight, fraction(ix,iy)
             SUM3 = SUM3 + WEIGHT*FRACTION(IX,IY)
          END DO
-         DO IX = IX1, IX2
-            FRACTION(IX,IY) = REAL(FRACTION(IX,IY)/SUM3)
-         END DO
+         IF(SUM3.GT.0.D0) THEN
+            DO IX = IX1, IX2
+               FRACTION(IX,IY) = REAL(FRACTION(IX,IY)/SUM3)
+            END DO
+         ELSE
+C
+C     No part of the object is in the frame, or the fit is not
+C     positive in any pixel of it
+C
+            DO IX = IX1, IX2
+               FRACTION(IX,IY) = 0.
+            END DO
+         END IF
       END DO
 C
 C     Evaluation of Chi-squared of fit, rejection of bad pixels
@@ -1090,8 +1201,8 @@ C
             IF(IY.EQ.NPOINT) IY2 = NYS
             SUM1 = 0.D0
             XSHIFT = XS(IY)
-            IX1 = NINT(LEFT+XSHIFT)-(XLO-1)
-            IX2 = NINT(RIGHT+XSHIFT)-(XLO-1)
+            IX1 = MAX(1,   NINT(LEFT+XSHIFT)-(XLO-1))
+            IX2 = MIN(NXS, NINT(RIGHT+XSHIFT)-(XLO-1))
             SNORM = SPROF(IY)/REAL(IY2-IY1+1)
             DO IX = IX1, IX2
                OBSERVE(IX) = 0.D0
@@ -1154,8 +1265,8 @@ C
             END DO
          END IF
       END DO
-      CHISQ = CHISQ/REAL(MAX(NSUM-NPOLS*NPOLY,1))
-      PROB = EXP(-MIN(80.,REAL(NSUM-NPOLS*NPOLY)*
+      CHISQ = CHISQ/REAL(MAX(NSUM-NCOEF,1))
+      PROB = EXP(-MIN(80.,REAL(NSUM-NCOEF)*
      &     REAL(CHISQ-1.D0)**2/4.))
       CHISQ = PROB + (1.-PROB)*CHISQ
       IF(ICYCLE.LE.4) THEN
@@ -1183,6 +1294,19 @@ C
       CALL MSG_OUT(' ',
      &     'Reduced Chi-squared of fit = ^CHISQ',
      &     STATUS)
+C
+C     If there are more coefficients than pixels, Chi-squared can be
+C     negative or not a number, and no pixel would be rejected then.
+C     The comparisons are false for what is not a number.
+C
+      IF(.NOT.(CHISQ.GE.0.D0 .AND. CHISQ.LE.VAL__MAXD)) THEN
+         STATUS = SAI__ERROR
+         CALL MSG_SETI('NSUM',NSUM)
+         CALL MSG_SETI('NCOEF',NCOEF)
+         CALL ERR_REP(' ','The fit of ^NCOEF coefficients to ^NSUM '//
+     &        'pixels has no valid Chi-squared.',STATUS)
+         RETURN
+      END IF
       NTOTAL = NTOTAL + NREJ
 C
 C     Try another fit?
@@ -1211,20 +1335,25 @@ C
             IXMIN  = MIN(IXMIN, NINT(LEFT+XSHIFT)-(XLO-1))
             IXMAX  = MAX(IXMAX, NINT(RIGHT+XSHIFT)-(XLO-1))
          END DO
+         IXMIN = MAX(1,   IXMIN)
+         IXMAX = MIN(NXS, IXMAX)
          FMAX = -1.
          DO IY = 1, NYS
             DO IX = IXMIN, IXMAX
                FMAX = MAX(FRACTION(IX,IY), FMAX)
             END DO
          END DO
-         X1 = REAL(YLO-1)
-         X2 = REAL(NYS+YLO)
-         Y1 = -0.2*FMAX
-         Y2 =  1.2*FMAX
-         ID = PGOPEN(DEVICE)
-         IF(ID.GT.0) THEN
-            CALL PGENV(X1-10, X2+10, Y1, Y2, 0, 1)
-            CALL PGLAB('Y position','Fraction',' ')
+         LIMITS(1) = REAL(YLO-1) - 10.
+         LIMITS(2) = REAL(NYS+YLO) + 10.
+         LIMITS(3) = -0.2*FMAX
+         LIMITS(4) =  1.2*FMAX
+C
+C     The user sees the axes before the first question
+C
+         CALL PAM_PLOT('PROFIT', LIMITS, .FALSE., 'Y position',
+     &        'Fraction', ' ', STATUS)
+         CALL PAM_AXES(STATUS)
+         IF(STATUS.EQ.SAI__OK) THEN
             WRITE(*,'(A,I4,A,I4)')
      &           ' Plotting columns ',IXMIN+XLO-1,
      &           ' to ',IXMAX+XLO-1
@@ -1256,8 +1385,8 @@ C
                            SUM2 = 0.D0
                            DO JJ = IY1, IY2
                               SUM1 = SUM1 + MAX(0., FRACTION(IX,JJ))
-                              SUM2 = SUM2 +
-     &                             FLAT(IX,JJ)*DATA(IX,JJ)-SKY(IX,JJ)
+                              SUM2 = SUM2 + FLAT(IX,JJ)*
+     &                             (DATA(IX,JJ)-DARK(IX,JJ))-SKY(IX,JJ)
                            END DO
                            NPLOT = NPLOT + 1
                            YPOS(NPLOT)  = REAL(YLO-1)+
@@ -1307,8 +1436,9 @@ C
                END IF
             END DO
  400        CONTINUE
-            CALL PGCLOS
          END IF
+         CALL PAM_DONE(STATUS)
+         CALL PAM_KEEP(NKEPT, STATUS)
       END IF
       RETURN
       END

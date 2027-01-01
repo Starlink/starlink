@@ -115,7 +115,7 @@
 *      Average two points (done in sets of 4 since data is organised
 *      so that sets of 4 points are all from different quadrants).
          J=1
-         DO 10 I=1,N-6,8
+         DO 10 I=1,N-7,8
             DO 12 K=0,3
                XV2(J)=(XV(I+K)+XV(I+K+4))/2.
                YV2(J)=(YV(I+K)+YV(I+K+4))/2.
@@ -124,7 +124,7 @@
  10      CONTINUE
 
 *      Modify the number of points available.
-         N=J
+         N=J-1
 
 *      Put results back into the source array.
          DO 11 I=1,N
@@ -354,7 +354,7 @@
 *      Average two points (done in sets of 4 since data is organised
 *      so that sets of 4 points are all from different quadrants).
          J=1
-         DO 10 I=1,N-6,8
+         DO 10 I=1,N-7,8
             DO 12 K=0,3
                XV2(J)=(XV(I+K)+XV(I+K+4))/2.
                YV2(J)=(YV(I+K)+YV(I+K+4))/2.
@@ -363,7 +363,7 @@
  10      CONTINUE
 
 *      Modify the number of points available.
-         N=J
+         N=J-1
 
 *      Put results back into the source array.
          DO 11 I=1,N

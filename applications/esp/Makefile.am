@@ -37,9 +37,12 @@ TASK_SUBS = \
     gau2_calc.f gau2_getrd.f gau2_outim.f gau2_rep.f \
     gau2_donsg.f gau2_inita.f gau2_prep.f gau2_uinit.f \
     gau2_errs.f gau2_initv.f gau2_pro.f gau2_xerrs.f \
-    his1_selar.f \
+    gau1_selct.f \
+    gra1_curlm.f gra1_plot.f \
+    his1_graph.f his1_selar.f \
     lob1_fill.f \
     mix1_mixer.f \
+    sec1_curlm.f sec1_profl.f sec1_selct.f \
     sel1_selfc.f sel1_selfcw.f \
     ske1_global.f ske1_local.f \
     top1_remov.f \
@@ -54,7 +57,15 @@ COMMON_SUBS = \
     esp1_aif_asfio.f esp1_ard_driver.f \
     esp1_asffr.f esp1_crpt.f esp1_dsfrm.f esp1_gtpos.f esp1_gtpsz.f \
     esp1_inpos.f esp1_pr2s.f esp1_s2pr.f esp1_xyfmt.f esp1_farr.f \
-    esp1_cato.f kpg1_pgesc.f
+    esp1_cato.f kpg1_pgesc.f \
+    $(GRAPHICS_SUBS)
+
+# Routines that draw, or get positions with the cursor.
+GRAPHICS_SUBS = \
+    esp1_cross.f esp1_ftlim.f esp1_galax.f esp1_grcls.f esp1_grcrv.f \
+    esp1_grdat.f esp1_grfit.f esp1_grnew.f esp1_gropn.f esp1_gtcol.f \
+    esp1_gtcur.f esp1_imcls.f esp1_imfnd.f esp1_imopn.f esp1_index.f \
+    esp1_profl.f esp1_quad.f esp1_quit.f esp1_sectr.f
 
 # The following modules contain multiple subroutines, with matching
 # names and with more or less similar code, each of which is called by
@@ -63,12 +74,12 @@ COMMON_SUBS = \
 # refactoring, some much more so than others.  In the absence of a
 # battery of unit tests, however, this is not a trivial exercise.
 PSEUDOCOMMON_SUBS = \
-    esp1_agic2.f esp1_agico.f esp1_angles.f esp1_autol.f esp1_cancl.f \
-    esp1_chord.f esp1_cmode.f esp1_conv.f esp1_curso.f esp1_filer.f \
-    esp1_fmode.f esp1_four.f esp1_gaujo.f esp1_gener.f esp1_graph.f \
-    esp1_grbit.f esp1_guess.f esp1_hiloa.f esp1_inter0.f esp1_kmode.f \
-    esp1_linre.f esp1_medmo.f esp1_messg.f esp1_momde.f esp1_para.f \
-    esp1_prpcur.f esp1_rand.f esp1_rotat.f esp1_solve.f esp1_stats.f \
+    esp1_angles.f esp1_autol.f esp1_cancl.f \
+    esp1_chord.f esp1_cmode.f esp1_conv.f esp1_filer.f \
+    esp1_fmode.f esp1_four.f esp1_gaujo.f esp1_gener.f \
+    esp1_guess.f esp1_hiloa.f esp1_inter0.f esp1_kmode.f \
+    esp1_linre.f esp1_medmo.f esp1_momde.f esp1_para.f \
+    esp1_rand.f esp1_rotat.f esp1_solve.f esp1_stats.f \
     esp1_textd.f esp1_texto.f esp1_trans.f esp1_uncon.f
 
 # Other subroutines, which don't fit into any of the above categories.
@@ -87,7 +98,7 @@ HELP_SOURCES = esp.hlp
 
 starhelp_DATA = esp.shl
 
-EXTRA_DIST = $(HELP_SOURCES)
+EXTRA_DIST = plot_test.py $(HELP_SOURCES)
 
 dist_starnews_DATA = esp.news
 

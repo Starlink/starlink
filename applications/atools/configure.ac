@@ -48,6 +48,7 @@ STAR_CHECK_PROGS(perl)
 
 dnl    Need a version of Tk wish for astshow script.
 STAR_CHECK_PROGS(wish)
+STAR_DECLARE_DEPENDENCIES([build], [tk])
 
 STAR_LATEX_DOCUMENTATION(sun273)
 

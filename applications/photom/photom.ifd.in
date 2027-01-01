@@ -337,6 +337,15 @@ package photom {
             helpkey *
           }
 
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the apertures}
+            helpkey *
+          }
+
       }
       action autophotom {
 
@@ -650,6 +659,50 @@ package photom {
             helpkey *
           }
 
+         parameter axes {
+            type _LOGICAL
+            default FALSE
+            vpath DEFAULT
+            ppath DEFAULT
+            prompt {Draw annotated axes?}
+            helpkey *
+          }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath DEFAULT
+            prompt {Clear the current picture?}
+            helpkey *
+          }
+
+         parameter fill {
+            type _LOGICAL
+            default FALSE
+            vpath DEFAULT
+            ppath DEFAULT
+            prompt {Fill the current picture?}
+            helpkey *
+          }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the annotated axes}
+            helpkey *
+          }
+
+         parameter useaxis {
+            type LITERAL
+            vpath DYNAMIC
+            ppath DYNAMIC
+            prompt {Axes to annotate}
+            helpkey *
+          }
+
       }
 # $Id$
       action photopt {
@@ -760,6 +813,24 @@ package photom {
             ppath CURRENT DEFAULT
             default xwindows
             prompt {Display device }
+            helpkey *
+          }
+
+         parameter clear {
+            type _LOGICAL
+            default TRUE
+            vpath DEFAULT
+            ppath DEFAULT
+            prompt {Clear the current picture?}
+            helpkey *
+          }
+
+         parameter style {
+            type LITERAL
+            default !
+            vpath CURRENT DEFAULT
+            ppath CURRENT DEFAULT
+            prompt {Plotting style for the graphs}
             helpkey *
           }
 

@@ -56,6 +56,9 @@
 #        "xwindows") which means the Tcl scripts and documentation
 #        also need changing. There's also the issue of backwards 
 #        compatibility.
+#     31-DEC-2026 (TIMJ):
+#        Use the PGPLOT library of Giza, and AGP_TRANS of AGI, which
+#        understands the old-style Starlink device names.
 #     {enter_further_changes_here}
 
 #  Bugs:
@@ -63,7 +66,7 @@
 
 #-
 
-      echo `cat_link_adam` `pgp_link_adam` `pda_link` `ndf_link_adam` \
+      echo `cat_link_adam` `agp_link_adam` `pgplot_link` `pda_link` `ndf_link_adam` \
            | awk 'BEGIN{RS=" ";FS="\n"}
                   {f[i++]=$1}
                   END{for(;i--;)if(!w[f[i]]++)l=f[i]" "l;print l}'

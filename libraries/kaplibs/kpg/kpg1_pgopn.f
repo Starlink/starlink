@@ -18,7 +18,9 @@
 *     palette and colour table is then re-instated, over-riding the
 *     those established by PGPLOT.
 *
-*     The device should normally be shut down using KPG1_PGCLS.
+*     The device should normally be shut down using KPG1_PGCLS. If an
+*     error occurs, this routine has shut it down itself, and KPG1_PGCLS
+*     does nothing.
 
 *  Arguments:
 *     PNAME = CHARACTER * ( * ) (Given)
@@ -55,6 +57,7 @@
 
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -71,6 +74,10 @@
 *        Check STATUS before calling PGQCR.
 *     9-FEB-2006 (DSB):
 *        Start an initial AGI BEGIN/END block prior to calling AGI_ASSOC.
+*     28-DEC-2026 (TIMJ):
+*        End the AGI context if the device cannot be opened.
+*     30-DEC-2026 (TIMJ):
+*        Do not report an error if the value of the parameter is null.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -98,6 +105,7 @@
       CHARACTER CHR_UPPER        ! Return an uppercase character
 
 *  Local Variables:
+      INTEGER ISTAT              ! Status of AGI_ASSOC
       REAL ROLD, GOLD, BOLD      ! Default background RGB values
       REAL R, G, B               ! User's background RGB values
 *.
@@ -111,6 +119,23 @@
 
 *  Associate the parameter with a workstation and current picture.
       CALL AGI_ASSOC( PNAME, MODE, IPIC, STATUS )
+
+*  If the device could not be opened, end the context, so that the next
+*  application in this process can open a device. KPG1_PGCLS does not do
+*  this, as PGPLOT is not active. The first error is the one to report.
+*  ERR_BEGIN cannot be used here, as it reports an error if there is no
+*  report for the status, which is so if the value of the parameter is
+*  null.
+      IF( STATUS .NE. SAI__OK ) THEN
+         ISTAT = STATUS
+         CALL ERR_MARK
+         STATUS = SAI__OK
+         CALL AGI_END( -1, STATUS )
+         IF( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         CALL ERR_RLSE
+         STATUS = ISTAT
+         RETURN
+      END IF
 
 *  Start a new AGI context. This allow the corresponding call to AGI_END
 *  to reinstate the original current picture automatically.

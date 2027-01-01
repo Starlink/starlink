@@ -40,7 +40,7 @@ echo " ----------- Initialising for ECHOMOP ------------"
 #
 setenv ECHOMOP_BASE $ECHOMOP_DIR
 setenv ECHOMOP_EXEC $ECHOMOP_DIR
-setenv ECHOMOP_HELP ${ECHOMOP_BASE}/echomop
+setenv ECHOMOP_HELP ${ECHOMOP_BASE}/../../help/echomop/echomop
 setenv ECHOMOP_DEMO ${ECHOMOP_BASE}/demo
 setenv ECHOMOP_DATA ${ECHOMOP_BASE}/data
 setenv ECHOMOP_TEST ${ECHOMOP_BASE}/test
@@ -60,7 +60,7 @@ alias echomopsetup "source ${ECHOMOP_EXEC}/echomop.csh"
 #
 alias echhelp ${ECHOMOP_EXEC}/echhelp
 alias ech_demo "source ${ECHOMOP_DEMO}/ech_demo.csh"
-alias ech_locate ${ECHOMOP_EXEC}/ech_ftrdb
+alias ech_ftrdb ${ECHOMOP_EXEC}/ech_ftrdb
 alias ech_locate ${ECHOMOP_EXEC}/ech_locate
 alias ech_trace ${ECHOMOP_EXEC}/ech_trace
 alias ech_decos1 ${ECHOMOP_EXEC}/ech_decos1

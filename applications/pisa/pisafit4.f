@@ -202,6 +202,7 @@
 *  Authors:
 *     MIKE: Mike Irwin (APM)
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -243,6 +244,11 @@
 *        Removed call to NAG routine E04JAF and replaced with PDA_LMDIF1.
 *     07-SEP-2004 (PDRAPER):
 *        Modified to use CNF_PVAL.
+*     28-DEC-2026 (TIMJ):
+*        Only close what was opened after an early error.
+*     30-DEC-2026 (TIMJ):
+*        Write the results and save the pictures only if there is a fit.
+*        Do not fit the three parameters to two points.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -344,6 +350,7 @@
       LOGICAL BAD               ! Whether BAD pixels are present
       LOGICAL DEVOPN            ! True if device is opened
       LOGICAL DZERO             ! Flag to control divide by zeros
+      LOGICAL FITTED            ! True if there is a fit
       LOGICAL NULL              ! Set if a null device is returned
       LOGICAL OPEN              ! Set if input file opened
       REAL DUP, DDOWN, RUP, RDOWN, MUP, MDOWN ! Scaled plot limits
@@ -392,6 +399,15 @@
 
 *  Check global status.
       IF ( STATUS .NE. SAI__OK ) RETURN
+
+*  Nothing is open yet. The exit block looks at these flags after any
+*  error.
+      NULL = .TRUE.
+      DEVOPN = .FALSE.
+      OPEN = .FALSE.
+
+*  The results have no values before the first fit.
+      FITTED = .FALSE.
       DO 20 I = 1, FITSIZ
          ISBUF( I ) = 0
          SBUF( I ) = 0.0
@@ -697,8 +713,9 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
  865     CONTINUE
 
 *  Inform user of number of points used in fit.
-*  Check that we have enough points to do a fit (more than 1).
-         IF ( II .GT. 1 ) THEN
+*  Check that we have enough points to do a fit. There are three
+*  parameters, and PDA_LMDIF1 needs at least as many points.
+         IF ( II .GE. 3 ) THEN
             CALL MSG_SETI( 'NFIT', II )
             CALL MSG_OUT( 'NUMFIT',
      :           ' Number of points in curve fit = ^NFIT', STATUS )
@@ -801,6 +818,7 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
      :                   RLIM, DLIM, CSIZE, II, NTRUE, MINRES, MAXRES,
      :                   RDOWN, RUP, DDOWN, DUP, MDOWN, MUP, STATUS )
          END IF
+         FITTED = .TRUE.
 
 *  Try for a better fit if required.
  3    CONTINUE
@@ -818,18 +836,21 @@ C        XOUT = XOUT - (ORIGX - 1.5) - (IXL - 1.0)
       END IF
 *  End of fitting block (started at label 855).
 
-*  Write out derived parameters to the environment
-      CALL PAR_PUT0R( 'GSIGM', SIGMA, STATUS )
-      CALL PAR_PUT0R( 'CROSS', REAL( ITR ) , STATUS )
-      CALL PAR_PUT0R( 'COMIX', Q, STATUS )
+*  Write out derived parameters to the environment. There are none if no
+*  fit had enough points.
+      IF ( FITTED ) THEN
+         CALL PAR_PUT0R( 'GSIGM', SIGMA, STATUS )
+         CALL PAR_PUT0R( 'CROSS', REAL( ITR ) , STATUS )
+         CALL PAR_PUT0R( 'COMIX', Q, STATUS )
+      END IF
 
 *  End now in exit block
  999  CONTINUE
 
-*  Close the device, and save the viewports in AGI
+*  Close the device, and save the viewports in AGI if there is a plot
       IF ( .NOT. NULL  .AND. DEVOPN ) THEN
-         CALL PGEXTR( ID0, ID1, ID2, RDOWN, RUP, DDOWN, DUP, MDOWN,
-     :                MUP, STATUS )
+         CALL PGEXTR( FITTED, ID0, ID1, ID2, RDOWN, RUP, DDOWN, DUP,
+     :                MDOWN, MUP, STATUS )
       END IF
 
 *  Close the input positions file.

@@ -158,15 +158,18 @@
             HIR=RESULT(POINTS-1,4)
          END IF
 
-*      Find mean ellipticity value.
-         TOTELL=0.0
-         DO 20 I=1,POINTS
-            TOTELL=TOTELL+RESULT(I,7)*RESULT(I,7)
- 20      CONTINUE
-         MEANELL=SQRT(TOTELL/REAL(POINTS))
-
 *      Employ mean vlues of ellipticity to give radii limit modifications.
-         LOR=PSIZE*SQRT(LOR*LOR*MEANELL)
+*      The results of SECTOR have no ellipticities.
+         IF ((FTYPE.EQ.'ELF').OR.(FTYPE.EQ.'ELP')) THEN
+            TOTELL=0.0
+            DO 20 I=1,POINTS
+               TOTELL=TOTELL+RESULT(I,7)*RESULT(I,7)
+ 20         CONTINUE
+            MEANELL=SQRT(TOTELL/REAL(POINTS))
+            LOR=PSIZE*SQRT(LOR*LOR*MEANELL)
+         ELSE
+            LOR=PSIZE*LOR
+         END IF
          HIR=PSIZE*HIR
 
       END IF

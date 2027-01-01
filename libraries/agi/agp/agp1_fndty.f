@@ -12,12 +12,20 @@
 *  Description:
 *     Returns the index within the AGP common block arrays of the
 *     specified GNS or PGPLOT device type. Reports an error if the
-*     device is not known.
+*     device is not known. The error says what to use instead if the
+*     device is one of those that only other versions of PGPLOT have.
 
 *  Arguments:
 *     TYPE = CHARACTER*(*) (Given)
 *        GNS or PGPLOT device type. Case insensitive. Unambiguous
-*        abbreviations may be supplied. White space is ignored.
+*        abbreviations may be supplied. If an abbreviation fits
+*        several types, those of the accumulating PDF and SVG devices
+*        are left out, so that "AP" is "APS" although there is "APDF".
+*        If it fits only those, they count as usual, so that "AS" is
+*        "ASVG" and "APD" is "APDF". White space is ignored. A GNS
+*        type that matches nothing is compared again without the
+*        characters after the first AGP__SZGTY, so "epsfcol_portrait"
+*        is the same as "epsfcol_p".
 *     PFILE = CHARACTER*(*) (Given)
 *        The PGPLOT file name associated with the device (ignored if GNS
 *        is .TRUE.). If this is blank the index of the first entry with
@@ -57,10 +65,19 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     31-OCT-2001 (DSB):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Compare the whole of the supplied type, and say what to use in
+*        place of a device or a window that this version does not have.
+*     28-DEC-2026 (TIMJ):
+*        Leave the accumulating PDF and SVG devices out if an
+*        abbreviation also fits other devices.
+*     29-DEC-2026 (TIMJ):
+*        Accept windows.
 *-
 
 *  Type Definitions:
@@ -88,15 +105,32 @@
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
       INTEGER CHR_LEN             ! Used length of a string
 
+*  Local Constants:
+      INTEGER NGONE               ! Number of unavailable devices
+      PARAMETER ( NGONE = 18 )
+
 *  Local Variables:
-      CHARACTER LTYPE*(AGP__SZGTY)! Local copy of device type
+      CHARACTER BASE*(AGP__SZPTY) ! Type that a pseudo-device stands for
+      CHARACTER GONE( NGONE )*8   ! Names of unavailable devices
+      CHARACTER LTYPE*(AGP__SZUSP)! Local copy of device type
       CHARACTER CTYPE*(AGP__SZUSP)! Current device type
       CHARACTER CFILE*(AGP__SZPFN)! Current PGPLOT file name
       INTEGER F                   ! Index of first non-blank character
       INTEGER I                   ! Loop count
+      INTEGER IADD                ! Index of accumulating PDF/SVG type
       INTEGER L                   ! Index of last non-blank character
+      INTEGER NADD                ! Number of those that match
       INTEGER NMATCH              ! Number of matching devices
       INTEGER UL                  ! Used length of string
+      LOGICAL PSEUDO              ! Is it one of those?
+
+*  Local Data:
+*  The GNS and then the PGPLOT names of devices that PGPLOT can have but
+*  this version does not. HPGL2 and XTERM are both.
+      DATA GONE / 'GIF_L', 'GIF_P', 'HPGL_L', 'HPGL_P', 'HPGL2',
+     :            'XTERM', 'WD_L', 'WD_P', 'TEK_4010', 'TEK_4107',
+     :            'GIF', 'VGIF', 'HPGL', 'VHPGL', 'WD', 'VWD',
+     :            'TEK4010', 'TEK4100' /
 *.
 
 *  Initialise the index
@@ -119,8 +153,11 @@
       END IF
 
 *  Loop through the known device types, counting the number which
-*  match the supplied type and file name.
+*  match the supplied type and file name. Count the accumulating PDF and
+*  SVG devices separately.
       NMATCH = 0
+      NADD = 0
+      IADD = 0
       DO I = 1, AGP__NDEV
 
 *  Get the next device type, GNS or PGPLOT as required, and PGPLOT file
@@ -144,13 +181,20 @@
 *  Note the index of the match, and increment the number of matches.
             IF( PFILE .EQ. ' ' .OR. CFILE .EQ. ' ' .OR.
      :          PFILE .EQ. CFILE ) THEN
-               ITYPE = I
-               NMATCH = NMATCH + 1
+               CALL AGP1_ACTYP( AGP_PTY( I ), BASE, PSEUDO )
+               IF( PSEUDO ) THEN
+                  IADD = I
+                  NADD = NADD + 1
+               ELSE
+                  ITYPE = I
+                  NMATCH = NMATCH + 1
+               END IF
 
 *  If teh device matches exactly (i.e. it is not an abbreviation), we use
 *  this match even if there have been earlier non-exact matches. So set
 *  NMATCH to 1 and leave the loop.
                IF( CTYPE( UL + 1 : ) .EQ. ' ' ) THEN
+                  ITYPE = I
                   NMATCH = 1
                   GO TO 10
                END IF
@@ -159,6 +203,25 @@
          END IF
       END DO
  10   CONTINUE
+
+*  Use the accumulating PDF and SVG devices only if no other matches.
+      IF( NMATCH .EQ. 0 ) THEN
+         ITYPE = IADD
+         NMATCH = NADD
+      END IF
+
+*  If a GNS type is longer than any in the table, compare only as many
+*  characters as the longest of those has.
+      IF( NMATCH .EQ. 0 .AND. GNS .AND. UL .GT. AGP__SZGTY ) THEN
+         DO I = 1, AGP__NDEV
+            CTYPE = AGP_GTY( I )
+            CALL CHR_UCASE( CTYPE )
+            IF( CTYPE .EQ. LTYPE( : AGP__SZGTY ) ) THEN
+               ITYPE = I
+               NMATCH = 1
+            END IF
+         END DO
+      END IF
 
 *  If there were no matches taking into account both device and file name,
 *  try again ignoring the file name.
@@ -188,12 +251,25 @@
 
       END IF
 
-*  If no matches, report an error.
+*  If no matches, report an error. Say what to use if the supplied type
+*  is the whole name of a device that this version does not have.
       IF( NMATCH .EQ. 0 ) THEN
          STATUS = SAI__ERROR
+         DO I = 1, NGONE
+            IF( LTYPE .EQ. GONE( I ) ) THEN
+               CALL MSG_SETC( 'TYPE', TYPE )
+               CALL ERR_REP( 'AGP1_FNDTY_ERR3', 'Graphics device '//
+     :                       '''^TYPE'' is no longer available. Use '//
+     :                       '''png'', or a PDF device such as '//
+     :                       '''pdf_l''.', STATUS )
+               GO TO 30
+            END IF
+         END DO
+
          CALL MSG_SETC( 'TYPE', TYPE )
          CALL ERR_REP( 'AGP1_FNDTY_ERR1', 'Unknown graphics device '//
      :                 '''^TYPE'' specified.', STATUS )
+ 30      CONTINUE
 
 *  If more than one match, report an error.
       ELSE IF( NMATCH .GT. 1 ) THEN

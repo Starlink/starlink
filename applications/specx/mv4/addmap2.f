@@ -104,6 +104,11 @@ C     Check that the value we now have for NSP is reasonable
         RETURN
       ENDIF
 
+C     An interrupt of the user waits until the cube, the index, the spectrum
+C     and the header agree
+
+      CALL HOLD_SIGNALS
+
 C     First update cube
 
       CALL XCOPY (4*LDATA, DATA,
@@ -125,6 +130,7 @@ C     If increasing file length modify header and write back
 *       CALL WFILE (ICHAN, 0, RAM, 0, 64)
         CALL MV4_HEADWR( )
       END IF
+      CALL RELEASE_SIGNALS
 
 *     Normal and error return
 

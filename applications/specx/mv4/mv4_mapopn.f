@@ -102,6 +102,9 @@
       STATUS = SAI__OK
       CALL ERR_MARK
 
+*  An interrupt of the user waits until the file is open.
+      CALL HOLD_SIGNALS
+
 *  Open the file.
       CALL NDF_OPEN( DAT__ROOT, NAMEMP, 'UPDATE', 'OLD', IDXNDF,
      :               MPLACE, STATUS )
@@ -120,6 +123,8 @@
          PRINT *,'Map version 4.1 is no longer supported'
          PRINT *,'This map must be converted in order to continue'
 
+*  The user can give up at the questions
+         CALL RELEASE_SIGNALS
          CALL GEN_YESNO ('Copy the map to a new format file?',
      :        .TRUE., CONTINUE, ISTAT )
 
@@ -129,6 +134,7 @@
 
 *  Convert the file (NAMEMP is changed on return)
             CALL MV4_41TO42( NAMEMP, STATUS )
+            CALL HOLD_SIGNALS
 
 *  Open the newly converted map
             IF ( STATUS .EQ. SAI__OK ) THEN
@@ -137,6 +143,7 @@
             CALL NDF_OPEN( DAT__ROOT, NAMEMP, 'UPDATE', 'OLD', IDXNDF,
      :                     MPLACE, STATUS )
          ELSE
+            CALL HOLD_SIGNALS
             STATUS = SAI__ERROR
          END IF
       END IF
@@ -162,7 +169,7 @@
          print *,'Fatal error in map. Number of dimensions is ',
      :        NSPDIMS, ' and not ', NUM_POSN_DIMS
          IFAIL = 18
-         RETURN
+         GO TO 500
       END IF
 
 *  Set NSPEC from here prior to reading the header itself
@@ -190,6 +197,9 @@
          CALL ERR_ANNUL( STATUS )
       END IF
       CALL ERR_RLSE
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
 *  Return.
       END

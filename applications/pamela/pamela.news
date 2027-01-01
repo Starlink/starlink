@@ -1,0 +1,152 @@
+PAMELA - Reduction of two-dimensional spectra
+
+ v1.0.7
+
+  EXTOPT, NOISE, OPTEXT, PICSTAT, POLFIT, PPLOT, PROFIT, REGPIC, SPLFIT and
+  TRACK save their plots as pictures of the graphics database.  You can use
+  them with KAPPA after the task, for example read positions with CURSOR in
+  the units of the axes, divide the page with PICDEF and plot in one part of
+  it, or draw another curve over the plot with LINPLOT CLEAR=NO.  LINPLOT
+  needs linear axes for this, and those of NOISE are logarithmic.
+
+  The graphics device of all tasks is the one that KAPPA's GDSET sets, and
+  no longer the one of the last PAMELA task.  A device that you give with
+  DEVICE is for that task only.  The names of devices are those of KAPPA.
+  Among them is still /null, which draws nothing.
+
+  These ten tasks have two new parameters, for which they do not ask.
+  CLEAR=NO keeps what is in the current picture.  STYLE sets the look of the
+  axes, their labels and the title, as in KAPPA.  The colors and the fonts
+  of the axes are those of KAPPA too.  PPLOT and TRACK no longer write your
+  name and the time below the plot.
+
+  A device that cannot be opened, or a plot that cannot be written, for
+  example on a full disk, is an error now in all ten tasks.
+
+  EXTOPT and TRACK keep all their plots in a file, each on a page of its own.
+  The file had only the last of the cuts, the column fits and the rejected
+  profiles of EXTOPT, and only the residuals of TRACK if you asked for the
+  frame too.  In a window, or in a part of a page, each plot replaces the one
+  before.
+
+  EXTOPT draws a new plot for each column that you ask for.  Its title has
+  the number of the column.  It has the points and the fit of this column,
+  and in red the fits that you have seen before.
+
+  EXTOPT writes the whole spectrum if the plot of a rejected profile fails,
+  and then ends with the error.  It reports both errors if the spectrum cannot
+  be written either.  If it cannot finish the spectrum, the rows without a
+  value are bad.  They were 0.
+
+  Run EXTOPT again with OLD=NO if the number of rows between YSTART and YEND was
+  not a multiple of NBLOCK, and NMED was above 1, as it is by default.  It had
+  the fault of PROFIT with the last block that is described below.  The spectrum
+  hardly changes if it is parallel to the columns.  In a test with a tilt of one
+  column in a hundred rows and NBLOCK=40 it had lost 44% of the light in a row.
+
+  The frame of TRACK fills the picture, as other plots do.  REGPIC and TRACK
+  tell you that an image is blank if its two LIMITS are the same.
+
+  The error of each point in TRACK's plot of the fit has the color of the
+  point.  It had that of the point before.
+
+  TRACK with PICK=NO and PLOT=NO asks for the point on the spectrum at the
+  terminal.  It ended with an error, as it needed a plot for this.
+
+  NOISE ends at the first error, for example if it cannot open the device.
+  It used to go on and to report others that were not there.
+
+  All tasks finish the file of their plot also if they end with an error.
+
+  NOISE has its boxes in the right rows if NXBOX and NYBOX are not the same.
+  They could be one row too low or too high, so that the points of the plot
+  change a little.
+
+  REGPIC with GREY=YES and a track takes the two corners of a region in any
+  order.  If the right one came first, it used the row of the left one for
+  both, and chose other columns if the spectrum is tilted.
+  In any order of the corners, the region had no columns or the wrong ones if
+  the spectrum moves by more than the width of the region between their rows.
+
+  You have to run TRACK again for some spectra, from the start with OLD=NO.
+  Do so if you have used OLD=YES for rows after the center of the last block
+  of rows to which the spline was fitted, as the tasks now take positions
+  from such a file that are farther off than before.  Do so too if TRACK has
+  rejected the last blocks of the rows, for example because they are bad, and
+  TCYCLE was not 0.  It then looked for the spectrum in the wrong place there.
+  All other files of TRACK are good.
+
+  The reason is that the track of a spectrum now goes on in its last direction
+  after the center of the last block that TRACK has fitted.  It started from
+  an earlier row and in the direction there, so that a curved track had a
+  step.  This changes the position that TRACK prints for the last row, and in
+  the rows after that center the results of all tasks that use a track, such
+  as SKYFIT, PROFIT, OPTEXT and EXTNOR.
+
+  The other tasks can use a track with another ORDER of the splines than 4.
+  They refused it, and TRACK could crash if ORDER was larger.  Run TRACK
+  again if you have such a file.
+
+  Each task in an ICL session reads its own track.  The second task with a
+  track did not ask for it, and crashed.
+
+  REGPIC with GREY=YES and a track uses the columns of a sky region that are
+  in the frame, and tells you if there are none.  It could crash if a region
+  near the edge of the frame reached beyond it in the middle row.
+
+  REGPIC with GREY=YES and a track draws the object where it is if it is
+  partly or wholly beyond the frame in the middle row.  It drew a line at the
+  edge of the frame instead.  The limits of the object do not change.
+
+  REGPIC with GREY=NO works if the last columns of the frame are bad.  It did
+  not end.  With AUTO=YES it could crash if there was no good pixel at all.
+
+  TRACK with AUTO=YES leaves bad pixels out of the range of the image.  With
+  one of them the image was blank.
+
+  PPLOT with DIRN=Y draws the error of each row.  It added those of all rows
+  below it, so that the errors grew along the profile.
+
+  PPLOT chooses limits around the value if all data are the same, and around
+  zero if all are bad.
+
+  The plots of OPTEXT mark the bad pixels of the row, with a cross at zero.
+  The limits are those of the data in the row, and no longer also of pixels
+  that the spectrum has left in other rows.
+
+  OPTEXT with ZAPRATS=NO leaves bad pixels out of the spectrum.  A row with
+  one had a wrong value, which could be as large as 1E+37.
+
+  OPTEXT, PROFIT and PICSTAT write all their results if a plot fails, and then
+  end with the error, or with both errors if the results cannot be written
+  either.  OPTEXT finishes the spectrum without more plots.  Rows that it
+  cannot reach because of another error are bad.
+
+  PROFIT ends with an error if all blocks are bad or negative.  It used to
+  crash.
+
+  PROFIT uses the part of the object that is in the frame.  If the object left
+  the frame, it fitted pixels from the other side of the frame, one row above
+  or below, and gave no error.  Rows in which the middle of the object region is
+  outside the frame are not fitted now, but have fractions for the part inside.
+  These are 0 if the fit finds no light there.
+
+  Run PROFIT again, and then OPTEXT, if the number of rows between YSTART and
+  YEND was not a multiple of NBLOCK, and NMED was above 1, as it is by default.
+  The last block has more rows than the others then.  The median filter took
+  their light for a cosmic ray, so that the fractions of this block were too
+  large, by up to 0.18.  Its rows in the spectrum were wrong, by 16% in a test.
+  If you have moved the fit to another star with RECOMP, run RECOMP again in
+  between.
+
+  PROFIT ends with an error if its fit has no valid chi-squared, as can happen
+  with more coefficients than pixels.  It printed "nan" and rejected no pixels.
+
+  PROFIT with a dark subtracts it from the points of its plot too, which were
+  above the fit.  The fractions do not change, except if the dark has a bad
+  pixel in the second column to the right of the object.  PROFIT leaves such
+  a block out now, as it does for all other columns.
+
+  PICSTAT draws no Gaussian if all pixels have the same value.  OPTEXT with
+  ZAPRATS=NO does not ask if you want to see rejected pixels.  POLFIT and
+  SPLFIT with PLOT=NO keep the LIMITS of the last plot.

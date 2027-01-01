@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Return if the input has ended
 C
 C
 C
@@ -33,7 +34,7 @@ C-
 C
 10    FORMAT(1X,A,'? ',$)
       WRITE(OUT_LU,10) NAME
-      READ(IN_LU,*,ERR = 666) VL
+      READ(IN_LU,*,ERR = 666,END = 666) VL
       GOTO 999
 666   CALL WR_ERROR('Cannot read parameter',OUT_LU)
       OK = .FALSE.

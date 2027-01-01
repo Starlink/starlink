@@ -87,6 +87,7 @@ package is designed to work on a variety of graphics terminals but is mainly
 used from within an X windows environment. Hardcopy may be output on a number
 of printers for which \xref{GKS}{sun83}{} drivers are provided by Starlink. In
 the UNIX version these are mainly different PostScript printers.
+The UNIX version can also write PDF, SVG and PNG files.
 
 Some of the major features of SPECX are:
 \begin{itemize}
@@ -203,6 +204,14 @@ In some situations SPECX has to be given an end-of-file character. On
 VMS this was Control-Z. On UNIX it is Control-D. As of V6.7-1 Control-C
 can be used to abort a command in progress.
 
+Control-C returns to the prompt.
+If SPECX waits for an answer or for the cursor it does so at once.
+A command that is at work is completed first, and SPECX prints a line that says so.
+The rest of the input line, the DO loop and the command file are then abandoned.
+A second Control-C stops a command that takes very long or that does not go on.
+It takes up to a second, and SPECX completes a file that it is writing before it stops.
+The \texttt{exit} command goes on after Control-C, so that the state of SPECX is saved.
+
 
 \section {SPECX files and directories}
 
@@ -216,6 +225,9 @@ PostScript printer). These are created in the current default directory. They
 are not submitted to any printer and are not deleted. SPECX does not even
 report the exact name of the file when it is created. The user has to keep
 score of these files and send them to printers as desired.
+
+This version of SPECX draws with Giza and not with GKS, so the files have names such as \texttt{specx\_pgplot.ps} for PostScript and \texttt{specx\_pgplot.pdf} for PDF.
+The next plot on a device of the same type replaces the file, so rename the files that you want to keep.
 
 There is an option (defaulted true) in SPECX which allows dumping of the
 current status of the program after each command is executed. This is saved in

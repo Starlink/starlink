@@ -96,13 +96,25 @@
 *
 * PLOT   -- TRUE if you want plots.
 *
-* HARDCOPY   -- TRUE if you want the plots to be hardcopy
+* If PLOT
+*
+*    DEVICE -- The graphics device for the plots. KAPPA's GDSET sets the one
+*              that is used if you do not give any. The plot of the fit is a
+*              new page of a file. In a window it replaces the frame.
+*
+*    CLEAR  -- .TRUE. to clear the current picture of the device before
+*              plotting. You are not asked for it. The default is .TRUE.
+*
+*    STYLE  -- The style of the axes, their labels and the title, as in KAPPA,
+*              for example style='colour(border)=red'. You are not asked for
+*              it. The default is the last style, or that of KAPPA.
 *
 * AUTO   -- TRUE for automatic scaling of greyscale plot
 *
 * If .NOT.AUTO
 *
-*    LOW, HIGH -- Limits for greyscale plot
+*    LIMITS -- Two limits for greyscale plot. The first one has the color of
+*              the background, and the second one that of the axes.
 *
 * WIDTH -- The width of the window which should cover the object and some more.
 *          (Preferably should be several times both ESIG and FWHM).
@@ -168,7 +180,7 @@ C
       REAL YPOS, OFFSET, WIDTH, READOUT, PHOTON, ESIG
       REAL CLIP, PSIG, CHANGE, FCHANGE, FWHM, LIMITS(2)
       LOGICAL TWEAK, PICK, OLD, PLOT, AUTO, THERE
-      CHARACTER*128 DEVICE, FILE
+      CHARACTER*128 FILE
 C
 C Other variables
 C
@@ -293,7 +305,7 @@ C
          CALL DAT_FIND(LOC, 'TRACK', LOC1, STATUS)
          CALL DAT_NEW1D(LOC1, 'XKNOT', NSPLINE+2*NORD-1, STATUS) 
          CALL CMP_MAPV(LOC1,'XKNOT','_DOUBLE','WRITE',XPTR,EL,STATUS )
-         CALL DAT_NEW1D(LOC1, 'CSPLINE', NSPLINE+3, STATUS)
+         CALL DAT_NEW1D(LOC1, 'CSPLINE', NSPLINE+NORD-1, STATUS)
          CALL CMP_MAPV(LOC1,'CSPLINE','_DOUBLE','WRITE',CPTR,EL,STATUS )
          CALL DAT_ANNUL(LOC1, STATUS)
          CALL DAT_ANNUL(LOC, STATUS)
@@ -370,7 +382,7 @@ C
 
       CALL PAR_GET0L('PLOT', PLOT, STATUS)
       IF(PLOT) THEN      
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS) 
+         CALL PAM_DEV(STATUS)
          CALL PAR_GET0L('AUTO', AUTO, STATUS)
          IF(.NOT.AUTO) CALL PAR_GET1R('LIMITS',2,LIMITS,NSET,STATUS)
       END IF
@@ -410,7 +422,8 @@ C
      &     LBND(1), LBND(2), NBLOCK, WIDTH, ESIG, CLIP, PSIG, AUTO, 
      &     PICK, NOBJ, IOBJ, IBLOCK, YPOS, TCYCLE, PLOT, FILE(:FLEN),
      &     LIMITS(1), LIMITS(2), READOUT, PHOTON, NFPOLY, TWEAK, CHANGE,
-     &     FCHANGE, FWHM, OFFSET, DEVICE, STATUS)
+     &     FCHANGE, FWHM, OFFSET, STATUS)
+      CALL PAM_DONE(STATUS)
 C
 C     Tidy up
 C
@@ -425,7 +438,7 @@ C Subroutine to do the real work
      &     NBLOCK, WIDTH, ESIG, CLIP, PSIG, AUTO, PICK, NOBJ, IOBJ, 
      &     IBLOCK, YPOS, TCYCLE, PLOT, TITLE, LOW, HIGH, READOUT, 
      &     PHOTON, NFPOLY, TWEAK, CHANGE, FCHANGE, FWHM, OFFSET, 
-     &     DEVICE, STATUS)
+     &     STATUS)
 *     
 * TRACK_SPEC measures the spatial position of a spectrum and fits a 
 * polynomial to it. It works by locating a point on the spectrum either 
@@ -447,7 +460,7 @@ C Subroutine to do the real work
 * >   REAL DATA(NXS,NYS)       -- The image 
 * >   REAL BALANCE(NXS,NYS)    -- Multiplicative balance frame
 * ><  REAL*8 XKNOT(NSPLINE+2*NORD-1)  -- Positions of knots. Input if NPOLY > 0, output if NPOLY=0
-* ><  REAL*8 CSPLINE(NSPLINE+3)-- Spline coefficients
+* ><  REAL*8 CSPLINE(NSPLINE+NORD-1) -- Spline coefficients
 * >   INTEGER NSPLINE          -- Number of splines
 * >   INTEGER NORD             -- Order of spline (4=cubic)
 * <   REAL*8 CPOLY(NPOLY)      -- Poly coefficients if NPOLY>0
@@ -503,20 +516,22 @@ C Subroutine to do the real work
 *                                 undersampling corrections.
 * >   REAL OFFSET              -- If TWEAK is true, OFFSET is added to the old
 *                                 position to find the new one.
-* >   CHARACTER*(*) DEVICE     -- Plot device
 * >   INTEGER STATUS           -- Error status
+*
+* The plots are still open on return. The calling program has to end them with
+* PAM_DONE, also after an error.
 
       IMPLICIT NONE
       INCLUDE 'SAE_PAR'
       INCLUDE 'PRM_PAR'
       INTEGER XLO, XHI, YLO, YHI, NBLOCK, IBLOCK
       INTEGER NPOLY, IFAIL, IX, IY, LENGTH, STATUS, IOBJ
-      INTEGER NOBJ, TCYCLE, PGOPEN, NUMBLOCK, I1, I2, J1
+      INTEGER NOBJ, TCYCLE, NUMBLOCK, I1, I2, J1
       INTEGER J2, I, J, ISTART, IB, IGUESS, ICYCLE, NREJ
       INTEGER NFIT, IREJ, NREJTOT, NFOUND, NXS, NYS
       INTEGER NSPLINE, NPOLD, NORD, NFPOLY
-      REAL DATA(NXS,NYS), BALANCE(NXS,NYS), TR(6), HIGH, LOW
-      REAL PSIG, X1, X2, Y1, Y2, XV1, XV2, YV1, YV2, X, Y, YPOS
+      REAL DATA(NXS,NYS), BALANCE(NXS,NYS), LIMITS(4), HIGH, LOW
+      REAL PSIG, Y1, Y2, X, Y, YPOS
       REAL VAR0, EFAC, XSTART, XSAVE, XPOS, SIGBIN, FAC, SFAC
       REAL CHIMAX, RMS, PRMS, DEV, CHI, DEVHI, SUB, WIDTH, ESIG
       REAL CLIP, READOUT, PHOTON, CHANGE, FWHM, OFFSET, DEVLO
@@ -525,7 +540,7 @@ C Subroutine to do the real work
       DOUBLE PRECISION CSPLINE(*), XMID, XHRANGE
       DOUBLE PRECISION PDA_DERF, DX1, DX2, POLY, SUM1, SUM2
       CHARACTER*40 BACK*5, REPLY*5, YLABEL
-      CHARACTER*(*) TITLE, OPTION*2, DEVICE
+      CHARACTER*(*) TITLE, OPTION*2
       LOGICAL CURSOR, AUTO, PICK, OK, PLOT
       LOGICAL FPLOT, TWEAK
 C     
@@ -575,8 +590,8 @@ C
          XHRANGE = (XKNOT(NSPLINE+2*NORD-1)-XKNOT(1))/2.
       END IF
 C     
-C     Select device for greyscale plot (if not picking
-C     point automatically).
+C     Choose if there is a greyscale plot. The spectrum is picked
+C     in it, if there are plots and it is not found automatically.
 C     
       XHI = XLO + NXS - 1
       YHI = YLO + NYS - 1
@@ -588,7 +603,7 @@ C
       END IF
       FPLOT = .FALSE.
       IF(.NOT.PICK .AND. .NOT.TWEAK) THEN
-         FPLOT = .TRUE.
+         FPLOT = PLOT
       ELSE IF(PLOT) THEN
          WRITE(*,'(A,$)') 'Do you want frame plot ? [Y] '
          READ(*,'(A)') REPLY
@@ -596,87 +611,80 @@ C
          FPLOT = .TRUE.
          IF(REPLY.EQ.'N') FPLOT = .FALSE.
       END IF
-      IF(AUTO) THEN
-         DATMIN = DATA(1, 1)
-         DATMAX = LOW
-         DO IY = 1, NYS
-            DO IX = 1, NXS
-               DATMIN = MIN(DATMIN, DATA(IX,IY))
-               DATMAX = MAX(DATMAX, DATA(IX,IY))
-            END DO
-         END DO
-         CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.1, 
-     &        2, DATMIN, DATMAX, LOW)
-         CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.98, 
-     &        2, DATMIN, DATMAX, HIGH)      
-      END IF
 
       IF(FPLOT) THEN
-         IFAIL = PGOPEN(DEVICE)
-         IF(IFAIL.LE.0) THEN
-            STATUS = SAI__ERROR
-            CALL ERR_REP('TRACK_SPEC',
-     &           'Failed to open plot device', STATUS)
-            RETURN
+         IF(AUTO) THEN
+            DATMIN =  1.E30
+            DATMAX = -1.E30
+            DO IY = 1, NYS
+               DO IX = 1, NXS
+                  IF(DATA(IX,IY).NE.VAL__BADR) THEN
+                     DATMIN = MIN(DATMIN, DATA(IX,IY))
+                     DATMAX = MAX(DATMAX, DATA(IX,IY))
+                  END IF
+               END DO
+            END DO
+            IF(DATMIN.LE.DATMAX) THEN
+               CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.1,
+     &              2, DATMIN, DATMAX, LOW)
+               CALL CDF_LOC(DATA, NXS, NYS, HIST, NHIST, 0.98,
+     &              2, DATMIN, DATMAX, HIGH)
+            ELSE
+C
+C     There is no good pixel
+C
+               LOW  = 0.
+               HIGH = 0.
+            END IF
          END IF
-         TR(1) = REAL(XLO-1)
-         TR(2) = 1.
-         TR(3) = 0.
-         TR(4) = REAL(YLO-1)
-         TR(5) = 0.
-         TR(6) = 1.
-         X1 = REAL(XLO) - 0.5
-         X2 = REAL(XHI) + 0.5
-         Y1 = REAL(YLO) - 0.5
-         Y2 = REAL(YHI) + 0.5
-         XV1 = 0.2
-         XV2 = 0.8
-         YV1 = 0.2
-         YV2 = 0.8
+         LIMITS(1) = REAL(XLO) - 0.5
+         LIMITS(2) = REAL(XHI) + 0.5
+         LIMITS(3) = REAL(YLO) - 0.5
+         LIMITS(4) = REAL(YHI) + 0.5
          CALL MSG_SYNC(STATUS)
-         CALL PGSVP(XV1,XV2,YV1,YV2)
-         CALL PGSWIN(X1,X2,Y1,Y2)
-         CALL PGGRAY(DATA,NXS,NYS,1,NXS,1,NYS,HIGH,LOW,TR)
-         CALL PGSCI(5)
-         CALL PGBOX('BCNST', 0., 0, 'BCNST', 0., 0)
-         CALL PGSCI(7)
-         CALL PGLAB('Column number, \\fi i',
-     &        'Row number, \\fi j',TITLE)              
-         CALL PGIDEN
+C
+C     AST draws in font 3, the italic one, after %f3+, and again in that
+C     of the label after %f+.
+C
+         CALL PAM_PLOT('TRACK', LIMITS, .FALSE.,
+     &        'Column number, %f3+i%f+', 'Row number, %f3+j%f+', TITLE,
+     &        STATUS)
+         CALL PAM_GRAY(NXS, NYS, DATA, XLO, YLO, LOW, HIGH, STATUS)
+         CALL PAM_AXES(STATUS)
+         IF(STATUS.NE.SAI__OK) RETURN
+      END IF
 C     
 C     Now pick a point on the spectrum
 C
-         IF(.NOT.TWEAK .AND. .NOT.PICK) THEN
+      IF(.NOT.TWEAK .AND. .NOT.PICK) THEN
+         CURSOR = .FALSE.
+         IF(FPLOT) THEN
             CALL PGQINF('CURSOR', BACK, LENGTH)
-            IF(BACK(1:3).EQ.'YES') THEN
-               CURSOR = .TRUE.
-            ELSE
-               CURSOR = .FALSE.
-            END IF
+            CURSOR = BACK(1:3).EQ.'YES'
+         END IF
 C     
 C     Find what mode of input (if any)
 C     
-            WRITE(*,*) ' '
-            WRITE(*,*) 'Pick a point on the spectrum'//
-     &           ' to be TRACKed'
-            IFAIL = 1
-            DO WHILE(IFAIL.NE.0)
-               IF(CURSOR) THEN
-                  WRITE(*,'(A,$)') 'C(ursor), T(erminal) ? '
-                  READ(*,'(A)') OPTION
-                  CALL UPPER_CASE(OPTION)
-                  IF(OPTION.EQ.'C' .OR. OPTION.EQ.'T') IFAIL = 0
-               ELSE
-                  OPTION = 'T'
-                  IFAIL = 0
-               END IF     
-            END DO
-            OPTION(2:2) = 'B'
-            CALL GET_POINT(OPTION, X, REAL(XLO), REAL(XHI), Y, 
-     &           REAL(YLO), REAL(YHI))
-            X = X -  REAL(XLO-1)
-            Y = Y -  REAL(YLO-1)
-         END IF
+         WRITE(*,*) ' '
+         WRITE(*,*) 'Pick a point on the spectrum'//
+     &        ' to be TRACKed'
+         IFAIL = 1
+         DO WHILE(IFAIL.NE.0)
+            IF(CURSOR) THEN
+               WRITE(*,'(A,$)') 'C(ursor), T(erminal) ? '
+               READ(*,'(A)') OPTION
+               CALL UPPER_CASE(OPTION)
+               IF(OPTION.EQ.'C' .OR. OPTION.EQ.'T') IFAIL = 0
+            ELSE
+               OPTION = 'T'
+               IFAIL = 0
+            END IF
+         END DO
+         OPTION(2:2) = 'B'
+         CALL GET_POINT(OPTION, X, REAL(XLO), REAL(XHI), Y,
+     &        REAL(YLO), REAL(YHI))
+         X = X -  REAL(XLO-1)
+         Y = Y -  REAL(YLO-1)
       END IF
       NUMBLOCK = NYS/NBLOCK
       VAR0     = READOUT*READOUT
@@ -1135,7 +1143,8 @@ C
       IF(FPLOT) THEN
 
          DO I = 1, NPLOT
-            PLOTY(I)  = Y1 + (Y2-Y1)*REAL(I-1)/REAL(NPLOT-1)
+            PLOTY(I)  = LIMITS(3) + (LIMITS(4)-LIMITS(3))*
+     &           REAL(I-1)/REAL(NPLOT-1)
             DBUFFER(I) = DBLE(PLOTY(I))
          END DO
          CALL SPLCALCB(NPLOT, DBUFFER, XKNOT, CSPLINE, NSPLINE,
@@ -1157,10 +1166,11 @@ C
          END DO
 
          CALL MSG_SYNC(STATUS)
+         CALL PGSAVE
          CALL PGSCI(2)
          CALL PGSLW(2)
          CALL PGLINE(NPLOT, PLOTX, PLOTY)
-         CALL PGCLOS
+         CALL PGUNSA
       END IF
 
 C
@@ -1171,6 +1181,12 @@ C
       DBUFFER(3) = DBLE(YHI)
       CALL SPLCALCB(3, DBUFFER, XKNOT, CSPLINE, NSPLINE,
      &        NORD, YSTORE, IFAIL)
+      IF(IFAIL.GT.0) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP('TRACK_SPEC',
+     &        'Failed to evaluate spline', STATUS)
+         RETURN
+      END IF
 
       DO I = 1, 3
          IF(NPOLY.GT.0) THEN
@@ -1207,57 +1223,55 @@ C
          RANGE = MAX(1.,DEVHI - DEVLO)
          DEVLO = DEVLO - 0.1*RANGE
          DEVHI = DEVHI + 0.1*RANGE
-         IFAIL = PGOPEN(DEVICE)
-         IF(IFAIL.LE.0) THEN
-            STATUS = SAI__ERROR
-            CALL ERR_REP('TRACK_SPEC',
-     &           'Failed to open plot device', STATUS)
-            RETURN
-         ELSE
-            CALL PGSCI(5)
-            CALL PGENV(REAL(YLO-1),REAL(YLO+NYS),DEVLO,DEVHI, 0, 1)
-            CALL PGSCI(7)
-            YLABEL = 'X position - order    fit'
-            WRITE(YLABEL(20:21),'(I2)') NFPOLY
-            CALL PGLAB('Y position',YLABEL,TITLE)
-            DO I = 1, NUMBLOCK
+         YLABEL = 'X position - order    fit'
+         WRITE(YLABEL(20:21),'(I2)') NFPOLY
+         LIMITS(1) = REAL(YLO-1)
+         LIMITS(2) = REAL(YLO+NYS)
+         LIMITS(3) = DEVLO
+         LIMITS(4) = DEVHI
+         CALL PAM_PLOT('TRACK', LIMITS, .FALSE., 'Y position',
+     &        YLABEL, TITLE, STATUS)
+         IF(STATUS.NE.SAI__OK) RETURN
+         CALL PAM_ZERO(STATUS)
+         DO I = 1, NUMBLOCK
 
-               IF(NPOLY.GT.0) THEN
-                  PLOTX(I) = REAL(XHRANGE*WORK(1,I)+XMID)
-                  PLOTY(I) = REAL(YFIT(I) + POLY(CPOLY,NPOLY,WORK(1,I)))
-               ELSE
-                  PLOTX(I) = REAL(WORK(1,I))
-                  PLOTY(I) = REAL(YFIT(I))
-               END IF
-               
-               IF(NFPOLY.GT.0) THEN
-                  PLOTY(I) = REAL(PLOTY(I) - 
-     &                 POLY(SUBFIT,NFPOLY,WORK(1,I)))
-                  Y  = REAL(WORK(2,I) - POLY(SUBFIT,NFPOLY,WORK(1,I)))
-               ELSE
-                  Y  = REAL(WORK(2,I))
-               END IF
+            IF(NPOLY.GT.0) THEN
+               PLOTX(I) = REAL(XHRANGE*WORK(1,I)+XMID)
+               PLOTY(I) = REAL(YFIT(I) + POLY(CPOLY,NPOLY,WORK(1,I)))
+            ELSE
+               PLOTX(I) = REAL(WORK(1,I))
+               PLOTY(I) = REAL(YFIT(I))
+            END IF
 
-               IF(WORK(3,I).GT.-1.E9) THEN
-                  Y1 = REAL(Y - WORK(3,I))
-                  Y2 = Y + REAL(WORK(3,I))
-                  CALL PGMOVE(PLOTX(I),Y1)
-                  CALL PGDRAW(PLOTX(I),Y2)
-               END IF
-               IF(WORK(3,I).GT.0.) THEN
-                  CALL PGSCI(1)
-                  CALL PGPOINT(1,PLOTX(I),Y,20)
-               ELSE
-                  CALL PGSCI(3)
-                  CALL PGPOINT(1,PLOTX(I),Y,3)
-               END IF
-            END DO
+            IF(NFPOLY.GT.0) THEN
+               PLOTY(I) = REAL(PLOTY(I) -
+     &              POLY(SUBFIT,NFPOLY,WORK(1,I)))
+               Y  = REAL(WORK(2,I) - POLY(SUBFIT,NFPOLY,WORK(1,I)))
+            ELSE
+               Y  = REAL(WORK(2,I))
+            END IF
 
-            CALL PGSCI(2)
-            CALL PGLINE(NUMBLOCK, PLOTX, PLOTY)
-            CALL PGIDEN
-            CALL PGCLOS
-         END IF
+            IF(WORK(3,I).GT.0.) THEN
+               CALL PGSCI(1)
+            ELSE
+               CALL PGSCI(3)
+            END IF
+            IF(WORK(3,I).GT.-1.E9) THEN
+               Y1 = REAL(Y - WORK(3,I))
+               Y2 = Y + REAL(WORK(3,I))
+               CALL PGMOVE(PLOTX(I),Y1)
+               CALL PGDRAW(PLOTX(I),Y2)
+            END IF
+            IF(WORK(3,I).GT.0.) THEN
+               CALL PGPOINT(1,PLOTX(I),Y,20)
+            ELSE
+               CALL PGPOINT(1,PLOTX(I),Y,3)
+            END IF
+         END DO
+
+         CALL PGSCI(2)
+         CALL PGLINE(NUMBLOCK, PLOTX, PLOTY)
+         CALL PAM_AXES(STATUS)
       END IF
       IFAIL = 0
       RETURN

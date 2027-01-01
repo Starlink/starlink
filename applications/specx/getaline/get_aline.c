@@ -167,6 +167,9 @@ __________________________________________________________________________
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
+#include <poll.h>
+#include <unistd.h>
 
 #if HAVE_STRINGS_H
 # include <strings.h>
@@ -190,6 +193,72 @@ __________________________________________________________________________
 #include "get_aline.h"
 
 #define PLEN 256
+
+/* Whether the standard input is at its end and no more can come. */
+static int input_ended = 0;
+
+/* Note the end of the standard input. A terminal can have more lines after
+   an end-of-file character, unless its window or connection is closed. */
+static void note_end( void )
+{
+  struct pollfd input;
+
+  input.fd = fileno(stdin);
+  input.events = POLLIN;
+  input.revents = 0;
+  if (!isatty(input.fd) ||
+      (poll(&input, 1, 0) > 0 && (input.revents & (POLLHUP | POLLERR))))
+    {
+      input_ended = 1;
+    }
+}
+
+int get_aline_ended_( void )
+{
+  return(input_ended);
+}
+
+#if ! HAVE_READLINE
+/* Read a line from the standard input as fgets does.  An interrupted read is
+   repeated, and one that finds nothing yet (EAGAIN) waits.  After an
+   end-of-file character a terminal is read again. */
+static char *read_line( char line[], int llen )
+{
+  struct pollfd input;
+  int len = 0;
+  int error;
+  int c;
+
+  while (len < llen-1)
+    {
+      errno = 0;
+      c = getc(stdin);
+      error = errno;
+      if (c != EOF)
+        {
+          line[len++] = (char) c;
+          if (c == '\n') break;
+        }
+      else if (!feof(stdin) && (error == EAGAIN || error == EINTR))
+        {
+          clearerr(stdin);
+          input.fd = fileno(stdin);
+          input.events = POLLIN;
+          if (error == EAGAIN) poll(&input, 1, -1);
+        }
+      else
+        {
+          /* An error does not go away, so it is the end as well. */
+          if (!feof(stdin)) input_ended = 1;
+          clearerr(stdin);
+          if (len == 0) return(NULL);
+          break;
+        }
+    }
+  line[len] = '\0';
+  return(line);
+}
+#endif
 
 int get_aline_(
    char line[],                          /* (out) Line read */
@@ -248,15 +317,17 @@ int get_aline_(
 #if HAVE_READLINE
   if ( (line_read = do_gets(lprompt)) == NULL )
     {
+      note_end();
       return(-1);
     }
   len = (int) strlen(line_read);
   strncpy(line, line_read, llen);
 #else
   printf("%s", lprompt);
-  if ( (line_read = fgets(line, llen, stdin)) == (char *)EOF ||
-        line_read == NULL )
+  fflush(stdout);
+  if ( (line_read = read_line(line, llen)) == NULL )
     {
+      note_end();
       return(-1);
     }
   len = (int) strlen(line);

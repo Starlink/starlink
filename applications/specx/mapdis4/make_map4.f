@@ -114,7 +114,7 @@ C  so don't now need to get them explicitly).
 
       IF (NAX(IX).LE.1 .OR. NAX(IY).LE.1) THEN
         IFAIL = 49
-        RETURN
+        GO TO 998
       END IF
 
 C  Get virtual memory for map: Note change to ADAM type status return
@@ -123,7 +123,7 @@ C  Get virtual memory for map: Note change to ADAM type status return
       IF (ISTAT .ne. 0) THEN
         PRINT *,'Trouble getting virtual memory for map array'
         IFAIL = 51
-        GO TO 999
+        GO TO 998
       END IF
 
 C  Extract appropriate plane from data

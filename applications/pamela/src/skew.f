@@ -34,7 +34,6 @@ C
       INTEGER STATUS, IMAGE, NDIM, LBND(2), UBND(2), SMALL, SKEWED
       INTEGER TEMP, YLO, YHI, NXS, NYS, IPTR, EL, OPTR
       LOGICAL BASE, REMOVE
-      DOUBLE PRECISION YPOS, TOFF
       CHARACTER*1 REBIN
 C
 C     Start
@@ -48,7 +47,7 @@ C
 C
 C     Open track file
 C
-      CALL GET_TRACK(YPOS, TOFF, STATUS)
+      CALL OPEN_TRACK(STATUS)
 C
 C     Get skewed output file
 C

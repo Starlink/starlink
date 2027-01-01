@@ -14,7 +14,10 @@
 *
 *  Description:
 *     Close down PGPLOT whatever the value of status. This should be
-*     called after all AGP and PGPLOT routines.
+*     called after all AGP and PGPLOT routines. An error is returned if
+*     the plot could not be written to its file, for example because the
+*     disk is full. If the device adds to the plots in a file, those that
+*     are there already are kept.
 *
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -23,6 +26,12 @@
 *  Algorithm:
 *     Close down PGPLOT.
 *     Clear the PGPLOT active flag.
+*     If the plot could not be written then
+*        Remove what there is of it for an accumulating device.
+*        Report an error if there is none already.
+*     Else
+*        Add the plot to those in the file of an accumulating device.
+*     Endif
 *
 *  Copyright:
 *     Copyright (C) 1988, 1990, 1991 Science & Engineering Research Council.
@@ -46,6 +55,7 @@
 
 *  Authors:
 *     NE: Nick Eaton (Durham University)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     Aug 1988 (NE):
@@ -54,6 +64,10 @@
 *        Reset graphics package flag
 *     Apr 1991 (NE):
 *        Return error if interface is not active
+*     27-DEC-2026 (TIMJ):
+*        Return error if the plot could not be written
+*     28-DEC-2026 (TIMJ):
+*        Use AGP1_PGEND
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -78,7 +92,7 @@
       ENDIF
 
 *   Without checking status close down PGPLOT
-      CALL PGEND
+      CALL AGP1_PGEND( STATUS )
 
 *   Reset the graphics package flag
       CPGPON = .FALSE.

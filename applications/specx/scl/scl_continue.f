@@ -407,6 +407,9 @@ CD    PRINT *, '    error # = ', IERR
       ELSE IF ( IERR .EQ.114 ) THEN
          ISEV = 4
          MESS = 'Too many points in resultant spectrum'
+      ELSE IF ( IERR .EQ.115 ) THEN
+         ISEV = 3
+         MESS = 'No cursor - is the window closed?'
       END IF
 
       IM = GEN_ILEN (MESS)

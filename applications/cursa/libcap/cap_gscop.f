@@ -57,6 +57,7 @@
 *     19/11/98 (ACD): First stable version.
 *     13/9/99  (ACD): Corrected token name in the error reports.
 *     14/9/99  (ACD): Added closing of plot.
+*     31/12/26 (TIMJ): Translate the name of the device with AGP_TRANS.
 *  Bugs:
 *     None known
 *-
@@ -88,6 +89,7 @@
      :  YID,         !     "       "   "  Y  "       "     .
      :  PGSTAT       ! Status returned from PGBEGIN.
       CHARACTER
+     :  PGDEV*132,   ! PGPLOT specification of the device.
      :  XLABEL*40,   ! Label for the X axis.
      :  YLABEL*40    !   "    "   "  Y  "  .
 *.
@@ -136,7 +138,11 @@
 *             Attempt to open the required graphics device and proceed
 *             if ok.
 
-               PGSTAT = PGBEGIN (0, GDEVIC, 1, 1)
+               PGSTAT = 0
+               CALL AGP_TRANS (GDEVIC, PGDEV, STATUS)
+               IF (STATUS .EQ. SAI__OK) THEN
+                  PGSTAT = PGBEGIN (0, PGDEV, 1, 1)
+               END IF
                IF (PGSTAT .EQ. PGOK) THEN
 
 *

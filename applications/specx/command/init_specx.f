@@ -35,6 +35,8 @@
       INCLUDE 'FLAGCOMM'
       INCLUDE 'MAPS'
       INCLUDE 'MAPTITLES'
+      INCLUDE 'NDF_PAR'
+      INCLUDE 'MAPV4'
 
       LOGICAL   NO_DUMP, NEW_DUMP, NO_MAP, NEW_MAP
       LOGICAL   USE_OLD_MAP
@@ -63,6 +65,11 @@ C  Start HDS and begin NDF.
       STATUS = 0
       CALL HDS_START( STATUS )
       CALL NDF_BEGIN
+
+C  No file of a map is open
+
+      IDXNDF = NDF__NOID
+      POSNDF = NDF__NOID
 
 C  Load stored values of flags, data etc
 C  Re-open any SPECX data files

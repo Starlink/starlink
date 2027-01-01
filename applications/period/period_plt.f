@@ -15,11 +15,16 @@ C
 C Converted to Double Precision (KPD), August 2001
 C Modified to incorporate dynamic memory allocation for major
 C  data/work array(s) and/or use of such arrays (KPD), October 2001
+C Ask for the device here, so that its name can come from the same
+C  input as all other replies and can be a Starlink name, and check that
+C  it can be opened (TIMJ), December 2026
 C=============================================================================
 
       IMPLICIT NONE
 
       INCLUDE "mnmxvl.h"
+
+      INCLUDE 'SAE_PAR'
 
       INCLUDE 'CNF_PAR'
 
@@ -41,6 +46,9 @@ C-----------------------------------------------------------------------------
       CHARACTER*72 INFILEARRAY(MXSLOT)
       DOUBLE PRECISION DMIX, DMIY, DMXX, DMXY, DRNG
       REAL MIX,MIY,MXX,MXY
+      INTEGER PGBEGIN
+      INTEGER STATUS
+      CHARACTER*132 DEVICE, SPEC
 
 C-----------------------------------------------------------------------------
 C Select slots to process.
@@ -135,7 +143,29 @@ C-----------------------------------------------------------------------------
             WRITE (*, *) ' '
 
 *         Get the device name and open it.
-            CALL PGBEGIN(0,'?',1,1)
+ 130        CONTINUE
+            WRITE (*, '(X,A,$)') 'Graphics device/type ' //
+     :                           '(? to see list, <CR> for xwindows) : '
+            READ (*, '(A)') DEVICE
+            IF ( DEVICE.EQ.' ' ) DEVICE = 'xwindows'
+            STATUS = SAI__OK
+            CALL ERR_MARK
+            CALL AGP_TRANS( DEVICE, SPEC, STATUS )
+            IF ( STATUS.NE.SAI__OK ) THEN
+               IF ( DEVICE.EQ.'?' ) THEN
+                  CALL ERR_ANNUL( STATUS )
+               ELSE
+                  CALL ERR_FLUSH( STATUS )
+               END IF
+               CALL ERR_RLSE
+               GO TO 130
+            END IF
+            CALL ERR_RLSE
+            IF ( PGBEGIN(0,SPEC,1,1).NE.1 ) THEN
+               CALL PERIOD_WRITEBELL()
+               WRITE (*, *) '** ERROR: Cannot open the graphics device'
+               GO TO 130
+            END IF
 
 *         Set sensible range values.
             CALL PGRNGE(MIX,MXX,MIX,MXX)

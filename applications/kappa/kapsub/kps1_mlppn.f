@@ -51,6 +51,7 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -58,6 +59,8 @@
 *        Original version.
 *     2006 April 12 (MJC):
 *        Remove unused variables and wrapped long lines.
+*     28-DEC-2026 (TIMJ):
+*        Accept colours that start with "#".
 *     {enter_further_changes_here}
 
 *-
@@ -98,7 +101,7 @@
       CALL GRP_SETCC( IGRP, 'DELIMITER', ';', STATUS )
 
 *  Get a group of strings holding pen definitions from the environment.
-      CALL KPG1_GTGRP( PARAM, IGRP, NPEN, STATUS )
+      CALL KPG1_GTGCL( PARAM, .TRUE., IGRP, NPEN, STATUS )
 
 *  Annul the error if a null value was given.
       IF( STATUS .EQ. PAR__NULL ) THEN

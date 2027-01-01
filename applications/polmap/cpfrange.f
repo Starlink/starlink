@@ -17,6 +17,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -27,8 +28,7 @@ C
 C-
       IMPLICIT NONE
       INTEGER OUT_LU
-      REAL WMIN,WMAX,PFMIN,PFMAX,X
-      CHARACTER*1 CH
+      REAL WMIN,WMAX,PFMIN,PFMAX
       LOGICAL PFAUTOLIM,PFLUX,QU_TRIPLOT
 C
       IF (.NOT.PFLUX) THEN
@@ -36,17 +36,7 @@ C
        GOTO 666
       ENDIF
 C
-      PFAUTOLIM = .FALSE.
-      CALL PGVPORT(0.1,0.9,0.5,0.7)
-      CALL PGWINDOW(WMIN,WMAX,PFMIN,PFMAX)
-      WRITE(OUT_LU,*) 'Press a key to set the minimum Pflux'
-      X=WMIN
-      CALL PGCURSE(X,PFMIN,CH)
-      PFMAX = PFMIN
-      WRITE(OUT_LU,*) 'Press a key to set the maximum Pflux'
-      CALL PGCURSE(X,PFMAX,CH)
+      CALL CURSOR_RANGE('Pflux',0.5,0.7,WMIN,WMAX,PFMIN,PFMAX,
+     &                  PFAUTOLIM,OUT_LU)
  666  CONTINUE
       END
-
-
-

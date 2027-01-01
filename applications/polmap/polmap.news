@@ -1,3 +1,17 @@
+1 POLMAP_Version_1.0-2
+
+ The commands that use the cursor, such as CWRANGE, now say so if there is no
+ cursor, since the device has none or its window has been closed, and change
+ nothing.  CONTDEF accepts ten bins at most.
+
+ DEV gives an error if the device cannot be opened.
+
+ POLMAP ends as if QUIT were given if its input ends, so that a plot in a
+ file is there.
+
+ PAPER takes the width and the height in centimeters, as the manual says.
+ It used to take them in millimeters.
+
 1 POLMAP interactive linear Spectropolarimetry package released
                                                             Expires: 96.**.**
 

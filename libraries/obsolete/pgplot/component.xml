@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!DOCTYPE component SYSTEM "componentinfo.dtd">
+<!-- component.xml.  Generated from component.xml.in by configure. -->
+
+<component id="pgplot" status="obsolete" support="U">
+  <version>5.2.2-2</version>
+  <path>libraries/obsolete/pgplot</path>
+  <description>Native PGPLOT</description>
+  <!-- <abstract><p></p></abstract> -->
+  <dependencies >
+    <build>cnf</build><build>gwm</build><build>psx</build><build>mers</build><build>chr</build><build>tcl</build><build>tk</build><build>starx</build><link>gwm</link><link>cnf</link><link>psx</link><link>mers</link><link>chr</link><link>tcl</link><link>tk</link>
+  </dependencies>
+  <!--
+  <developers>
+    <person>
+      <name></name>
+      <uname></uname>
+      <email></email>
+    </person>
+  </developers>
+  -->
+  <!-- <documentation></documentation> -->
+  <bugreports>starlink@jiscmail.ac.uk</bugreports>
+  <!-- <notes><p></p></notes> -->
+</component>

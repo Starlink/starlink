@@ -134,6 +134,10 @@
 *        Note that DRAWNDF does not need to examine the NDF pixels
 *        at all unless this option is true, so setting it can make
 *        the program run much more slowly.
+*        The images in a window have the detail that the pixels of the
+*        window on the screen can show when DRAWNDF runs.  A window
+*        that you make larger enlarges them without more detail, so
+*        run DRAWNDF again to see more.
 *        [FALSE]
 *     LABNAME = _LOGICAL (Read)
 *        If true, each plotted outline is labelled with the name of
@@ -411,6 +415,7 @@
 
 *  Authors:
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -421,6 +426,9 @@
 *        the AGI database, not just the GRID frame.
 *     15-FEB-2001 (MBT):
 *        Upgraded for use with Sets.
+*     30-DEC-2026 (TIMJ):
+*        Do not report an improper use of EMS if the device is null.
+*        Resample images to the pixels that a window has on the screen.
 *     {enter_changes_here}
 
 *  Bugs:
@@ -445,6 +453,8 @@
 *  Local Constants:
       INTEGER MAXLAB             ! Maximum number of labelling options
       PARAMETER ( MAXLAB = 8 )
+      INTEGER MAXPIX             ! Most pixels in an image for a window
+      PARAMETER ( MAXPIX = 2**24 )
 
 *  External references:
       INTEGER CHR_LEN
@@ -473,6 +483,7 @@
       INTEGER IPEN               ! Current pen index
       INTEGER IPIM               ! Pointer to image pixel array
       INTEGER ISET( CCD1__MXNDF ) ! Index of Set for each NDF
+      INTEGER ISTAT              ! Status before the contexts are ended
       INTEGER IWCS               ! AST identifier for WCS frameset
       INTEGER J                  ! Loop variable
       INTEGER JCOM               ! Index of common frame in global FSET
@@ -508,7 +519,9 @@
       INTEGER UBND( 2 )          ! Upper bounds of NDF
       INTEGER UBNDS( 2 )         ! Upper bounds of NDF section
       INTEGER XIM                ! X dimension of image pixel array
+      INTEGER XPAGE              ! Width of plotting surface in device units
       INTEGER YIM                ! Y dimension of image pixel array
+      INTEGER YPAGE              ! Height of plotting surface in device units
       LOGICAL AXES               ! Draw axes?
       LOGICAL BAD                ! Might there be bad pixels in the NDF?
       LOGICAL CLEAR              ! Clear the graphics device before plotting?
@@ -527,10 +540,13 @@
       LOGICAL TRIM               ! Trim data to EXTENT region?
       LOGICAL USEEXT             ! Use EXTENT values from CCDPACK extension?
       LOGICAL USESET             ! Rotate pen styles by Set?
+      REAL FACTOR                ! Factor that reduces a large image
       REAL X1                    ! Lower X limit of plotting surface
       REAL X2                    ! Upper X limit of plotting surface
       REAL Y1                    ! Lower Y limit of plotting surface
       REAL Y2                    ! Upper Y limit of plotting surface
+      REAL XSIZE                 ! Width of plotting surface in pixels
+      REAL YSIZE                 ! Height of plotting surface in pixels
       REAL XCH                   ! Vertical baseline text character height
       REAL YCH                   ! Horizontal baseline text character height
       REAL UP( 2 )               ! Up direction for text
@@ -557,6 +573,7 @@
       DOUBLE PRECISION PY( 2 )   ! Y input coords of test transformation point
       DOUBLE PRECISION QX( 2 )   ! X output coords of test transformation point
       DOUBLE PRECISION QY( 2 )   ! Y output coords of test transformation point
+      DOUBLE PRECISION TOL       ! Tolerance for AST_RESAMPLE
       DOUBLE PRECISION TPOS( 2 ) ! Text reference position
       DOUBLE PRECISION UPOS( 2 ) ! Dummy high position
       DOUBLE PRECISION VERTEX( 5, 2 ) ! GRID-like coordinates of array corners
@@ -1042,10 +1059,21 @@
 
 *  Get an array of integers the same shape as the plotting surface so
 *  that transferring it from the array to the plotting device will
-*  be efficient.
+*  be efficient.  A window has the pixels that the user sees now, which
+*  can be more than those of its page.  They are limited to 64 megabytes
+*  of integers, but not to fewer than the page has.
          CALL PGQVP( 3, X1, X2, Y1, Y2 )
-         XIM = INT( X2 - X1 + 1 )
-         YIM = INT( Y2 - Y1 + 1 )
+         XPAGE = INT( X2 - X1 + 1 )
+         YPAGE = INT( Y2 - Y1 + 1 )
+         CALL AGP_NPIX( .FALSE., XSIZE, YSIZE, STATUS )
+         IF ( XSIZE * YSIZE .GT. REAL( MAXPIX ) ) THEN
+            FACTOR = SQRT( REAL( MAXPIX ) / ( XSIZE * YSIZE ) )
+            FACTOR = MIN( 1.0, MAX( FACTOR, ( X2 - X1 ) / XSIZE ) )
+            XSIZE = FACTOR * XSIZE
+            YSIZE = FACTOR * YSIZE
+         END IF
+         XIM = INT( XSIZE + 1 )
+         YIM = INT( YSIZE + 1 )
          CALL CCD1_MALL( XIM * YIM, '_INTEGER', IPIM, STATUS )
 
 *  Prepare for filling the array.
@@ -1089,6 +1117,13 @@
                SCHEME = AST__NEAREST
             END IF
 
+*  Set how far the image can be out of its place if the mapping is not
+*  linear, in pixels of the NDF.  This depends on the page and not on the
+*  size of the array, so that a window of any size has the image at the
+*  same place.
+            TOL = 0.5D0 * MIN( REAL( XPAGE ) / REAL( DIMS( 1, I ) ),
+     :                         REAL( YPAGE ) / REAL( DIMS( 2, I ) ) )
+
 *  Open the NDF and map its data.
             CALL NDF_TYPE( INDFS( I ), 'DATA', TYPE, STATUS )
             CALL NDF_MAP( INDFS( I ), 'DATA', TYPE, 'READ', IPDAT, EL,
@@ -1102,8 +1137,8 @@
 *  Resample the data array onto the pixel grid.
             CALL CCD1_MKIMG( IPDAT, TYPE, DIMS( 1, I ), DIMS( 2, I ),
      :                       MAP, XIM, YIM, LIMITS( 1 ), LIMITS( 2 ),
-     :                       LOCOL, HICOL, BADCOL, SCHEME, INTPAR,
-     :                       %VAL( CNF_PVAL( IPIM ) ), STATUS )
+     :                       LOCOL, HICOL, BADCOL, SCHEME, TOL,
+     :                       INTPAR, %VAL( CNF_PVAL( IPIM ) ), STATUS )
          END DO
 
 *  Plot the array which now contains all the resampled images.
@@ -1363,6 +1398,13 @@
 *  Close down AGI.
       CALL AGP_DEASS( 'DEVICE', .FALSE., STATUS )
 
+*  Close everything else in an error context of its own that starts
+*  without an error. The status of a null device has no report, and these
+*  routines would report that as an error.
+      ISTAT = STATUS
+      CALL ERR_MARK
+      STATUS = SAI__OK
+
 *  End the NDF context.
       CALL NDF_END( STATUS )
 
@@ -1373,6 +1415,13 @@
       CALL CCD1_GRDEL( GID, STATUS )
       CALL CCD1_GRDEL( PENGID, STATUS )
       CALL CCD1_GRDEL( KEYGID, STATUS )
+
+*  An error that happened before takes precedence.
+      IF ( ISTAT .NE. SAI__OK ) THEN
+         IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         STATUS = ISTAT
+      END IF
+      CALL ERR_RLSE
 
 *  If an error occurred, then report a contextual message.
       IF ( STATUS .NE. SAI__OK ) THEN

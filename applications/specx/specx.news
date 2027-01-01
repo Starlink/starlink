@@ -1,4 +1,88 @@
-1 SPECX - Millimetre-wave Spectral data reduction - v6.8-5
+1 SPECX - Millimetre-wave Spectral data reduction - v6.8-6
+
+ New hardcopy devices write PDF, SVG and PNG files: pdf_l, pdf_p, svg_l,
+ svg_p and png. The files have the names specx_pgplot.pdf,
+ specx_pgplot.svg and specx_pgplot.png.
+
+ Graphics are now drawn by Giza, a library that takes the place of
+ PGPLOT. The devices that Giza lacks have been removed: retro, ikon,
+ tek_4010, tek_4014, vt125, ln03_l, ln03_p, gif_l and gif_p. Use png
+ instead of gif_l.
+
+ The windows of xw, xserve and gwm belong to the program giza-window, and
+ need no X server on macOS. A plot becomes larger with its window.
+
+ Bugs fixed.
+ -----------
+ SHOW-STACK, SHOW-STORE-REGISTERS, GRID-SPECTRA, CALCULATE-GAUSSIAN-MODEL
+ and PLOT-LINE-PARAMETERS no longer end SPECX with an error, and neither
+ does ADD-TO-MAP for a spectrum with more than one quadrant.
+
+ The commands that fit a baseline show the present intervals in their
+ prompts again, and the value of a map at the cursor is shown again.
+
+ Color table 2 uses all of the colors, so that the highest values in a
+ map are no longer black.
+
+ A command that lets you mark a baseline or a range with the cursor shows
+ the spectrum also as the first plot of a session. It was drawn in the
+ color of the background until NEW-PLOT or OVERLAY-SPECTRUM had asked for a
+ color.
+
+ If a dump file selects a device that SPECX does not have any more, a plot
+ gives an error, and SPECX goes on.
+
+ SET-TERMINAL-DEVICE and SET-HARDCOPY-DEVICE give an error if the new name
+ is unknown or ambiguous, and keep the present device. A command file stops
+ there.
+
+ A command for a map that ends with an error leaves the axes of the map and
+ the stack as they were, and SET-MAP-SCALES keeps the axes if a new one is
+ not valid.
+
+ CLOSE-PLOT, NEW-PLOT, SET-PLOT-DEVICE and RESTART give an error if the
+ hardcopy device for an open plot fails. The plot stays open, and CLOSE-PLOT
+ draws it after SET-HARDCOPY-DEVICE has selected another device. If you
+ change to the terminal or to no device (SET-PLOT-DEVICE T or N) the next of
+ these commands closes the plot without drawing it, as always for these two.
+ SET-PLOT-DEVICE keeps the present device if the new one is not known.
+
+ The welcome text no longer goes through the program more, which on Linux
+ took the commands if they came from a file or a pipe.
+
+ SPECX ends as after EXIT at the end of a file or a pipe with commands, and
+ after the present command if its terminal is closed. It printed prompts
+ without end.
+
+ Control-C at a prompt, a question or the cursor goes back to the prompt at
+ once, as before. While a command works, SPECX now completes it, and then
+ abandons the rest of the line, the DO loop and the command file. It could
+ hang or end after an interrupt, or leave half of a file. If a command takes
+ very long or hangs, type Control-C again to stop it. SPECX completes a file
+ that it is writing before it stops. Control-\ does the same.
+
+ A command that is stopped like this puts back what it has changed for a
+ time. GRID-SPECTRA and PLOT-LINE-PARAMETERS left other axes of the map,
+ CHANNEL-MAPS another range, and all of them a header on the stack. A map
+ can be opened again if OPEN-MAP-FILE has been stopped.
+
+ RESTART works with an open map. It ended with an error if there was also a
+ map in the dump file, and left SPECX without either. If the dump file cannot
+ be opened, the map stays open.
+
+ EXIT goes on after Control-C, and saves the state of SPECX. If a window does
+ not answer, a second Control-C goes back to the prompt.
+
+ A command that needs the cursor gives an error and changes no data if the
+ window has been closed or its program has stopped. The next plot opens a new
+ window. SPECX asked for baseline regions without end.
+
+ HELP and SHOW-NEWS can be left by Control-C or Control-D more than once.
+
+ A new dump file takes the place of the old one when it is complete. An
+ interrupt or a full disk left half of a file.
+
+1 SPECX - v6.8-5
 
  - Change build system to use Gnu autoconf
 

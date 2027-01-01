@@ -27,6 +27,7 @@
 *     Local variables
 
       INTEGER   J, K
+      INTEGER   NEWLINK(2)
       INTEGER   IAP
       INTEGER   ILXU
       INTEGER   ISTAT
@@ -79,22 +80,24 @@
           CALL UUCASE(TEMPT(J))
         END DO
         DO K = 1,2
-          LINK(K) = 0
+          NEWLINK(K) = 0
           DO J = 1,3
-            IF (TEMPT(K)(:1).EQ.MAPTIT(J)(:1)) LINK(K) = J
+            IF (TEMPT(K)(:1).EQ.MAPTIT(J)(:1)) NEWLINK(K) = J
           END DO
 
-*         Check legal and different
+*         Check legal and different (LINK keeps the old axes if not)
 
-          IF (LINK(K).EQ.0)   THEN
+          IF (NEWLINK(K).EQ.0)   THEN
             IFAIL = 21
             RETURN
           END IF
         END DO
-        IF (LINK(2).EQ.LINK(1))   THEN
+        IF (NEWLINK(2).EQ.NEWLINK(1))   THEN
           IFAIL = 22
           RETURN
         END IF
+        LINK(1) = NEWLINK(1)
+        LINK(2) = NEWLINK(2)
       ELSE IF (JDEF.GT.2 .OR. JDEF.LT.0) THEN
         IFAIL = 38
         RETURN
@@ -103,7 +106,7 @@
 *     Deduce remaining axis
 
       LINK(3) = 6 - LINK(1) - LINK(2)
-      WRITE (6,'('' Third co-ordinate is ''A4,/)') MAPTIT(LINK(3))
+      WRITE (6,'('' Third co-ordinate is '',A4,/)') MAPTIT(LINK(3))
 
 *     Now get range of x and y axes
 

@@ -150,6 +150,7 @@
 *  Authors:
 *     MJC: Malcolm J. Currie (STARLINK)
 *     PDRAPER: Peter Draper (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
@@ -179,6 +180,9 @@
 *        Changed graphics to PGPLOT.
 *     18-MAR-1993 (PDRAPER):
 *        Stopped ellipticity of 1 breaking routine.
+*     30-DEC-2026 (TIMJ):
+*        Return the error if the device cannot be opened, and report a
+*        null device. End the error context after an abort, too.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -303,13 +307,13 @@
      :  PICIDF,                  ! Graphics' database identifier for
                                  ! the frame including axes
      :  PICIDI,                  ! DATA image picture identifier
-     :  PICIDT,                  ! Work picture identifier
-     :  TSTAT                    ! Temporary status
+     :  PICIDT                   ! Work picture identifier
 
       INTEGER
      :  MAXIND,                  ! the maximum index value of entries
      :  NVAL,                    ! the number of values returned by get1r
      :  IPEN,                    ! Pen number selected
+     :  ISTAT,                   ! Status before the data file is closed
      :  MINTIC( 2 )              ! Numbers of minor tick marks along x and
                                  ! y axes respectively
 
@@ -361,6 +365,7 @@
             CALL ERR_ANNUL( STATUS )
             PLTITL = ' '
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 980
          END IF
 
@@ -371,6 +376,7 @@
             CALL ERR_ANNUL( STATUS )
             ABSLAB = 'X'
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 980
          END IF
 
@@ -380,6 +386,7 @@
             CALL ERR_ANNUL( STATUS )
             ORDLAB = 'Y'
          ELSE IF ( STATUS .EQ. PAR__ABORT ) THEN
+            CALL ERR_RLSE
             GOTO 980
          END IF
 
@@ -415,6 +422,8 @@
 *
 *    Associate a graphics device in the database. Clear the overlay
 *    plane only is requested to.
+      IF ( STATUS .NE. SAI__OK ) GOTO 980
+      DEVCAN = .FALSE.
       IF ( OVRLAY ) THEN
          IF( CLEAR ) THEN
             CALL AGI_ASSOC( 'DEVICE', 'WRITE', PICID, STATUS )
@@ -423,6 +432,13 @@
          END IF
       ELSE
          CALL AGI_ASSOC( 'DEVICE', 'WRITE', PICID, STATUS )
+      END IF
+
+*    The parameter system reports the null value of any other parameter,
+*    but not that of a device.
+      IF ( STATUS .EQ. PAR__NULL ) THEN
+         CALL ERR_REP( 'PISAPLOT_NODEV',
+     :     'PISAPLOT: Null value given for parameter DEVICE.', STATUS )
       END IF
       CALL AGI_BEGIN
 
@@ -438,6 +454,7 @@
          CALL PGVCLR( WX1, WX2, WY1, WY2, STATUS )
       END IF
       CALL AGP_NVIEW( .TRUE., STATUS )
+      IF ( STATUS .NE. SAI__OK ) GOTO 960
 
 *    Now decide the thickness of the pens used to draw the plot.
       CALL PAR_GET0I( 'THICK', THICK, STATUS )
@@ -501,8 +518,6 @@
      :           'PISAPLOT: The current database picture is not '/
      :           /'of name DATA, or does not contain a DATA '/
      :           /'picture within itself', STATUS )
-               CALL AGP_DEACT( STATUS )
-               CALL AGI_CANCL( 'DEVICE', STATUS )
 
 *             Current picture is still the input picture, and so
 *             can exit immediately
@@ -817,31 +832,28 @@
 *    Tidy the graphics database operations.
 *    ======================================
  960  CONTINUE
-      IF ( STATUS .NE. SAI__OK ) THEN
-         TSTAT = STATUS
-         STATUS = SAI__OK
 
-*       Reset the current picture.
-         CALL AGI_SELP( PICID, STATUS )
-         IF ( STATUS .EQ. SAI__OK ) STATUS = TSTAT
-      ELSE
-         CALL AGI_SELP( PICID, STATUS )
-      END IF
-
-*    Close down PGPLOT and AGI.
-      CALL AGP_DEACT( STATUS )
-      CALL AGI_END( -1 , STATUS )
-
-      IF ( DEVCAN ) THEN
-         CALL AGI_CANCL( 'DEVICE', STATUS )
-      ELSE
-         CALL AGI_ANNUL( PICID, STATUS )
-      END IF
+*    Close down PGPLOT and AGI, and make the input picture current again.
+*    An error that happened before is kept.
+      CALL AGP_DEASS( 'DEVICE', DEVCAN, STATUS )
 
 *    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-*    Close the parameterised-data file if it is currently open.
+*    Close the parameterised-data file if it is currently open, in an
+*    error context of its own that starts without an error. FIO_CLOSE
+*    reports an error if it is given a bad status for which there is no
+*    report.
  980  CONTINUE
+      ISTAT = STATUS
+      CALL ERR_MARK
+      STATUS = SAI__OK
       IF ( CATPOS ) CALL FIO_CLOSE( FD, STATUS )
+
+*    An error that happened before takes precedence.
+      IF ( ISTAT .NE. SAI__OK ) THEN
+         IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( STATUS )
+         STATUS = ISTAT
+      END IF
+      CALL ERR_RLSE
 
  999  CONTINUE
 

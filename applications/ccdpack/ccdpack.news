@@ -1,5 +1,12 @@
 1 CCDPACK_bugfix_update
 
+  Changes since v4.1-1
+  --------------------
+
+   - The images that DRAWNDF draws in a window have the detail that the
+     pixels of the window on the screen can show when it runs. To see
+     more detail make the window larger, and run DRAWNDF again.
+
   Release v4.1-1 addas support for _INT64 data types.
 
   Release v4.0-25 adds a new parameter NORM to the MAKEFLAT application.

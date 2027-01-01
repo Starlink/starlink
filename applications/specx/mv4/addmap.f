@@ -67,7 +67,7 @@ C     Extract a quadrant if that is necessary
         CALL PUSH
         PUSHED = .TRUE.
         CALL XTRCTQ (NQ,DATA)
-        WRITE (6,'('' Quadrant ''I2'' extracted'')')  NQ
+        WRITE (6,'('' Quadrant '',I2,'' extracted'')')  NQ
       END IF
 
 C     Check that quadrant actually contains some data (to avoid
@@ -82,10 +82,13 @@ C     Write spectrum header to map if no existing entries and
 C     update map header to say that it now has a header
 C     Note: We have to save the offsets IDRA and IDDEC if we want to
 C     put zero offsets in the prototype header - then restore them
-C     after writing the header to the map file
+C     after writing the header to the map file. An interrupt of the
+C     user waits until then, and until IHEAD and the map centre agree
+C     with the file.
 
       IF (IHEAD.EQ.0)   THEN
 
+        CALL HOLD_SIGNALS
         TDRA  = DRA
         TDDEC = DDEC
         DRA  = 0
@@ -110,13 +113,14 @@ C       Calculate true map centre (get from scan header if necessary)
 
         CALL DEG_TO_STRING (RAM/15.D0,  RASTRING)
         CALL DEG_TO_STRING (DECM,       DECSTRING)
-        WRITE  (6,'(''    R.A. ''A11)') RASTRING
-        WRITE  (6,'(''    Dec. ''A12)') DECSTRING
+        WRITE  (6,'(''    R.A. '',A11)') RASTRING
+        WRITE  (6,'(''    Dec. '',A12)') DECSTRING
 
         WRITE (6,'('' Current scan header used as prototype for map'')')
         WRITE (6,'(1X,I2,'' blocks of data per mapped spectrum'')') IST
 
         IHEAD = 1
+        CALL RELEASE_SIGNALS
 
       END IF
 

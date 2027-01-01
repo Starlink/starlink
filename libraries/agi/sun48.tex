@@ -156,6 +156,8 @@ a general purpose application will ignore the MORE structure.
 \section {Summary of AGI Calls}
 
 \subsection{Interface to PGPLOT (both libraries)}
+\noteroutine{AGP\_ACCUM( accum, status )}
+        {Inquire whether the open device adds each plot to those in its file}
 \noteroutine{AGP\_ACTIV( status )}
         {Initialise PGPLOT}
 \noteroutine{AGP\_ASSOC( param, acmode, pname, border, picid, status)}
@@ -164,10 +166,14 @@ a general purpose application will ignore the MORE structure.
         {Close down PGPLOT}
 \noteroutine{AGP\_DEASS( param, parcan, status )}
         {De-associate a device from AGI and PGPLOT}
+\noteroutine{AGP\_NPIX( whole, xsize, ysize, status )}
+        {Inquire how many pixels of the screen the viewport has}
 \noteroutine{AGP\_NVIEW( border, status )}
         {Create a new PGPLOT viewport from the current picture}
 \noteroutine{AGP\_SVIEW( pname, coment, picid, status )}
         {Save the current PGPLOT viewport in the database}
+\noteroutine{AGP\_TRANS( device, spec, status )}
+        {Find the PGPLOT specification for the name of a graphics device}
 \subsection{Interface to SGS (only in AGI library)}
 \noteroutine{AGS\_ACTIV( status )}
         {Initialise SGS}
@@ -212,6 +218,8 @@ pname, coment, wx1, wx2, wy1, wy2, picid, status )}
         {Close AGI in non-ADAM environments}
 \noteroutine{AGI\_END( picid, status )}
         {Mark the end of an AGI scope}
+\noteroutine{AGI\_NBASE( status )}
+        {Start again with a base picture of the present size}
 \noteroutine{AGI\_NUPIC( wx1, wx2, wy1, wy2, pname, coment,
 newx1, newx2, newy1, newy2, picid, status )}
         {Create a new picture in the database}
@@ -496,6 +504,10 @@ current picture for output to continue in this situation. In this case, after
 the existing database entries have been deleted, the current picture will be
 the base picture.
 
+The pictures stay when the user changes the size of a window of the native PGPLOT version, because the window shows the same page larger or smaller.
+An application that gives such a window a page of another size should call \htmlref{\textbf{AGI\_NBASE}}{AGI_NBASE} once it has done so.
+This deletes all the pictures and creates a base picture of the new size, so that the next application neither finds pictures of the old page nor sends that message.
+
 \subsection{Device names\label{devnames}}
 
 For applications linked with the GKS based \textbf{AGI} library the user
@@ -516,9 +528,10 @@ component before the \// will be some form of name used by the device
 driver (typically a physical device on the system or an output file
 name) but is often omitted as most drivers contain a sensible default
 value. For example a graphics device of just \texttt{\//gwm} will open a
-Starlink GWM X11 window with a default window name of \texttt{xwindows}
-while a complete specification of \texttt{mywindow/gwm} will open a GWM
-window with the name \texttt{mywindow}.
+window with a default window name of \texttt{xwindows}
+while a complete specification of \texttt{mywindow/gwm} will open a
+window with the name \texttt{mywindow}. Each window has pictures of its
+own in the database.
 
 For native-PGPLOT based applications to co-exist with GKS-based ones
 it is important that users can continue to supply ``old\_style'' GKS device
@@ -530,17 +543,14 @@ Also in AGP typing a single ? for the device name will list all the possible
 translations. At the time of writing this document these were (but see also
 section \slhyperref{this section}{Section~}{}{aps}):
 \begin{terminalv}
-gif_l     (/GIF)           GIF-format file, landscape
-gif_p     (/VGIF)          GIF-format file, portrait
-hpgl_l    (/HPGL)          Hewlett-Packard HP-GL plotters, landscape
-hpgl_p    (/VHPGL)         Hewlett-Packard HP-GL plotters, portrait
-hpgl2     (/HPGL2)         Hewlett-Packard graphics language
-xterm     (/XTERM)         Tektronix terminal emulator
-wd_l      (/WD)            X Window dump file, landscape
-wd_p      (/VWD)           X Window dump file, portrait
-xserve    (/XSERVE)        PGPLOT X window server
-tek_4010  (/TEK4010)       Tektronix 4006-4010 storage-tube terminal
-tek_4107  (/TEK4100)       Tektronix 4100-series terminals
+png       (/PNG)           Portable Network Graphics file
+tpng      (/TPNG)          Portable Network Graphics file, transparent background
+pdf_l     (/PDF)           PDF file, landscape
+pdf_p     (/VPDF)          PDF file, portrait
+svg_l     (/SVG)           SVG file, landscape
+svg_p     (/VSVG)          SVG file, portrait
+xserve    (/XSERVE)        Another window that stays open
+null      (/NULL)          No output
 ps_p      (/VPS)           Postscript printers, monochrome, portrait
 ps_l      (/PS)            Postscript printers, monochrome, landscape
 epsf_p    (/VPS)           Encapsulated postscript, portrait
@@ -549,16 +559,21 @@ pscol_p   (/VCPS)          PostScript printers, color, portrait
 pscol_l   (/CPS)           PostScript printers, color, landscape
 epsfcol_p (/VCPS)          Colour encapsulated postscript, portrait
 epsfcol_l (/CPS)           Colour encapsulated postscript, landscape
-xwindows  (xwindows/GWM)   Starlink GWM xwindow
-x2windows (xwindows2/GWM)  Starlink GWM xwindow
-x3windows (xwindows3/GWM)  Starlink GWM xwindow
-x4windows (xwindows4/GWM)  Starlink GWM xwindow
+xwindows  (xwindows/GWM)   Window that stays open
+x2windows (xwindows2/GWM)  Second window that stays open
+x3windows (xwindows3/GWM)  Third window that stays open
+x4windows (xwindows4/GWM)  Fourth window that stays open
+x5windows (xwindows5/GWM)  Fifth window that stays open
+x6windows (xwindows6/GWM)  Sixth window that stays open
+x7windows (xwindows7/GWM)  Seventh window that stays open
+x8windows (xwindows8/GWM)  Eighth window that stays open
+x9windows (xwindows9/GWM)  Ninth window that stays open
 \end{terminalv}
 
 As an example of the overall effect native-PGPLOT graphics
 specifications of \texttt{xwindows/gwm}, \texttt{\//gwm} or \texttt{xwindows}
 are all valid and equivalent in the \textbf{AGP} version of the AGI
-library. They will select a GWM window with name \texttt{xwindows} which
+library. They will select a window with name \texttt{xwindows} which
 will have AGI database records identical to those created by the
 \textbf{AGI} library routines for the graphics device with the GNS name of
 \texttt{xwindows}.
@@ -1194,6 +1209,10 @@ picture in the database from within the associated viewport. If such a
 'FRAME' picture is required in the database then it must be saved before
 the viewport is created, or must be recreated from an existing picture.
 
+A window of the native PGPLOT version shows its page larger or smaller when the user changes its size, but the page keeps its size in device units.
+So PGQVP and PGQVSZ do not say how many pixels of the screen a viewport has.
+An application that chooses the detail of a plot by them, for instance to average a large image, should call \htmlref{\textbf{AGP\_NPIX}}{AGP_NPIX}.
+
 PGPLOT is shut down using \htmlref{\textbf{AGP\_DEACT}}{AGP_DEACT}.
 
 The following code segment gives an example of an application that
@@ -1628,6 +1647,45 @@ pictures into the \texttt{pgplot.ps} file. Some notes:
 should be used only for one invocation of LINPLOT.
 \end{enumerate}
 
+\subsection{Accumulating PDF and SVG Files}
+Other devices add the output of a program to the plot that is already in a PDF or SVG file, so that several programs can build up one page.
+The standard devices replace the file.
+The names of the accumulating devices are:
+
+\begin{center}
+\begin{tabular}{ l l l }
+GNS name  & PGPLOT name  & Description \\
+\hline
+apdf\_l   & /APDF        & Accumulating PDF, landscape \\
+apdf\_p   & /AVPDF       & Accumulating PDF, portrait \\
+asvg\_l   & /ASVG        & Accumulating SVG, landscape \\
+asvg\_p   & /AVSVG       & Accumulating SVG, portrait \\
+\end{tabular}
+\end{center}
+
+AGI merges no files for these devices, and there is no ``AGIPS\_'' file.
+Instead, Giza, the library that provides PGPLOT, keeps a list of what is drawn in the file, which PDF and SVG viewers ignore.
+The next program that opens the device reads the list, and draws the old plot and its own on the same page.
+
+The old file stays as it is until PGPLOT is closed down.
+It is then replaced in one step by a new file that is complete.
+If the new file cannot be written, the old one is kept and an error is reported.
+Two programs can add to the same file at the same time.
+
+A PDF or SVG file that another program has written, or has saved again, does not have the list.
+PGPLOT cannot open the device for such a file, and leaves the file unchanged.
+
+A plot can also be too large for the list, for example if it has more than about 450,000 markers.
+If it is the first one in the file, the file is written without a list, and a warning says that nothing can be added to it.
+If there is a plot in the file already, an error is reported and the file is left unchanged.
+
+What is hidden by a later picture with an opaque background is left out of these files too.
+An area that is erased is transparent in them, and not white.
+
+Okular also draws a PDF file again when it changes.
+
+The routine \htmlref{\textbf{AGP\_ACCUM}}{AGP_ACCUM} says whether the device that is open is an accumulating one, for Postscript, PDF or SVG.
+
 \section {Linking \label{linking}}
 
 To include either of the AGI include files, create links in the directory
@@ -1982,8 +2040,11 @@ command line. Thus to compile and link a standalone application called
 }{
    \sstdescription{
       Annul the picture identifier. If this is the last active
-      identifier then the database is closed. This routine is
-      executed regardless of the given value of status.
+      identifier then the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
+      This routine is executed regardless of the given value of status.
    }
    \sstinvocation{
       CALL AGI\_ANNUL( PICID, STATUS )
@@ -2066,6 +2127,10 @@ command line. Thus to compile and link a standalone application called
    \sstdescription{
       Cancel the association of the ADAM device parameter with AGI. Any
       picture identifiers associated with this parameter are annulled.
+      If the last active identifier is annulled the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
       This routine is executed regardless of the given value of status.
    }
    \sstinvocation{
@@ -2115,6 +2180,9 @@ command line. Thus to compile and link a standalone application called
       was called is made current.
       All identifiers allocated within this begin-end block are annulled.
       If the last active identifier is annulled the database is closed.
+      A PGPLOT device that AGP has opened is closed too, if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not done so already, and an error
+      is returned if its plot could not be written to the file.
    }
    \sstinvocation{
       CALL AGI\_END( PICID, STATUS )
@@ -2562,6 +2630,48 @@ command line. Thus to compile and link a standalone application called
    }
 }
 \sstroutine{
+   AGI\_NBASE
+}{
+   Start again with a base picture of the size that the device has now
+}{
+   \sstdescription{
+      Delete all the pictures on the current device, and create a new base
+      picture that covers the display surface as it is now. An application
+      that gives a device a page of another size calls this routine after
+      that. Without it the next application that opens the device deletes
+      all the pictures, and sends a message to the user that the size of
+      the display has changed.
+
+      This routine will only execute if the current picture is the base
+      picture, otherwise no action is taken. All picture identifiers
+      associated with this device are released except for the current one,
+      which is that of the new base picture.
+      \htmlref{AGI\_PDEL}{AGI_PDEL} does the same but
+      keeps the size of the base picture.
+   }
+   \sstinvocation{
+      CALL AGI\_NBASE( STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status.
+      }
+   }
+   \sstnotes{
+      \sstitemlist{
+
+         \sstitem
+         If a device is open in PGPLOT it has to be the current one, as it
+         is the one whose size is found.
+
+         \sstitem
+         All pictures stay if the size of the device cannot be found.
+      }
+   }
+}
+\sstroutine{
    AGI\_NUPIC
 }{
    Create a new picture in the database
@@ -2693,7 +2803,9 @@ command line. Thus to compile and link a standalone application called
       device. This routine will only execute if the current picture is
       the base picture, otherwise no action is taken. All picture
       identifiers associated with this device are released except for
-      the current one.
+      the current one. The base picture keeps its size, also if the
+      device has another size now, for which there is
+      \htmlref{AGI\_NBASE}{AGI_NBASE}.
    }
    \sstinvocation{
       CALL AGI\_PDEL( STATUS )
@@ -3515,6 +3627,34 @@ command line. Thus to compile and link a standalone application called
    }
 }
 \sstroutine{
+   AGP\_ACCUM
+}{
+   Inquire whether the open device adds each plot to those that are in its file
+}{
+   \sstdescription{
+      Inquire whether the device that PGPLOT has open is an accumulating
+      one, such as \texttt{aps\_l}, \texttt{apdf\_l} or \texttt{asvg\_l}.
+      These add each plot to those that are in the file already.
+      Any other device that writes a file replaces what is in it.
+   }
+   \sstinvocation{
+      CALL AGP\_ACCUM( ACCUM, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         ACCUM = LOGICAL (Returned)
+      }{
+         True if the open device adds plots to those in its file. False if
+         it does not, if no device is open, or if an error has occurred.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+}
+\sstroutine{
    AGP\_ACTIV
 }{
    Initialise PGPLOT
@@ -3523,6 +3663,9 @@ command line. Thus to compile and link a standalone application called
       Initialise PGPLOT. This has to be called before any other AGP or
       PGPLOT routines. An error is returned if this or any other
       graphics interface, other than AGS\_, is active.
+      PGPLOT is not active any more when its device has been closed
+      because the last picture identifier was released, even if
+      \htmlref{AGP\_DEACT}{AGP_DEACT} has not been called.
    }
    \sstinvocation{
       CALL AGP\_ACTIV( STATUS )
@@ -3594,7 +3737,10 @@ command line. Thus to compile and link a standalone application called
 }{
    \sstdescription{
       Close down PGPLOT whatever the value of status. This should be
-      called after all AGP and PGPLOT routines.
+      called after all AGP and PGPLOT routines. An error is returned if
+      the plot could not be written to its file, for example because the
+      disk is full. If the device adds to the plots in a file, those that
+      are there already are kept.
    }
    \sstinvocation{
       CALL AGP\_DEACT( STATUS )
@@ -3620,6 +3766,11 @@ command line. Thus to compile and link a standalone application called
       \htmlref{AGI\_END}{AGI_END} and either \htmlref{AGI\_CANCL}{AGI_CANCL}
       or \htmlref{AGI\_ANNUL}{AGI_ANNUL}. This routine is
       executed regardless of the given value of status.
+
+      It is not an error if PGPLOT is not active, or if there is no
+      context to end, as may be so if \htmlref{AGP\_ASSOC}{AGP_ASSOC}
+      failed. Any other error, such as that of a plot that could not be
+      written, is returned if the given status is good.
    }
    \sstinvocation{
       CALL AGP\_DEASS( PARAM, PARCAN, STATUS )
@@ -3640,6 +3791,68 @@ command line. Thus to compile and link a standalone application called
          STATUS = INTEGER (Given and Returned)
       }{
          The global status.
+      }
+   }
+}
+\sstroutine{
+   AGP\_NPIX
+}{
+   Inquire how many pixels of the screen the viewport has
+}{
+   \sstdescription{
+      This routine returns how many pixels there are across and up the
+      current PGPLOT viewport, or the whole view surface. An application
+      can use it to choose the detail of what it draws, such as the number
+      of elements of an array that are averaged for one pixel.
+
+      The page of a window has the size with which it was made, and the
+      window shows it larger or smaller if the user has changed the size
+      of the window. The size returned is that of the viewport in the
+      window as it is now. A screen can have several pixels for each unit
+      of the page also in a window that nobody has changed.
+
+      The size is that in device units, which PGQVP and PGQVSZ return, if
+      the device is not a window, if the size of the window cannot be
+      found, for instance because the user has just closed it, and with
+      versions of PGPLOT that do not have PAGE PIXELS as an item of
+      PGQINF.
+   }
+   \sstinvocation{
+      CALL AGP\_NPIX( WHOLE, XSIZE, YSIZE, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         WHOLE = LOGICAL (Given)
+      }{
+         If true, the size of the whole view surface is returned and not
+         that of the viewport.
+      }
+      \sstsubsection{
+         XSIZE = REAL (Returned)
+      }{
+         The width in pixels. It need not be a whole number.
+      }
+      \sstsubsection{
+         YSIZE = REAL (Returned)
+      }{
+         The height in pixels. It need not be a whole number.
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+   \sstnotes{
+      \sstitemlist{
+
+         \sstitem
+         A PGPLOT device must be open, and its page must not be divided
+         into panels by PGSUBP or PGBEG.
+
+         \sstitem
+         Use this only to choose the detail of a plot. Positions and sizes
+         on the page, and in the database, are in device units.
       }
    }
 }
@@ -3713,6 +3926,45 @@ command line. Thus to compile and link a standalone application called
          PICID = INTEGER (Returned)
       }{
          Picture identifier
+      }
+      \sstsubsection{
+         STATUS = INTEGER (Given and Returned)
+      }{
+         The global status
+      }
+   }
+}
+\sstroutine{
+   AGP\_TRANS
+}{
+   Find the PGPLOT specification for the name of a graphics device
+}{
+   \sstdescription{
+      This routine lets an application that calls PGBEG or PGOPEN
+      itself, and does not use the AGI database, accept the same device
+      names as all other applications.
+
+      The name can be a Starlink name such as \texttt{xwindows} or
+      \texttt{ps\_l;plot.ps}, or a PGPLOT specification such as
+      \texttt{plot.ps/PS}. It can also be the name of an environment
+      variable that holds either.
+
+      If the name is a question mark, the available devices are listed
+      and an error is reported, so that the application asks again.
+   }
+   \sstinvocation{
+      CALL AGP\_TRANS( DEVICE, SPEC, STATUS )
+   }
+   \sstarguments{
+      \sstsubsection{
+         DEVICE = CHARACTER $*$ ( $*$ ) (Given)
+      }{
+         The name of the graphics device.
+      }
+      \sstsubsection{
+         SPEC = CHARACTER $*$ ( $*$ ) (Returned)
+      }{
+         The PGPLOT device specification. Blank if an error is reported.
       }
       \sstsubsection{
          STATUS = INTEGER (Given and Returned)

@@ -67,6 +67,7 @@
 
 *  Authors:
 *     NE: Nick Eaton (Durham University)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     Aug 1988 (NE):
@@ -85,6 +86,11 @@
 *        Added call to AGI_1FETCU
 *     Jul 1992 (NE):
 *        Remove leading blanks from the parameter name
+*     27-DEC-2026 (TIMJ):
+*        Report a device name that is too long for the parameter system
+*        to keep, and do not keep a name that is rejected
+*     28-DEC-2026 (TIMJ):
+*        Do not remember to clear a device that cannot be opened
 *-
 *  Type Definitions :
       IMPLICIT NONE
@@ -117,13 +123,23 @@
 
 *  External references :
       EXTERNAL AGI_BLOCK
+      INTEGER CHR_LEN
+
+*  Local constants :
+*   The longest name that the parameter system keeps for the next command.
+*   It is the size of the component made by SUBPAR_CURSAV
+      INTEGER MAXDEV
+      PARAMETER ( MAXDEV = 132 )
 
 *  Local variables :
       LOGICAL DONE, GOTIT
 
       INTEGER CURPIC, I, ISTAT, NMCODE
 
-      CHARACTER DEVNAM * 80, LACMOD * 64
+*   Longer than MAXDEV, so that a name which is too long can be seen to be
+      CHARACTER DEVNAM * 256
+
+      CHARACTER LACMOD * 64
       CHARACTER * ( DAT__SZNAM ) AGINAM
       CHARACTER * ( PAR__SZNAM ) LPARAM
 *.
@@ -200,6 +216,17 @@
 *   If status is OK check the device name
                ELSE
 
+*   Reject a name that would be cut short for the next command
+                  IF ( CHR_LEN( DEVNAM ) .GT. MAXDEV ) THEN
+                     STATUS = SAI__ERROR
+                     CALL MSG_SETI( 'N', MAXDEV )
+                     CALL MSG_SETC( 'NAME', DEVNAM )
+                     CALL ERR_REP( 'AGI_ASSOC_DEVLN', 'Graphics '//
+     :                             'device name is too long (the '//
+     :                             'limit is ^N characters): '//
+     :                             '''^NAME''.', STATUS )
+                  ENDIF
+
 *   Try translating the device name
                   CALL AGI_1GWNAM( DEVNAM, ' ', AGINAM, STATUS )
 
@@ -241,8 +268,10 @@
                      CLEVEL( PICID ) = CNEST
                      CURPID = PICID
 
-*   If the access mode is 'WRITE' then remember this
-                     IF ( LACMOD .EQ. 'WRITE' ) THEN
+*   If the access mode is 'WRITE' then remember this, unless the device
+*   could not be opened. It would clear the next one otherwise
+                     IF ( LACMOD .EQ. 'WRITE' .AND.
+     :                    STATUS .EQ. SAI__OK ) THEN
 
 *   Look for an empty slot in the common blocks
                         GOTIT = .FALSE.
@@ -268,10 +297,13 @@
 *   Everything is OK so do not repeat the loop
                      DONE = .TRUE.
 
-*   Translation failed so get ready to try again
+*   Translation failed so get ready to try again. SUBPAR_GETNAME has kept
+*   the name as the task's current value, and may have cut it short, so
+*   replace it with a blank
                   ELSE
                      CALL ERR_FLUSH( STATUS )
                      CALL PAR_CANCL( PARAM, STATUS )
+                     CALL SUBPAR_CURSAV( NMCODE, ' ', STATUS )
                   ENDIF
 
                ENDIF

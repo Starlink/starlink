@@ -40,11 +40,13 @@
 
 *     Write a header to the output file
 
-      WRITE (ILOUT,'(/'' Store posn''4X''Scan no''4X''Title'')')
+      WRITE (ILOUT,'(/'' Store posn'',4X,''Scan no'',4X,''Title'')')
       WRITE (ILOUT,'(1X,52(''-''))')
 
-*     Save the current header
+*     Save the current header. An interrupt of the user waits until it is
+*     restored.
 
+      CALL HOLD_SIGNALS
       ISTAT = IGETVM (LHEAD*4, .TRUE., 'SHOW_STORE', IPTR)
       CALL XCOPY  (LHEAD*4, SCAN_HEADER, %VAL(CNF_PVAL(IPTR)))
 
@@ -61,6 +63,7 @@
 
       CALL XCOPY (LHEAD*4, %VAL(CNF_PVAL(IPTR)), SCAN_HEADER)
       ISTAT = IFREEVM (IPTR)
+      CALL RELEASE_SIGNALS
 
       RETURN
       END

@@ -74,6 +74,12 @@ systems.
 
 \section{Creating a window\xlabel{xmakeCommand}}
 
+\textbf{The \texttt{xmake} command that is installed now belongs to Giza.}
+It makes a window for programs that draw with the PGPLOT interface of Giza, which is not a GWM window, and it ignores those of the options below that only matter for X windows, such as \texttt{-colours} and \texttt{-overlay}.
+It also ignores a place in \texttt{-geometry} that counts from the right or lower edge of the screen, such as \texttt{-0-0}.
+A program that draws with GKS or IDI needs a GWM window, and makes it itself, with the default properties, if there is none with the right name.
+The \texttt{xmake} command that makes GWM windows, which is described here, is not installed, but \texttt{make xmake xdestroy} in the source directory of GWM builds it.
+
 The simplest way to create a window (in terms of understanding what is
 happening) is to use the \texttt{xmake} command and specify the properties that
 you want the window to have. There are other, more convenient, ways to create
@@ -212,7 +218,39 @@ The default title is ``{\tt{GWM Window - }\emph{window name}}''
 
 \end{description}
 
-\label{xdefaults}\xlabel{xdefaults}There are defaults
+\label{xdefaults}\xlabel{xdefaults}\textbf{The windows of Giza take what you do not choose from your X defaults file} (\texttt{\~{}/.Xdefaults}).
+This is so for the windows that you make with \texttt{xmake} and for those that a program makes itself.
+For example, these lines make all windows white with black lines, and give the window \texttt{xwindows} another size:
+\begin{terminalv}
+gwm*background: white
+gwm*foreground: black
+gwm*xwindows*geometry: 600x450
+\end{terminalv}
+A new background needs a line for the foreground too, as the lines are white without one.
+The other properties that count are \texttt{iconic} and \texttt{title}, and those that only matter for X windows, such as \texttt{colours} and \texttt{overlay}, have no effect.
+A line can start with \texttt{giza} in place of \texttt{gwm}, and is the stronger one if there is the same line for both.
+
+A color is a name, such as \texttt{wheat} or \texttt{navy}, or its parts in hexadecimal digits, such as \texttt{\#336699}.
+Some names of newer X servers, such as \texttt{darkblue}, may not be known.
+
+An option of \texttt{xmake} is stronger than the file, and the file is stronger than the environment variables \texttt{PGPLOT\_BACKGROUND} and \texttt{PGPLOT\_FOREGROUND}.
+The option \texttt{-geometry +10+10} leaves the size to the file, and \texttt{-geometry 700x500} leaves the place to it.
+Without an option, a line or a variable a window is white on black and has 780 by 512 pixels, or 867 by 669 if a program makes it for the device \texttt{xserve} or for PGPLOT's \texttt{/XWINDOW}.
+
+The program \texttt{giza-window}, which has the windows, reads the file itself when it makes one.
+So you do not need \texttt{xrdb}, and what \texttt{xrdb} has loaded from other files has no effect.
+Only if there is no \texttt{\~{}/.Xdefaults} is \texttt{\~{}/.Xresources} read.
+The file is the one on the machine that has the windows, which with \texttt{giza-window ssh} is the machine in front of you.
+A window that is there already does not change with the file: remove it with \texttt{xdestroy}, and the next one has the new properties.
+
+If a line has no effect, make a window with \texttt{xmake}, which says which values in the file cannot be used.
+A program that makes a window does not say so.
+A place that counts from the right or lower edge of the screen is ignored in the file too, and \texttt{xmake} does not report it.
+For any other line that it does not report, look at the name of the window: the window of the device \texttt{x2windows} is \texttt{xwindows2}.
+A line without the name of a program counts for all windows too, so \texttt{*geometry: 80x24}, which is meant for terminals, gives a window of only 80 by 24 pixels.
+
+The rest of this section is about the windows of GWM.
+There are defaults
 for all these options but they are not
 necessarily appropriate. You can provide your own defaults by putting
 them in your ``X defaults'' file ({\tt\~{}/.Xdefaults})
@@ -289,6 +327,12 @@ Consult the documentation for the graphics package in question for full
 details.
 
 \section{Resizing windows}
+
+\textbf{In a window of Giza the plot changes its size with the window.}
+It keeps its shape, so there can be a blank border.
+In KAPPA the command \texttt{gdclear} gives the next plot the size and the shape that the window has now.
+The rest of this section is about the windows of GWM.
+
 Once a window has been created, any resizing does not alter the size of the
 plotting area seen by applications programs; all that happens is either part of
 the plotting area becomes invisible or a blank border appears around the
@@ -299,6 +343,11 @@ plotting into) the window as the application may not be able to handle the
 resulting change in the picture position correctly.
 
 \section{Deleting windows\xlabel{xdestroyCommand}}
+
+\textbf{The \texttt{xdestroy} command that is installed now belongs to Giza.}
+It removes the windows of Giza and not those of GWM, which you can close as any other X window.
+The rest of this section describes the \texttt{xdestroy} command of GWM, which is not installed.
+
 Windows are deleted from the display with the command:
 \begin{quote}\texttt{xdestroy \emph{name}}
 \end{quote}

@@ -1,6 +1,25 @@
 1 DAOPHOT - DAO photometry package
                                                             Expires: **.**.**
 
+ This is DAOPHOT v1.3-7.
+
+ Changes at v1.3-7
+
+   o DAOGREY, DAOPLOT and DAOCURS draw with Giza in place of GKS. Plots can
+     be PDF and SVG files, and windows need no X server on macOS.
+
+   o DAOGREY can draw annotated axes round the image (parameter AXES). Its
+     new parameters CLEAR, FILL, STYLE and USEAXIS are those of the DISPLAY
+     command in KAPPA.
+
+   o DAOPLOT has a parameter STYLE for the colour and the width of the
+     crosses.
+
+   o DAOPLOT and DAOCURS also work on an image that has been displayed by
+     KAPPA.
+
+   o DAOCURS keeps the positions if its window is closed.
+
  This is DAOPHOT v1.3-6.
 
  Change at v1.3-6

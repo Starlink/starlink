@@ -58,7 +58,7 @@ C
       REAL LEFT, RIGHT, READOUT, PHOTON, CPOS
       LOGICAL TRACE, BASE, THERE, IBASE, FBASE, SBASE, DBASE
       LOGICAL DLOAD
-      DOUBLE PRECISION YREF, YPOS, TOFF
+      DOUBLE PRECISION YREF
       CHARACTER*(DAT__SZLOC) LOC, LOCR, LOCS, LOCR1, LOCS1
 C
 C     Start
@@ -126,7 +126,7 @@ C     See if distortion file is wanted
 C
       CALL PAR_GET0L('TRACE', TRACE, STATUS)
       IF(TRACE) THEN
-         CALL GET_TRACK(YPOS, TOFF, STATUS)
+         CALL OPEN_TRACK(STATUS)
 C
 C     If a track is used, there must be a reference Y position in the
 C     sky region file

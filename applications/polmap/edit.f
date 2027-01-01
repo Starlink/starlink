@@ -18,6 +18,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -65,11 +66,15 @@ C
       ENDIF
 C
       IF (NPARAMS.EQ.0) THEN
+       PARAMS(1)=0.
+       Y=0.
        WRITE(OUT_LU,*) 'Press a key to set the start wavelength'
-       CALL PGCURSE(PARAMS(1),Y,CH)
+       CALL GET_CURSOR(PARAMS(1),Y,CH,OK,OUT_LU)
+       IF (.NOT.OK) GOTO 666
        PARAMS(2)=PARAMS(1)
        WRITE(OUT_LU,*) 'Press a key to set the end wavelength'
-       CALL PGCURSE(PARAMS(2),Y,CH)
+       CALL GET_CURSOR(PARAMS(2),Y,CH,OK,OUT_LU)
+       IF (.NOT.OK) GOTO 666
       ENDIF
 C
       IF (NPARAMS.EQ.1) THEN

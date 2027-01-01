@@ -1,7 +1,7 @@
 1 SURF - SCUBA User Reduction Facility -update
                                                      Expires: ????.??.??
 
-  This is the release V1.8-1 of SURF.
+  This is the release V1.8-2 of SURF.
 
   The SCUBA User Reduction Facility (SURF) is a collection of applications
   for use in reducing mapping and photometry data from the Submillimetre
@@ -32,6 +32,14 @@
   The list is at scubadr@jach.hawaii.edu.
   To subscribe please send a message to majordomo@jach.hawaii.edu with
   an empty subject and containing the message 'subscribe scubadr <your email>'
+
+2 New_in_version_1_8_2
+
+  - The SCUPLOT and RLINPLOT scripts now give the second of two plots its
+    lower limit, where MLINPLOT asked for a component again and again.
+
+  - DESPIKE draws the points of all bins at once, which takes less than a
+    second. On macOS a plot of 300 bins took 16 seconds before.
 
 2 New_in_version_1_8
 

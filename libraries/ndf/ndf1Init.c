@@ -33,6 +33,10 @@ int *ndf1Init( int *status ){
 *     It should be the first thing called in each public NDF function.
 *     Amonst other things, it tells the AST library to use the supplied
 *     status pointer.
+*
+*     The initialisation is done even if the status is bad on entry, since
+*     some public functions, such as ndfEnd and ndfAnnul, run in that case
+*     and need the thread-specific data. The status is not changed then.
 
 *  Parameters:
 *     status
@@ -69,6 +73,8 @@ int *ndf1Init( int *status ){
 *  History:
 *     31-MAY-2018 (DSB):
 *        Original version.
+*     31-DEC-2026 (TIMJ):
+*        Initialise the library even if the status is bad on entry.
 
 *-
 */
@@ -88,16 +94,13 @@ int *ndf1Init( int *status ){
       status = &lstat;
    }
 
-/* Check the inhited status */
-   if( *status != SAI__OK ) return result;
-
 /* Ensure that the key used to find thread specific data has been created.
    The key is created by function ndf1GlobalsInitialisation. Invoke this
    function via pthread_once to ensure that it is only invoked once for
    the entire NDF library (not once - or more than once - for each thread).
    Report an error if this fails. */
    if( pthread_once( &starlink_ndf_globals_initialised, ndf1GlobalInitialisation ) ) {
-      if( status ) {
+      if( *status == SAI__OK ) {
          *status = NDF__INERR;
          errRep( " ", "NDF package global initialisation failed.", status );
       } else {
@@ -111,7 +114,7 @@ int *ndf1Init( int *status ){
    data key. */
    } else if( pthread_getspecific( starlink_ndf_globals_key ) == NULL ) {
       if( pthread_setspecific( starlink_ndf_globals_key, ndf1ThreadInitialisation()) ) {
-         if( status ) {
+         if( *status == SAI__OK ) {
             *status = NDF__INERR;
             errRep( " ", "NDF package thread initialisation failed.", status );
          } else {
@@ -157,8 +160,13 @@ static void ndf1GlobalInitialisation( void ){
 
 /* If succesful, do other initialisation. */
    } else {
+      int *old_ast_status_ptr;
       int status = SAI__OK;
       errMark();
+
+/* The AST functions used below must run even if the caller has a bad
+   status, so tell AST to use the local status. */
+      old_ast_status_ptr = astWatch( &status );
 
 /* Initialise the TCB (all threads share the same tuning parameters). */
       ndf1Intcb( &status );
@@ -186,6 +194,9 @@ static void ndf1GlobalInitialisation( void ){
 /* End the error reporting context, flushing any pending error messages. */
       if( status != SAI__OK ) errFlush( &status );
       errRlse();
+
+/* Re-establish the original AST status pointer. */
+      (void) astWatch( old_ast_status_ptr );
    }
 }
 

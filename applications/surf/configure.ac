@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([surf],[1.8-1],[starlink@jiscmail.ac.uk])
+AC_INIT([surf],[1.8-2],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -38,8 +38,8 @@ STAR_CHECK_PROGS( hlib )
 dnl    Build dependencies for this package.
 dnl    Includes: fio, par, sae; 
 dnl    links to: chr, mers, fio, psx, task.
-STAR_DECLARE_DEPENDENCIES([build], [sae prm pcs kaplibs mers ndf gsl ref pgplot pgp graphpar])
-STAR_DECLARE_DEPENDENCIES([link], [ndf fio sla hlp pda prm agi pgplot grp ndg gsl ref pgp graphpar])
+STAR_DECLARE_DEPENDENCIES([build], [sae prm pcs kaplibs mers ndf gsl ref giza pgp graphpar])
+STAR_DECLARE_DEPENDENCIES([link], [ndf fio sla hlp pda prm agi giza grp ndg gsl ref pgp graphpar])
 dnl    No use dependencies
 
 dnl Documentation

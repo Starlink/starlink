@@ -33,6 +33,7 @@
 *  Include Files:
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_MAPPING.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Status:
       INTEGER STATUS
@@ -65,7 +66,7 @@
       CALL ECH_MODULE_INIT( 'ECH_DUMMY', STATUS )
 
       START_ORD = 1
-      END_ORD = ECH_DEREF_INT( %VAL( IADDR_NO_OF_ORDERS ) )
+      END_ORD = ECH_DEREF_INT( %VAL( CNF_PVAL( IADDR_NO_OF_ORDERS ) ) )
       DO IORD = START_ORD, END_ORD
          CALL ECH_SET_PARAMETER( 'IDX_NUM_ORDERS', 'INT',
      :        FLOAT( IORD ), 0, ' ', STATUS )
@@ -75,33 +76,33 @@
             IF ( IADDR_INPTIME .NE. 0 ) GOT_ERRORS = .TRUE.
             IF ( USR_TUNE_CLONE .EQ. 'NULL' ) THEN
                CALL ECH_SCRUNCH_2D_ORDER(
-     :              %VAL( IADDR_NX_PIXELS ),
-     :              %VAL( IADDR_NY_PIXELS ),
-     :              %VAL( IADDR_INPTIM ),
-     :              %VAL( IADDR_INPTIME ),
+     :              %VAL( CNF_PVAL( IADDR_NX_PIXELS ) ),
+     :              %VAL( CNF_PVAL( IADDR_NY_PIXELS ) ),
+     :              %VAL( CNF_PVAL( IADDR_INPTIM ) ),
+     :              %VAL( CNF_PVAL( IADDR_INPTIME ) ),
      :              GOT_ERRORS,
-     :              %VAL( IADDR_NO_OF_BINS ),
+     :              %VAL( CNF_PVAL( IADDR_NO_OF_BINS ) ),
      :              USR_TUNE_MXSKYPIX,
-     :              %VAL( IADDR_READOUT_NOISE),
-     :              %VAL( IADDR_NX_REBIN ),
+     :              %VAL( CNF_PVAL( IADDR_READOUT_NOISE ) ),
+     :              %VAL( CNF_PVAL( IADDR_NX_REBIN ) ),
      :              USR_W2_NX_POLY,
      :              USR_W2_NY_POLY,
-     :              %VAL( IADDR_W_POLY_2D ),
+     :              %VAL( CNF_PVAL( IADDR_W_POLY_2D ) ),
      :              USR_TUNE_MAXPOLY,
-     :              %VAL( IADDR_W_POLY ),
-     :              %VAL( IADDR_SCRNCHD_WAVES),
-     :              %VAL( IADDR_DEK_BELOW ),
-     :              %VAL( IADDR_DEK_ABOVE ),
-     :              %VAL( IADDR_TRC_POLY ),
-     :              %VAL( IADDR_FITTED_FLAT ),
-     :              %VAL( IADDR_FLAT_ERRORS ),
-     :              %VAL( IADDR_REBIN_OBJECT ),
-     :              %VAL( IADDR_REBIN_OBJECTE ),
-     :              %VAL( IADDR_X_TRACE_COORD ),
-     :              %VAL( IADDR_Y_TRACE_COORD ),
-     :              %VAL( IADDR_FIT_WORK_XDOUBLE ),
-     :              %VAL( IADDR_FIT_WORK_XDOUBLE2 ),
-     :              %VAL( IADDR_TWO_D_DLAMBDA ),
+     :              %VAL( CNF_PVAL( IADDR_W_POLY ) ),
+     :              %VAL( CNF_PVAL( IADDR_SCRNCHD_WAVES ) ),
+     :              %VAL( CNF_PVAL( IADDR_DEK_BELOW ) ),
+     :              %VAL( CNF_PVAL( IADDR_DEK_ABOVE ) ),
+     :              %VAL( CNF_PVAL( IADDR_TRC_POLY ) ),
+     :              %VAL( CNF_PVAL( IADDR_FITTED_FLAT ) ),
+     :              %VAL( CNF_PVAL( IADDR_FLAT_ERRORS ) ),
+     :              %VAL( CNF_PVAL( IADDR_REBIN_OBJECT ) ),
+     :              %VAL( CNF_PVAL( IADDR_REBIN_OBJECTE ) ),
+     :              %VAL( CNF_PVAL( IADDR_X_TRACE_COORD ) ),
+     :              %VAL( CNF_PVAL( IADDR_Y_TRACE_COORD ) ),
+     :              %VAL( CNF_PVAL( IADDR_FIT_WORK_XDOUBLE ) ),
+     :              %VAL( CNF_PVAL( IADDR_FIT_WORK_XDOUBLE2 ) ),
+     :              %VAL( CNF_PVAL( IADDR_TWO_D_DLAMBDA ) ),
      :              STATUS
      :             )
             END IF

@@ -677,9 +677,9 @@ int astGText( const char *text, float x, float y, const char *just,
          dy = ( ybox[ 1 ] - ybox[ 0 ] )*beta;
          margin = sqrt( dx*dx + dy*dy )*text_margin;
 
-/* Get the corresponding increments in X and Y. */
-         ca = cos( angle );
-         sa = sin( angle );
+/* Get the corresponding increments in X and Y. The angle is in degrees. */
+         ca = cos( angle*AST__DD2R );
+         sa = sin( angle*AST__DD2R );
          xpx = margin*ca/alpha;
          xpy = margin*sa/beta;
          ypx = -margin*sa/alpha;

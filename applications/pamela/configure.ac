@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([pamela],[1.0.6],[t.r.marsh@warwick.ac.uk])
+AC_INIT([pamela],[1.0.7],[t.r.marsh@warwick.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -28,8 +28,8 @@ STAR_CHECK_PROGS(ifd2star)
 
 dnl    Build dependencies for this package.
 dnl    Includes: fio, par, sae; 
-dnl    links to: chr, mers, fio, psx, task.
-STAR_DECLARE_DEPENDENCIES([build], [fio generic prm par sae hds ndf], [link])
+dnl    links to: agi, ast, chr, giza, kaplibs, mers, fio, pda, psx, task.
+STAR_DECLARE_DEPENDENCIES([build], [agi ast fio generic giza kaplibs prm par pda sae hds ndf], [link])
 dnl    No use dependencies
 
 dnl    Need "hlib" command to build the help library.

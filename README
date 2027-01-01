@@ -460,6 +460,31 @@ will require a reasonably complete up-to-date TeX install that includes the
 TeX4HT system -- for example, a recent TeXLive installation which includes
 a variety of standard packages.
 
+The windows in which plots are shown need SDL 3.2 or later. The package of it
+is optional: if the system has none, "make configure-deps" builds the copy in
+thirdparty/sdl3. On Linux the development files of Wayland and of some more
+parts of X11 are useful for that, and are named below for Ubuntu and Rocky
+Linux 8. They are optional: what is missing is left out. Without those of
+Wayland the windows need X11 or Xwayland. If the system has a cmake of 3.16 or
+later, it is used to build SDL, which saves the time of building Starlink's
+own.
+
+Debian 12 needs the packages that are named for Ubuntu before 25.04, and
+Fedora before 40 those for Rocky Linux 8.
+
+The oldest releases on which plots and their windows have been tested, with
+the Cairo of the system, are Rocky Linux 8 (Cairo 1.15.12) and Ubuntu 22.04
+(Cairo 1.16.0).
+
+A tree that was built before thirdparty/sdl3 was part of it needs these two
+steps once, in this order, also if the system has SDL 3.2 or later:
+
+   % (cd thirdparty/sdl3; ./bootstrap)
+   % make configure-deps
+
+Without them the configure script of Giza stops with "This package has a
+configure dependency on sdl3".
+
 Ubuntu:
    git
    build-essential (includes libc6-dev libc-dev gcc g++ make dpkg-dev)
@@ -492,6 +517,22 @@ Ubuntu:
    libssl-dev
    libexpat1-dev
    libjpeg-turbo8-dev
+   libcairo2-dev
+   libfreetype6-dev
+   libfontconfig1-dev
+   libsdl3-dev (Ubuntu 25.04 or later; optional, see above)
+   pkg-config
+
+   To build SDL3 on Ubuntu before 25.04 (all optional, see above):
+   cmake
+   libdecor-0-dev
+   libegl-dev
+   libwayland-dev
+   libxcursor-dev
+   libxfixes-dev
+   libxi-dev
+   libxkbcommon-dev
+   libxrandr-dev
 
 Fedora:
    Mainly as for Ubuntu, but note that package names are usually changed
@@ -500,6 +541,11 @@ Fedora:
    libXt-devel
    ncurses-devel
    makedepend
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   SDL3-devel (Fedora 40 or later; optional, see above)
+   pkgconf-pkg-config
 
    For the new documentation build, it may be necessary to install the
    following (at least on Fedora 20 and 21):
@@ -525,6 +571,11 @@ Fedora 31:
    libpng-devel
    openssl-devel
    expat-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   SDL 3.2 (no package, see above)
+   pkgconf-pkg-config
    texi2html
    texinfo
    texlive-scheme-full (a subset may be sufficient)
@@ -548,16 +599,19 @@ Debian 10:
    git
    gfortran
    libc6-dev
+   libcairo2-dev
    libcurl4-openssl-dev
    libexpat1-dev
    libxext-dev
    libffi-dev
+   libfontconfig1-dev
    libfreetype6-dev
    libgfortran5
    libice-dev
    libjpeg62-turbo-dev
    libncurses-dev
    libpng-dev
+   libsdl3-dev (Debian 13 or later; optional, see above)
    libsm-dev
    libssl-dev
    libx11-dev
@@ -566,6 +620,7 @@ Debian 10:
    libxdmcp-dev
    libxt-dev
    make
+   pkg-config
    texinfo
    texlive-full
    uuid-dev
@@ -574,13 +629,18 @@ Debian 10:
 
 Arch Linux:
    base-devel
+   cairo
    ed
+   fontconfig
+   freetype2
    gcc-fortran
    ghostscript
    git
    libx11
    libxt
    netpbm
+   pkgconf
+   sdl3 (optional, see above)
    tcsh
    texlive-most
 
@@ -591,6 +651,11 @@ CentOS 7:
    libXt-devel
    libxml2-devel
    ncurses-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   SDL 3.2 (no package, see above)
+   pkgconfig
    texlive-multirow
 
 Rocky Linux 8:
@@ -608,6 +673,21 @@ Rocky Linux 8:
    openssl-devel
    expat-devel
    libjpeg-turbo-devel
+   cairo-devel
+   freetype-devel
+   fontconfig-devel
+   pkgconf-pkg-config
+
+   To build SDL3, also on Rocky Linux 9 (all optional, see above):
+   cmake
+   libXcursor-devel
+   libXfixes-devel
+   libXi-devel
+   libXrandr-devel
+   libdecor-devel (Rocky Linux 9, in the repository crb)
+   libxkbcommon-devel
+   mesa-libEGL-devel
+   wayland-devel
 
 macOS:
     XCode
@@ -618,3 +698,8 @@ macOS:
         jpeg-turbo
         openssl
         libyaml
+        cairo
+        freetype
+        fontconfig
+        sdl3 (optional, see above)
+        pkgconf

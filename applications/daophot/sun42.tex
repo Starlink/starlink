@@ -202,6 +202,10 @@ area.
 \end{description}
 \end{description}
 
+Annotated axes are drawn round the image if AXES=YES is given on the command line.
+The parameters CLEAR, FILL, STYLE and USEAXIS are not prompted for either, and are
+described in \xref{SUN/95}{sun95}{DISPLAY} under the command DISPLAY.
+
 \section{\xlabel{DAOPLOT}DAOPLOT -- Overlay object positions on an image}
 \label{sec:daoplot}
 
@@ -229,14 +233,18 @@ The filename and extension should be given.
 \end{description}
 \end{description}
 
+The colour and the width of the crosses can be changed with the parameter STYLE, for
+instance by adding \texttt{style="'colour(curves)=red,width(curves)=3'"} to the
+command.
+
 \section{\xlabel{DAOCURS}DAOCURS -- Overlay a cursor on an image}
 \label{sec:daocurs}
 
 DAOCURS will display a cursor over the grey image produced by DAOGREY so that
 positions can be read off the screen. The cursor is positioned with the mouse and
-the position recorded by pressing any of the keys, except the break key on the
-mouse. The break key ends the cursor session. Positions are written to the terminal
-as well as a file.
+the position recorded by pressing the left hand mouse button or any of the keys,
+except 0 and X. These two keys and the right hand mouse button end the cursor
+session. Positions are written to the terminal as well as a file.
 
 To run DAOCURS type:
 \begin{terminalv}
@@ -257,8 +265,8 @@ The name of the file to receive the positions selected by the cursor operation.
 \label{sec:database}
 
 DAOGREY, DAOPLOT and DAOCURS have been specially tailored round each other. DAOPLOT
-and DAOCURS will not at present work on an image displayed with any routine other
-than DAOGREY. DAOGREY uses the AGI database system (\xref{SUN/48}{sun48}{}) to
+and DAOCURS also work on an image displayed with the DISPLAY command of KAPPA, if all
+of the image has been displayed and not a section of it. DAOGREY uses the AGI database system (\xref{SUN/48}{sun48}{}) to
 record the position of the image on the screen. DAOPLOT and DAOCURS use the
 database file to set up the screen coordinates. When an entire session has been
 completed the database file can be deleted.

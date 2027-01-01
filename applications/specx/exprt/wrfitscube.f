@@ -138,6 +138,10 @@
         RETURN
       END IF
 
+*     An interrupt of the user waits until the cube is in the file.
+
+      CALL HOLD_SIGNALS
+
 *     Give error message if RA size exceeds max size stack DATA array
 *     which is used as temp space for swapping order of the cube.
 
@@ -501,6 +505,7 @@
       CALL FIT_CLOSE (STATUS)
       IF (STATUS.NE.0) GO TO 99
 
+      CALL RELEASE_SIGNALS
       RETURN
 
 *     Error handling
@@ -511,6 +516,7 @@
       CALL FIT_ERROR (STATUS, ERROR)
       PRINT *, ERROR
 
+      CALL RELEASE_SIGNALS
       RETURN
       END
 

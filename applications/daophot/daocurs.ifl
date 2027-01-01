@@ -15,7 +15,7 @@ interface DAOCURS
       association '<-GLOBAL.GRAPHICS_DEVICE'
       vpath    'GLOBAL,PROMPT'
       ppath    'GLOBAL,CURRENT,DEFAULT'
-      default  IKON
+      default  xwindows
       prompt   'Display device '
    endparameter
 

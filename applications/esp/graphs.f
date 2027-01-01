@@ -50,6 +50,7 @@
 *  Usage:
 *     GRAPHS MODE INFILE OUT RRANGE [AGAIN] [CURSOR] [DEVICE]
 *            [FITLIM] [RADISP] [WHATD] (LOWLIM) (ANGCON) (ANGOFF)
+*            (CLEAR) (STYLE)
 
 *  ADAM Parameters:
 *     AGAIN = _LOGICAL(Read)
@@ -58,6 +59,9 @@
 *        Position angle rotation convention. TRUE=clockwise positive.
 *     ANGOFF = _REAL (Read)
 *        Position angle offset. Units degrees.
+*     CLEAR = _LOGICAL (Read)
+*        Is the current picture to be cleared before the graph is
+*        drawn? The default is TRUE.
 *     CURSOR = _LOGICAL (Read)
 *        Whether the radius value range is to be identified using the
 *        graphics cursor or the keyboard. Only values within the user
@@ -90,6 +94,14 @@
 *        from the galaxy origin when using SECTOR derived files.
 *     RRANGE =_CHAR (Read)
 *        Should the radius range be selected automatically?
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the graph. See section "Plotting Styles and
+*        Attributes" in SUN/95 for details. The points have the
+*        attributes for Markers, and the fits have those for Curves.
+*        The names Spiral and Elliptical can be used instead of Curves
+*        to give the two fits different styles, as in
+*        colour(spiral)=red.
 *     WHATD = _CHAR (Read)
 *        What will be displayed against radius on the graphs.
 *        -   B   = Brightness of the profile in terms of sky i.e. (I-Back)/Sigma
@@ -159,6 +171,7 @@
 *  Authors:
 *     GJP: Grant Privett (STARLINK)
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 
 *  History:
@@ -168,6 +181,9 @@
 *     Modified output file format to cope with big images.
 *     10-NOV-1999 (MBT)
 *     Modified for World Coordinate System awareness.
+*     31-DEC-2026 (TIMJ):
+*     Draw with KAPLIBS and AST, and put the fits on the same page as
+*     the points. Added parameters CLEAR and STYLE.
 *
 
 *-
@@ -1545,7 +1561,7 @@
 
 
 
-      SUBROUTINE GRA1_GRLIMS(POINTS,RESULT,CURSOR,PSIZE,RADISP,
+      SUBROUTINE GRA1_GRLIMS(IPLOT,POINTS,RESULT,CURSOR,PSIZE,RADISP,
      :                       LOR,HIR,STATUS)
 *+
 *  Name:
@@ -1559,11 +1575,15 @@
 *     Starlink Fortran 77
 
 *  Invocation:
-*      CALL GRA1_GRLIMS(CURSOR,PSIZE,RADISP,LOR,HIR,STATUS)
+*      CALL GRA1_GRLIMS(IPLOT,POINTS,RESULT,CURSOR,PSIZE,RADISP,
+*                       LOR,HIR,STATUS)
 
 *  Description:
 
 *  Arguments:
+*     IPLOT = INTEGER (Given)
+*        An AST pointer to the Plot of the graph. It is only used if
+*        CURSOR is true.
 *     POINTS = INTEGER (Given)
 *        The number of isophotes available.
 *     RESULT(GRA__RESUL,17) = REAL (Returned)
@@ -1603,6 +1623,7 @@
       INCLUDE 'GRA_PAR'               ! GRAPHS constants
 
 *  Arguments Given:
+      INTEGER IPLOT                   ! Plot of the graph
       LOGICAL CURSOR                  ! Defines keyboard or cursor as input
                                       ! route
       CHARACTER *(256) RADISP         ! Defines the type of radius
@@ -1621,14 +1642,10 @@
 *  Local variables:
       LOGICAL INOKAY                  ! Has a sensible radius range
                                       ! been set?
-      INTEGER IND                     ! Number of inputs expected
-      INTEGER IND2                    ! Number of inputs received
       INTEGER NUMB                    ! Number of isophotes in the
                                       ! radius range provided
-      REAL INP(2)                     ! Storage for inputs
       REAL X1                         ! X co-ordinate from screen
       REAL X2                         ! X co-ordinate from screen
-      REAL Y                          ! X co-ordinate from screen
 *.
 
 *   Check the inherited global status.
@@ -1642,10 +1659,9 @@
          INOKAY=.FALSE.
          DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
 
-*         Display a cursor in the new window and get back the
-*         range of radius values the user is interested in.
-            CALL GRA1_CURSO(1,X1,Y,STATUS)
-            CALL GRA1_CURSO(2,X2,Y,STATUS)
+*         Get the range of radius values the user is interested in
+*         from the graph.
+            CALL GRA1_CURLM(IPLOT,X1,X2,STATUS)
             LOR=MIN(X1,X2)
             HIR=MAX(X1,X2)
 
@@ -1670,24 +1686,7 @@
          DO WHILE ((.NOT.INOKAY).AND.(STATUS.EQ.SAI__OK))
 
 *         Get the two values from the keyboard.
-            IND=2
-            CALL PAR_GET1R('FITLIM',IND,INP,IND2,STATUS)
-
-*         Check that the values were not inadvertantly
-*         reversed and swop them round so that the
-*         result can be sensible.
-            IF (INP(1).LT.INP(2)) THEN
-               LOR=INP(1)
-               HIR=INP(2)
-            ELSE
-               CALL MSG_BLANK(STATUS)
-               CALL MSG_OUT(' ','WARNING!!!',STATUS)
-               CALL MSG_OUT(' ','The low and high values'/
-     :                      /' were swapped.',STATUS)
-               CALL MSG_BLANK(STATUS)
-               LOR=INP(2)
-               HIR=INP(1)
-            END IF
+            CALL ESP1_FTLIM(LOR,HIR,STATUS)
 
 *         Check to see if it is possible for there to be two
 *         data points in the radius range required.
@@ -1783,7 +1782,11 @@
 *  Status:
       INTEGER STATUS                  ! Global status
 
-*  Local Variables:
+*  Local variables:
+      CHARACTER *(10) ANSWER          ! Answer of PGPLOT
+      INTEGER IPLOT                   ! Plot of the graph
+      INTEGER NC                      ! Length of ANSWER
+      REAL RMAX                       ! Highest radius in the graph
       CHARACTER *(80) CURCO           ! Current coordinates of galaxy centre
       CHARACTER *(80) FILEN           ! Image on which the galaxy was found
       CHARACTER *(80) FILEN2          ! Temporary storage of FILEN
@@ -1800,7 +1803,6 @@
       LOGICAL GRAPH                   ! Is a graph to be plotted
       LOGICAL OKAY                    ! Was the value of WHATD sensible?
       LOGICAL OPENF                   ! Was the output text file opened okay?
-      INTEGER AGIID                   ! AGI identifier
       INTEGER FIOD2                   ! Output file identifer
       INTEGER NUMBP(2)                ! The number of data points used in the
                                       ! scale length regression
@@ -1954,49 +1956,34 @@
                CALL CHR_UCASE(RADISP)
 
 *            Ask user for device name.
-               AGIID=0
-               GRAPH=.TRUE.
-               CALL ERR_MARK
-               CALL GRA1_AGICO(0,0,0,AGIID,STATUS)
-               IF (STATUS.NE.SAI__OK) THEN
-                  GRAPH=.FALSE.
-                  CALL ERR_ANNUL(STATUS)
-               END IF
-               CALL ERR_RLSE
-
-*            Display the un-analysed data as a graphical plot of
-*            radius (in some form) versus intensity (in some form).
-               IF (GRAPH) THEN
-
-                  CALL GRA1_GRAPH(1,ANGCON,ANGOFF,FTYPE,ZEROP,RADISP,
-     :                            WHATD,POINTS,PSIZE,SIGMA,RESULT,
-     :                            CONS,GRAD,STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9999
-
-*               Turn off the AGI/PGPLOT interface.
-                  CALL GRA1_AGICO(1,0,0,AGIID,STATUS)
-
-               ELSE
+               CALL ESP1_GROPN('ESP_GRAPHS',.FALSE.,GRAPH,STATUS)
+               IF (STATUS.NE.SAI__OK) GOTO 9999
+               IF (.NOT.GRAPH) THEN
                   CALL MSG_OUT(' ','The attempt to use a '/
      :                         /'display failed.',STATUS)
                   GOTO 9999
                END IF
 
+*            Display the un-analysed data as a graphical plot of
+*            radius (in some form) versus intensity (in some form).
+               CALL GRA1_PLOT(ANGCON,ANGOFF,FTYPE,ZEROP,RADISP,WHATD,
+     :                        POINTS,PSIZE,SIGMA,RESULT,RMAX,IPLOT,
+     :                        STATUS)
+
 *            Only allow fitting when more than two data points are present.
                IF (POINTS.GT.2) THEN
 
-*                Is the radius range selection to be automatic.
+*               Is the radius range selection to be automatic.
                   CALL PAR_GET0L('RRANGE',RRANGE,STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9999
 
-                  IF (.NOT.RRANGE) THEN
-
-*                  Find the radius range from which data points are
-*                  taken when calculating the scale lengths.
-                     CALL GRA1_GRLIMS(POINTS,RESULT,CURSOR,PSIZE,RADISP,
-     :                                 LOR,HIR,STATUS)
-                     IF (STATUS.NE.SAI__OK) GOTO 9999
-
+*               Find the radius range from which data points are
+*               taken when calculating the scale lengths. The keyboard is
+*               used if the graph does not have a cursor.
+                  IF ((.NOT.RRANGE).AND.(STATUS.EQ.SAI__OK)) THEN
+                     CALL PGQINF('CURSOR',ANSWER,NC)
+                     CALL GRA1_GRLIMS(IPLOT,POINTS,RESULT,
+     :                                CURSOR.AND.(ANSWER(1:1).EQ.'Y'),
+     :                                PSIZE,RADISP,LOR,HIR,STATUS)
                   END IF
 
 *               Calculate the scale length assuming spiral or elliptical.
@@ -2006,26 +1993,19 @@
                   CALL GRA1_LINRE(POINTS,LOWLIM,FTYPE,RRANGE,LOR,
      :                            HIR,RESULT,PSIZE,GRAD,CONS,SLEN,
      :                            NUMBP,REG,STATUS)
-                  IF (STATUS.NE.SAI__OK) GOTO 9999
 
-*               Display the fit plots if a graphics device was selected
-*               and if brightness is being displayed versus radius.
-                  IF ((GRAPH).AND.((WHATD.EQ.'S').OR.
-     :                 (WHATD.EQ.'B').OR.(WHATD.EQ.'C'))) THEN
-
-*                  Open up the AGI/PGPLOT interface again.
-                     CALL GRA1_AGICO(0,0,1,AGIID,STATUS)
-
-                     CALL GRA1_GRAPH(2,ANGCON,ANGOFF,FTYPE,ZEROP,
-     :                               RADISP,WHATD,POINTS,PSIZE,
-     :                               SIGMA,RESULT,CONS,
-     :                               GRAD,STATUS)
-
-*                     Turn off the AGI/PGPLOT interface.
-                        CALL GRA1_AGICO(1,0,1,AGIID,STATUS)
-                        IF (STATUS.NE.SAI__OK) GOTO 9999
-
+*               Display the fits up to the edge of the graph if brightness
+*               is being displayed versus radius.
+                  IF ((WHATD.EQ.'S').OR.(WHATD.EQ.'B').OR.
+     :                (WHATD.EQ.'C')) THEN
+                     CALL ESP1_GRFIT('ESP_GRAPHS',IPLOT,WHATD,RADISP,
+     :                               1.25*RMAX,CONS,GRAD,SIGMA,ZEROP,
+     :                               STATUS)
                   END IF
+
+*               Close the graphics device.
+                  CALL ESP1_GRCLS(.FALSE.,IPLOT,STATUS)
+                  IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *               Display the results on the default display.
                   CALL GRA1_TEXTD(FLAG,POINTS,XCO,YCO,CURCO,BACK,SIGMA,

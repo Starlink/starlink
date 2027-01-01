@@ -190,3 +190,10 @@
 [submodule "thirdparty/perlsys/perlmods/perl-Astro-FITS-CFITSIO"]
 	path = thirdparty/perlsys/perlmods/perl-Astro-FITS-CFITSIO
 	url = ../perl-Astro-FITS-CFITSIO.git
+[submodule "thirdparty/giza/giza"]
+	path = thirdparty/giza/giza
+	url = ../giza.git
+[submodule "thirdparty/sdl3/SDL"]
+	path = thirdparty/sdl3/SDL
+	url = https://github.com/libsdl-org/SDL.git
+	shallow = true

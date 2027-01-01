@@ -81,7 +81,9 @@
 *        calculation, so if you do not want the uncertainties, you will save
 *        time by opting not to calculate them.
 *     COLOUR = _INTEGER (Read)
-*        Colour of the pen used to mark source centres.
+*        Colour of the pen used to mark source centres. It replaces the
+*        colours that are given by STYLE, and is only used if it is on
+*        the command line.
 *     FWHM = _LOGICAL (Read)
 *        Are the gaussian widths to be read and written as FWHM or
 *        standard deviations?
@@ -93,7 +95,10 @@
 *        to be profiled.  Co-ordinates are in the Current co-ordinate
 *        system of the WCS component of IN.
 *     IN = _NDF (Read)
-*        The name of the source NDF data structure/file.
+*        The name of the source NDF data structure/file. If MODE is
+*        true, this is the image that is displayed unless another one
+*        is given on the command line. That one must have a co-ordinate
+*        system in common with the displayed image.
 *     LSQFIT = _LOGICAL (Read)
 *        Is the application to use the least-squares fitting
 *        routine, or the older parameter-search method?
@@ -141,6 +146,11 @@
 *     SIGMA = _REAL (Read)
 *        Standard deviation of the sky count. [LSQ:] If you give
 *        back=-1, then this is ignored.
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the marks on the image. See section "Plotting Styles
+*        and Attributes" in SUN/95 for details. The circles have the
+*        attributes for Curves and the crosses have those for Markers.
 *     XINC = _REAL (Read)
 *        [PS:] The amount by which the x coordinate of a source may vary
 *        per iteration. 1 = free to move as required.
@@ -179,6 +189,7 @@
 *     GJP: Grant Privett (STARLINK)
 *     NG:  Norman Gray (Starlink, GLA)
 *     MBT: Mark Taylor (STARLINK)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 *
 *  History:
@@ -188,6 +199,9 @@
 *       Merged gau2_pro from gaufit2.f - alternative fitting routine
 *     8-NOV-1999 (MBT)
 *       Modified to work with World Coordinate Systems.
+*     31-DEC-2026 (TIMJ):
+*       Draw with KAPLIBS and AST. Added parameter STYLE. COLOUR is not
+*       prompted for any more.
 *
 *-
 

@@ -96,6 +96,8 @@
 *        Add an AGI context before calling AGI_ASSOC, so that the code
 *        adheres to 2006-revised expectations of the AGI closing
 *        subroutine.
+*     28-DEC-2026 (TIMJ):
+*        End the AGI context if there is no device.
 *     {enter_further_changes_here}
 
 *-
@@ -153,17 +155,19 @@
 *  Associate the parameter with a workstation and current picture.
       CALL AGI_ASSOC( 'DEVICE', 'READ', IPIC, STATUS )
 
-*  If no device given, annul the error.
-      IF( STATUS .EQ. PAR__NULL ) THEN
-         CALL ERR_ANNUL( STATUS )
-         DEVOPN = .FALSE.
-
-*  Otherwise, open it.
-      ELSE
+*  Open the device.
+      IF( STATUS .EQ. SAI__OK ) THEN
          CALL AGI_BEGIN
          CALL AGP_ACTIV( STATUS )
          CALL AGP_NVIEW( .FALSE., STATUS )
          DEVOPN = .TRUE.
+
+*  If there is none, end the AGI context, as KPG1_PGCLS is not called. If
+*  no device was given, annul the error.
+      ELSE
+         CALL AGI_END( -1, STATUS )
+         IF( STATUS .EQ. PAR__NULL ) CALL ERR_ANNUL( STATUS )
+         DEVOPN = .FALSE.
       END IF
 
 *  Initialize the names of the LUT and image to use.

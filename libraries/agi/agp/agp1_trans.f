@@ -25,6 +25,11 @@
 *        where ptype is a PGPLOT device type and pfile is the PGPLOT name
 *        of an output file or specific device.
 *
+*     A ";" that comes before any "/" separates a GNS type from a file
+*     name, which may itself include "/" and ";" characters. Otherwise
+*     the last "/" separates a file name from a PGPLOT type. So a file
+*     in another directory can be given in both forms.
+*
 *     In both case the device type or file name may be an environment
 *     variable, in which case the translation will be used.
 *
@@ -78,10 +83,16 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     31-OCT-2001 (DSB):
 *        Original version.
+*     27-DEC-2026 (TIMJ):
+*        Allow a file name to include directories, and report an error
+*        if a name is too long.
+*     31-DEC-2026 (TIMJ):
+*        Give each window an AGI name of its own.
 *-
 
 *  Type Definitions:
@@ -107,22 +118,24 @@
 
 *  External References:
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
+      INTEGER CHR_LEN             ! Used length of a string
 
 *  Local Variables:
       CHARACTER GFILE*(AGP__SZUSP)! GNS file name
-      CHARACTER GTYPE*(AGP__SZGTY)! GNS device type
+      CHARACTER GTYPE*(AGP__SZUSP)! GNS device type
       CHARACTER LSPEC*(AGP__SZUSP)! Local copy of user-supplied device spec
       CHARACTER PFILE*(AGP__SZUSP)! PGPLOT file name
-      CHARACTER PTYPE*(AGP__SZPTY)! PGPLOT device type
+      CHARACTER PTYPE*(AGP__SZUSP)! PGPLOT device type
       CHARACTER TRANS*(AGP__SZUSP)! Value of environment variable
       INTEGER F                   ! Index of first non-blank character
       INTEGER IAT                 ! Current length of string
       INTEGER ISEP                ! Index of file-type separator
+      INTEGER ISLASH              ! Index of the first "/"
       INTEGER ITYPE               ! Index of device type in pgnames.txt
       INTEGER L                   ! Index of last non-blank character
-      LOGICAL GNS                 ! Was a ";" found?
+      LOGICAL GNS                 ! Does a ";" separate type and file?
       LOGICAL OK                  ! Was a translation found?
-      LOGICAL PGP                 ! Was a "/" found?
+      LOGICAL PGP                 ! Does a "/" separate file and type?
 *.
 
 *  Initialize.
@@ -136,6 +149,15 @@
 *  white space.
       IF( USPEC .NE. ' ' ) THEN
          CALL CHR_FANDL( USPEC, F, L )
+         IF( L - F + 1 .GT. AGP__SZUSP ) THEN
+            STATUS = SAI__ERROR
+            CALL MSG_SETI( 'N', AGP__SZUSP )
+            CALL MSG_SETC( 'U', USPEC )
+            CALL ERR_REP( 'AGP1_TRANS_ERR8', 'Graphics device name '//
+     :                    'is too long (the limit is ^N characters): '//
+     :                    '''^U''.', STATUS )
+            GO TO 999
+         END IF
          LSPEC = USPEC( F : L )
          CALL CHR_RMBLK( LSPEC )
       ELSE
@@ -163,42 +185,27 @@
          GO TO 999
       END IF
 
-*  If the supplied device spec contains a "/" it is a PGPLOT spec.
-      ISEP = INDEX( LSPEC, '/' )
-      IF( ISEP .NE. 0 ) THEN
-         PGP = .TRUE.
-         GNS = .FALSE.
-
-*  Otherwise, if the supplied device spec contains a ";" it is a GNS spec.
-      ELSE
-         PGP = .FALSE.
-         ISEP = INDEX( LSPEC, ';' )
-         GNS =  ( ISEP .NE. 0 )
-      END IF
-
 *  If the supplied device spec contains neither a ";" or a "/" try
-*  translating it as a logical name.
-      IF( .NOT.( PGP .OR. GNS ) ) THEN
+*  translating it as a logical name. If the environment variable exists,
+*  replace the supplied spec with the translation.
+      IF( INDEX( LSPEC, ';' ) .EQ. 0 .AND.
+     :    INDEX( LSPEC, '/' ) .EQ. 0 ) THEN
          CALL AGP1_ENVGT( LSPEC, TRANS, OK, STATUS )
-
-*  If the environment variable exists, replace the supplied spec with the
-*  translation, and look for "/" and ";" characters again.
-         IF( OK ) THEN
-            LSPEC = TRANS
-
-            ISEP = INDEX( LSPEC, '/' )
-            IF( ISEP .NE. 0 ) THEN
-               PGP = .TRUE.
-            ELSE
-               ISEP = INDEX( LSPEC, ';' )
-               GNS =  ( ISEP .NE. 0 )
-            END IF
-
-         END IF
-
+         IF( OK ) LSPEC = TRANS
       END IF
 
-*  If the device spec included a "/", a PGPLOT name has been supplied...
+*  If the device spec contains a ";" that is not preceded by a "/", it
+*  is a GNS spec. The file name that follows may contain a "/".
+      ISEP = INDEX( LSPEC, ';' )
+      ISLASH = INDEX( LSPEC, '/' )
+      GNS = ISEP .NE. 0 .AND. ( ISLASH .EQ. 0 .OR. ISEP .LT. ISLASH )
+
+*  Otherwise, if it contains a "/" it is a PGPLOT spec. The type follows
+*  the last "/", and any others are part of the file name.
+      PGP = .NOT. GNS .AND. ISLASH .NE. 0
+      IF( PGP ) CALL CHR_LASTO( LSPEC, '/', ISEP )
+
+*  If a "/" precedes the type, a PGPLOT name has been supplied...
       IF( PGP ) THEN
 
 *  Split the spec into type and file name.
@@ -245,8 +252,7 @@
             IF( PFILE .EQ. ' ' ) PFILE = AGP_PFN( ITYPE )
          END IF
 
-*  If the device spec did not included a "/", we assume a GNS name has been
-*  supplied...
+*  Otherwise, we assume a GNS name has been supplied...
       ELSE
 
 *  Extract the GNS device type, and file name.
@@ -299,13 +305,27 @@
 
       END IF
 
-*  Return the total PGPLOT spec.
+*  The AGI name of a window goes with that of the window.
+      IF( STATUS .EQ. SAI__OK ) CALL AGP1_WNAME( PTYPE, PFILE, AGINAM )
+
+*  Return the total PGPLOT spec, if there is room for it.
       IF( STATUS .EQ. SAI__OK ) THEN
-         IAT = 0
-         PSPEC = ' '
-         CALL CHR_APPND( PFILE, PSPEC, IAT )
-         CALL CHR_APPND( '/', PSPEC, IAT )
-         CALL CHR_APPND( PTYPE, PSPEC, IAT )
+         IF( CHR_LEN( PFILE ) + 1 + CHR_LEN( PTYPE ) .GT.
+     :       LEN( PSPEC ) ) THEN
+            AGINAM = ' '
+            STATUS = SAI__ERROR
+            CALL MSG_SETI( 'N', LEN( PSPEC ) )
+            CALL MSG_SETC( 'F', PFILE )
+            CALL MSG_SETC( 'T', PTYPE )
+            CALL ERR_REP( 'AGP1_TRANS_ERR9', 'Graphics device name '//
+     :                    'is too long (the limit is ^N characters): '//
+     :                    '''^F/^T''.', STATUS )
+         ELSE
+            IAT = 0
+            CALL CHR_APPND( PFILE, PSPEC, IAT )
+            CALL CHR_APPND( '/', PSPEC, IAT )
+            CALL CHR_APPND( PTYPE, PSPEC, IAT )
+         END IF
       END IF
 
  999  CONTINUE

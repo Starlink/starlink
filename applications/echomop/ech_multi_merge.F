@@ -189,6 +189,7 @@
       INCLUDE 'ECH_USE_RDCTN.INC'
       INCLUDE 'ECH_ENVIRONMENT.INC'
       INCLUDE 'ECH_USE_DIMEN.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       INTEGER NX
@@ -263,7 +264,7 @@
       INTEGER AWAVE_COEFFS
       INTEGER AREBINNED_SWORK
       INTEGER AREBINNED_VWORK
-      INTEGER ADDRESS
+      INTEGER OFFSET
       INTEGER HANDLE
       INTEGER FLEN
       INTEGER ODLEN
@@ -414,11 +415,10 @@
             FLEN = 9
          END IF
 
-         ADDRESS = WORK_SPECTRA + ( IOBJ - 1 ) * NX * N_ORDERS * 4
+         OFFSET = ( IOBJ - 1 ) * NX * N_ORDERS * 4
          WORK_STRING = FNAME( :FLEN ) // '.MAIN.EXTRACTED_OBJ'
-         CALL ECH_ACCESS_OBJECT( WORK_STRING,
-     :        'READ', 'FLOAT', NX * N_ORDERS, ADDRESS, HANDLE,
-     :        DIMENSIONS, MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
+         CALL ECH_READ_ARRAY( WORK_STRING, 'FLOAT', NX * N_ORDERS,
+     :        %VAL( CNF_PVAL( WORK_SPECTRA ) + OFFSET ), STATUS )
          IF ( STATUS .NE. 0 ) THEN
             IF ( IOBJ .EQ. 1 ) THEN
               CALL ECH_REPORT ( 0,
@@ -431,9 +431,9 @@
                EXTOBJ_FILE( IOBJ ) = .TRUE.
                EXTOBJ_NAME( IOBJ ) = RDC_NAME
                WORK_STRING = FNAME( :FLEN ) // '.Z.DATA'
-               CALL ECH_ACCESS_OBJECT( WORK_STRING,
-     :              'READ', 'FLOAT', NX * N_ORDERS, ADDRESS, HANDLE,
-     :              DIMENSIONS, MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
+               CALL ECH_READ_ARRAY( WORK_STRING, 'FLOAT',
+     :              NX * N_ORDERS,
+     :              %VAL( CNF_PVAL( WORK_SPECTRA ) + OFFSET ), STATUS )
                IF ( STATUS .EQ. 0 ) THEN
                   WRITE ( REPORT_STRING, 1006 ) IOBJ
                   CALL ECH_REPORT ( 0,REPORT_STRING )
@@ -449,34 +449,32 @@
          ENDIF
 
          IF ( MIN_XGOOD .GT. 0 .OR. MAX_XGOOD .GT. 0 ) THEN
-            CALL CLIPENDS( MIN_XGOOD, MAX_XGOOD, %VAL( ADDRESS ),
+            CALL CLIPENDS( MIN_XGOOD, MAX_XGOOD,
+     :           %VAL( CNF_PVAL( WORK_SPECTRA ) + OFFSET ),
      :           NX, N_ORDERS )
          ENDIF
 
-         ADDRESS = WORK_VARIANCE + ( IOBJ - 1 ) * NX * N_ORDERS * 4
          IF ( .NOT. EXTOBJ_FILE( IOBJ ) ) THEN
             WORK_STRING = FNAME( :FLEN ) // '.MAIN.EXTR_OBJ_VAR'
-            CALL ECH_ACCESS_OBJECT( WORK_STRING,
-     :           'READ', 'FLOAT', NX * N_ORDERS, ADDRESS, HANDLE,
-     :           DIMENSIONS, MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
+            CALL ECH_READ_ARRAY( WORK_STRING, 'FLOAT', NX * N_ORDERS,
+     :           %VAL( CNF_PVAL( WORK_VARIANCE ) + OFFSET ), STATUS )
 
          ELSE
             WORK_STRING = FNAME( :FLEN ) // '.Z.VARIANCE'
-            CALL ECH_ACCESS_OBJECT( WORK_STRING,
-     :           'READ', 'FLOAT', NX * N_ORDERS, ADDRESS, HANDLE,
-     :           DIMENSIONS,MAX_DIMENSIONS,NUM_DIM, ' ', STATUS )
+            CALL ECH_READ_ARRAY( WORK_STRING, 'FLOAT', NX * N_ORDERS,
+     :           %VAL( CNF_PVAL( WORK_VARIANCE ) + OFFSET ), STATUS )
             ENDIF
             IF ( MIN_XGOOD .GT. 0 .OR. MAX_XGOOD .GT. 0 ) THEN
-               CALL CLIPENDS( MIN_XGOOD, MAX_XGOOD, %VAL( ADDRESS ),
+               CALL CLIPENDS( MIN_XGOOD, MAX_XGOOD,
+     :              %VAL( CNF_PVAL( WORK_VARIANCE ) + OFFSET ),
      :              NX, N_ORDERS )
             ENDIF
-            ADDRESS = WORK_COEFFS + ( IOBJ - 1 ) * MAXIMUM_POLY *
-     :                N_ORDERS * 8
+            OFFSET = ( IOBJ - 1 ) * MAXIMUM_POLY * N_ORDERS * 8
             IF ( .NOT. extobj_file(iobj) ) THEN
              WORK_STRING = FNAME( :FLEN ) // '.MAIN.WAVE_FIT_1D.W_POLY'
-             CALL ECH_ACCESS_OBJECT ( WORK_STRING, 'READ', 'DOUBLE',
-     :            maximum_poly*n_orders,address, handle,
-     :            dimensions,max_dimensions,num_dim, ' ', status )
+             CALL ECH_READ_ARRAY( WORK_STRING, 'DOUBLE',
+     :            maximum_poly * n_orders,
+     :            %VAL( CNF_PVAL( WORK_COEFFS ) + OFFSET ), STATUS )
             END IF
             WORK_STRING = FNAME( :FLEN ) // '.OBS_DATE'
             CALL ECH_ACCESS_OBJECT( WORK_STRING, 'READ', 'CHAR',
@@ -526,7 +524,7 @@
      :         CALL ECH_ACCESS_OBJECT( 'CLONE', 'OPEN', 'STRUCTURE',
      :              0, 0, 0, DUMDIM, MAX_DIMENSIONS, 0,
      :              EXTOBJ_NAME( IOBJ ), STATUS )
-          AWAVE_COEFFS = WORK_COEFFS + ( IOBJ - 1 ) *
+          AWAVE_COEFFS = ( IOBJ - 1 ) *
      :          maximum_poly * n_orders * 8
 
 *     Loop thru orders
@@ -555,25 +553,15 @@
          END DO
 
          IF ( extobj_file(iobj) ) THEN
-#if HAVE_PERCENTLOC
-          address = %LOC(scrnchd_scale(1,iord))
-#elif HAVE_INTRINSIC_LOC
-          address = LOC(scrnchd_scale(1,iord))
-#else
-          Do not have LOC or %LOC
-#endif
           WRITE ( fname, 1003 ) iord
-          CALL ECH_ACCESS_OBJECT (  fname(1:19),
-     :                               'READ', 'DOUBLE',
-     :                               nx, address, handle,
-     :                           dimensions,max_dimensions,num_dim,
-     :                           ' ', status )
+          CALL ECH_READ_ARRAY( FNAME( 1 : 19 ), 'DOUBLE', NX,
+     :         SCRNCHD_SCALE( 1, IORD ), STATUS )
 
          ELSE
           CALL FIG_WGEN( iord,
      :                     nx,
      :                     n_orders,
-     :                     %VAL(awave_coeffs),
+     :           %VAL( CNF_PVAL( WORK_COEFFS ) + AWAVE_COEFFS ),
      :                     maximum_poly,
      :                     scrnchd_scale ( 1, iord ) )
          ENDIF
@@ -661,11 +649,11 @@
          ENDIF
 
 *        Rebin order spectrum into new wavelength scale
-         awork_spectra = work_spectra + (iobj-1)*4*nx*n_orders +
+         awork_spectra = (iobj-1)*4*nx*n_orders +
      :                   (iord-1)*4*nx
          CALL FIG_REBIND ( IMODE,
      :                     IQUAD,
-     :                     %VAL(awork_spectra),
+     :           %VAL( CNF_PVAL( WORK_SPECTRA ) + AWORK_SPECTRA ),
      :                     nx,
      :                     rebin_work(1,1),
      :                     no_of_bins,
@@ -677,29 +665,23 @@
      :                     .FALSE.,
      :                     .FALSE.    )
 
-         arebinned_swork = work_rebspectra +
-     :                         (iobj-1)*4*nx_rebin*n_orders
+         arebinned_swork = (iobj-1)*4*nx_rebin*n_orders
          CALL COPY_SCRNCD ( nx_rebin, lowlim, hilim,
      :                      no_of_bins, n_orders, iord,
      :                      wavelength_scale, scrnchd_scale,
-     :                      rebin_work, %VAL ( arebinned_swork ) )
+     :                      rebin_work,
+     :                      %VAL( CNF_PVAL( WORK_REBSPECTRA ) +
+     :                            AREBINNED_SWORK ) )
 
                   IF ( EXTOBJ_FILE( IOBJ ) ) THEN
-#if HAVE_PERCENTLOC
-                     ADDRESS = %LOC( SCRNCHD_SCALE( 1, IORD ) )
-#elif HAVE_INTRINSIC_LOC
-                     ADDRESS = LOC( SCRNCHD_SCALE( 1, IORD ) )
-#else
-          Do not have LOC or %LOC
-#endif
                      WRITE ( fname, 1003 ) iord
-                     CALL ECH_ACCESS_OBJECT( FNAME( 1 : 19 ), 'READ',
-     :                    'DOUBLE', NX, ADDRESS, HANDLE, DIMENSIONS,
-     :                     MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
+                     CALL ECH_READ_ARRAY( FNAME( 1 : 19 ), 'DOUBLE',
+     :                    NX, SCRNCHD_SCALE( 1, IORD ), STATUS )
 
                   ELSE
                      CALL FIG_WGEN( IORD, NX, N_ORDERS,
-     :                    %VAL( AWAVE_COEFFS ), MAXIMUM_POLY,
+     :           %VAL( CNF_PVAL( WORK_COEFFS ) + AWAVE_COEFFS ),
+     :                    MAXIMUM_POLY,
      :                    SCRNCHD_SCALE( 1, IORD ) )
                   ENDIF
 
@@ -708,18 +690,22 @@
      :                    NX, VEL( IOBJ ), .TRUE., AIR_TO_VAC )
                   ENDIF
 
-                  AWORK_VARIANCE = WORK_VARIANCE + ( IOBJ - 1 ) * 4 *
+                  AWORK_VARIANCE = ( IOBJ - 1 ) * 4 *
      :                             NX * N_ORDERS + ( IORD - 1 ) * 4 * NX
-                  CALL FIG_REBIND( IMODE, IQUAD, %VAL( AWORK_VARIANCE ),
+                  CALL FIG_REBIND( IMODE, IQUAD,
+     :                 %VAL( CNF_PVAL( WORK_VARIANCE ) +
+     :                       AWORK_VARIANCE ),
      :                 NX, REBIN_WORK( 1, 2 ), NO_OF_BINS, NADD, SSKEW,
      :                 FLUX, SCRNCHD_SCALE( 1, IORD ), WAVELENGTH_SCALE,
      :                 .FALSE., .FALSE. )
-                  AREBINNED_VWORK = WORK_REBVARIANCE + ( IOBJ - 1 ) *
+                  AREBINNED_VWORK = ( IOBJ - 1 ) *
      :                              4 * NX_REBIN * N_ORDERS
                   CALL COPY_SCRNCD( NX_REBIN, LOWLIM, HILIM,
      :                 NO_OF_BINS, N_ORDERS, IORD,
      :                 WAVELENGTH_SCALE, SCRNCHD_SCALE,
-     :                 REBIN_WORK( 1, 2 ), %VAL( AREBINNED_VWORK ) )
+     :                 REBIN_WORK( 1, 2 ),
+     :                 %VAL( CNF_PVAL( WORK_REBVARIANCE ) +
+     :                       AREBINNED_VWORK ) )
 
                ELSE
                   REPORT_STRING = ' Order has no wavelength ' //
@@ -736,7 +722,8 @@
          END DO
 
          CALL ECH_MERGE_SPECTRA( NX_REBIN, N_ORDERS, NOBJ, WEIGHTING,
-     :        %VAL( WORK_REBSPECTRA ), %VAL( WORK_REBVARIANCE ),
+     :        %VAL( CNF_PVAL( WORK_REBSPECTRA ) ),
+     :        %VAL( CNF_PVAL( WORK_REBVARIANCE ) ),
      :        REBINNED_SPECTRUM, REBINNED_VARIANCE )
 
          DO IORD = 1, N_ORDERS

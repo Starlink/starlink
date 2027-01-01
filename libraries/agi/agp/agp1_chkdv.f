@@ -43,6 +43,7 @@
 
 *  Authors:
 *     DSB: David Berry (STARLINK)
+*     TIMJ: Tim Jenness
 
 *  History:
 *     16-NOV-2001 (DSB):
@@ -51,6 +52,11 @@
 *        Allow the same AGI device name to be associated with more than
 *        one PGPLOT device name. This is to support accumulating
 *        Postscript pseudo-devices.
+*     28-DEC-2026 (TIMJ):
+*        Support accumulating PDF and SVG pseudo-devices.
+*     31-DEC-2026 (TIMJ):
+*        Allow any window for the AGI name of a window, as the two types
+*        of window can have the same one.
 *-
 
 *  Type Definitions:
@@ -63,6 +69,7 @@
 
 *  Global Variables:
       INCLUDE 'AGP_COM'
+      INCLUDE 'agi_eps'
 
 *  Arguments Given:
       CHARACTER AGINAM*(*)
@@ -72,12 +79,18 @@
 
 *  External References:
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
+      LOGICAL AGP1_WINDW          ! Is a device a window?
+      LOGICAL AGP1_WNOWN          ! Is it a window with its own name?
 
 *  Local Variables:
+      CHARACTER BASE*(AGP__SZPTY) ! Type that a pseudo-device stands for
       CHARACTER CURTY*(AGP__SZPTY)! Current PGPLOT device type
       INTEGER I                   ! Loop count
       INTEGER IBAD                ! Index of non-matching device
       INTEGER NAMLEN              ! Used length of CURTY
+      LOGICAL CURWIN              ! Is the current device a window?
+      LOGICAL OWN                 ! Is AGINAM that of such a window?
+      LOGICAL PSEUDO              ! Is it a pseudo-device?
 *.
 
 *  Check status on entry
@@ -87,17 +100,30 @@
       CALL PGQINF( 'TYPE', CURTY, NAMLEN )
       CALL CHR_UCASE( CURTY )
 
+*  If the device adds to a PDF or SVG file, this is the type that a
+*  pseudo-device stands for. Use the type of the pseudo-device instead.
+      IF( ADDPLT ) THEN
+         DO I = 1, AGP__NDEV
+            CALL AGP1_ACTYP( AGP_PTY( I ), BASE, PSEUDO )
+            IF( PSEUDO .AND. BASE .EQ. CURTY ) CURTY = AGP_PTY( I )
+         END DO
+      END IF
+
 *  We now find the PGPLOT device type corresponding to the required AGI
 *  device type. Loop through the known device types, looking for the AGI
 *  name.
       IBAD = 0
+      OWN = AGP1_WNOWN( AGINAM )
+      CURWIN = CURTY .EQ. 'GWM' .OR. CURTY .EQ. 'XSERVE'
       DO I = 1, AGP__NDEV
-         IF( AGP_ANM( I ) .EQ. AGINAM ) THEN
+         IF( AGP_ANM( I ) .EQ. AGINAM .OR.
+     :       ( OWN .AND. AGP1_WINDW( I ) ) ) THEN
 
 *  We've found an entry for the required AGI device type. Compare the
 *  corresponding PGPLOT device type with the current PGPLOT device type.
 *  Set leave the loop and return without error if they match.
-            IF( AGP_PTY( I ) .EQ. CURTY ) GO TO 999
+            IF( AGP_PTY( I ) .EQ. CURTY .OR.
+     :          ( CURWIN .AND. AGP1_WINDW( I ) ) ) GO TO 999
 
 *  Record the index of a non-matching device to use in the error message.
             IBAD = I

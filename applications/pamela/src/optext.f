@@ -56,7 +56,16 @@
 *
 *  PLOT   -- .TRUE. if you want to plot
 *
-*  DEVICE -- Plot device
+*  DEVICE -- The graphics device for the plot. KAPPA's GDSET sets the one
+*            that is used if you do not give any.
+*
+*  CLEAR  -- .TRUE. to clear the current picture of the device before
+*            plotting. You are not asked for it. The default is .TRUE.
+*
+*  STYLE  -- The style of the axes, their labels and the title, as in
+*            KAPPA, for example style='colour(border)=red'. You are not
+*            asked for it. The default is the last style, or that of
+*            KAPPA.
 *
 *OPTEXT
       SUBROUTINE OPTEXT(STATUS)
@@ -70,13 +79,12 @@ C
       INTEGER LBND(2), UBND(2), YLO, XLO, XHI, TEMP, NXS
       INTEGER NYS, IAVE, ODPTR, EL, OVPTR, PLACE, NVARM
       INTEGER WORK, MPTR, IPTR, YHI, FPTR, SPTR, RPTR
-      INTEGER FRPTR, DPTR, DARK
+      INTEGER FRPTR, DPTR, DARK, NKEPT
       REAL LEFT, RIGHT, READOUT, PHOTON, RATLO, RATHI, EPS
       REAL CPOS
-      DOUBLE PRECISION YPOS, TOFF, YREF
+      DOUBLE PRECISION YREF
       LOGICAL IBASE, SBASE, FRBASE, FBASE, BASE, ZAPRATS
       LOGICAL PLOT, THERE, DBASE, DLOAD
-      CHARACTER*64 DEVICE
       CHARACTER*(DAT__SZLOC) LOC, LOCS, LOCS1, LOCR, LOCR1
 C
       IF(STATUS.NE.SAI__OK) RETURN
@@ -137,7 +145,7 @@ C
 C
 C     Get track file
 C
-      CALL GET_TRACK(YPOS, TOFF, STATUS)
+      CALL OPEN_TRACK(STATUS)
 C
 C     There must be a reference Y position in the sky region file
 C
@@ -244,16 +252,19 @@ C
         CALL PAR_GDR0R('EPS',0.01,0.,1.E4,.FALSE.,EPS,STATUS)
       END IF
       CALL PAR_GET0L('PLOT',PLOT,STATUS)
-      IF(PLOT) CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+      IF(PLOT) CALL PAM_DEV(STATUS)
       CALL PAR_GODD('IAVE',1,1,2*(NYS/2)+1,.FALSE.,IAVE,STATUS)
 C
-C     Create and map output spectrum file
+C     Create and map output spectrum file. All pixels are bad until
+C     they have a value, in case an error ends the extraction.
 C
       CALL NDF_RESET(SPECT,'Data,Variance',STATUS)
       CALL NDF_SBND(1,YLO,YHI,SPECT,STATUS)
       CALL NDF_STYPE('_REAL',SPECT,'Data,Variance',STATUS)
-      CALL NDF_MAP(SPECT,'Data', '_REAL','WRITE',ODPTR,EL,STATUS)
-      CALL NDF_MAP(SPECT,'Variance','_REAL','WRITE',OVPTR,EL,STATUS)
+      CALL NDF_MAP(SPECT,'Data', '_REAL','WRITE/BAD',ODPTR,EL,
+     &     STATUS)
+      CALL NDF_MAP(SPECT,'Variance','_REAL','WRITE/BAD',OVPTR,EL,
+     &     STATUS)
       CALL NDF_CPUT('Counts',SPECT,'Units',STATUS)
 C
 C     Get space for variance matrix
@@ -284,7 +295,18 @@ C
      &     YREF, READOUT, PHOTON, ZAPRATS, %VAL(CNF_PVAL(ODPTR)),
      &     %VAL(CNF_PVAL(OVPTR)), RATLO, RATHI,PLOT, SLO, NS,
      &     %VAL(CNF_PVAL(RPTR)), NPOLY, %VAL(CNF_PVAL(MPTR)), NVARM,
-     &     IAVE, CPOS, EPS, DEVICE, STATUS)
+     &     IAVE, CPOS, EPS, NKEPT, STATUS)
+C
+C     Close the plots. The spectrum is complete if there was no error
+C     before, and then an error here must not leave the output file
+C     without the rest of its components.
+C
+      IF(STATUS.EQ.SAI__OK) THEN
+         CALL PAM_DONE(STATUS)
+         CALL PAM_KEEP(NKEPT, STATUS)
+      ELSE
+         CALL PAM_DONE(STATUS)
+      END IF
 C
 C     Create 'pamela' extension if not already one. Write useful
 C     info to it.
@@ -322,13 +344,14 @@ C
       CALL DAT_ANNUL(LOCR, STATUS)
       CALL DAT_ANNUL(LOC, STATUS)
       CALL NDF_END(STATUS)
+      CALL PAM_REP(NKEPT, STATUS)
       RETURN
       END
 C
       SUBROUTINE OPT_EXT(DATA, FLAT, DARK, SKY, FRACT, NXS, NYS,
      &     XLO, YLO, LEFT, RIGHT, YREF, READOUT, PHOTON, ZAPRATS,
      &     SPEC, SPECVAR, RATLO, RATHI, PLOT, SLO, NS, MASK,
-     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, DEVICE, STATUS)
+     &     NPSKY, VARMAT, NVARM, ISAVE, POS, EPS, NKEPT, STATUS)
 *
 * Written by T.R. Marsh, Feb 1989
 * This routine uses the profile contained in FRACT, (fitted by
@@ -357,6 +380,13 @@ C
 *            CCD data especially where there are lots of night sky lines.
 *
 * 19/06/96   Added EPS fudge factor for high signal-to-noise cases
+*
+* 31/12/2026 The plots are pictures of the graphics database. They mark
+*            bad pixels, and their limits are those of the row. (TIMJ)
+*
+* 31/12/2026 Leaves bad pixels out also without ZAPRATS. (TIMJ)
+*
+* 31/12/2026 Completes the spectrum if a plot fails. (TIMJ)
 *
 * Input:
 *
@@ -424,6 +454,9 @@ C
 *  R*4 SPEC(NYS) The extracted 1-D spectrum
 *  R*4 SPECVAR(NYS) variance estimates
 *  R*4 POS X position of trace at centre in dispersion direction
+*  I*4 NKEPT Number of errors of plots that PAM_KEEP keeps. If a plot fails,
+*            there are no more plots, but the spectrum is complete. The calling
+*            program has to call PAM_REP after it has written its results.
 *
 * The optimal extraction algorithm for CCD data is described
 * in Horne(1986) PASP 98, 609.
@@ -448,7 +481,7 @@ C
       INTEGER NXS, NYS, STATUS, XLO, YLO, SLO, NS, MASK(NS), NPSKY
       INTEGER NVARM, ISAVE, IX, IY, IXLO, IXHI, NVAR, NRATS, NPLOT
       INTEGER IY2, NOK, IXMIN, IXMAX, ISUB, NLOOP, NREJT, ICYCLE
-      INTEGER I, J, K, I2, IREJL, IREJH, IX1, ID, IREJ
+      INTEGER J, K, I2, IREJL, IREJH, IX1, IREJ, NKEPT
       REAL RIGHT, LEFT, PFAC, CMIN, XSHIFT, VAL
       REAL SPEC(NYS), SPECVAR(NYS), SKAVE, X1, X2
       REAL DATA(NXS,NYS), SKY(NXS,NYS), FLAT(NXS,NYS)
@@ -456,7 +489,7 @@ C
       REAL VARMAT(NVARM,NVARM), SK, BAL, DAT, A1, A2
       REAL VAR0, STAR, VAR, VNORM, RMAXL, RMAXH
       REAL VOLD, RATIO, VMINL, VMINH, OUT, QF, YMIN, YMAX
-      REAL RANGE, XMN, XMX, RSCALE, VMIN, DARK(NXS,NYS)
+      REAL RANGE, LIMITS(4), RSCALE, VMIN, DARK(NXS,NYS)
       DOUBLE PRECISION SUMD, SUMD2, SUM, WSUM, WVSUM
       DOUBLE PRECISION YREF, XREF, XD, YD
 C
@@ -469,11 +502,10 @@ C
       LOGICAL PLOT, MORE, ZAPRATS
       CHARACTER*8 WHAT
       CHARACTER*40 TITLE
-      CHARACTER*(*) DEVICE
-      INTEGER PGOPEN
       SAVE ALPHA, BETA
       DATA ALPHA,BETA/3.,2./
 C
+      NKEPT = 0
       IF(STATUS.NE.SAI__OK) RETURN
 C
 C     Check input arguments
@@ -494,11 +526,6 @@ C
          CALL ERR_REP(' ','ISAVE should be odd', STATUS)
          RETURN
       END IF
-C
-      DO IY=1, NYS
-         SPEC(IY) = 0.
-         SPECVAR(IY) = 0.
-      END DO
 C
 C     Factor for weighting low count cases. This is
 C     derived by requiring that pixels cannot be
@@ -615,6 +642,7 @@ C
             SUM    = 0.
             WSUM   = 0.
             SKAVE  = SAVE(IY)
+            NREJT  = 0
             NOK    = 0
             DO IX = IXMIN, IXMAX
                XPLOT(IX)  = REAL(IX+XLO-1)
@@ -656,7 +684,6 @@ C
             ISUB = NINT(REAL(IXLO-XLO+1)+XSHIFT) - 1
             IF(ZAPRATS) THEN
                NLOOP  = 8
-               NREJT  = 0
                ICYCLE = 0
 C
 C     Initialise variables which will be used to correct
@@ -883,7 +910,7 @@ C
                   SUMD2 = 0.D0
                   WVSUM = 0.D0
                   DO IX = IXMIN, IXMAX
-                     IF(YPLOT(IY).NE.VAL__BADR) THEN
+                     IF(YPLOT(IX).NE.VAL__BADR) THEN
                         SUM   = SUM  + WEIGHT(IX)*YPLOT(IX)
                         WSUM  = WSUM + WEIGHT(IX)*PROF(IX)
                         WVSUM = WVSUM + (WEIGHT(IX)*EPLOT(IX))**2
@@ -932,7 +959,7 @@ C
 C     Code to plot seeing profile with cosmic rat
 C
             IF(SPEC(IY).NE.VAL__BADR .AND. PLOT .AND.
-     &           NREJT.GT.0) THEN
+     &           NKEPT.EQ.0 .AND. NREJT.GT.0) THEN
  100           WRITE(*,'(A,$)') 'Plot rejected point profile ? [N] '
                READ(*,'(A)') WHAT
                CALL UPPER_CASE(WHAT)
@@ -940,27 +967,23 @@ C
                IF(WHAT.EQ.'Y') THEN
 C
                   WRITE(TITLE,'(''ROW'',I4,3X)') IY+YLO-1
-                  ID = PGOPEN(DEVICE)
-                  IF(ID.GT.0) THEN
 C
-                     YMIN =  1.E20
-                     YMAX = -1.E20
-                     DO I = 1, NXS
-                        IF(YPLOT(I).NE.VAL__BADR) THEN
-                           YMIN = MIN(YMIN, YPLOT(I))
-                           YMAX = MAX(YMAX, YPLOT(I))
-                        END IF
-                     END DO
-                     RANGE = MAX(10.,YMAX-YMIN)
-                     YMIN  = MIN(YMIN - RANGE/10., 0.)
-                     YMAX  = YMAX + RANGE/10.
-                     XMN   = REAL(IXMIN+XLO-1)-1.
-                     XMX   = REAL(IXMAX+XLO-1)+1.
-                     CALL PGSCI(5)
-                     CALL PGENV(XMN, XMX, YMIN, YMAX, 0, 1)
-                     CALL PGSCI(7)
-                     CALL PGLAB('X-column', 'Profile', TITLE)
-C
+                  YMIN =  1.E20
+                  YMAX = -1.E20
+                  DO IX = IXMIN, IXMAX
+                     IF(YPLOT(IX).NE.VAL__BADR) THEN
+                        YMIN = MIN(YMIN, YPLOT(IX))
+                        YMAX = MAX(YMAX, YPLOT(IX))
+                     END IF
+                  END DO
+                  RANGE = MAX(10.,YMAX-YMIN)
+                  LIMITS(1) = REAL(IXMIN+XLO-1)-1.
+                  LIMITS(2) = REAL(IXMAX+XLO-1)+1.
+                  LIMITS(3) = MIN(YMIN - RANGE/10., 0.)
+                  LIMITS(4) = YMAX + RANGE/10.
+                  CALL PAM_PLOT('OPTEXT', LIMITS, .FALSE., 'X-column',
+     &                 'Profile', TITLE, STATUS)
+                  IF(STATUS.EQ.SAI__OK) THEN
                      DO IX = IXMIN, IXMAX
                         IF(EPLOT(IX).GT.0.) THEN
                            CALL PGSCI(3)
@@ -968,9 +991,9 @@ C
                            CALL PGDRAW(XPLOT(IX),YPLOT(IX)+EPLOT(IX))
                            CALL PGSCI(1)
                            CALL PGPT(1,XPLOT(IX), YPLOT(IX), 5 )
-                        ELSE IF(YPLOT(I).EQ.VAL__BADR) THEN
+                        ELSE IF(YPLOT(IX).EQ.VAL__BADR) THEN
                            CALL PGSCI(2)
-                           CALL PGPT(1,XPLOT(I),0.,5)
+                           CALL PGPT(1,XPLOT(IX),0.,5)
                         ELSE
                            CALL PGSCI(2)
                            CALL PGMOVE(XPLOT(IX),YPLOT(IX)-EPLOT(IX))
@@ -991,8 +1014,13 @@ C
                         FPLOT(IX) = FPLOT(IX)/RSCALE
                      END DO
                      CALL PGLINE(NPLOT,XPLOT(IXMIN),FPLOT(IXMIN))
-                     CALL PGCLOS
+                     CALL PAM_AXES(STATUS)
                   END IF
+C
+C     The spectrum does not need the plot
+C
+                  CALL PAM_KEEP(NKEPT, STATUS)
+                  IF(STATUS.NE.SAI__OK) RETURN
                END IF
             END IF
          ELSE

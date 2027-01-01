@@ -49,7 +49,17 @@
 * NXBOX, NYBOX  -- Size of boxes to average over. Can make quite large because
 *                  the variance is not calculated globally over the boxes.
 *
-* DEVICE        -- Plot device
+* DEVICE        -- The graphics device for the plot. KAPPA's GDSET sets
+*                  the one that is used if you do not give any.
+*
+* CLEAR         -- .TRUE. to clear the current picture of the device
+*                  before plotting. You are not asked for it. The default
+*                  is .TRUE.
+*
+* STYLE         -- The style of the axes, their labels and the title, as
+*                  in KAPPA, for example style='colour(border)=red'. You
+*                  are not asked for it. The default is the last style, or
+*                  that of KAPPA.
 *
 *NOISE
       SUBROUTINE NOISE(STATUS)
@@ -61,11 +71,12 @@ C
       INTEGER STATUS, IFAIL, MXFILE, NFILE, COL
       INTEGER IMAGE, PLACE, IPTR, LBND(2), UBND(2), IKEEP
       INTEGER NDIM, XLO, XHI, YLO, YHI, IFILE, EL, I
-      INTEGER ID, TEMP, NXS, NYS, NXBOX, NYBOX, PGOPEN
+      INTEGER TEMP, NXS, NYS, NXBOX, NYBOX
       REAL PMIN, PMAX, READOUT, PHOTON, GRAIN, TEST, DN
+      REAL LIMITS(4)
       PARAMETER (MXFILE=500)
       CHARACTER*64 FILENAME, FILE(MXFILE)
-      CHARACTER*64 REPLY, DEVICE
+      CHARACTER*64 REPLY
       INTEGER MAXPLOT
       PARAMETER (MAXPLOT=400)
       REAL PLOT1(MAXPLOT), PLOT2(MAXPLOT)
@@ -121,7 +132,7 @@ C
       CALL NDF_OPEN(DAT__ROOT,FILE(1),'READ','OLD',IMAGE,
      &     PLACE,STATUS)
       CALL NDF_BOUND(IMAGE,2,LBND,UBND,NDIM,STATUS)
-      IF(NDIM.NE.2) THEN
+      IF(STATUS.EQ.SAI__OK .AND. NDIM.NE.2) THEN
          STATUS = SAI__ERROR
          CALL ERR_REP(' ','Images must be 2D',STATUS)
       END IF
@@ -147,27 +158,22 @@ C
 C
 C     Plot device
 C
-      CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
-      IF(STATUS.EQ.SAI__OK) THEN
-         ID = PGOPEN(DEVICE)
-         IF(ID.LE.0) THEN
-            STATUS = SAI__ERROR
-            CALL MSG_SETC('DEVICE',DEVICE)
-            CALL ERR_REP(' ',
-     &           'Failed to open plot device ^DEVICE', STATUS)
-         END IF
-         CALL PGSCI(5)
-         PMIN = -1.
-         PMAX = 5.
-         CALL PGENV(PMIN, PMAX, 0., 3., 0, 30)
-         CALL PGSCI(7)
-         CALL PGLAB('Mean value', 'RMS fluctuation', 'Noise analysis')
-      END IF
+      CALL PAM_DEV(STATUS)
+      PMIN = -1.
+      PMAX =  5.
+      LIMITS(1) = 10.**PMIN
+      LIMITS(2) = 10.**PMAX
+      LIMITS(3) = 1.
+      LIMITS(4) = 1000.
+      CALL PAM_PLOT('NOISE', LIMITS, .TRUE., 'Mean value',
+     &     'RMS fluctuation', 'Noise analysis', STATUS)
 C
-C     Now get on with it
+C     Now get on with it, up to the first error
 C
       CALL MSG_BLANK(STATUS)
-      DO IFILE=1,NFILE
+      IFILE = 0
+      DO WHILE(IFILE.LT.NFILE .AND. STATUS.EQ.SAI__OK)
+         IFILE = IFILE + 1
          CALL MSG_SETC('FILE',FILE(IFILE))
          CALL MSG_OUT(' ','File = ^FILE',STATUS)
 C
@@ -176,7 +182,7 @@ C
          CALL NDF_OPEN(DAT__ROOT,FILE(IFILE),'READ',
      &        'OLD',IMAGE,PLACE,STATUS)
          CALL NDF_BOUND(IMAGE,2,LBND,UBND,NDIM,STATUS)
-         IF(NDIM.NE.2) THEN
+         IF(STATUS.EQ.SAI__OK .AND. NDIM.NE.2) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP(' ','Images must be 2D',STATUS)
          END IF
@@ -184,7 +190,9 @@ C
 C     Check file covers requested region, get NDF section if
 C     necessary
 C
-         IF(XLO.LT.LBND(1) .OR. XHI.GT.UBND(1) .OR.
+         IF(STATUS.NE.SAI__OK) THEN
+            CONTINUE
+         ELSE IF(XLO.LT.LBND(1) .OR. XHI.GT.UBND(1) .OR.
      &        YLO.LT.LBND(2) .OR. YHI.GT.UBND(2)) THEN
             STATUS = SAI__ERROR
             CALL ERR_REP(' ',
@@ -215,6 +223,10 @@ C
          CALL NDF_ANNUL(IMAGE, STATUS)
 
       END DO
+C
+C     Draw the axes, so that the user sees them before the first question
+C
+      CALL PAM_AXES(STATUS)
 C
 C     Chance to plot models
 C
@@ -256,7 +268,7 @@ C
             END IF
          END DO
       END IF
-      CALL PGCLOS
+      CALL PAM_DONE(STATUS)
       CALL NDF_END(STATUS)
       RETURN
       END
@@ -294,7 +306,7 @@ C
       IXLO = 1
       IYLO = 1
       IXHI = NXBOX*IXSTEP
-      IYHI = NYBOX*IXSTEP
+      IYHI = NYBOX*IYSTEP
       IF(IXHI.LT.NX-1) THEN
         IXLO = IXLO + 1
         IXHI = IXHI + 1

@@ -53,7 +53,6 @@ C   DEF-MAP and SET-MAP-SCALES
       INTEGER   NI, NJ
       INTEGER   NT, NV
       INTEGER   NXY
-      INTEGER   SAVLINK(3)
 
       REAL      XARRAY(2*LSPMAX)
       REAL      YARRAY(2*LSPMAX)
@@ -76,7 +75,7 @@ C   DEF-MAP and SET-MAP-SCALES
       DATA      XMARGIN /15.0/
       DATA      YMARGIN /40.0/
 
-      CHARACTER VCHAR*1
+      INTEGER   KEY
 
 *     Axis titles etc
 
@@ -92,19 +91,20 @@ C   DEF-MAP and SET-MAP-SCALES
       IFAIL  = 0
       PUSHED = .FALSE.
 
-C  Save the existing LINK array and set to 1,2,3 for these maps
-
-      DO J = 1,3
-        SAVLINK(J) = LINK(J)
-        LINK(J)    = J
-      END DO
-
 *     Check cube is loaded - error return if not
 
       IF (.NOT. CUBE_IN_MEMORY) THEN
         IFAIL = 68
         RETURN
       END IF
+
+C  Save the existing LINK array and set to 1,2,3 for these maps. It is
+C  restored at label 99.
+
+      CALL KEEP_LINK
+      DO J = 1,3
+        LINK(J) = J
+      END DO
 
 *     Set up plot-limits for individual spectra
 *     Note that QBEG(3), QEND(3) not stored consecutively, so have to copy...
@@ -113,14 +113,14 @@ C  Save the existing LINK array and set to 1,2,3 for these maps
       TEMP(2) = QEND(3)
       CALL GEN_GETR4A ('X-axis range in '//MAPTIT(3)(:4)//'? ('//
      &                 AXTIT(3)(:6)//') ',
-     &                 TEMP, 2, 'F9.3'',''F9.3', TEMP, ISTAT)
+     &                 TEMP, 2, 'F9.3,'','',F9.3', TEMP, ISTAT)
       IF (ISTAT.EQ.0) THEN
         QBEG(3) = TEMP(1)
         QEND(3) = TEMP(2)
       END IF
 
       CALL GEN_GETR4A ('Y-axis range in Kelvins?',
-     &                  TLIM, 2, 'F9.3'',''F9.3', TLIM, ISTAT)
+     &                  TLIM, 2, 'F9.3,'','',F9.3', TLIM, ISTAT)
 
       CALL GEN_YESNO ('Also plot interpolated spectra?',
      &                 .FALSE., PLOT_INTERP, ISTAT)
@@ -320,19 +320,15 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
 
       IF (TERMINAL .AND.
      &        (TERMDEV.EQ.'VT330' .OR. TERMDEV.EQ.'VT240')) THEN
-        CALL SXGCURSOR (XPOS, YPOS, VCHAR)
+        CALL SXGCURSOR (XPOS, YPOS, KEY, IFAIL)
       END IF
-
-*     Restore the LINK array
-
-      DO J = 1,3
-        LINK(J) = SAVLINK(J)
-      END DO
 
 *     Reset expansion and font
 
-      CALL SXGFONT   (1)
-      CALL SXGEXPAND (1.)
+      IF (IFAIL.EQ.0) THEN
+        CALL SXGFONT   (1)
+        CALL SXGEXPAND (1.)
+      END IF
 
 *     Release the plot device
 
@@ -343,6 +339,10 @@ CD    PRINT *, '    ioff(1), ioff(2) = ', ioff(1), ioff(2)
    99 CONTINUE
 
       IF (PUSHED) CALL POP
+
+*     Restore the LINK array
+
+      CALL PUT_BACK_LINK
 
       RETURN
       END

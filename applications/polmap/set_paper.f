@@ -15,6 +15,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Convert centimeters to inches, not millimeters
 C
 C
 C
@@ -41,7 +42,10 @@ C-
        NPARAMS=2
       ENDIF
       ASPECT=PARAMS(2)/PARAMS(1)
-      PARAMS(1)=PARAMS(1)/25.4
+C
+C PGPAPER needs the width in inches
+C
+      PARAMS(1)=PARAMS(1)/2.54
       CALL PGPAPER(PARAMS(1),ASPECT)
  666  CONTINUE
       END

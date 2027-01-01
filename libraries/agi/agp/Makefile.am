@@ -28,7 +28,8 @@ AGP_F_NONDYN = agp_nview.f agp_sview.f agp_activ.f \
               agi1_defba.f agi1_gwnam.f agp1_envgt.f \
               agp1_fndty.f agp1_pgbeg.f agp_curag.f \
               agp_gdlst.f agp1_trans.f agp_aspec.f \
-              agp1_chkdv.f agi1_endgns.f
+              agp1_chkdv.f agi1_endgns.f agp1_windw.f \
+              agp_trans.f agp1_wname.f agp1_wnown.f
 
 AGP_F_ROUTINES = $(AGP_F_NONDYN) $(AGP_F_DYN)
 
@@ -36,18 +37,31 @@ BUILT_ROUTINES = $(AGP_DYNBLT)
 
 AGP_DYNSRC = make_agp_files pgnames.txt
 
-$(AGP_DYNBLT):  $(AGP_DYNSRC)
+# The script writes all three files, so a parallel make must not run it for
+# each of them at the same time.  It runs for AGP_CONST, which it writes
+# first.  Each of the others waits for the one that is written before it,
+# and runs the script only if somebody has deleted that file.
+AGP_CONST: $(AGP_DYNSRC)
 	./make_agp_files
+AGP_COM: AGP_CONST
+	@test -f $@ || ./make_agp_files
+agp1_init.f: AGP_COM
+	@test -f $@ || ./make_agp_files
 
 # Force dependencies on dynamic files since autoconf can not work
-# this out itself
-agp1_chkdv.lo: AGP_CONST AGP_COM
-agp1_fndty.lo: AGP_CONST AGP_COM
-agp1_pgbeg.lo: AGP_CONST AGP_COM
-agp1_trans.lo: AGP_CONST AGP_COM
-agp_aspec.lo: AGP_CONST AGP_COM
-agp_curag.lo: AGP_CONST AGP_COM
-agp1_gdlst.lo: AGP_CONST AGP_COM
+# this out itself.  Each object waits for all of them, as the script writes
+# them all again if one is missing.
+agi1_gwnam.lo: $(AGP_DYNBLT)
+agp1_chkdv.lo: $(AGP_DYNBLT)
+agp1_fndty.lo: $(AGP_DYNBLT)
+agp1_init.lo: $(AGP_DYNBLT)
+agp1_pgbeg.lo: $(AGP_DYNBLT)
+agp1_trans.lo: $(AGP_DYNBLT)
+agp1_windw.lo: $(AGP_DYNBLT)
+agp1_wname.lo: $(AGP_DYNBLT)
+agp_aspec.lo: $(AGP_DYNBLT)
+agp_curag.lo: $(AGP_DYNBLT)
+agp_gdlst.lo: $(AGP_DYNBLT)
 
 
 EXTRA_DIST = make_agp_files pgnames.txt

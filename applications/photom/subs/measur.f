@@ -1,15 +1,14 @@
 ************************************************************************
 
 
-      SUBROUTINE MEASUR ( BZONE, IZONE, CLEAR, PENO, PENS, PENP, NE,
-     :                    ELLIPS, A, A2, A3, E, THETA, NX, NY, ORIGIN,
-     :                    IMAGE, ISVAR, IMVAR, GRID, GS, MASK, USEMSK,
-     :                    L, R, YLIST, LYLIST, RYLIST, INSL, INSR,
-     :                    POLY, CENTRO, CONCEN, SEARCH, POSTVE,
-     :                    MXSHFT, MXITER, TOLER, PADU, MAGS, SKYMAG,
-     :                    SKYEST, SKY, SKYSIG, PHOTON, BIASLE, SATURE,
-     :                    ETIME, FOUT, IMGDIS, OPTIMA, CLIP, SEE,
-     :                    STATUS )
+      SUBROUTINE MEASUR ( IPLOT, NE, ELLIPS, A, A2, A3, E, THETA,
+     :                    NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR, GRID,
+     :                    GS, MASK, USEMSK, L, R, YLIST, LYLIST,
+     :                    RYLIST, INSL, INSR, POLY, CENTRO, CONCEN,
+     :                    SEARCH, POSTVE, MXSHFT, MXITER, TOLER, PADU,
+     :                    MAGS, SKYMAG, SKYEST, SKY, SKYSIG, PHOTON,
+     :                    BIASLE, SATURE, ETIME, FOUT, OPTIMA, CLIP,
+     :                    SEE, STATUS )
 *+
 *  Name :
 *     MEASUR
@@ -22,33 +21,23 @@
 *
 *  Invocation :
 *
-*      SUBROUTINE MEASUR ( BZONE, IZONE, CLEAR, PENO, PENS, PENP, NE,
-*     :                    ELLIPS, A, A2, A3, E, THETA, NX, NY, ORIGIN,
-*     :                    IMAGE, ISVAR, IMVAR, GRID, GS, MASK, USEMSK,
-*     :                    L, R, YLIST, LYLIST, RYLIST, INSL, INSR,
-*     :                    POLY, CENTRO, CONCEN, SEARCH, POSTVE,
-*     :                    MXSHFT, MXITER, TOLER, PADU, MAGS, SKYMAG,
-*     :                    SKYEST, SKY, SKYSIG, PHOTON, BIASLE, SATURE,
-*     :                    ETIME, FOUT, IMGDIS, OPTIMA, CLIP, SEE,
-*     :                    STATUS )
+*      SUBROUTINE MEASUR ( IPLOT, NE, ELLIPS, A, A2, A3, E, THETA,
+*     :                    NX, NY, ORIGIN, IMAGE, ISVAR, IMVAR, GRID,
+*     :                    GS, MASK, USEMSK, L, R, YLIST, LYLIST,
+*     :                    RYLIST, INSL, INSR, POLY, CENTRO, CONCEN,
+*     :                    SEARCH, POSTVE, MXSHFT, MXITER, TOLER, PADU,
+*     :                    MAGS, SKYMAG, SKYEST, SKY, SKYSIG, PHOTON,
+*     :                    BIASLE, SATURE, ETIME, FOUT, OPTIMA, CLIP,
+*     :                    SEE, STATUS )
 *+
 *
 *  Description :
 *     This performs the interactive measurement of the image
 *
 *  Arguments :
-*     BZONE = INTEGER (Given)
-*        Base zone of display
-*     IZONE = INTEGER (Given)
-*        Image zone
-*     CLEAR = LOGICAL (Given)
-*        Flag to indicate use of block clear
-*     PENO = INTEGER (Given)
-*        Pen number for object aperture
-*     PENS = INTEGER (Given)
-*        Pen number for sky aperture
-*     PENP = INTEGER (Given)
-*        Pen number for PSF aperture
+*     IPLOT( 3 ) = INTEGER (Given)
+*        AST pointers to the Plots of the star, sky and PSF star
+*        apertures, from PHO1_GROPN
 *     NE = INTEGER (Given)
 *        Number of vertices in ellipse
 *     ELLIPS( 2, NE ) = REAL (Given)
@@ -156,6 +145,7 @@
 *     NE: Nick Eaton (Durham University)
 *     PWD: Peter W. Draper (Starlink, Durham University)
 *     AA: Alasdair Allan (Starlink, Keele University)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 *
 *  History :
@@ -223,6 +213,9 @@
 *     21-FEB-2008 (PWD):
 *        Stop using internal writes to copy constant strings. Increase
 *        buffer size to stop overruns.
+*     31-DEC-2026 (TIMJ):
+*        Use KAPLIBS and AST. The menu is reported as messages, so nothing
+*        but the apertures is drawn.
 *     {enter_changes_here}
 *
 *  Bugs :
@@ -239,12 +232,7 @@
       INCLUDE 'MSG_PAR'
 
 *  Arguments Given :
-      INTEGER BZONE
-      INTEGER IZONE
-      LOGICAL CLEAR
-      INTEGER PENO
-      INTEGER PENS
-      INTEGER PENP
+      INTEGER IPLOT( 3 )
       INTEGER NE
       REAL ELLIPS( 2, NE )
       REAL A
@@ -289,7 +277,6 @@
       REAL ETIME
       INTEGER FOUT
       LOGICAL OPTIMA
-      LOGICAL IMGDIS
       REAL CLIP, SEE
 
 *  Status :
@@ -299,20 +286,24 @@
       INTEGER MAXSKY
       PARAMETER ( MAXSKY = 1000 )
 
-*  Local Variables :
-      LOGICAL CUTOFF, USEVAR, DOPSF, DOBOX, SKYFLG, COMPAN
+*   Elements of IPLOT
+      INTEGER OBJECT, SKYAP, PSF
+      PARAMETER ( OBJECT = 1, SKYAP = 2, PSF = 3 )
 
-      INTEGER ASKY, CHOICE, CZONE, INDEX, IV, NSKY, NV, NXH, NXL,
+*  Local Variables :
+      LOGICAL CUTOFF, USEVAR, DOPSF, SKYFLG, COMPAN
+
+      INTEGER ASKY, CHOICE, INDEX, IV, NSKY, NV, NXH, NXL,
      :        NYH, NYL
 
       REAL AREA, EFACT, LOCSKY, SIGMA, SIGSUM, SKYARE, SKYSUM, STAR,
      :     VALUES( MAXSKY ), VAREA, VARSUM, VSKY, VSTAR, WX1, WX2,
-     :     WY1, WY2, XCEN, XCEN1, XFINAL, XINIT, XM, YCEN, YCEN1,
-     :     YFINAL, YINIT, YM, DCEN, OPTNRM, XCOMP, YCOMP, FLUX,
+     :     WY1, WY2, XCEN, XFINAL, XG, XINIT, YCEN, YFINAL, YG,
+     :     YINIT, DCEN, OPTNRM, XCOMP, YCOMP, FLUX,
      :     ERROR, XFIT, YFIT, XERR, YERR, PEAK, BESTN
 
       CHARACTER * ( DAT__SZLOC ) VLOC
-      CHARACTER CODE * 2, TEXT * ( MSG__SZMSG )
+      CHARACTER ACT1 * 20, ACT2 * 20, CODE * 2, TEXT * ( MSG__SZMSG )
 
       REAL SHAPE(3)
 
@@ -348,33 +339,18 @@
          ENDIF
       ENDIF
 
-*   Put the choice key meanings on the screen
-      CALL SGS_SELZ ( BZONE, STATUS )
-      IF ( CLEAR ) THEN
-         CALL SGS_CLRZ
-      ENDIF
-      CALL SGS_ZSHAP ( 1.0, 'CC', CZONE, STATUS )
-      CALL SGS_SHTX ( 0.015 )
-      CALL SGS_BOX ( 0.04, 0.31, 0.075, 0.1 )
-      IF ( OPTIMA ) THEN
-         IF ( .NOT. DOPSF ) THEN
-            CALL SGS_TX ( 0.15, 0.08, 'PSF' )
-	    DOBOX = .FALSE.
-         ELSE
-            CALL SGS_TX ( 0.15, 0.08, 'STAR' )
-         ENDIF
-      ELSE
-         CALL SGS_TX ( 0.15, 0.08, 'STAR' )
-      ENDIF
-      CALL SGS_BOX ( 0.36, 0.63, 0.075, 0.1 )
-      IF ( .NOT. CONCEN ) THEN
-         CALL SGS_TX ( 0.48, 0.08, 'SKY' )
-      ENDIF
-      CALL SGS_BOX ( 0.68, 0.95, 0.075, 0.1 )
-      CALL SGS_TX ( 0.685, 0.08, 'RETURN TO KEYBOARD' )
-
 *   Inform the user of the choices
-      CALL OUTMEN( IMGDIS )
+      IF ( OPTIMA ) THEN
+         ACT1 = 'measure the PSF star'
+      ELSE
+         ACT1 = 'measure a star'
+      ENDIF
+      IF ( CONCEN ) THEN
+         ACT2 = ' '
+      ELSE
+         ACT2 = 'measure the sky'
+      ENDIF
+      CALL OUTMEN( ACT1, ACT2, STATUS )
 
 *   Write out the output file header
       IF( OPTIMA ) THEN
@@ -383,12 +359,10 @@
           CALL HEADER(NX,NY,A,E,THETA,STATUS )
       ENDIF
 
-*   Set the cursor to the middle of the image
-      CALL SGS_SELZ ( IZONE, STATUS )
-      CALL SGS_IZONE ( WX1, WX2, WY1, WY2, XM, YM )
-      XCEN1 = ( WX2 - WX1 ) / 2.0
-      YCEN1 = ( WY2 - WY1 ) / 2.0
-      CALL SGS_SETCU ( XCEN1, YCEN1 )
+*   Set the cursor to the middle of the picture
+      CALL PGQWIN( WX1, WX2, WY1, WY2 )
+      XG = 0.5 * ( WX1 + WX2 )
+      YG = 0.5 * ( WY1 + WY2 )
 
 *   Have the local sky value initially zero unless set by the user
       IF ( SKYEST .EQ. 4 ) THEN
@@ -408,28 +382,10 @@
 *   Loop through choices
       DO WHILE ( CHOICE .GT. 0 )
 
-         CALL SGS_FLUSH
-         CALL SGS_SELZ ( IZONE, STATUS )
-         CALL SGS_REQCU ( XCEN, YCEN, CHOICE )
-
-*   If the cursor is outside the current zone then go back to SGS_REQCU
-         IF ( CHOICE .GT. 0 ) THEN
-            IF ( ( XCEN .LT. WX1 ) .OR. ( XCEN .GT. WX2 ) .OR.
-     :           ( YCEN .LT. WY1 ) .OR. ( YCEN .GT. WY2 ) ) THEN
-               CHOICE = 99
-            ENDIF
-         ENDIF
-
-*   Convert break into middle mouse button.
-         IF ( CHOICE .EQ. 0 ) CHOICE = 2
-
-*   Convert mouse button 1 into same as keyboard 1
-         IF ( CHOICE .EQ. 5 ) CHOICE = 1
-
-*   0 and . mean exit as well as mouse button 3.
-         IF ( CHOICE .EQ. 3 .OR. CHOICE .EQ. 4 ) THEN
-            CHOICE = -1
-         END IF
+*   Request the choice from the input device
+         CALL PHO1_GTCUR ( IPLOT( OBJECT ), NX, NY, XG, YG, CHOICE,
+     :                     XCEN, YCEN, STATUS )
+         IF ( CHOICE .LT. 0 ) GOTO 99
 
 *   Reset the error code flag
          CODE = ' '
@@ -554,38 +510,21 @@
 *                    YCEN = YFINAL
 
 
-*   Done a PSF measurement so reset the box title to STAR
+*   Done a PSF measurement so the next one is of a star
 		     DOPSF = .TRUE.
-                     IF( .NOT. DOBOX ) THEN
-                        CALL SGS_SELZ ( CZONE, STATUS )
-                        IF ( CLEAR ) THEN
-                           CALL SGS_CLRZ
-		        ENDIF
-                        CALL SGS_SHTX ( 0.015 )
-                        CALL SGS_BOX ( 0.04, 0.31, 0.075, 0.1 )
-                        CALL SGS_TX ( 0.15, 0.08, 'STAR' )
-                        CALL SGS_BOX ( 0.36, 0.63, 0.075, 0.1 )
-                        IF ( .NOT. CONCEN ) THEN
-                           CALL SGS_TX ( 0.48, 0.08, 'SKY' )
-                        ENDIF
-                        CALL SGS_BOX ( 0.68, 0.95, 0.075, 0.1 )
-                        CALL SGS_TX(0.685, 0.08, 'RETURN TO KEYBOARD')
-	                DOBOX = .TRUE.
-		     ENDIF
+                     CALL OUTMEN( 'measure a star', ACT2, STATUS )
 
-*   Plot the position of the ellipse, nasty hack
-                     CALL SGS_SPEN( PENP )
-                     CALL PLOTEL ( IZONE, NE, ELLIPS )
-                     CALL SGS_SPEN( PENO )
+*   Plot the position of the ellipse
+                     CALL PLOTEL ( IPLOT( PSF ), NE, ELLIPS, STATUS )
 
 *   Draw the concentric aperture
                      IF( CONCEN ) THEN
-		       CALL SGS_SPEN(PENS)
                        CALL MAKELL(XCEN,YCEN,A3,0.0,0.0,NE,ELLIPS)
-                       CALL PLOTEL(IZONE,NE,ELLIPS)
+                       CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS,
+     :                               STATUS )
                        CALL MAKELL(XCEN,YCEN,A2,0.0,0.0,NE,ELLIPS)
-                       CALL PLOTEL(IZONE,NE,ELLIPS)
-                       CALL SGS_SPEN(PENO)
+                       CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS,
+     :                               STATUS )
 		     ENDIF
 
 *   Output the results of this measurement.
@@ -608,7 +547,7 @@
                      INDEX = INDEX + 1
 
 *   Plot the position of the ellipse
-                     CALL PLOTEL ( IZONE, NE, ELLIPS )
+                     CALL PLOTEL ( IPLOT( OBJECT ), NE, ELLIPS, STATUS )
 
 *   Get the sky value if using concentric annulus
                      IF( CONCEN ) THEN
@@ -618,12 +557,12 @@
      :                              VSKY,MAXSKY,SKY,SKYSIG,AREA,
      :                              SKYARE,EFACT,ASKY,STATUS )
 
-                        CALL SGS_SPEN(PENS)
                         CALL MAKELL(XCEN,YCEN,A3,0.0,0.0,NE,ELLIPS)
-                        CALL PLOTEL(IZONE,NE,ELLIPS)
+                        CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS,
+     :                                STATUS )
                         CALL MAKELL(XCEN,YCEN,A2,0.0,0.0,NE,ELLIPS)
-                        CALL PLOTEL(IZONE,NE,ELLIPS)
-                        CALL SGS_SPEN(PENO)
+                        CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS,
+     :                                STATUS )
                      ENDIF
 
 *   Do the star measurement
@@ -684,7 +623,7 @@
                INDEX = INDEX + 1
 
 *   Plot the position of the ellipse
-               CALL PLOTEL ( IZONE, NE, ELLIPS )
+               CALL PLOTEL ( IPLOT( OBJECT ), NE, ELLIPS, STATUS )
 
 *   Integrate the ellipse over the image array
                CALL BOXELL ( NE, ELLIPS, NXL, NXH, NYL, NYH,
@@ -747,12 +686,10 @@
 
 *   Plot on sky aperture. Use the ELLIPS array as workspace.
             IF ( CONCEN ) THEN
-               CALL SGS_SPEN( PENS )
                CALL MAKELL( XCEN, YCEN, A3, E, THETA, NE, ELLIPS )
-               CALL PLOTEL( IZONE, NE, ELLIPS )
+               CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS, STATUS )
                CALL MAKELL( XCEN, YCEN, A2, E, THETA, NE, ELLIPS )
-               CALL PLOTEL( IZONE, NE, ELLIPS )
-               CALL SGS_SPEN( PENO )
+               CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS, STATUS )
             ENDIF
 	 ENDIF
 
@@ -762,9 +699,7 @@
          ELSEIF ( ( CHOICE .EQ. 2 ) .AND. .NOT. CONCEN ) THEN
 
 *   Plot the position of the ellipse
-            CALL SGS_SPEN( PENS )
-            CALL PLOTEL ( IZONE, NE, ELLIPS )
-            CALL SGS_SPEN( PENO )
+            CALL PLOTEL ( IPLOT( SKYAP ), NE, ELLIPS, STATUS )
 
 *   Use the user supplied value of sky if requested
             IF ( SKYEST .EQ. 4 ) THEN
@@ -837,9 +772,6 @@
          ENDIF
 
       END DO
-
-*   Release the zone used for displaying the button menu
-      CALL SGS_RELZ ( CZONE )
 
   99  CONTINUE
 

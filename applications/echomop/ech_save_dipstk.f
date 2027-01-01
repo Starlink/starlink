@@ -251,6 +251,7 @@
       INCLUDE 'SAE_PAR'          ! Standard SAE constants
       INCLUDE 'DAT_PAR'          ! DAT__ constants
       INCLUDE 'MSG_PAR'          ! MSG__ constants
+      INCLUDE 'CNF_PAR'          ! For CNF_PVAL function
 
 *  Arguments Given:
       CHARACTER NDFNAM*(*)
@@ -368,13 +369,16 @@
 *  Copy the supplied arrays to these new components.
          IF( STATUS .EQ. SAI__OK ) THEN
             CALL VEC_RTOR( .FALSE., STKNPT( ISTK ),
-     :                     XSTACK( POINTR( ISTK ) ), %VAL( IPX ), IERR,
+     :                     XSTACK( POINTR( ISTK ) ),
+     :                     %VAL( CNF_PVAL( IPX ) ), IERR,
      :                     NERR, STATUS )
             CALL VEC_RTOR( .FALSE., STKNPT( ISTK ),
-     :                     YSTACK( POINTR( ISTK ) ), %VAL( IPY ), IERR,
+     :                     YSTACK( POINTR( ISTK ) ),
+     :                     %VAL( CNF_PVAL( IPY ) ), IERR,
      :                     NERR, STATUS )
             CALL VEC_ITOI( .FALSE., BSTNPT( ISTK ),
-     :                     BSTACK( BPOINT( ISTK ) ), %VAL( IPB ), IERR,
+     :                     BSTACK( BPOINT( ISTK ) ),
+     :                     %VAL( CNF_PVAL( IPB ) ), IERR,
      :                     NERR, STATUS )
          END IF
 

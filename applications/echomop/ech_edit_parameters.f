@@ -82,6 +82,7 @@
       INCLUDE 'ECH_ECHOMOP.INC'
       INCLUDE 'ECH_USE_RDCTN.INC'
       INCLUDE 'PAR_ERR'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       CHARACTER*( * ) NEXT_MODULE
@@ -481,10 +482,10 @@
                IF ( TYPE .EQ. 'INT' ) THEN
                   INT_VALUE = INT( VALUE )
                   CALL ECH_COPY_BYTES( 4, INT_VALUE,
-     :                 %VAL( MAPPED_ADDRESS ) )
+     :                 %VAL( CNF_PVAL( MAPPED_ADDRESS ) ) )
                ELSE
                   CALL ECH_COPY_BYTES( 4, VALUE,
-     :                 %VAL( MAPPED_ADDRESS ) )
+     :                 %VAL( CNF_PVAL( MAPPED_ADDRESS ) ) )
                END IF
             END IF
 

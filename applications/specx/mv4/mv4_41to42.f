@@ -131,6 +131,8 @@
       END IF
       CALL ERR_ANNUL( STATUS )
 
+*  An interrupt of the user waits until the new file is whole.
+      CALL HOLD_SIGNALS
 
 *  Open the old file for READ access.
       CALL NDF_OPEN( DAT__ROOT, NAMEMP, 'READ', 'OLD', OLDNDF,
@@ -225,6 +227,9 @@
 
 *  Need to select the new map now so that mapopn.f can continue
       NAMEMP = NEWNAME
+
+*  An interrupt can have its effect now.
+      CALL RELEASE_SIGNALS
 
       END
 

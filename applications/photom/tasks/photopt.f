@@ -35,6 +35,10 @@
 *        defined in degrees going anti-clockwise from the positive
 *        y-axis. This is equivalent to a position angle.
 *
+*     CLEAR = _LOGICAL (Read)
+*        TRUE if the current picture is to be cleared before the graphs
+*        are drawn. [TRUE]
+*
 *     DEVICE = DEVICE (Read)
 *        The name of the device to receive the graphical output.
 *
@@ -80,6 +84,13 @@
 *        The semi-major axis of the ellipse defining the aperture in
 *        pixel units. For a circular aperture this corresponds to the
 *        radius in pixel units.
+*
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the graphs. See section "Plotting Styles and Attributes"
+*        in SUN/95 for details. The lines and the histograms are drawn
+*        with the attributes for "Curves", and the samples with those for
+*        "Markers", as in "Colour(markers)=red". [current value]
 
 *  Arguments:
 *     STATUS = INTEGER (Given and Returned)
@@ -88,6 +99,7 @@
 *  Authors:
 *     NE: Nick Eaton (University of Durham)
 *     PWD: Peter W. Draper (Starlink, University of Durham)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 
 *  History:
@@ -100,6 +112,9 @@
 *     07-SEP-2004 (PWD):
 *        Converted to use CNF pointers. Change dummy MASK pointer to
 *        actual array of size 1.
+*     31-DEC-2026 (TIMJ):
+*        Use KAPLIBS and AST for the graphs, which are now pictures of the
+*        graphics database. Added parameters CLEAR and STYLE.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -124,10 +139,9 @@
 *  Local Variables :
       LOGICAL USEMSK
 
-      CHARACTER FILE*64, PATH*64, TEXT*80
-      CHARACTER *(DAT__SZLOC) ILOC
+      CHARACTER FILE*64, TEXT*80
 
-      INTEGER IDIMS( 2 ), INDF, IPIN, LBND( 2 ), NDIM, NEL, NLEV,
+      INTEGER IDIMS( 2 ), INDF, IPIN, LBND( 2 ), NC, NDIM, NEL,
      :        UBND( 2 )
 
       REAL ELLIPS( 2, NE )
@@ -143,9 +157,6 @@
 *   Start up NDF and get a NDF indentifier for the data
       CALL NDF_BEGIN
       CALL NDF_ASSOC( 'IN', 'READ', INDF, STATUS )
-
-*   Get a locator to the NDF to obtain the name
-      CALL DAT_ASSOC( 'IN', 'READ', ILOC, STATUS )
 
 *   Check the bounds of the input data
       CALL NDF_BOUND( INDF, 2, LBND, UBND, NDIM, STATUS )
@@ -167,8 +178,8 @@
       WRITE( TEXT, '(''Dimensions = '', 2I6 )' ) IDIMS( 1 ), IDIMS( 2 )
       CALL MSG_OUT( ' ', TEXT, STATUS )
 
-*   Get the file name into a character string
-      CALL HDS_TRACE( ILOC, NLEV, PATH, FILE, STATUS )
+*   Get the name of the NDF into a character string
+      CALL KPG1_NDFNM( INDF, FILE, NC, STATUS )
       IF ( STATUS .NE. SAI__OK ) GOTO 99
 
 *   Indicate that there is no mask file
@@ -179,9 +190,8 @@
      :             MASK, USEMSK, NE, ELLIPS, L, R, YLIST, LYLIST,
      :             RYLIST, INSL, INSR, POLY, FILE, STATUS )
 
-*   Unmap the arrays and annul the locators
+*   Unmap the arrays
   99  CONTINUE
-      CALL DAT_ANNUL( ILOC, STATUS )
       CALL NDF_END( STATUS )
 
       END
@@ -241,14 +251,13 @@
 *     POLY( 2, 2 * NE + 8 ) = REAL (Given)
 *        Work space array for intersection polygon
 *     FILE =  CHARACTER * ( * ) (Given)
-*        Name of data file
+*        Name of the NDF
 *     STATUS = INTEGER (Given and Returned)
 *        The global status.
 *
 *  Algorithm :
 *     Open the results file.
 *     Initialise the work space array to zero.
-*     Indicate that SGS has not been initialised.
 *     Get a lot of the parameters from the interface.
 *     Loop infinitely
 *        Respond to the menu options.
@@ -269,6 +278,8 @@
 *     10-JAN-1992
 *        Replaced 'BAD_PAR' with 'PRM_PAR'.
 *        Added use of local grid array.
+*     31-DEC-2026 (TIMJ):
+*        Draw the graphs with PHO1_OPTPL.
 *     {enter_changes_here}
 *
 *  Bugs :
@@ -305,22 +316,21 @@
 *  Status :
       INTEGER STATUS
 
+*  External References :
+      INTEGER CHR_LEN
+
 *  Local Constants :
       INTEGER GS, MXNP
       PARAMETER ( GS = 64 )
       PARAMETER ( MXNP = 100 )
 
 *  Local Variables :
-      LOGICAL SGSOFF
+      INTEGER GSIZE, I, IDIMS( 2 ), IG, J, N, NN, NP, NPX, NPY
 
-      INTEGER BZONE, GSIZE, I, IDIMS( 2 ), IG, IWKID,
-     :        J, N, NBIN, NN, NP, NPX, NPY, SKYEST
-
-      REAL A, A2, A3, DIFF( MXNP ), DIFF1( MXNP ), DIFF2( MXNP ),
-     :     DIFF3( MXNP ), E, GRID( GS, GS ), HMAX, HMIN, INNER,
+      REAL A, A2, A3, DIFF( MXNP, 3 ), E, GRID( GS, GS ), INNER,
      :     OUTER, PADU, RANGE, SATURE, THETA, XP( MXNP ), YP( MXNP )
 
-      CHARACTER CTYPE( 3 ) * 6, DEVNAM * 10, TEXT * 80
+      CHARACTER CTYPE( 3 ) * 6, TEXT * 80, TITLE( 3 ) * 80
       CHARACTER *(DAT__SZLOC) GLOC
 
 *  Local Data :
@@ -333,9 +343,6 @@
             GRID( I, J ) = 0.0
          ENDDO
       ENDDO
-
-*   Flag that SGS has not been initialised
-      SGSOFF = .TRUE.
 
 *   Get initial values of the important variables from the parameter system
 *   a      = semi-major axis of elliptical aperture
@@ -383,8 +390,14 @@
 
 *   Get the range to plot and ensure it is positive
       CALL PAR_GET0R( 'RANGE', RANGE, STATUS )
+      IF ( STATUS .NE. SAI__OK ) GOTO 99
       IF ( RANGE .LT. 0.0 ) THEN
          RANGE = - RANGE
+      ELSEIF ( RANGE .EQ. 0.0 ) THEN
+         STATUS = SAI__ERROR
+         CALL ERR_REP( 'PHOTOPT_RANGE', 'The range must not be zero',
+     :                 STATUS )
+         GOTO 99
       ENDIF
 
 *   Calculate the positions of up to NP regularly spaced samples.
@@ -423,7 +436,8 @@
          CALL AUTOPT( NE, ELLIPS, A, A2, A3, E, THETA, NX, NY, IMAGE,
      :                GRID, GS, MASK, USEMSK, L, R, YLIST, LYLIST,
      :                RYLIST, INSL, INSR, POLY, PADU, SATURE, N, XP, YP,
-     :                DIFF1, DIFF2, DIFF3, STATUS )
+     :                DIFF( 1, 1 ), DIFF( 1, 2 ), DIFF( 1, 3 ),
+     :                STATUS )
 
 
 *   Otherwise get some temporary work space for an aperture of this size
@@ -440,87 +454,29 @@
          CALL AUTOPT( NE, ELLIPS, A, A2, A3, E, THETA, NX, NY, IMAGE,
      :                %VAL( CNF_PVAL( IG ) ), GSIZE, MASK, USEMSK, L,
      :                R, YLIST, LYLIST, RYLIST, INSL, INSR, POLY, PADU,
-     :                SATURE, N, XP, YP, DIFF1, DIFF2, DIFF3, STATUS )
+     :                SATURE, N, XP, YP, DIFF( 1, 1 ), DIFF( 1, 2 ),
+     :                DIFF( 1, 3 ), STATUS )
 
 *   Annul the workspace
          CALL DAT_UNMAP( GLOC, STATUS )
          CALL DAT_ANNUL( GLOC, STATUS )
       ENDIF
 
-*   Start up SGS and divide up the space
-      CALL SGS_ASSOC( 'DEVICE', 'WRITE', BZONE, STATUS )
-      CALL SGS_ICURW( IWKID )
-      WRITE( DEVNAM, '(I10)' ) IWKID
-      CALL PGBEGIN( 0, DEVNAM, 2, 3 )
-      CALL PGSCH( 2.0 )
-
-*   Step through the different sky estimators
-      DO SKYEST = 1, 3
-
-*   Copy the results to a local array
-         DO J = 1, N
-            IF ( SKYEST .EQ. 1 ) THEN
-               DIFF( J ) = DIFF1( J )
-            ELSEIF ( SKYEST .EQ. 2 ) THEN
-               DIFF( J ) = DIFF2( J )
-            ELSEIF ( SKYEST .EQ. 3 ) THEN
-               DIFF( J ) = DIFF3( J )
-            ENDIF
-         ENDDO
-
-*   Advance the page and set the world coordinates
-         CALL PGADVANCE
-         CALL PGVSTAND
-         CALL PGWINDOW( 0.0, REAL( NP + 1 ), -RANGE, RANGE )
-
-*   Write the file name on the plot
-         IF ( SKYEST .EQ. 1 ) THEN
-            CALL PGTEXT( REAL( NP / 100.0 ), RANGE * 1.05, FILE )
-         ENDIF
-
-*   Annotate the axes
-         CALL PGBOX( 'BCNT', 0.0, 0, 'BCNT', 0.0, 0 )
-         CALL PGLABEL( 'Sample', 'Object-Sky', CTYPE( SKYEST ) )
-         CALL PGMOVE( 1.0, 0.0 )
-         CALL PGDRAW( REAL( NP ), 0.0 )
-
-*   Plot the points and join them to the zero line
-         DO J = 1, N
-            IF ( DIFF( J ) .GT. RANGE ) THEN
-               CALL PGPOINT( 1, REAL( J ), RANGE, 2 )
-               CALL PGMOVE( REAL( J ), 0.0 )
-               CALL PGDRAW( REAL( J ), RANGE )
-            ELSEIF ( DIFF( J ) .LT. -RANGE ) THEN
-               CALL PGPOINT( 1, REAL( J ), -RANGE, 2 )
-               CALL PGMOVE( REAL( J ), 0.0 )
-               CALL PGDRAW( REAL( J ), -RANGE )
-            ELSE
-               CALL PGPOINT( 1, REAL( J ), DIFF( J ), 3 )
-               CALL PGMOVE( REAL( J ), 0.0 )
-               CALL PGDRAW( REAL( J ), DIFF( J ) )
-            ENDIF
-         ENDDO
-
-*   Draw a histogram of values ( NBIN must be less than 200 )
-*   A new page is begun by having 0 as the last argument to PGHIST
-         HMAX = RANGE
-         HMIN = -RANGE
-         NBIN = INT( 2 * RANGE + 1 )
-         IF ( NBIN .GT. 200 ) THEN
-            NBIN = 101
-            HMIN = -50.0
-            HMAX = 50.0
-         ENDIF
-         CALL PGHIST( N, DIFF, HMIN, HMAX, NBIN, 0 )
-         CALL PGLABEL( 'Object-Sky', 'N', CTYPE( SKYEST ) )
-
+*   Draw the graphs. The titles give the image and the sky estimator
+      DO I = 1, 3
+         TITLE( I ) = FILE
+         NN = CHR_LEN( TITLE( I ) )
+         CALL CHR_PUTC( ': '//CTYPE( I ), TITLE( I ), NN )
       ENDDO
+      CALL PHO1_OPTPL( TITLE, MXNP, N, NP, DIFF, RANGE, STATUS )
 
   99  CONTINUE
 
-*   Switch off SGS
-      CALL PGEND
-      CALL SGS_CANCL( 'DEVICE', STATUS )
+*   If an error occurred, then report a contextual message.
+      IF ( STATUS .NE. SAI__OK ) THEN
+         CALL ERR_REP( 'PHOTOPT_ERR', 'PHOTOPT: Error drawing the '//
+     :                 'differences.', STATUS )
+      ENDIF
 
       END
 

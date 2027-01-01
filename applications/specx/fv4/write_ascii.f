@@ -56,8 +56,9 @@ C-----------------------------------------------------------------------
       CALL GEN_GETSTR ('Name for output file?', FILENAME,
      &                 'A', FILENAME, ISTAT)
 
-*  Open the output file
+*  Open the output file. An interrupt of the user waits until it is whole.
 
+      CALL HOLD_SIGNALS
       ISTAT = IGETLUN (LUN, 'write_ascii_data', .TRUE.)
       OPEN (LUN, FILE=FILENAME, ACCESS='SEQUENTIAL', STATUS='NEW',
      :     IOSTAT=ISTAT)
@@ -68,6 +69,7 @@ C-----------------------------------------------------------------------
          PRINT *, 'Does it already exist?'
          ISTAT = IFREELUN(LUN)
          IFAIL = 10
+         CALL RELEASE_SIGNALS
          RETURN
       END IF
 
@@ -78,7 +80,7 @@ C-----------------------------------------------------------------------
 *  Calculate the X-axis values
 
       CALL SETXNEW (XSCALE, IFAIL)
-      IF (IFAIL.NE.0) RETURN
+      IF (IFAIL.NE.0) GO TO 99
 
 *  Write the data
 
@@ -99,8 +101,9 @@ C-----------------------------------------------------------------------
 
 *  Close the output file
 
-      CLOSE         (LUN)
+   99 CLOSE         (LUN)
       ISTAT = IFREELUN (LUN)
+      CALL RELEASE_SIGNALS
 
       RETURN
       END

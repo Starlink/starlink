@@ -103,7 +103,7 @@
       IF (ZWID.EQ.0.0) THEN
         PRINT *,'Cannot make channel maps with zero channel width!'
         IFAIL = 16
-        RETURN
+        GO TO 1000
       END IF
 
 *     Now find windowing function for each axis (uses information set by
@@ -125,10 +125,12 @@ CD    PRINT *,'Channel maps have size ',NAX(IX),NAX(IY)
         GO TO 1000
       END IF
 
-*     Save the range values of the Z-dimension and set up temporary values
+*     Save the range values of the Z-dimension and set up temporary values.
+*     PLOT_CHAN4 puts back the old ones, or this routine if it fails.
 
       BEGZ = PBEG(IZ)
       ENDZ = PEND(IZ)
+      CALL KEEP_ZRANGE (IZ)
 
 *     Work out how many channel maps to be plotted and range.
 
@@ -154,7 +156,7 @@ CD    PRINT *,'Channel maps have size ',NAX(IX),NAX(IY)
         PRINT *, 'Trouble getting virtual memory for map arrays'
         PRINT *, ' -- FORTRAN i/o status return = ', ISTAT
         IFAIL = 51
-        GO TO 999
+        GO TO 1000
       END IF
 
 *     Iterate over channels
@@ -271,6 +273,7 @@ C   Release virtual memory
       END IF
 
  1000 IF (PUSHED) CALL POP
+      IF (IFAIL.NE.0) CALL PUT_BACK_ZRANGE
 
       RETURN
       END

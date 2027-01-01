@@ -1,5 +1,21 @@
 1 OBSERVE - Star observability
 
+ v2.3-3
+
+  The curves for the twilight and the moon are now right for a star that
+  never rises, and the text file has them too.
+
+  The text file says if the star never rises, never sets, or never gets above
+  or below 30 degrees, and has dashes for these times.  It used to have
+  24:00:00 there.
+
+  The answer "!" for the name of the text file now means that there is none.
+  OBSERVE ends with an error if the file cannot be made and there is nobody to
+  give another name, and if the answer is "!!".
+
+  OBSERVE ends with an error if the plot cannot be written, for example on a
+  full disk, and leaves the plot if there is an error after it.
+
  v2.3-2
 
   Now uses PGPLOT for plotting. The device driver names will have changed.

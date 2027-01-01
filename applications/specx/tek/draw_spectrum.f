@@ -28,14 +28,12 @@ C  Select points appropriate to this quadrant
         BUF(I) = DATA(NST+I)
       END DO
 
-C  Put up a plot of current X-register, then push up to create stack space
-C  for working in
+C  Put up a plot of current X-register
 
       CALL SETXNEW (XSCALE, IFAIL)
       IF (IFAIL.NE.0) RETURN
       CALL PLOTXY  (XSCALE(NST+1), BUF, NCH, IFAIL)
       IF (IFAIL.NE.0) RETURN
-      CALL PUSH
 
       FIRST  = .TRUE.
       REPEAT = .TRUE.
@@ -44,7 +42,12 @@ C  Call cursor routine and update synthesized plot
 
       IFUNC = 0
       DO WHILE (IFUNC.NE.2)
-        IFUNC = IVTOPT(IDEV, ' L R T B N E Q C D H +', P, Q, REPEAT)
+        IFUNC = IVTOPT(IDEV, ' L R T B N E Q C D H +', P, Q, REPEAT,
+     &                 ICURS)
+        IF (ICURS.NE.0) THEN
+          IFAIL = ICURS
+          RETURN
+        END IF
 
 C  ...Ask for a rescaled plot?
 
@@ -77,8 +80,10 @@ C     reset the P and Q arrays and go back for more
         END IF
       END DO
 
-C  Before returning copy new BUF back into appropriate quadrant of STACK
+C  Before returning push up to create stack space, and copy new BUF back
+C  into appropriate quadrant of STACK
 
+      CALL PUSH
       DO I = 1, NPTS(NQ)
         DATA(NST+I) = BUF(I)
       END DO

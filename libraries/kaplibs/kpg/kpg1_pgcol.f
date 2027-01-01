@@ -27,14 +27,17 @@
 *     - An integer     -- The actual colour index. It is constrained
 *                         between 0 and the highest colour index.
 *     - A named colour -- Uses the named colour from the palette, and if
-*                         it is not present, the nearest colour from the
-*                         palette is selected.
+*                         it is not present, a pen outside the palette is
+*                         set to the colour, or if there is none left,
+*                         the nearest colour from the palette is
+*                         selected. See KPG1_PLCIP.
 *     - An HTML code   -- Has the form "#aabbcc" (or "@aabbcc" - for use
 *                         in contexts where "#" is a comment character,
 *                         e.g. KAPPA style files) where a, b and c are
 *                         hexadecimal digits, and "aa", "bb" and "cc"
 *                         give red, blue, and green intensities
-*                         normalised to a maximum of "ff" (256).
+*                         normalised to a maximum of "ff" (256). The
+*                         colour index is found as for a named colour.
 *
 *     An error is reported if the string does not conform to any of
 *     these formats.
@@ -47,7 +50,8 @@
 *     UP = INTEGER (Given)
 *        The highest non-reserved colour index.
 *     COLIND = INTEGER (Returned)
-*        The colour index of the selected colour.
+*        The colour index of the selected colour. It can be above UP for
+*        a named colour or an HTML code.
 *     STATUS = INTEGER (Given and Returned)
 *        The global status.
 
@@ -77,11 +81,14 @@
 *  Authors:
 *     DSB: David S. Berry (STARLINK)
 *     MJC: Malcolm J. Currie (STARLINK)
+*     TIMJ: Tim Jenness
 *     {enter_new_authors_here}
 
 *  History:
 *     23-FEB-1998 (DSB):
 *        Original version, based on KPG1_MACOL by MJC.
+*     28-DEC-2026 (TIMJ):
+*        Describe pens outside the palette.
 *     {enter_further_changes_here}
 
 *  Bugs:
@@ -153,9 +160,8 @@
          IF ( STATUS .EQ. SAI__OK ) THEN
             COLIND = MIN( UP, MAX( 0, COLIND ) )
 
-*  The value is not numeric so assume that it is a named colour from
-*  the palette.  Find the nearest colour from the palette.  First
-*  ignore the error.
+*  The value is not numeric so assume that it is a named colour.  Find
+*  the pen for it.  First ignore the error.
          ELSE
             CALL ERR_ANNUL( STATUS )
             CALL KPG1_PLCIP( COLOUR, COLIND, STATUS )

@@ -161,6 +161,10 @@
          GO TO 500
       END IF
 
+*  An interrupt of the user waits for the end of this. In between, scans are
+*  in the file twice.
+      CALL HOLD_SIGNALS
+
 *  JSCAN counts the surviving scans, ISCAN counts all scans.
       JSCAN = 0
       DO 1001 ISCAN = 1, NSCAN
@@ -178,7 +182,7 @@
          IF ( STATUS .NE. SAI__OK ) THEN
             IFAIL = 38
             CALL DAT_ANNUL( ICLOC, STATUS )
-            GO TO 500
+            GO TO 400
          END IF
 
 *     If scan should survive.
@@ -239,7 +243,7 @@
          CALL DAT_ANNUL( ICLOC, STATUS )
          IF ( STATUS .NE. SAI__OK ) THEN
             IFAIL = 2
-            GO TO 500
+            GO TO 400
          END IF
  1001 CONTINUE
 
@@ -283,9 +287,13 @@
          CALL DAT_ALTER( SPXLOC(IFILE), 1, JSCAN, STATUS )
          IF ( STATUS .NE. SAI__OK ) THEN
             IFAIL = 2
-            GO TO 500
+            GO TO 400
          END IF
       END IF
+
+*  An interrupt can have its effect now.
+ 400  CONTINUE
+      CALL RELEASE_SIGNALS
 
 *  Tidy up.
  500  CONTINUE

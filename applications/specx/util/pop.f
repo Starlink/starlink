@@ -13,11 +13,14 @@ C-----------------------------------------------------------------------
 
       INCLUDE 'STACKCOMM'
       INCLUDE 'STAKPAR'
+      INCLUDE 'KEPT'
       REAL*4      STACK(1)
       EQUIVALENCE (STACK(1),SCAN_HEADER(1))
 
 *     Print *,'-- Pop --'
 *     Print *,'   XCLEAR, JTOP: ',XCLEAR,JTOP
+
+      NPUSHED = NPUSHED - 1
 
 C  Copy the spectra from higher positions to lower...
 

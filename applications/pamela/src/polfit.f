@@ -20,7 +20,17 @@
 *
 *  PLOT         -- .TRUE. for option of plotting
 *
-*  DEVICE       -- Plot device
+*  DEVICE       -- The graphics device for the plot. KAPPA's GDSET sets
+*                  the one that is used if you do not give any.
+*
+*  CLEAR        -- .TRUE. to clear the current picture of the device
+*                  before plotting. You are not asked for it. The default
+*                  is .TRUE.
+*
+*  STYLE        -- The style of the axes, their labels and the title, as
+*                  in KAPPA, for example style='colour(border)=red'. You
+*                  are not asked for it. The default is the last style, or
+*                  that of KAPPA.
 *
 *POLFIT
       SUBROUTINE POLFIT(STATUS)
@@ -33,7 +43,6 @@ C
       INTEGER NPOLY, NCYCLE, IDPTR, EL, IEPTR, ODPTR, NSET
       REAL THRLO, THRHI, LIMITS(2)
       LOGICAL ANYERR, PLOT, AUTO
-      CHARACTER*64 DEVICE
 C
 C Start
 C
@@ -59,9 +68,10 @@ C
       CALL PAR_GDR0R('THRLO',-3.,-1.E20,1.E20,.FALSE.,THRLO,STATUS)
       CALL PAR_GDR0R('THRHI',3.,THRLO,1.E20,.FALSE.,THRHI,STATUS)
       CALL PAR_GDR0I('NCYCLE',10,1,100000,.FALSE.,NCYCLE,STATUS)
+      AUTO = .FALSE.
       CALL PAR_GET0L('PLOT',PLOT,STATUS)
       IF(PLOT) THEN
-         CALL PAR_GET0C('DEVICE',DEVICE,STATUS)
+         CALL PAM_DEV(STATUS)
          CALL PAR_GET0L('AUTO', AUTO, STATUS)
          IF(.NOT.AUTO) CALL PAR_GET1R('LIMITS',2,LIMITS,NSET,STATUS)
       END IF
@@ -75,7 +85,7 @@ C
 C
       CALL POL_FIT(%VAL(CNF_PVAL(ODPTR)), %VAL(CNF_PVAL(IDPTR)),
      :             %VAL(CNF_PVAL(IEPTR)), NXS,
-     &     XLO, ANYERR, PLOT, NPOLY, THRLO, THRHI, NCYCLE, DEVICE,
+     &     XLO, ANYERR, PLOT, NPOLY, THRLO, THRHI, NCYCLE,
      &     LIMITS(1), LIMITS(2), AUTO, STATUS)
 C
 C     Store limits for next time
@@ -89,7 +99,7 @@ C
       END
 
       SUBROUTINE POL_FIT(OUTPUT,SPECTRUM,ERRORS,NXS,XLO,ANYERR,
-     &PLOT,NPOLY,THRLO,THRHI,NCYCLE,DEVICE,Y1,Y2,AUTO,STATUS)
+     &PLOT,NPOLY,THRLO,THRHI,NCYCLE,Y1,Y2,AUTO,STATUS)
 C
 C     Fits polynomials to a spectrum
 C
@@ -104,7 +114,6 @@ C     L PLOT              --- TRUE allows plot option
 C     I*4 NPOLY           --- Number of polynomial coefficients
 C     R*4 THRLO, THRHI    --- Upper and lower sigma reject thresholds
 C     I*4 NCYCLE          --- Maximum number of cycles
-C     C*(*) DEVICE        --- Plot device
 C     R*4 Y1, Y2          --- Plot Y range (input and output)
 C     L AUTO              --- TRUE if y range to be fixed automatically
 C     I*4 STATUS          --- Error return. 0 is ok.
@@ -113,14 +122,12 @@ C
       INCLUDE 'SAE_PAR'
       INCLUDE 'PRM_PAR'
       INTEGER STATUS, NXS, NPOLY, NCYCLE, XLO, NOK
-      INTEGER N1, N2, MAXFIT, IX, IFAIL, ID, I1, I2, I
+      INTEGER N1, N2, MAXFIT, IX, IFAIL, I1, I2, I
       REAL OUTPUT(NXS), SPECTRUM(NXS), ERRORS(NXS)
-      REAL THRLO, THRHI, Y1, Y2, X1, X2
+      REAL THRLO, THRHI, Y1, Y2, LIMITS(4)
       LOGICAL ANYERR, PLOT, AUTO
       PARAMETER (MAXFIT = 8000)
       REAL PLOTX(MAXFIT), PLOTY(MAXFIT), PLOTZ(MAXFIT)
-      INTEGER PGOPEN
-      CHARACTER*(*) DEVICE
 C
       IF(STATUS.NE.SAI__OK) RETURN
       IF(NXS.GT.MAXFIT) THEN
@@ -195,14 +202,13 @@ C
                END IF
             END DO
          END IF
-         X1 = REAL(XLO-1)
-         X2 = REAL(XLO+NXS)
-         ID = PGOPEN(DEVICE)
-         IF(ID.GT.0) THEN
-            CALL PGSCI(5)
-            CALL PGENV(X1, X2, Y1, Y2, 0, 1)
-            CALL PGSCI(7)
-            CALL PGLAB('Pixel number', 'Spectrum + fit', ' ')
+         LIMITS(1) = REAL(XLO-1)
+         LIMITS(2) = REAL(XLO+NXS)
+         LIMITS(3) = Y1
+         LIMITS(4) = Y2
+         CALL PAM_PLOT('POLFIT', LIMITS, .FALSE., 'Pixel number',
+     &        'Spectrum + fit', ' ', STATUS)
+         IF(STATUS.EQ.SAI__OK) THEN
             CALL PGSCI(1)
 C
 C     Plot good parts of spectrum
@@ -236,8 +242,9 @@ C
 C
             CALL PGSCI(3)
             CALL PGLINE(NXS, PLOTX, PLOTY)
-            CALL PGCLOS
+            CALL PAM_AXES(STATUS)
          END IF
+         CALL PAM_DONE(STATUS)
       END IF
 C
 C     Load fit into output array

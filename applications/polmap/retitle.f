@@ -16,6 +16,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Return if the input has ended
 C
 C
 C
@@ -47,7 +48,7 @@ C-
       ENDIF
  10   FORMAT(1X,'New title: ',$)
       WRITE(OUT_LU,10)
-      READ(IN_LU,'(A)',ERR=667) STK_TITLE(ENTRY)
+      READ(IN_LU,'(A)',ERR=667,END=667) STK_TITLE(ENTRY)
  666  GOTO 999
  667  CONTINUE
       CALL WR_ERROR('Error reading title',OUT_LU)

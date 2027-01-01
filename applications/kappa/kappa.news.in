@@ -1,3 +1,157 @@
+1 KAPPA_Version_2.7
+
+2 General_changes
+
+     Graphics are now drawn by Giza, a library that takes the place of
+     PGPLOT.  There are new devices for PDF files, pdf_l and pdf_p, and
+     for SVG files, svg_l and svg_p.  Each command writes a new file on
+     these devices, and overwrites an old one of the same name.  The
+     gif_l, gif_p, hpgl2, hpgl_l, hpgl_p, tek_4010, tek_4107, wd_l,
+     wd_p, and xterm devices have been removed.
+
+     The new device null draws nothing, and writes no file.  Its pictures
+     are in the graphics database as those of other devices are.
+
+     Four more devices build up one page from several commands, as
+     aps_l does for PostScript: apdf_l and apdf_p write a PDF file, and
+     asvg_l and asvg_p an SVG file.  They keep the plot that is in the
+     file.  So a script that you run a second time adds to the plot
+     from the first time, as it does with aps_l, unless it starts with
+     GDCLEAR.  These devices cannot add to a PDF or SVG file that
+     another program, such as an editor, has written or changed.  The
+     command then ends with an error, and leaves the file as it is.
+
+     Areas that are erased in a PDF or SVG file are transparent, not
+     white.  Examples are the area behind a label on an image, and a
+     picture that was cleared.
+
+     Colors that are not in the palette, such as skyblue, are now drawn
+     exactly, where the nearest color in the palette was used before.
+     Each command can use 64 of them, and then uses the nearest color in
+     the palette for any others.  Devices that have only grays, such as
+     ps_l, still use the nearest color in the palette, but draw any gray
+     exactly.
+
+     An HTML color code such as #ffbb12 can now be used in a style on
+     the command line and at a prompt, and in the PENS Parameter of
+     CONTOUR and MLINPLOT.  In a style file, "#" still starts a
+     comment, so use @ffbb12 there.  On the command line, "#" followed
+     by six hexadecimal digits is now part of the value wherever it is
+     in a style.  So "title=Field #123456" keeps its number, and a
+     comment must not start with six such digits.
+
+     If a program draws several pages on a PNG or SVG device, each is in
+     a file of its own.  The second one is now plot_2.png or plot_2.svg,
+     where PGPLOT had plot.png_2.  Scripts that use the old names have to
+     be changed.
+
+     Text in plots now has a minus sign before negative numbers, and
+     short hyphens elsewhere, as in the date 2026-12-31.  The fonts of
+     PGPLOT have the same long line for both.  KAPPA guesses which
+     hyphens are minus signs, in the numbers on axes as in your titles
+     and labels, so that the hyphen of "Abell -12" becomes a minus sign.
+     In your own text \m45 always gives a hyphen, and \(2231) a minus
+     sign.
+
+     A plot that cannot be written to its file, for example because
+     the disk is full, is now an error, and the command ends with it.
+
+     A command that is run in ICL now leaves the same files as it does
+     when it is run from the shell.
+
+     The window devices, such as xwindows, have new windows, which
+     belong to the program giza-window and not to GWM.  They need no X
+     server on macOS, and on Linux they work under Wayland and X11.  A
+     plot becomes larger with its window, and keeps its shape.  To see
+     more detail of a large image make the window larger, and run
+     DISPLAY again.  To give the next plot the size and the shape of the
+     window run GDCLEAR.
+     If you close a window, the next command that draws in it opens it
+     again, with its plot unless the command clears it.  The plot is
+     kept for an hour after you have closed the last window, or until
+     you press Command-Q in a window on macOS, which ends them all.  In
+     a session of ssh it is kept for a minute, as ssh waits for the
+     program that has the windows before it ends.  "giza-window stop"
+     ends them all at once.  After that the window is empty, and a
+     command with CLEAR=NO gives no warning that the old plot is gone.
+     If you close a window while a command waits for the graphics
+     cursor, the command ends with an error.
+
+     There are five more windows, x5windows to x9windows.  You can also
+     name a window yourself, as in "display device=map7/GWM", which
+     draws in a window called map7.  Each window has its own pictures in
+     the graphics database.  Previously windows that you had named
+     yourself shared those of xwindows.
+
+     XMAKE and XDESTROY make and remove these windows.  XMAKE has the
+     same options as before, but -borderwidth, -colours, -interactive,
+     -nointeractive, -nooverlay, -overlay, and -ovcolour have no
+     effect, and -display has none on macOS.  XMAKE ignores a place
+     from the right or lower edge of the screen in -geometry, such as
+     -0-0.  If you have closed the window of that name, XMAKE makes a
+     new one.
+
+     The file ~/.Xdefaults still sets the size and the colors of new
+     windows, with lines such as
+
+        gwm*background: white
+        gwm*foreground: black
+        gwm*xwindows*geometry: 600x450
+
+     The properties background, foreground, geometry, iconic, and title
+     count, and the others have no effect.  The file is read when a
+     window is made, and you do not need xrdb.  What xrdb has loaded
+     from other files has no effect.  If you have logged in to another
+     machine with "giza-window ssh", it is the file on the machine in
+     front of you that counts.  The options of XMAKE are stronger than
+     the file.  XMAKE also says which values in the file cannot be used.
+     See SUN/130 for more.
+
+     Packages that draw with GKS (DIPSO, FIGARO, and TSP) still have the
+     X11 windows of GWM.  They do not share them with KAPPA, and XMAKE
+     does not make them.  Those that use the graphics database still
+     share that with KAPPA, so it has what KAPPA has drawn on xwindows,
+     although that is not in the window of the other package.
+
+2 Modified_applications
+
+   o  CLINPLOT
+
+      -  The axes and grids of the spectra are a slightly lighter gray
+      by default, 75% in place of 67%, because the color "grey" is now
+      drawn exactly.
+
+      -  A long spectrum has more samples if the window has been made
+      larger, as their number depends on the pixels that the window has
+      on the screen.
+
+   o  COLCOMP
+
+      -  The PPM output has exactly the color given by Parameter
+      BADCOL.  In the NDF output, bad pixels have the nearest color in
+      the palette, as before.
+
+   o  DISPLAY
+
+      -  Bad pixels are drawn in exactly the color given by Parameter
+      BADCOL.  In the output NDF they have the nearest color in the
+      palette, as before.
+
+      -  A large image is averaged for the pixels that a window has on
+      the screen when DISPLAY runs, and not for those that it had at
+      first.  So it has more detail in a window that you have made
+      larger, or on a screen with small pixels.  The limits that DISPLAY
+      finds itself, as in MODE="Percentiles", are those of the averaged
+      data and can change with it: use MODE="Scale" with explicit LOW
+      and HIGH where the numbers matter.
+
+   o  GDCLEAR
+
+      -  If you have changed the size of a window, the next plot has the
+      size and the shape of the window.  The graphics database starts
+      again with a BASE picture of that shape.  "gdclear current" still
+      changes neither.
+
 1 KAPPA_Version_2.6
 
 2 New_applications

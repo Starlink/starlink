@@ -54,6 +54,7 @@
 *     JKA: ?
 *     GJP: Grant Privett (Starlink, CAR)
 *     BLY: Martin Bly (Starlink, RAL)
+*     TIMJ: Tim Jenness
 *
 *  History:
 *     ??-JUN-1988 (MG):
@@ -87,6 +88,16 @@
 *           display moon results for every two days.
 *     26-SEP-2000 (BLY): Version 2.3
 *        Added new observatory data to obsinfo() to match SLA_OBS.
+*     27-DEC-2026 (TIMJ):
+*        Draw the symbols in the text of the plot with every compiler.
+*     30-DEC-2026 (TIMJ):
+*        Calculate everything for a star that never rises, too.
+*        Say in the text file that a star never rises, sets, or crosses
+*        30 degrees, and give no times for that.
+*        Write no text file if the answer for its name is "!".
+*        Close the plot after an error, too, and report an error if it
+*        cannot be written.
+*        End if there is nobody to give another name for the text file.
 *
 *  Notes
 *     The parameters are calculated for every day of the year but the
@@ -100,6 +111,7 @@
 
 *  Global Constants:
       INCLUDE 'SAE_PAR'               ! Standard SAE constants
+      INCLUDE 'PAR_ERR'               ! Parameter system error codes
 
 *  Status:
       INTEGER STATUS                  ! Global status
@@ -122,6 +134,7 @@
       LOGICAL TEXTF                   ! Is a text file required
       LOGICAL EXCLAIM                 ! Was a ! found as a file name
       LOGICAL OPENF                   ! Did the file open okay
+      LOGICAL PLOTTD                  ! Is a plot open
       REAL RVALUE                     ! Real value
       REAL TIMO                       ! Y axis time offset
 
@@ -171,6 +184,9 @@
 
 *   Check the inherited global status.
       IF (STATUS.NE.SAI__OK) RETURN
+
+C   No plot is open yet.
+      PLOTTD=.FALSE.
 
 C   Opening credits.
       CALL MSG_BLANK(STATUS)
@@ -292,6 +308,9 @@ C  GST TO GMT
         YPL1(K)=GMTR
         YPL2(K)=GMTS
         GO TO 502
+  500   TEXT1='The star never rises'
+        ITXT1=1
+        GO TO 502
   501   TEXT2='The star never sets'
         ITXT2=1
   502   CONTINUE
@@ -301,15 +320,19 @@ C
 	ialt=30
         calt = '30'
 C
+C  PGPLOT draws the symbol with the number nnnn for \(nnnn), and 0718 is a
+C  degree sign. The backslash is written as CHAR(92), since it is an
+C  escape in strings for some compilers.
+C
 	alt=ialt*pir
         ARG2=(dsin(alt)-DSIN(ALAT)*DSIN(DEC))/(DCOS(ALAT)*DCOS(DEC))
         IF (ARG2.LT.1.0.AND.ARG2.GT.-1.0) GO TO 602
         IF (ARG2.GE.1.0) GO TO 600
         IF (ARG2.LE.-1.0) GO TO 601
-  600   TEXT7='The star never gets above '//calt//'\\(0718)'
+  600   TEXT7='The star never gets above '//calt//CHAR(92)//'(0718)'
         ITXT7=1
         GO TO 603
-  601   TEXT8='The star never gets below '//calt//'\\(0718)'
+  601   TEXT8='The star never gets below '//calt//CHAR(92)//'(0718)'
         ITXT8=1
         GO TO 603
   602   CONTINUE
@@ -337,12 +360,8 @@ C
 
       END DO
       NP=K-1
-      GO TO 503
 C
 C  TEXT HEADER
-  500 TEXT1='The star never rises'
-      ITXT1=1
-  503 CONTINUE
       WRITE(TEXT3,50) RAch,DECch
    50 FORMAT('RA: ',a,'   DEC: ',A)
       WRITE (TEXT4,40) obsnam
@@ -577,6 +596,7 @@ c for ws INCH=33.0
 	    CALL PGQINF('STATE',VALUE,LENGTH)
          ENDIF
       ENDDO
+      PLOTTD=.TRUE.
 
 C
 C---  PRINT A STATUS MESSAGE
@@ -611,12 +631,12 @@ C  WRITE HEADER
         CALL PGTEXT(320.0,25.0,'polar circle')
       ENDIF
       CALL PGSCH(0.8)
-      CALL PGPTEXT(415.0,0.0,90.0,0.0,'\\(2262) star rises')
-      CALL PGPTEXT(415.0,5.0,90.0,0.0,'\\(2264) star sets')
-      CALL PGPTEXT(415.0,10.0,90.0,0.0,'\\(0901) star gets above '
-     *//calt//'\\(0718)')
-      CALL PGPTEXT(415.0,18.0,90.0,0.0,'\\(0850) star gets below '
-     *//calt//'\\(0718)')
+      CALL PGPTEXT(415.0,0.0,90.0,0.0,CHAR(92)//'(2262) star rises')
+      CALL PGPTEXT(415.0,5.0,90.0,0.0,CHAR(92)//'(2264) star sets')
+      CALL PGPTEXT(415.0,10.0,90.0,0.0,CHAR(92)//
+     *'(0901) star gets above '//calt//CHAR(92)//'(0718)')
+      CALL PGPTEXT(415.0,18.0,90.0,0.0,CHAR(92)//
+     *'(0850) star gets below '//calt//CHAR(92)//'(0718)')
       CALL PGSCF(1)
       CALL PGSLS(2)
       CALL PGSCH(0.65)
@@ -823,7 +843,8 @@ C   Create an output text file as required.
       IF (TEXTF) THEN
 
 *      Determine the output text file name. If the file name chosen fails,
-*      the user is reprompted
+*      the user is reprompted, unless the user aborts the program or
+*      cannot be asked.
          OPENF=.FALSE.
          EXCLAIM=.FALSE.
          CALL ERR_MARK
@@ -831,7 +852,8 @@ C   Create an output text file as required.
      :             .AND.(STATUS.EQ.SAI__OK))
             CALL OBS_AIF_ASFIO('OUT','WRITE','LIST',128,FIOD,
      :                          OPENF,EXCLAIM,STATUS)
-            IF ((.NOT.OPENF).AND.(.NOT.EXCLAIM)) THEN
+            IF ((.NOT.OPENF).AND.(.NOT.EXCLAIM).AND.
+     :          (STATUS.NE.PAR__ABORT).AND.(STATUS.NE.PAR__NOUSR)) THEN
                CALL ERR_REP(' ','Bad file name.',STATUS)
                CALL ERR_REP(' ','For no file, type !',STATUS)
                CALL ERR_ANNUL(STATUS)
@@ -839,6 +861,7 @@ C   Create an output text file as required.
          END DO
          CALL ERR_RLSE
          IF (STATUS.NE.SAI__OK) GOTO 999
+         IF (EXCLAIM) GOTO 202
 
 C      Headings.
          CALL FIO_WRITE(FIOD,SPACE,STATUS)
@@ -882,6 +905,19 @@ C      Year.
          NCHAR=CHR_LEN(JUNK)
          CALL FIO_WRITE(FIOD,JUNK(1:NCHAR),STATUS)
          CALL FIO_WRITE(FIOD,SPACE,STATUS)
+         IF (STATUS.NE.SAI__OK) GOTO 999
+
+C      What the star never does.
+         IF (ITXT1.EQ.1)
+     :      CALL FIO_WRITE(FIOD,TEXT1(1:CHR_LEN(TEXT1)),STATUS)
+         IF (ITXT2.EQ.1)
+     :      CALL FIO_WRITE(FIOD,TEXT2(1:CHR_LEN(TEXT2)),STATUS)
+         IF (ITXT7.EQ.1) CALL FIO_WRITE(FIOD,
+     :      'The star never gets above '//CALT//' degrees',STATUS)
+         IF (ITXT8.EQ.1) CALL FIO_WRITE(FIOD,
+     :      'The star never gets below '//CALT//' degrees',STATUS)
+         IF (ITXT1+ITXT2+ITXT7+ITXT8.GT.0)
+     :      CALL FIO_WRITE(FIOD,SPACE,STATUS)
          IF (STATUS.NE.SAI__OK) GOTO 999
 
 C      Times + date.
@@ -930,6 +966,16 @@ C         Create time strings.
             CALL CONTIM(TIMO,YPL8(K),STRA(8),STATUS)
             IF (STATUS.NE.SAI__OK) GOTO 999
 
+C         There are no times for what the star never does.
+            IF (ITXT1.EQ.1.OR.ITXT2.EQ.1) THEN
+               STRA(1)='--------'
+               STRA(2)='--------'
+            END IF
+            IF (ITXT7.EQ.1.OR.ITXT8.EQ.1) THEN
+               STRA(3)='--------'
+               STRA(4)='--------'
+            END IF
+
 C         Get value for moon-object distance.
             RVALUE=0.0E0
             CALL CONTIM(RVALUE,DIST(K),STRA(9),STATUS)
@@ -954,10 +1000,13 @@ C      Close the file down.
          IF (STATUS.NE.SAI__OK) GOTO 999
 
       END IF
+  202 CONTINUE
 
 C
 C---  CLOSE THE GRAPHICS PORT
-      CALL PGEND
+      CALL ENDPLT(STATUS)
+      PLOTTD=.FALSE.
+      IF (STATUS.NE.SAI__OK) GOTO 999
 
 C
 C---  RUN THROUGH THE PROGRAM AGAIN
@@ -973,9 +1022,76 @@ C---  TEST THE "AGAIN" RESPONSE
       IF (AGAIN.NE.'Q') GOTO 800
 
 999   CONTINUE
+      IF (PLOTTD) CALL ENDPLT(STATUS)
       IF (STATUS.NE.SAI__OK) THEN
 	 CALL ERR_REP(' ',VERSION,STATUS)
       ENDIF
+
+      END
+
+
+      SUBROUTINE ENDPLT(STATUS)
+
+*+
+*  Name:
+*     ENDPLT
+
+*  Purpose:
+*     Close the plot, and report an error if it could not be written.
+
+*  Language:
+*     Starlink Fortran 77
+
+*  Invocation:
+*     CALL ENDPLT(STATUS)
+
+*  Description:
+*     The plot is closed whatever the given status is. Giza then knows the
+*     first file that could not be written, for example on a full disk, and
+*     the reason. PGPLOT does not know this item, and returns a question
+*     mark.
+
+*  Arguments:
+*     STATUS = INTEGER (Given and Returned)
+*        The global status. A bad status is not changed.
+
+*  Authors:
+*     TIMJ: Tim Jenness
+
+*  History:
+*     30-DEC-2026 (TIMJ):
+*        Original version.
+
+*  Bugs:
+*     None known.
+
+*-
+
+*  Type Definitions:                  ! No implicit typing
+      IMPLICIT NONE
+
+*  Global Constants:
+      INCLUDE 'SAE_PAR'               ! Standard SAE constants
+
+*  Status:
+      INTEGER STATUS                  ! Global status
+
+*  Local variables:
+      CHARACTER*200 REASON            ! File and reason
+      INTEGER LENGTH                  ! Length of the reason
+
+*.
+
+      CALL PGEND
+      IF ( STATUS .NE. SAI__OK ) RETURN
+
+      CALL PGQINF('WRITE ERROR',REASON,LENGTH)
+      IF (LENGTH.GT.0.AND.REASON.NE.'?') THEN
+         STATUS=SAI__ERROR
+         CALL MSG_SETC('REASON',REASON)
+         CALL ERR_REP(' ','The plot could not be written: ^REASON',
+     :                STATUS)
+      END IF
 
       END
 
@@ -1741,7 +1857,7 @@ C
 *           Annul the error
 *           Exit from the loop
 *        Else if error occurred then
-*           If abort requested, do so
+*           If abort requested, or if the user cannot be asked, do so
 *           Increment loop counter
 *           If maximum number of attempts not exceeded then
 *              Report error
@@ -1772,6 +1888,7 @@ C
 *     1989 Jul 25: Original (RL.STAR::CUR).
 *     1990 Feb 20: Renamed from AIF_OPFIO (RAL::CUR).
 *     1994 mar 1: Modified to return EXCLAIM (CARDIFF::GJP).
+*     2026 Dec 30: Return if there is nobody to ask (TIMJ).
 *
 *    Type definitions :
 
@@ -1826,7 +1943,8 @@ C
             CALL ERR_ANNUL( STATUS )
          ELSE IF ( STATUS .NE. SAI__OK ) THEN
 
-            IF ( STATUS .EQ. PAR__ABORT ) GOTO 999
+            IF ( STATUS .EQ. PAR__ABORT .OR.
+     :           STATUS .EQ. PAR__NOUSR ) GOTO 999
 
 *         Here if filename is not allowed or file is not opened
 *         - try again

@@ -7,6 +7,8 @@
 *                       = 'X' only X value prompted, ='Y' only
 *                       Y value prompted, ='B' for both.
 *                       In either 'X' or 'Y' modes.
+*                       The terminal is also used if there is no
+*                       cursor, as when the plot window is closed.
 *
 * REAL X,Y the returned point
 * REAL XLO, XHI  -- Range of allowed X
@@ -17,6 +19,7 @@
       CHARACTER*1 PROMPT, RANGE
       CHARACTER*80 STRING
       REAL X, Y, XLO, XHI, YLO, YHI
+      INTEGER PGCURSE
 *
       PROMPT = REPLY(1:1)
       RANGE  = REPLY(2:2)
@@ -24,16 +27,19 @@
         WRITE(*,*) 'Type S to show coordinates,'//
      &  ' C to continue'
         CH = 'S'
-        DO WHILE(CH.NE.'C' .AND. CH.NE.'c')
-          CALL PGCURSE(X, Y, CH)
-          IF(CH.EQ.'S' .OR. CH.EQ.'s') THEN
+        DO WHILE(PROMPT.EQ.'C' .AND. CH.NE.'C' .AND. CH.NE.'c')
+          IF(PGCURSE(X, Y, CH).EQ.0) THEN
+            WRITE(*,*) 'There is no cursor'
+            PROMPT = 'T'
+          ELSE IF(CH.EQ.'S' .OR. CH.EQ.'s') THEN
             WRITE(*,'(A,F8.2,A,F8.2)') 'Coordinates are X: ',
      &                                  X,', Y: ',Y
           END IF
         END DO
         X = MAX(XLO, MIN(XHI, X))
         Y = MAX(YLO, MIN(YHI, Y))
-      ELSE IF(PROMPT.EQ.'T') THEN
+      END IF
+      IF(PROMPT.EQ.'T') THEN
         IFAIL = 1
         DO WHILE(IFAIL.NE.0)
           IF(RANGE.EQ.'X') THEN

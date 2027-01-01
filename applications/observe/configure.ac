@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([observe],[2.3-2],[starlink@jiscmail.ac.uk])
+AC_INIT([observe],[2.3-3],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -22,7 +22,7 @@ STAR_MONOLITHS
 
 dnl    Build dependencies for this package.
 STAR_DECLARE_DEPENDENCIES(build, [par sae])
-STAR_DECLARE_DEPENDENCIES(build, [chr fio mers par pgp sla], link)
+STAR_DECLARE_DEPENDENCIES(build, [chr fio giza mers par sla], link)
 STAR_DECLARE_DEPENDENCIES(sourceset, star2html)
 
 dnl    Need "hlib" command to build the help library.

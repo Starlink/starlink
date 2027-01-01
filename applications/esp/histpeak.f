@@ -46,7 +46,7 @@
 *     and the background count standard deviation are generated.
 
 *  Usage:
-*     HISTPEAK IN USE SFACT DEVICE [ARDFIL]
+*     HISTPEAK IN USE SFACT DEVICE [ARDFIL] (CLEAR) (STYLE)
 
 *  ADAM Parameters:
 *     ADEV = _DOUBLE (Write)
@@ -54,6 +54,9 @@
 *     ARDFIL = _CHAR (Read)
 *        The name of the ARD file containing a description of
 *        the parts of the image to be ignored.
+*     CLEAR = _LOGICAL (Read)
+*        Is the current picture to be cleared before the histogram is
+*        drawn? The default is TRUE.
 *     DEVICE = _DEVICE (Read)
 *        The name or number of the graphics display type to be
 *        used when displaying the histogram. ! may be used if
@@ -125,6 +128,13 @@
 *     SKEW = _DOUBLE (Write)
 *        The value of pixel count skewness calculated for the
 *        pixels found in the parts of the image used.
+*     STYLE = GROUP (Read)
+*        A group of attribute settings describing the plotting style to
+*        use for the histogram. See section "Plotting Styles and
+*        Attributes" in SUN/95 for details. The points have the
+*        attributes for Markers, and the chords through the peak have
+*        those for Curves. The name Chords can be used instead of
+*        Curves.
 *     UNUPIX = _INTEGER (Write)
 *        The number of unused pixels in the final image.
 *     USE = _CHAR (Read)
@@ -163,6 +173,7 @@
 
 *  Authors:
 *     GJP: Grant Privett (STARLINK)
+*     TIMJ: Tim Jenness (Starlink)
 *     {enter_new_authors_here}
 
 *  History:
@@ -173,6 +184,8 @@
 *     30-AUG-1995 (GJP)
 *     Corrected bug that meant the SFACT input did not respond properly to
 *     the !! input.
+*     31-DEC-2026 (TIMJ):
+*     Draw with KAPLIBS and AST. Added parameters CLEAR and STYLE.
 
 *-
 
@@ -186,6 +199,7 @@
       INCLUDE 'HIS_PAR'               ! HISTPEAK system variables
       INCLUDE 'PAR_ERR'               ! Parameter system error constants
       INCLUDE 'CNF_PAR'
+      INCLUDE 'AST_PAR'               ! AST constants
 
 *  Status:
       INTEGER STATUS                  ! Global status
@@ -194,11 +208,11 @@
       CHARACTER *( 256 ) TEMP         ! Temporary storage
       CHARACTER *( 256 ) USE          ! Use pixels from the whole image,
                                       ! or an ARD file
-      INTEGER AGIID                   ! Device identifier used by AGI
       INTEGER BARSIZ                  ! Size of the of the bin arrays
                                       ! used
       INTEGER ELEMS                   ! Total number of pixels in the NDF
       INTEGER I                       ! Loop variable
+      INTEGER IPLOT                   ! Plot of the graph, not used
       INTEGER LBND(NDF__MXDIM)        ! Lower bounds for each image axis
       INTEGER NDF1                    ! Identifier for the source NDF
       INTEGER NDF2                    ! Identifier for the modified
@@ -268,6 +282,7 @@
       SDEV(1)=0.0
       SDEV(2)=0.0
       SFACT=0
+      SEEHIS=.FALSE.
       SFACTA=0
       SKEW=0.0
       VARI=0.0
@@ -343,15 +358,8 @@
 
 *   Determine if graphical histogram output is required. Set the
 *   value for SEEHIS accordingly.
-      SEEHIS=.TRUE.
-      CALL ERR_MARK
-      AGIID=0
-      CALL HIS1_AGICO(0,AGIID,STATUS)
-      IF (STATUS.NE.SAI__OK) THEN
-         SEEHIS=.FALSE.
-         CALL ERR_ANNUL(STATUS)
-      END IF
-      CALL ERR_RLSE
+      CALL ESP1_GROPN('ESP_HISTPEAK',.FALSE.,SEEHIS,STATUS)
+      IF (STATUS.NE.SAI__OK) GOTO 9999
 
 *   Map the source NDF data array as _REAL values for reading.
       CALL NDF_MAP(NDF1,'Data','_REAL','READ/BAD',POINT0(1),
@@ -532,10 +540,9 @@
 *   Close down all resources.
  9999 CONTINUE
 
-*   Turn off the AGI/PGPLOT interface.
-      IF (SEEHIS) THEN
-         CALL HIS1_AGICO(1,AGIID,STATUS)
-      END IF
+*   Close the graphics device.
+      IPLOT=AST__NULL
+      IF (SEEHIS) CALL ESP1_GRCLS(.FALSE.,IPLOT,STATUS)
 
 *   Free the dynamic array space of the histogram arrays.
       CALL PSX_FREE(POINT2,STATUS)

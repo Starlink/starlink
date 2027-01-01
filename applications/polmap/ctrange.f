@@ -17,6 +17,7 @@ C
 C History:
 C
 C   May 1994 Created
+C   Dec 2026 Change nothing if there is no cursor
 C
 C
 C
@@ -29,8 +30,7 @@ C
 C
       IMPLICIT NONE
       INTEGER OUT_LU
-      REAL WMIN,WMAX,TMIN,TMAX,X
-      CHARACTER*1 CH
+      REAL WMIN,WMAX,TMIN,TMAX
       LOGICAL TAUTOLIM,PFLUX,QU_TRIPLOT
 C
       IF (QU_TRIPLOT) THEN
@@ -38,20 +38,12 @@ C
        GOTO 666
       ENDIF
 C
-      TAUTOLIM = .FALSE.
       IF (PFLUX) THEN
-       CALL PGVPORT(0.1,0.9,0.7,0.9)
+       CALL CURSOR_RANGE('PA',0.7,0.9,WMIN,WMAX,TMIN,TMAX,
+     &                   TAUTOLIM,OUT_LU)
        ELSE
-       CALL PGVPORT(0.1,0.9,0.65,0.9)
+       CALL CURSOR_RANGE('PA',0.65,0.9,WMIN,WMAX,TMIN,TMAX,
+     &                   TAUTOLIM,OUT_LU)
       ENDIF
-      CALL PGWINDOW(WMIN,WMAX,TMIN,TMAX)
-      WRITE(OUT_LU,*) 'Press a key to set the minimum PA'
-      X=WMIN
-      CALL PGCURSE(X,TMIN,CH)
-      TMAX = TMIN
-      WRITE(OUT_LU,*) 'Press a key to set the maximum PA'
-      CALL PGCURSE(X,TMAX,CH)
  666  CONTINUE
       END
-
-
