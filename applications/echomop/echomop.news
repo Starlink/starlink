@@ -24,6 +24,10 @@
  Tracing an order no longer stops early at random on one side, and the
  percentage of samples clipped from a trace is right.
 
+ Means, medians and modes now use all the values. The last 16 values
+ were often left out, which gave wrong limits for the object on some
+ machines. Results can differ slightly from those of earlier versions.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on
