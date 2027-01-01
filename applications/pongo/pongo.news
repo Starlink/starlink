@@ -1,6 +1,16 @@
 1 Update_to_PONGO
 
- Release 2.0-3
+ Release 2.0-4
+ -------------
+
+ PONGO now draws with Giza in place of PGPLOT. Plots have smooth fonts,
+ and can be PDF and SVG files. Windows need no X server on macOS. SUN/48
+ describes the devices.
+
+ INQUIRE DEVICES lists the names that all applications use, such as
+ xwindows and pdf_l, with the PGPLOT name of each.
+
+ Older Changes (Release 2.0-3)
  -------------
 
  The on-line example figures have been re-introduced and the example

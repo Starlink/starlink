@@ -103,7 +103,6 @@
 *  Global Constants:
       INCLUDE 'SAE_PAR'          ! Standard SAE constants
       INCLUDE 'PONGO_PAR'        ! PONGO global constants
-      INCLUDE 'GNS_PAR'          ! GNS_ public global constants
 
 *  Global Variables:
       INCLUDE 'PONGO_CMN'        ! PONGO global variables
@@ -112,8 +111,6 @@
       INTEGER STATUS             ! Global status
 
 *  External References:
-      EXTERNAL GNS_FILTG
-      LOGICAL GNS_FILTG          ! Filter function for GNS
       EXTERNAL PON_SHODATA       ! Deliver a line of data
       EXTERNAL PON_DEVOP         ! PGPLOT device is open
       LOGICAL PON_DEVOP
@@ -320,8 +317,8 @@
       IF ( SHOW ) THEN
          DONE = .TRUE.
 
-*  Call the PGPLOT list devices routine.
-         CALL PGLDEV
+*  List the names that AGI knows, as BEGPONGO takes them.
+         CALL AGP_GDLST( STATUS )
          CALL MSG_BLANK( STATUS )
       END IF
 

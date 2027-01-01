@@ -174,7 +174,6 @@
       INCLUDE 'SAE_PAR'          ! Standard SAE constants
       INCLUDE 'PAR_ERR'
       INCLUDE 'PONGO_PAR'        ! PONGO global constants
-      INCLUDE 'GNS_PAR'          ! GNS public global constants
 
 *  Global Variables:
       INCLUDE 'PONGO_CMN'        ! PONGO global variables
