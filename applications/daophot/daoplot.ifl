@@ -15,8 +15,15 @@ interface DAOPLOT
       association '<-GLOBAL.GRAPHICS_DEVICE'
       vpath    'GLOBAL,PROMPT'
       ppath    'GLOBAL,CURRENT,DEFAULT'
-      default  IKON
+      default  xwindows
       prompt   'Display device'
    endparameter
 
+   parameter STYLE
+      type        'LITERAL'
+      vpath       'CURRENT,DEFAULT'
+      ppath       'CURRENT,DEFAULT'
+      default     !
+      prompt      'Plotting style for the crosses'
+   endparameter
 endinterface

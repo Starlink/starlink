@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT([daophot],[1.3-6],[starlink@jiscmail.ac.uk])
+AC_INIT([daophot],[1.3-7],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 dnl    Require autoconf-2.50 at least
@@ -44,7 +44,7 @@ if test "$GCC" = "yes"; then
     fi
 fi
 
-STAR_DECLARE_DEPENDENCIES([build], [sae mers pcs ndf psx chr agi gks cnf], [link])
+STAR_DECLARE_DEPENDENCIES([build], [sae mers pcs ndf psx chr fio ast agi giza kaplibs cnf], [link])
 STAR_LATEX_DOCUMENTATION(sun42)
 
 AC_CONFIG_FILES([Makefile component.xml daophot.csh daophot.sh])

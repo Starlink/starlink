@@ -15,7 +15,7 @@ dao_oops.f dao_outfil.f dao_ovrwrt.f dao_rdaray.f dao_wraray.f
 ##  in order to build the package but form part of other, externally
 ##  installed packages.
 
-EXTERNAL_INCLUDES = SAE_PAR DAT_ERR DAT_PAR GKS_PAR PRM_PAR
+EXTERNAL_INCLUDES = SAE_PAR DAT_ERR DAT_PAR PRM_PAR AST_PAR CNF_PAR CTM_PAR
 
 ##  List of private include files.  These are include files
 ##  which form part of the package and are required in order to build
@@ -61,7 +61,7 @@ allstar_LDADD = $(LDADD) $(OBJECT_LIBS) `$(srcdir)/daophot_link`
 daophot_SOURCES = daophot.f
 daophot_LDADD = $(LDADD) $(OBJECT_LIBS) `$(srcdir)/daophot_link`
 
-daocurs_SOURCES = daocurs.f
+daocurs_SOURCES = daocurs.f dao_gropn.f
 daocurs_LDADD = $(LDADD) $(OBJECT_LIBS) `$(srcdir)/daophot_link_adam`
 # no variable daocurs_TASKS -- daocurs is an ATASK
 
@@ -69,11 +69,11 @@ daogrey_SOURCES = daogrey.f
 daogrey_LDADD = $(LDADD) $(OBJECT_LIBS) `$(srcdir)/daophot_link_adam`
 # no variable daogrey_TASKS -- daogrey is an ATASK
 
-daoplot_SOURCES = daoplot.f
+daoplot_SOURCES = daoplot.f dao_gropn.f
 daoplot_LDADD = $(LDADD) $(OBJECT_LIBS) `$(srcdir)/daophot_link_adam`
 # no variable daoplot_TASKS -- daoplot is an ATASK
 
-EXTRA_DIST = $(DATA_FILES)
+EXTRA_DIST = plot_test.py $(DATA_FILES)
 
 dist_starnews_DATA = daophot.news
 

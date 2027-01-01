@@ -15,12 +15,13 @@
 *           name of file containing DAOPHOT positions
 *     device=device(given)
 *           The image display
+*     style=group(given)
+*           The plotting style of the crosses, which are curves
 *
 *    Method :
 *     Check status on entry.
 *     Open the DAOPHOT results file and read the header.
-*     Get the last database entry of style DAOGREY.
-*     Create a new zone equal in size and shape to the database entry.
+*     Get the Plot of the last image on the display.
 *     For each record in the results file plot a cross on the screen.
 *
 *    Bugs :
@@ -34,6 +35,7 @@
 *     22 Nov 1988  Use released version of AGI
 *     21 Jan 1991  Use new version of AGI
 *     14 Feb 1995  Mend the offset problem when images have non-zero origin (GJP)
+*     31 Dec 2026  Use KAPLIBS, AST and PGPLOT. Add a style (TIMJ)
 *    endhistory
 *
 *    Type Definitions :
@@ -41,6 +43,7 @@
 
 *    Global constants :
       include 'SAE_PAR'
+      include 'AST_PAR'
 
 *    Status :
       integer status
@@ -51,8 +54,9 @@
 
 *    Local variables :
       character pfile * 32
-      integer basid, fstat, id, izone, ncol, nl, nrow
-      integer picid1, picid2, wkid
+      double precision finish( 2 ), start( 2 )
+      integer fstat, id, iplot, ncol, nl, nrow
+      logical badat
       real amag, ap1, frad, hibad, lobad, phpadu, readns, sky, thresh
       real x, y
 *-
@@ -87,21 +91,20 @@
          goto 99
       endif
 
-* Open up AGI and recall the last picture of name 'DAOGREY'
-      call AGI_BEGIN
-      call AGI_ASSOC( 'DEVICE', 'UPDATE', picid1, status )
-      call AGI_IBASE( basid, status )
-      call AGI_SELP( basid, status )
-      call AGI_RCL( 'DAOGREY', picid2, status )
+* Open the display and get the Plot of the image
+      call AST_BEGIN( status )
+      call DAO_GROPN( .false., iplot, status )
+      if ( status .ne. SAI__OK ) goto 98
 
-* Create an SGS zone for this picture
-      call AGS_ACTIV( status )
-      call AGS_NZONE( izone, status )
-      if ( status .ne. SAI__OK ) goto 99
-
-* Set up a yukky colour in pen 1
-      call SGS_ICURW( wkid )
-      call GSCR( wkid, 1, 0.4, 1.0, 0.0 )
+* Set the style, without that of the program that made the picture. The
+* plus sign requests that temporary attributes be recognised. The crosses
+* are green if the user has not given a colour
+      call AST_CLEAR( iplot,
+     :                'COLOUR(CURVES),WIDTH(CURVES),STYLE(CURVES)',
+     :                status )
+      call KPG1_ASSET( 'DAOPHOT_DAOPLOT', '+STYLE', iplot, status )
+      call KPG1_ASSTS( 'COLOUR(CURVES)=#66FF00', .true., .false., iplot,
+     :                 badat, status )
 
 * Plot out the positions of the stars from the DAOPHOT file
 * Id = - 1 indicates end of file
@@ -109,20 +112,25 @@
       do while ( id .ge. 0 )
          call RDSTAR( 1, nl, id, x, y, amag, sky )
          if ( id .gt. 0 ) then
-            call SGS_LINE( x-2.0, y, x+2.0, y )
-            call SGS_LINE( x, y-2.0, x, y+2.0 )
+            start( 1 ) = dble( x ) - 2.0d0
+            start( 2 ) = dble( y )
+            finish( 1 ) = dble( x ) + 2.0d0
+            finish( 2 ) = dble( y )
+            call AST_CURVE( iplot, start, finish, status )
+            start( 1 ) = dble( x )
+            start( 2 ) = dble( y ) - 2.0d0
+            finish( 1 ) = dble( x )
+            finish( 2 ) = dble( y ) + 2.0d0
+            call AST_CURVE( iplot, start, finish, status )
          endif
       enddo
 
-* Close the data file and SGS
+* Close the data file and the display
+  98  continue
       call CLFILE( lun )
-      call AGS_DEACT( status )
-
-* Close down AGI
-      call AGI_CANCL( 'DEVICE', status )
-      call AGI_END( -1, status )
+      call KPG1_PGCLS( 'DEVICE', .false., status )
+      call AST_END( status )
 
   99  continue
 
       end
-

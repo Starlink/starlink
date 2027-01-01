@@ -51,7 +51,41 @@ interface DAOGREY
       association '<->GLOBAL.GRAPHICS_DEVICE'
       vpath    'PROMPT'
       ppath    'GLOBAL,CURRENT,DEFAULT'
-      default  IKON
+      default  xwindows
       prompt   'Display device'
+   endparameter
+   parameter AXES
+      type        '_LOGICAL'
+      vpath       'DEFAULT'
+      ppath       'DEFAULT'
+      default     FALSE
+      prompt      'Draw annotated axes?'
+   endparameter
+   parameter CLEAR
+      type        '_LOGICAL'
+      vpath       'DEFAULT'
+      ppath       'DEFAULT'
+      default     TRUE
+      prompt      'Clear the current picture?'
+   endparameter
+   parameter FILL
+      type        '_LOGICAL'
+      vpath       'DEFAULT'
+      ppath       'DEFAULT'
+      default     FALSE
+      prompt      'Fill the current picture?'
+   endparameter
+   parameter STYLE
+      type        'LITERAL'
+      vpath       'CURRENT,DEFAULT'
+      ppath       'CURRENT,DEFAULT'
+      default     !
+      prompt      'Plotting style for the annotated axes'
+   endparameter
+   parameter USEAXIS
+      type        'LITERAL'
+      vpath       'DYNAMIC'
+      ppath       'DYNAMIC'
+      prompt      'Axes to annotate'
    endparameter
 endinterface
