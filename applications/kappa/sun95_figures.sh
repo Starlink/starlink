@@ -62,9 +62,9 @@
 
 #  Notes:
 #     -  Text stays text, and images keep the pixels of the data.
-#     -  The fonts are those that the machine has for Helvetica and Times,
-#     and the characters that a figure uses are copied into its file. So
-#     the figures look a little different if another machine draws them.
+#     -  The font is the one that the machine has for Helvetica, and the
+#     characters that a figure uses are copied into its file. So the
+#     figures look a little different if another machine draws them.
 #     -  For the last figure the text gives only ARDMASK, and DISPLAY with
 #     BADCOL. This procedure chooses the scaling between the percentiles 5
 #     and 90, and ARDPLOT for the outlines.
@@ -177,7 +177,8 @@ check_title() {
    sed -n 's,.* c="\(.*\)"/>$,\1,p' title.txt | tr -d ' \n' |
       grep -E 'IRAS12&#x(3bc|b5);mcontours' >/dev/null ||
       fail "The text of Figure 9 does not have the title of the contours, with \
-its Greek letter. The font that this machine has for Times may be the reason"
+its Greek letter. The font that this machine has for Helvetica may be the \
+reason"
 }
 
 #  Write a figure from a PDF file:
@@ -327,8 +328,6 @@ write_figure pgplot.pdf sun95_gd8 $grey
 begin_section postscript
 cp "$KAPPA_DIR/m31.sdf" "$KAPPA_DIR/iras.sdf" . || fail "Cannot copy the data"
 unset PGPLOT_PS_WIDTH PGPLOT_PS_HEIGHT
-PGPLOT_PS_FONT=Times
-export PGPLOT_PS_FONT
 
 cat >style1 <<'END'
 tickall=0
@@ -418,7 +417,6 @@ box=`awk '/^%%HiResBoundingBox:/ {print $2 - 2, $3 - 2, $4 + 2, $5 + 2}' \
    "$work/log"`
 test -n "$box" || fail "Ghostscript finds nothing on the page of Figure 9"
 write_figure pgplot.pdf sun95_gd9 '' "viewport=$box,clip" check_title
-unset PGPLOT_PS_FONT
 
 
 #  "Doing it the ARD Way"
