@@ -21,6 +21,9 @@
  their arguments on, such as "echmenu display=yes", and echbrowse and
  echwww work. The command ech_ftrdb is defined.
 
+ Tracing an order no longer stops early at random on one side, and the
+ percentage of samples clipped from a trace is right.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on

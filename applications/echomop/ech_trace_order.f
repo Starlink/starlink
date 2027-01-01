@@ -482,6 +482,8 @@
       RIGHT_EXTENT = 1
       LEFT_SUCCESS = 0
       RIGHT_SUCCESS = 0
+      BAD_LEFT = 0
+      BAD_RIGHT = 0
 
 *  Loop progressively stepping out (-x_step) pixels further from the
 *  centre column.
