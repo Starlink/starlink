@@ -101,12 +101,11 @@
      the file.  XMAKE also says which values in the file cannot be used.
      See SUN/130 for more.
 
-     Packages that draw with GKS (CURSA, DAOPHOT, DIPSO, ECHOMOP, ESP,
-     FIGARO, PERIOD, PHOTOM, PONGO, and TSP) still have the X11 windows
-     of GWM.  They do not share them with KAPPA, and XMAKE does not make
-     them.  Those that use the graphics database still share that with
-     KAPPA, so it has what KAPPA has drawn on xwindows, although that is
-     not in the window of the other package.
+     Packages that draw with GKS (DIPSO, FIGARO, and TSP) still have the
+     X11 windows of GWM.  They do not share them with KAPPA, and XMAKE
+     does not make them.  Those that use the graphics database still
+     share that with KAPPA, so it has what KAPPA has drawn on xwindows,
+     although that is not in the window of the other package.
 
 2 Modified_applications
 
