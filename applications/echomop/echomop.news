@@ -11,6 +11,9 @@
  ech_decos2 no longer stops with a bus error. It wrote a median into a
  constant.
 
+ ECHOMOP works on 64-bit machines, where it used to crash as soon as it
+ opened a reduction file.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on

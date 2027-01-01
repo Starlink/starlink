@@ -65,6 +65,7 @@
       INCLUDE 'ECH_ENVIR_CONSTANTS.INC'
       INCLUDE 'ECH_ENVIRONMENT.INC'
       INCLUDE 'ECH_USE_DIMEN.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       INTEGER N_ORDERS
@@ -953,7 +954,6 @@
          CALL ECH_ACCESS_OBJECT( FULL_OBJECT_PATH, 'MAP-READ',
      :        'FLOAT', MAP_SIZE, IMG_ADDRESS, IMG_HANDLE,
      :        DUMDIM, MAX_DIMENSIONS, 0, ' ', STATUS )
-         IMG_ADDRESS = IMG_ADDRESS + MAP_OFFSET
          IF ( STATUS .NE. 0 ) THEN
             REPORT_STRING = ' Cannot read ' // FULL_OBJECT_PATH
             CALL ECH_REPORT( 0, REPORT_STRING )
@@ -964,13 +964,6 @@
 
 *  Map the second object, or fill in the X-axis.
       IF ( FULL_OBJECT_PATH2 .EQ. ' ' ) THEN
-#if HAVE_PERCENTLOC
-         IMG_ADDRESS2 = %LOC( XDATA )
-#elif HAVE_INTRINSIC_LOC
-         IMG_ADDRESS2 = LOC( XDATA )
-#else
-          Do not have LOC or %LOC
-#endif
          IF ( SET_OBJECT_SIZE .NE. 0 ) THEN
             DO I = 1, SET_OBJECT_SIZE
                XDATA( I ) = REQ_DIMS( 1 ) + I - 1
@@ -985,7 +978,6 @@
      :        'MAP-READ', 'FLOAT', MAP_SIZE,
      :        IMG_ADDRESS2, IMG_HANDLE2,
      :        DUMDIM, MAX_DIMENSIONS, 0, ' ', STATUS )
-         IMG_ADDRESS2 = IMG_ADDRESS2 + MAP_OFFSET
          IF ( STATUS .NE. 0 ) THEN
             REPORT_STRING = ' Cannot read ' // FULL_OBJECT_PATH2
             CALL ECH_REPORT( 0, REPORT_STRING )
@@ -999,11 +991,21 @@
       CALL PSX_MALLOC( VM_SIZE, ADDR_Y, STATUS )
       CALL PSX_MALLOC( VM_SIZE, ADDR_X, STATUS )
 
-*  Copy the objects.
-      CALL ECH_COPY_BYTES( VM_SIZE, %VAL( IMG_ADDRESS ),
-     :     %VAL( ADDR_Y ) )
-      CALL ECH_COPY_BYTES( VM_SIZE, %VAL( IMG_ADDRESS2 ),
-     :     %VAL( ADDR_X ) )
+*  Copy the objects. A missing Y-axis is generated when it is plotted.
+      IF ( FULL_OBJECT_PATH .NE. ' ' ) THEN
+         CALL ECH_COPY_BYTES( VM_SIZE,
+     :        %VAL( CNF_PVAL( IMG_ADDRESS ) + MAP_OFFSET ),
+     :        %VAL( CNF_PVAL( ADDR_Y ) ) )
+      END IF
+      IF ( FULL_OBJECT_PATH2 .NE. ' ' ) THEN
+         CALL ECH_COPY_BYTES( VM_SIZE,
+     :        %VAL( CNF_PVAL( IMG_ADDRESS2 ) + MAP_OFFSET ),
+     :        %VAL( CNF_PVAL( ADDR_X ) ) )
+
+      ELSE
+         CALL ECH_COPY_BYTES( MIN( VM_SIZE, UMAX_POINTS_PER_AXIS * 4 ),
+     :        XDATA, %VAL( CNF_PVAL( ADDR_X ) ) )
+      END IF
 
 *  Swap the X- and Y-axes if requested.
       IF ( SWAP_AXES ) THEN
@@ -1017,15 +1019,16 @@
 
 *  Rebin or smooth the plot as needed.
       IF ( REBIN .LT. -1 .OR. REBIN .GT. 1 ) THEN
-         CALL ECH_PLOTTER_REMBAD( %VAL( PLT_ADDRX ),
-     :        %VAL( PLT_ADDRY ), NEW_OBJECT_SIZE )
+         CALL ECH_PLOTTER_REMBAD( %VAL( CNF_PVAL( PLT_ADDRX ) ),
+     :        %VAL( CNF_PVAL( PLT_ADDRY ) ), NEW_OBJECT_SIZE )
          IF ( REBIN .GT. 1 ) THEN
-            CALL ECH_PLOTTER_REBIN( REBIN, %VAL( PLT_ADDRX ),
-     :           %VAL( PLT_ADDRY ), NEW_OBJECT_SIZE )
+            CALL ECH_PLOTTER_REBIN( REBIN,
+     :                              %VAL( CNF_PVAL( PLT_ADDRX ) ),
+     :           %VAL( CNF_PVAL( PLT_ADDRY ) ), NEW_OBJECT_SIZE )
 
          ELSE
             CALL ECH_PLOTTER_SMOOTH( -REBIN,
-     :           %VAL( PLT_ADDRY ), NEW_OBJECT_SIZE )
+     :           %VAL( CNF_PVAL( PLT_ADDRY ) ), NEW_OBJECT_SIZE )
          END IF
       END IF
 
@@ -1033,18 +1036,20 @@
       IF ( GRAPH .OR. DIMENSIONS( 2 ) .EQ. 1 ) THEN
          IF ( FULL_OBJECT_PATH2 .NE. ' ' ) THEN
             CALL ECH_PLOTTER_ZERO_TRUNC( NEW_OBJECT_SIZE,
-     :           %VAL( PLT_ADDRX ) )
+     :           %VAL( CNF_PVAL( PLT_ADDRX ) ) )
          END IF
          IF ( OVERIMAGE ) THEN
             CALL ECH_PLOT_GRAPH( NEW_OBJECT_SIZE,
-     :           %VAL( PLT_ADDRX ), %VAL( PLT_ADDRY ),
+     :           %VAL( CNF_PVAL( PLT_ADDRX ) ),
+     :           %VAL( CNF_PVAL( PLT_ADDRY ) ),
      :           XM, XH, YM, YH, ' ', ' ', ' ',
      :           0.0, 0.0, OPTIONS, 'IMAGE-OVERLAY',
      :           STATUS )
 
          ELSE
             CALL ECH_PLOT_GRAPH( NEW_OBJECT_SIZE,
-     :           %VAL( PLT_ADDRX ), %VAL( PLT_ADDRY ),
+     :           %VAL( CNF_PVAL( PLT_ADDRX ) ),
+     :           %VAL( CNF_PVAL( PLT_ADDRY ) ),
      :           XM, XH, YM, YH, XLABEL, YLABEL,
      :           FULL_OBJECT_PATH,
      :           0.0, 0.0, OPTIONS,
@@ -1065,8 +1070,8 @@
          IF ( DATA_YH .EQ. 0.0 ) DATA_YH = FLOAT( DIMENSIONS( 2 ) )
          DATA_YH = MIN( MAX( DATA_YM + 1.0, DATA_YH ),
      :         FLOAT( DIMENSIONS( 2 ) ) )
-         CALL ECH_PLOT_GRAPH( IMG_SIZE, %VAL( PLT_ADDRX ),
-     :        %VAL( PLT_ADDRY ), DATA_XM, DATA_XH,
+         CALL ECH_PLOT_GRAPH( IMG_SIZE, %VAL( CNF_PVAL( PLT_ADDRX ) ),
+     :        %VAL( CNF_PVAL( PLT_ADDRY ) ), DATA_XM, DATA_XH,
      :        DATA_YM, DATA_YH, XLABEL, '2-D array image',
      :        FULL_OBJECT_PATH, DATA_MIN, DATA_MAX,
      :        OPTIONS, 'IMAGING', STATUS )
@@ -1099,8 +1104,8 @@
          CALL PGSWIN( DATA_XM, DATA_XH, DATA_YM, DATA_YH )
          CALL PGPTXT( DATA_XH / 3.0, DATA_YH * 1.2, 0.0, 0.0,
      :        'Image browse mode' )
-         CALL ECH_PLOT_GRAPH( BIM_SIZE, %VAL( BIM_ADDRESS ),
-     :        %VAL( BIM_ADDRESS ), DATA_XM, DATA_XH,
+         CALL ECH_PLOT_GRAPH( BIM_SIZE, %VAL( CNF_PVAL( BIM_ADDRESS ) ),
+     :        %VAL( CNF_PVAL( BIM_ADDRESS ) ), DATA_XM, DATA_XH,
      :        DATA_YM, DATA_YH, ' ', ' ', IMG_NAME, DATA_MIN,
      :        DATA_MAX, OPTIONS, 'IMAGING', STATUS )
       END IF

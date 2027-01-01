@@ -55,6 +55,7 @@
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_MAPPING.INC'
       INCLUDE 'ECH_IMG_NAMES.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       CHARACTER*( * ) RESULT_TYPE
@@ -80,7 +81,8 @@
       INTEGER LOCADDR_YDATA
       INTEGER LOCADDR_ZDATA
       INTEGER LOCADDR_ERRORS
-      INTEGER IAM1( 2 )
+      INTEGER IONE               ! Pointer to an array dimension of one
+      INTEGER ISTAT              ! Local status
       INTEGER ODLEN
       INTEGER YY
       INTEGER DD
@@ -110,6 +112,7 @@
 
 *  If we enter with a fatal error code set up, then RETURN immediately.
       IF ( ECH_FATAL_ERROR( STATUS ) ) RETURN
+      IONE = 0
 
 *  Report routine entry if enabled.
       IF ( IAND( REPORT_MODE, RPM_FULL + RPM_CALLS ) .GT. 0 )
@@ -164,14 +167,14 @@
          CALL ECH_MODULE_INIT( WORK_STRING1, STATUS )
          LOCADDR_XDIMEN = IADDR_NO_OF_BINS
          LOCADDR_XDATA = IADDR_WAVELENGTH
-         IAM1( 1 ) = 1
-#if HAVE_PERCENTLOC
-         LOCADDR_YDIMEN = %LOC( IAM1 )
-#elif HAVE_INTRINSIC_LOC
-         LOCADDR_YDIMEN = LOC( IAM1 )
-#else
-          Do not have LOC or %LOC
-#endif
+         ISTAT = 0
+         CALL PSX_CALLOC( 1, '_INTEGER', IONE, ISTAT )
+         IF ( ISTAT .NE. 0 ) THEN
+            STATUS = ISTAT
+            GO TO 999
+         END IF
+         CALL ECH_TRANSFER_INT( 1, %VAL( CNF_PVAL( IONE ) ) )
+         LOCADDR_YDIMEN = IONE
          DO_XAXIS = .TRUE.
          DO_YAXIS = .FALSE.
 
@@ -280,10 +283,10 @@
      :     RESULT_TYPE( : 3 ) .EQ. 'STK' ) THEN
          CALL ECH_SAVE_DIPSTK(
      :        OUT_STACK,
-     :        %VAL( LOCADDR_XDIMEN ),
-     :        %VAL( LOCADDR_YDIMEN ),
-     :        %VAL( LOCADDR_XDATA ),
-     :        %VAL( LOCADDR_ZDATA ),
+     :        %VAL( CNF_PVAL( LOCADDR_XDIMEN ) ),
+     :        %VAL( CNF_PVAL( LOCADDR_YDIMEN ) ),
+     :        %VAL( CNF_PVAL( LOCADDR_XDATA ) ),
+     :        %VAL( CNF_PVAL( LOCADDR_ZDATA ) ),
      :        TYPE_OF_SPECTRUM,
      :        USR_TUNE_AIRTOVAC,
      :        STATUS )
@@ -308,14 +311,18 @@
 
 *  Copy the data to output areas.
       CALL ECH_SAVE_ORDERS(
-     :     %VAL( LOCADDR_XDIMEN ), %VAL( LOCADDR_YDIMEN ),
+     :     %VAL( CNF_PVAL( LOCADDR_XDIMEN ) ),
+     :     %VAL( CNF_PVAL( LOCADDR_YDIMEN ) ),
      :     TYPE_OF_SPECTRUM, DO_XAXIS, DO_YAXIS,
-     :     %VAL( LOCADDR_XDATA ), %VAL( LOCADDR_YDATA ),
-     :     %VAL( LOCADDR_ZDATA ), %VAL( LOCADDR_ERRORS ),
+     :     %VAL( CNF_PVAL( LOCADDR_XDATA ) ),
+     :     %VAL( CNF_PVAL( LOCADDR_YDATA ) ),
+     :     %VAL( CNF_PVAL( LOCADDR_ZDATA ) ),
+     :     %VAL( CNF_PVAL( LOCADDR_ERRORS ) ),
      :     CSTR_RESULT_LABELX, CSTR_RESULT_LABELY,
-     :     CSTR_RESULT_LABELZ, %VAL( IADDR_RESULT_DATAX ),
-     :     %VAL( IADDR_RESULT_DATAY ), %VAL( IADDR_RESULT_DATAZ ),
-     :     %VAL( IADDR_RESULT_ERRORS ), STATUS )
+     :     CSTR_RESULT_LABELZ, %VAL( CNF_PVAL( IADDR_RESULT_DATAX ) ),
+     :     %VAL( CNF_PVAL( IADDR_RESULT_DATAY ) ),
+     :     %VAL( CNF_PVAL( IADDR_RESULT_DATAZ ) ),
+     :     %VAL( CNF_PVAL( IADDR_RESULT_ERRORS ) ), STATUS )
 
 *  Make adjustments to wavelength scale.
       IF ( DO_XAXIS ) THEN
@@ -365,8 +372,8 @@
      :               'correction to wavelength scale'
                CALL ECH_REPORT( 0, REPORT_STRING )
             END IF
-            CALL VCHLCON( %VAL( IADDR_RESULT_DATAX ),
-     :           %VAL( LOCADDR_XDIMEN ), USR_HELIO_COR,
+            CALL VCHLCON( %VAL( CNF_PVAL( IADDR_RESULT_DATAX ) ),
+     :           %VAL( CNF_PVAL( LOCADDR_XDIMEN ) ), USR_HELIO_COR,
      :           DO_HELIO, USR_TUNE_AIRTOVAC )
          END IF
       END IF
@@ -376,11 +383,13 @@
          CALL ECH_MODULE_INIT( 'ASCII', STATUS )
          CALL ECH_SAVE_ASCII(
      :        OUT_FILE,
-     :        %VAL( LOCADDR_XDIMEN ), %VAL( LOCADDR_YDIMEN ),
+     :        %VAL( CNF_PVAL( LOCADDR_XDIMEN ) ),
+     :        %VAL( CNF_PVAL( LOCADDR_YDIMEN ) ),
      :        DO_XAXIS, DO_YAXIS,
-     :        %VAL( LOCADDR_ZDATA ), %VAL( LOCADDR_ERRORS ),
-     :        %VAL( IADDR_RESULT_DATAX ),
-     :        %VAL( IADDR_RESULT_DATAY ),
+     :        %VAL( CNF_PVAL( LOCADDR_ZDATA ) ),
+     :        %VAL( CNF_PVAL( LOCADDR_ERRORS ) ),
+     :        %VAL( CNF_PVAL( IADDR_RESULT_DATAX ) ),
+     :        %VAL( CNF_PVAL( IADDR_RESULT_DATAY ) ),
      :        STATUS )
          CALL ECH_MODULE_TIDYUP( 'ASCII', STATUS )
       END IF
@@ -407,6 +416,10 @@
 
 *  Jump to here if an error occurs.
   999 CONTINUE
+      IF ( IONE .NE. 0 ) THEN
+         ISTAT = 0
+         CALL PSX_FREE( IONE, ISTAT )
+      END IF
 
  1001 FORMAT ( 1X, 'Frame epoch: Unknown   Unknown   ',
      :       ' No Heliocentric correction.' )

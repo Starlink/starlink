@@ -20,6 +20,7 @@
       INCLUDE 'SAE_PAR'
       INCLUDE 'ECH_USE_RDCTN.INC'
       INCLUDE 'ECH_REPORT.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments:
       CHARACTER*( * ) REQUIRED_OBJECT
@@ -101,7 +102,8 @@
             WS_OBJECT_SIZE( INDEX ) = SIZE
             WS_OBJECT_ADDRESS( INDEX ) = ADDRESS
             WS_ACCESS_ACTIVE( INDEX ) = .TRUE.
-            CALL ECH_ZERO_INIT( SIZE, AUNIT, %VAL( ADDRESS ) )
+            CALL ECH_ZERO_INIT( SIZE, AUNIT,
+     :                          %VAL( CNF_PVAL( ADDRESS ) ) )
          END IF
 
 *  Active workspace will be released automatically upon

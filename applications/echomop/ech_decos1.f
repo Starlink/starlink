@@ -38,6 +38,7 @@
       INCLUDE 'ECH_MAPPING.INC'
       INCLUDE 'ECH_MODULES.INC'
       INCLUDE 'ECH_CONTEXT.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Status:
       INTEGER STATUS
@@ -57,27 +58,27 @@
       CALL ECH_MODULE_INIT( 'ECH_DECOSMIC_1', STATUS )
       IF ( .NOT. ECH_FATAL_ERROR( STATUS ) ) THEN
          CALL ECH_DECOSMIC_1(
-     :        %VAL( IADDR_TRACIM ),
-     :        %VAL( IADDR_NX_PIXELS ),
-     :        %VAL( IADDR_NY_PIXELS ),
+     :        %VAL( CNF_PVAL( IADDR_TRACIM ) ),
+     :        %VAL( CNF_PVAL( IADDR_NX_PIXELS ) ),
+     :        %VAL( CNF_PVAL( IADDR_NY_PIXELS ) ),
      :        USR_TUNE_CRXBOX,
      :        USR_TUNE_CRYBOX,
      :        USR_TUNE_MINCR,
      :        USR_TUNE_CRTRC,
      :        USR_TUNE_CRMAX,
      :        USR_TUNE_CRINTER,
-     :        %VAL( IADDR_XMEDTMP ),
-     :        %VAL( IADDR_YMEDTMP ),
-     :        %VAL( IADDR_TRACIMQ ),
+     :        %VAL( CNF_PVAL( IADDR_XMEDTMP ) ),
+     :        %VAL( CNF_PVAL( IADDR_YMEDTMP ) ),
+     :        %VAL( CNF_PVAL( IADDR_TRACIMQ ) ),
      :        STATUS )
          CALL ECH_MODULE_TIDYUP( 'ECH_DECOSMIC_1', STATUS )
          CALL ECH_MODULE_INIT( 'ECH_IMAGE_COSMIC', STATUS )
          CALL ECH_IMAGE_COSMIC(
-     :        %VAL( IADDR_NX_PIXELS ),
-     :        %VAL( IADDR_NY_PIXELS ),
-     :        %VAL( IADDR_TRACIM ),
-     :        %VAL( IADDR_TRACIMQ ),
-     :        %VAL( IADDR_OUTPUT_IMAGE ),
+     :        %VAL( CNF_PVAL( IADDR_NX_PIXELS ) ),
+     :        %VAL( CNF_PVAL( IADDR_NY_PIXELS ) ),
+     :        %VAL( CNF_PVAL( IADDR_TRACIM ) ),
+     :        %VAL( CNF_PVAL( IADDR_TRACIMQ ) ),
+     :        %VAL( CNF_PVAL( IADDR_OUTPUT_IMAGE ) ),
      :        STATUS )
          CALL ECH_MODULE_TIDYUP( 'ECH_IMAGE_COSMIC', STATUS )
       END IF

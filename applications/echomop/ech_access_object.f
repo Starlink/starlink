@@ -106,6 +106,7 @@
       INCLUDE 'ECH_USE_RDCTN.INC'
       INCLUDE 'ECH_USE_DIMEN.INC'
       INCLUDE 'ECH_CONTEXT.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments:
       CHARACTER*( * ) LOBJECT
@@ -186,6 +187,10 @@
       ISTAT = 0
       THENDF = 0
 
+*  There is no locator unless the object is in an active NDF. HDS reports
+*  an error if it is used.
+      LOC = DAT__NOLOC
+
 *  Zero-out LOGICALs.
       SUCCESS = .FALSE.
       LBAD = .FALSE.
@@ -241,7 +246,8 @@
 *  ==========================
       IF ( OPERATION .EQ. 'ZERO' ) THEN
          CALL ECH_TYPEINFO( TYPE, TYPE_CODE, AUNIT )
-         CALL ECH_ZERO_INIT( NELEMENTS, AUNIT, %VAL( ADDRESS ) )
+         CALL ECH_ZERO_INIT( NELEMENTS, AUNIT,
+     :                       %VAL( CNF_PVAL( ADDRESS ) ) )
 
 
 *  Get Object Size
@@ -484,6 +490,7 @@
 *  Unmap Object
 *  ============
       ELSE IF ( OPERATION .EQ. 'UNMAP' ) THEN
+         CALL ECH_ORDER_FREE( ADDRESS )
 
 *     Unmap image quality array.
          IF ( TYPE .EQ. 'IMAGE-QUALITY' ) THEN
@@ -581,7 +588,8 @@
                STATUS = ECH__BAD_VMEMORY
 
             ELSE
-               CALL ECH_ZERO_INIT( NELEMENTS, AUNIT, %VAL( ADDRESS ) )
+               CALL ECH_ZERO_INIT( NELEMENTS, AUNIT,
+     :                             %VAL( CNF_PVAL( ADDRESS ) ) )
                STATUS = SAI__OK
             END IF
          END IF
@@ -812,11 +820,12 @@
             IF ( LOBJECT( : 18 ) .EQ. 'ADAM_USER:GLOBALS.' ) THEN
                IF ( NELEMENTS .GT. 1 ) THEN
                   CALL PAR_GET1R( LOBJECT( 7 : ), NELEMENTS,
-     :                 %VAL( ADDRESS ), STATUS )
+     :                 %VAL( CNF_PVAL( ADDRESS ) ), STATUS )
 
                ELSE
                   CALL ECH_GET_PARAMETER( LOBJECT( 7 : ), TYPE,
-     :                 %VAL( ADDRESS ), .FALSE., ' ', 0, STATUS )
+     :                 %VAL( CNF_PVAL( ADDRESS ) ),
+     :                 .FALSE., ' ', 0, STATUS )
                END IF
                ISTAT = STATUS
                IF ( STATUS .NE. SAI__OK ) CALL ERR_ANNUL( ISTAT )

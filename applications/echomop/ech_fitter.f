@@ -78,6 +78,7 @@
       INCLUDE 'ECH_ENVIRONMENT.INC'
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_POLYSPLINE.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       INTEGER N_POINTS
@@ -97,7 +98,7 @@
 
 *  Local Variables:
       INTEGER USE_MAX_POINTS
-      INTEGER W1, W2, W3, W3P2, W4, W5, W6, W7, WORKSIZE
+      INTEGER W1, W2, W3, W4, W5, W6, W7, WORKSIZE
       INTEGER I
       INTEGER NCHAR1
 
@@ -107,7 +108,7 @@
       CHARACTER*4 REF_STR1
       CHARACTER*6 FITTER
 
-      COMMON / FITTER_SPACE1 / W1, W2, W3, W3P2, W4, W5, W6, W7,
+      COMMON / FITTER_SPACE1 / W1, W2, W3, W4, W5, W6, W7,
      :         WORKSIZE
 
       COMMON / FITTER_SPACE2 / GOT_WORKSPACE, USE_MAX_POINTS
@@ -148,7 +149,6 @@
          CALL PSX_MALLOC( N_POINTS * 4 + 8, W1, STATUS  )
          CALL PSX_MALLOC( N_POINTS * 8 + 16, W2, STATUS  )
          CALL PSX_MALLOC( N_POINTS * 24 + 48, W3, STATUS  )
-         W3P2 = W3 + N_POINTS * 8 + 24
          CALL PSX_MALLOC( N_POINTS * 8 + 16, W4, STATUS  )
          CALL PSX_MALLOC( 16 * MAX_FIT_COEFFS, W5, STATUS )
          CALL PSX_MALLOC( N_POINTS * 4 + 8, W6, STATUS )
@@ -182,17 +182,25 @@
             END IF
             IF ( DOUBLE_DATA ) THEN
                CALL SPLFITD( N_POINTS, X_DATA, Y_DATA, WEIGHT,
-     :              %VAL( W4 ), NREJ, THRESH, -THRESH, N_COEFFS,
+     :              %VAL( CNF_PVAL( W4 ) ),
+     :              NREJ, THRESH, -THRESH, N_COEFFS,
      :              COEFFS( 1 ), COEFFS( N_COEFFS / 2 + 1 ),
-     :              %VAL( W2 ), %VAL( W3 ), %VAL( W3P2 ), %VAL( W6 ),
-     :              WORKSIZE, %VAL( W7 ), %VAL( W5 ), STATUS )
+     :              %VAL( CNF_PVAL( W2 ) ), %VAL( CNF_PVAL( W3 ) ),
+     :              %VAL( CNF_PVAL( W3 ) + USE_MAX_POINTS * 8 + 24 ),
+     :              %VAL( CNF_PVAL( W6 ) ),
+     :              WORKSIZE, %VAL( CNF_PVAL( W7 ) ),
+     :              %VAL( CNF_PVAL( W5 ) ), STATUS )
 
             ELSE
                CALL SPLFITA( N_POINTS, X_DATA, Y_DATA, WEIGHT,
-     :              %VAL( W1 ), NREJ, THRESH, -THRESH, N_COEFFS,
+     :              %VAL( CNF_PVAL( W1 ) ),
+     :              NREJ, THRESH, -THRESH, N_COEFFS,
      :              COEFFS( 1 ), COEFFS( N_COEFFS / 2 + 1 ),
-     :              %VAL( W2 ), %VAL( W3 ), %VAL( W3P2 ), %VAL( W6 ),
-     :              WORKSIZE, %VAL( W7 ), %VAL( W5 ), STATUS )
+     :              %VAL( CNF_PVAL( W2 ) ), %VAL( CNF_PVAL( W3 ) ),
+     :              %VAL( CNF_PVAL( W3 ) + USE_MAX_POINTS * 8 + 24 ),
+     :              %VAL( CNF_PVAL( W6 ) ),
+     :              WORKSIZE, %VAL( CNF_PVAL( W7 ) ),
+     :              %VAL( CNF_PVAL( W5 ) ), STATUS )
             ENDIF
 
          ELSE
@@ -216,13 +224,17 @@
             END DO
             IF ( DOUBLE_DATA ) THEN
                CALL ECH_POLYFITD( N_POINTS, X_DATA, Y_DATA, WEIGHT,
-     :              %VAL( W1 ), N_COEFFS, NREJ, THRESH, -THRESH,
-     :              COEFFS, %VAL( W3 ), %VAL( W5 ), STATUS )
+     :              %VAL( CNF_PVAL( W1 ) ),
+     :              N_COEFFS, NREJ, THRESH, -THRESH,
+     :              COEFFS, %VAL( CNF_PVAL( W3 ) ),
+     :              %VAL( CNF_PVAL( W5 ) ), STATUS )
 
             ELSE
                CALL ECH_POLYFITA( N_POINTS, X_DATA, Y_DATA, WEIGHT,
-     :              %VAL( W1 ), N_COEFFS, NREJ, THRESH, -THRESH,
-     :              COEFFS, %VAL( W3 ), %VAL( W5 ), STATUS )
+     :              %VAL( CNF_PVAL( W1 ) ),
+     :              N_COEFFS, NREJ, THRESH, -THRESH,
+     :              COEFFS, %VAL( CNF_PVAL( W3 ) ),
+     :              %VAL( CNF_PVAL( W5 ) ), STATUS )
             ENDIF
          ENDIF
       ENDIF

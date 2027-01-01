@@ -58,6 +58,7 @@
       INCLUDE 'ECH_MAPPING.INC'
       INCLUDE 'ECH_IMG_NAMES.INC'
       INCLUDE 'ECH_FOREIGN_PAR.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments:
       CHARACTER*( * ) REF_NAME
@@ -185,13 +186,15 @@
          mapped_address = iaddr_central_onum
          MAPPED_ADDRESS = IADDR_CENTRAL_ONUM
          IF ( IADDR_CENTRAL_ONUM .NE. 0 ) THEN
-            VALUE = FLOAT( ECH_DEREF_INT( %VAL( IADDR_CENTRAL_ONUM ) ) )
+            VALUE = FLOAT( ECH_DEREF_INT(
+     :   %VAL( CNF_PVAL( IADDR_CENTRAL_ONUM ) ) ) )
          END IF
 
       ELSE IF ( ref_name .EQ. 'CENTRAL_WAVE' ) THEN
          MAPPED_ADDRESS = IADDR_CENTRAL_WAVE
          IF ( IADDR_CENTRAL_WAVE .NE. 0 ) THEN
-            VALUE = ECH_DEREF_REAL( %VAL( IADDR_CENTRAL_WAVE ) )
+            VALUE = ECH_DEREF_REAL(
+     :   %VAL( CNF_PVAL( IADDR_CENTRAL_WAVE ) ) )
          END IF
 
       ELSE IF ( ref_name .EQ. 'CONTIN_PROFILE' ) THEN
@@ -633,7 +636,8 @@
       ELSE IF ( ref_name .EQ. 'PHOTON_TO_ADU' ) THEN
          MAPPED_ADDRESS = IADDR_PHOTON_TO_ADU
          IF ( IADDR_PHOTON_TO_ADU .NE. 0 ) THEN
-            VALUE = ECH_DEREF_REAL( %VAL( IADDR_PHOTON_TO_ADU ) )
+            VALUE = ECH_DEREF_REAL(
+     :   %VAL( CNF_PVAL( IADDR_PHOTON_TO_ADU ) ) )
          END IF
 
       ELSE IF ( ref_name .EQ. 'PLY_ORDERINCS' ) THEN
@@ -678,7 +682,8 @@
       ELSE IF ( ref_name .EQ. 'READOUT_NOISE' ) THEN
          MAPPED_ADDRESS = IADDR_READOUT_NOISE
          IF ( IADDR_READOUT_NOISE .NE. 0 ) THEN
-            VALUE = ECH_DEREF_REAL( %VAL( IADDR_READOUT_NOISE ) )
+            VALUE = ECH_DEREF_REAL(
+     :   %VAL( CNF_PVAL( IADDR_READOUT_NOISE ) ) )
          END IF
 
       ELSE IF ( ref_name .EQ. 'REBIN_ARC' ) THEN

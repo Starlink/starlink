@@ -36,6 +36,7 @@
       INCLUDE 'ECH_SERVER.INC'
       INCLUDE 'ECH_IMG_NAMES.INC'
       INCLUDE 'ECH_FOREIGN_PAR.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments:
       CHARACTER*( * ) REF_NAME
@@ -543,18 +544,20 @@
       ELSE IF ( ref_name .EQ. 'NO_OF_ORDERS' ) THEN
          iaddr_no_of_orders = mapped_address
          CALL ECH_TRANSFER_INT(
-     :        %VAL( iaddr_no_of_orders ), num_orders )
+     :        %VAL( CNF_PVAL( iaddr_no_of_orders ) ), num_orders )
          usr_num_orders = num_orders
 
       ELSE IF ( ref_name .EQ. 'NX_PIXELS' ) THEN
          iaddr_nx_pixels = mapped_address
          IF ( nx .EQ. 0 )
-     :      CALL ECH_TRANSFER_INT( %VAL ( iaddr_nx_pixels ), nx )
+     :      CALL ECH_TRANSFER_INT( %VAL( CNF_PVAL( iaddr_nx_pixels ) ),
+     :                             nx )
 
       ELSE IF ( ref_name .EQ. 'NY_PIXELS' ) THEN
          iaddr_ny_pixels = mapped_address
          IF ( ny .EQ. 0 )
-     :      CALL ECH_TRANSFER_INT( %VAL ( iaddr_ny_pixels ), ny )
+     :      CALL ECH_TRANSFER_INT( %VAL( CNF_PVAL( iaddr_ny_pixels ) ),
+     :                             ny )
 
       ELSE IF ( ref_name .EQ. 'NUM_ORDERS' ) THEN
          usr_num_orders = INT( value )

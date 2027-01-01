@@ -157,6 +157,7 @@
       INCLUDE 'ECH_MODULES.INC'
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_USE_DIMEN.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Arguments Given:
       CHARACTER*( * ) REQUIRED_OBJECT
@@ -646,16 +647,8 @@
      :              'READ-SIZE', 'IMAGE-DATA',
      :              NEW_OBJECT_SIZE, 0, 0, DIMENSIONS,
      :              MAX_DIMENSIONS, NUM_DIM , ' ', STATUS )
-               CALL ECH_ACCESS_OBJECT( 'ECH_RDCTN.MAIN.NX_REBIN',
-     :              'READ', 'INT ', 1,
-#if HAVE_PERCENTLOC
-     :              %LOC( DIMENSIONS ),
-#elif HAVE_INTRINSIC_LOC
-     :              LOC( DIMENSIONS ),
-#else
-               Do not have LOC or %LOC
-#endif
-     :              0, DUMDIM, MAX_DIMENSIONS, 0, ' ', STATUS )
+               CALL ECH_READ_ARRAY( 'ECH_RDCTN.MAIN.NX_REBIN', 'INT',
+     :              1, DIMENSIONS, STATUS )
                CALL ECH_ACCESS_OBJECT( FULL_OBJECT_PATH,
      :              'CREATE', 'IMAGE-DATA,ERRORS', 0, 0, 0,
      :              DIMENSIONS, MAX_DIMENSIONS, NUM_DIM, ' ', STATUS )
@@ -959,7 +952,8 @@
                IF ( STATUS .EQ. SAI__OK ) THEN
                   STATUS = ECH__WORKSPACE_PAR
                   IF ( CSIZE .NE. ' ' ) THEN
-                     CALL ECH_TRANSFER_INT( 0, %VAL( NEW_ADDRESS ) )
+                     CALL ECH_TRANSFER_INT( 0,
+     :   %VAL( CNF_PVAL( NEW_ADDRESS ) ) )
                      IF ( VSTAT .EQ. 0 ) THEN
                         CALL ECH_ACCESS_OBJECT(
      :                       REQUIRED_OBJECT, 'READ', TYPE,

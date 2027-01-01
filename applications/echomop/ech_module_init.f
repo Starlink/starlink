@@ -21,6 +21,7 @@
       INCLUDE 'ECH_MAPPING.INC'
       INCLUDE 'ECH_REPORT.INC'
       INCLUDE 'ECH_SERVER.INC'
+      INCLUDE 'CNF_PAR'
 
 *  Local Constants:
       INTEGER MAX_INDEX_OBJECTS
@@ -206,8 +207,8 @@
      :           MAPPED_EADDRESS, STRING, STATUS )
             CALL ECH_SETUP_OBJECT_REF( REQUIRED_OBJECTS( I ),
      :           MAPPED_ADDRESS, MAPPED_QADDRESS, MAPPED_EADDRESS,
-     :           STRING, %VAL( MAPPED_ADDRESS ),
-     :           %VAL( MAPPED_ADDRESS ), STATUS )
+     :           STRING, %VAL( CNF_PVAL( MAPPED_ADDRESS ) ),
+     :           %VAL( CNF_PVAL( MAPPED_ADDRESS ) ), STATUS )
 
          ELSE
             IF ( REQUIRED_OBJECTS( I )( :5 ) .NE. 'TUNE_' .AND.
@@ -292,8 +293,8 @@
      :                 STATUS .NE. ECH__RETRY_ACCESS ) THEN
                      IF ( STATUS .EQ. ECH__WORKSPACE_PAR ) THEN
                         CALL ECH_GET_PARAMETER( REF_NAME, TYPE,
-     :                       %VAL( MAPPED_ADDRESS ),
-     :                       %VAL( MAPPED_ADDRESS ), STRING,
+     :                       %VAL( CNF_PVAL( MAPPED_ADDRESS ) ),
+     :                       %VAL( CNF_PVAL( MAPPED_ADDRESS ) ), STRING,
      :                       DEFAULT_INDEX, STATUS )
 
                      ELSE
