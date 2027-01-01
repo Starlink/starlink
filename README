@@ -462,10 +462,12 @@ a variety of standard packages.
 
 The windows in which plots are shown need SDL 3.2 or later. The package of it
 is optional: if the system has none, "make configure-deps" builds the copy in
-thirdparty/sdl3. On Linux that needs the development files of Wayland and of
-some more parts of X11, which are named below for Ubuntu and Rocky Linux 8. If
-the system has a cmake of 3.16 or later, it is used for that, which saves the
-time of building Starlink's own.
+thirdparty/sdl3. On Linux the development files of Wayland and of some more
+parts of X11 are useful for that, and are named below for Ubuntu and Rocky
+Linux 8. They are optional: what is missing is left out. Without those of
+Wayland the windows need X11 or Xwayland. If the system has a cmake of 3.16 or
+later, it is used to build SDL, which saves the time of building Starlink's
+own.
 
 Debian 12 needs the packages that are named for Ubuntu before 25.04, and
 Fedora before 40 those for Rocky Linux 8.
@@ -521,8 +523,8 @@ Ubuntu:
    libsdl3-dev (Ubuntu 25.04 or later; optional, see above)
    pkg-config
 
-   To build SDL3 on Ubuntu before 25.04:
-   cmake (optional)
+   To build SDL3 on Ubuntu before 25.04 (all optional, see above):
+   cmake
    libdecor-0-dev
    libegl-dev
    libwayland-dev
@@ -531,8 +533,6 @@ Ubuntu:
    libxi-dev
    libxkbcommon-dev
    libxrandr-dev
-   libxss-dev
-   libxtst-dev
 
 Fedora:
    Mainly as for Ubuntu, but note that package names are usually changed
@@ -678,14 +678,12 @@ Rocky Linux 8:
    fontconfig-devel
    pkgconf-pkg-config
 
-   To build SDL3, also on Rocky Linux 9:
-   cmake (optional)
-   libXScrnSaver-devel
+   To build SDL3, also on Rocky Linux 9 (all optional, see above):
+   cmake
    libXcursor-devel
    libXfixes-devel
    libXi-devel
    libXrandr-devel
-   libXtst-devel
    libdecor-devel (Rocky Linux 9, in the repository crb)
    libxkbcommon-devel
    mesa-libEGL-devel

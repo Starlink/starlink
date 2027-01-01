@@ -25,7 +25,8 @@ CMAKE_OPTIONS = \
 	-DSDL_POWER=OFF \
 	-DSDL_DIALOG=OFF \
 	-DSDL_TRAY=OFF \
-	-DSDL_GPU=OFF
+	-DSDL_GPU=OFF \
+	-DCMAKE_PROJECT_SDL3_INCLUDE=$(abs_srcdir)/x11-options.cmake
 
 #  We can't override target `all', but `all-local' is the approved hook.
 all-local: $(MAIN_TARGET)
@@ -52,6 +53,6 @@ clean-local:
 	rm -rf build cmake
 
 #  We need to distribute the source.
-EXTRA_DIST = SDL
+EXTRA_DIST = SDL x11-options.cmake
 
 CLEANFILES = sdl3-stamp
