@@ -46,7 +46,15 @@
      :              STRING( IBEGIN : IBEGIN ) .NE. ' ' )
             IBEGIN = IBEGIN - 1
          END DO
-         CALL PSX_GETENV( STRING( IBEGIN : IMARK - 1 ), XLATE, STATUS )
+
+*     ADAM_USER has a default when the environment does not define it.
+         IF ( STRING( IBEGIN : IMARK - 1 ) .EQ. 'ADAM_USER' ) THEN
+            CALL SUBPAR_ADMUS( XLATE, XLEN, STATUS )
+
+         ELSE
+            CALL PSX_GETENV( STRING( IBEGIN : IMARK - 1 ), XLATE,
+     :                       STATUS )
+         END IF
          IF ( STATUS .EQ. 0 ) THEN
             XLEN = CHR_LEN( XLATE )
             IF ( SYSNAME .EQ. 'VMS' ) THEN

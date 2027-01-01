@@ -14,6 +14,9 @@
  ECHOMOP works on 64-bit machines, where it used to crash as soon as it
  opened a reduction file.
 
+ ECHOMOP no longer reports an error when ADAM_USER is not defined. It
+ then uses the default directory, as other packages do.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on
