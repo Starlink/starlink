@@ -1,3 +1,10 @@
+1 ECHOMOP_v3.3-8_release
+
+ ECHOMOP now draws with Giza in place of the GKS version of PGPLOT. Plots
+ can be PDF and SVG files, and windows need no X server on macOS. The
+ names of the devices, such as xwindows and ps_l, are the same as before.
+ A PostScript plot is now in pgplot.ps, where it was in gks74.ps.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on

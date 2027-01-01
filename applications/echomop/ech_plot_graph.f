@@ -177,7 +177,7 @@
 *  Functions Called:
       LOGICAL ECH_FATAL_ERROR
       EXTERNAL ECH_FATAL_ERROR
-      INTEGER PGBEG
+      INTEGER ECH_PGBEG
       INTEGER ECH_WORD_LEN
 
 *  Data Statements:
@@ -205,7 +205,7 @@
 
 *  Open device.
       IF ( OPTIONS .EQ. GRPH_OPEN_DEV ) THEN
-         ISTAT = PGBEG( 0, FORMAT, INT( INP_XMIN ), INT( INP_XMAX ) )
+         ISTAT = ECH_PGBEG( FORMAT, INT( INP_XMIN ), INT( INP_XMAX ) )
          IF ( ISTAT .EQ. 1 ) THEN
             GRAPHICS_SETUP = .TRUE.
             CALL PGQINF( 'CURSOR', ACUR, ILEN )
@@ -237,7 +237,7 @@
      :        HARDCOPY_DEVICE_NAME
          CALL ECH_REPORT( 0, REPORT_STRING )
          CALL PGEND
-         ISTAT = PGBEG( 0, HARDCOPY_DEVICE_NAME, 1, 1 )
+         ISTAT = ECH_PGBEG( HARDCOPY_DEVICE_NAME, 1, 1 )
          IF ( ISTAT .NE. 1 ) THEN
             STATUS = ISTAT
             GO TO 998
@@ -625,7 +625,7 @@
 *  Close hardcopy device and re-open softcopy.
   998 IF ( OPTIONS .EQ. GRPH_HARDCOPY ) THEN
          CALL PGEND
-         ISTAT = PGBEG( 0, GRAPHICS_DEVICE_NAME, 1, 1 )
+         ISTAT = ECH_PGBEG( GRAPHICS_DEVICE_NAME, 1, 1 )
          IF ( ISTAT .NE. 1 ) STATUS = ISTAT
       END IF
 

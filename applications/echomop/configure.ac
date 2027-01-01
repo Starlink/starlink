@@ -1,7 +1,7 @@
 dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
-AC_INIT([echomop],[3.3-7],[starlink@jiscmail.ac.uk])
+AC_INIT([echomop],[3.3-8],[starlink@jiscmail.ac.uk])
 AC_CONFIG_AUX_DIR([build-aux])
 
 AC_PREREQ([2.69])
@@ -32,7 +32,7 @@ STAR_MONOLITHS
 # Find program to compile help libraries, and star2html, for doc/Makefile
 STAR_CHECK_PROGS(hlib star2html hlink)
 
-STAR_DECLARE_DEPENDENCIES(build, [cnf fio hds hlp mers ndf par pda pgp prm sae sla shl mers])
+STAR_DECLARE_DEPENDENCIES(build, [agi cnf fio hds hlp mers ndf par pda giza prm sae sla shl mers])
 STAR_DECLARE_DEPENDENCIES(build, kaplibs, link)
 STAR_DECLARE_DEPENDENCIES(sourceset, htx)
 

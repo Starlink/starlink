@@ -46,6 +46,10 @@ if test $# = 0; then
 else
     for s in "$@"
     do
+        # KAPLIBS must not add the GKS version of PGPLOT to that of Giza.
+        if test "$s" = kaplibs_link_adam; then
+            s="$s -nogks"
+        fi
         echo `$s`
     done | awk 'BEGIN{RS=" ";FS="\n"}
                 {f[i++]=$1}

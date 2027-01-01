@@ -71,7 +71,7 @@
 *  Functions called:
       LOGICAL ECH_FATAL_ERROR
       EXTERNAL ECH_FATAL_ERROR
-      INTEGER PGBEG
+      INTEGER ECH_PGBEG
       INTEGER ECH_OBJ_IND
 *.
 
@@ -132,11 +132,11 @@
          GRAPHICS_DEVICE_NAME = CHDEV // ' '
          IF ( IMG_DISPLAY ) IMG_DISPLAY_NAME = GRAPHICS_DEVICE_NAME
          IF ( IXZONE .LT. 0 ) THEN
-             ISTAT = PGBEG( 0, CHDEV, 1, 1 )
+             ISTAT = ECH_PGBEG( CHDEV, 1, 1 )
              CALL PGPAP( FLOAT( ABS( IXZONE ) ), 1.0 )
 
          ELSE
-             ISTAT = PGBEG( 0, CHDEV, IXZONE, IYZONE )
+             ISTAT = ECH_PGBEG( CHDEV, IXZONE, IYZONE )
          ENDIF
          CALL PGASK( .FALSE. )
          IF ( ISTAT .EQ. 1 ) THEN
