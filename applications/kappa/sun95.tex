@@ -2396,8 +2396,13 @@ In the defaults file there are the following lines
 and you can also set the colours of the windows too.  Notice that the
 second device name is x2windows, but the window name is xwindows2.
 Don't ask why.  This
-confusing name rule applies also to all but the first window of the
-maximum of four windows allowed.
+confusing name rule applies also to all but the first of the nine windows
+from xwindows to x9windows.
+
+If you need more windows, or would like more memorable names, you can name a
+window yourself with a \PGPLOT-style device specification.  For example,
+\texttt{map7/GWM} is the device for a window called map7.  Every window has
+its own pictures in the \htmlref{graphics database}{se:agitate}.
 
 A line without a window name applies to every window.  For instance,
 
@@ -54742,6 +54747,11 @@ This has the following effects.
    period is a minute instead of an hour, because \texttt{ssh} waits for
    the windows before it exits.  The command \texttt{giza-window stop}
    terminates all windows at once.
+   \item There are five more window devices, \texttt{x5windows} to
+   \texttt{x9windows}.  You may also name a window yourself, as in
+   \texttt{map7/GWM}.  Each window now has its own pictures in the graphics
+   database, whereas previously the windows that you had named yourself
+   shared those of \texttt{xwindows}.
    \item The commands \texttt{xmake} and \texttt{xdestroy} now create and
    delete these windows.
    \item The X-defaults file (\file{\$HOME/.Xdefaults}) still sets the size
