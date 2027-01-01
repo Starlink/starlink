@@ -17,6 +17,10 @@
  ECHOMOP no longer reports an error when ADAM_USER is not defined. It
  then uses the default directory, as other packages do.
 
+ The help on parameters is found again. In sh and bash the commands pass
+ their arguments on, such as "echmenu display=yes", and echbrowse and
+ echwww work. The command ech_ftrdb is defined.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on
