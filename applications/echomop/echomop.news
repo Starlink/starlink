@@ -5,6 +5,9 @@
  names of the devices, such as xwindows and ps_l, are the same as before.
  A PostScript plot is now in pgplot.ps, where it was in gks74.ps.
 
+ The commands other than echmenu stopped without doing anything and
+ without a message. They now run.
+
 1 ECHOMOP_v3.3-7_release
 
  Very minor bugfix.  The installation procedure was missing quotes on

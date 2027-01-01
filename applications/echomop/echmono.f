@@ -91,12 +91,12 @@
       IF ( ACTION .EQ. 'ECHMENU' ) THEN
 *      %%VERSION%%
          CALL ECH_REPORT( 0, 'This is ECHOMOP Version 3.3-8' )
-      END IF
 
 *   If the VERSION parameter was present and true, then exit,
-*   .having displayed the version number
-      CALL PAR_GET0L( 'VERSION', VERSIONONLY, STATUS )
-      IF ( VERSIONONLY ) GO TO 999
+*   having displayed the version number. Only the menu task has it.
+         CALL PAR_GET0L( 'VERSION', VERSIONONLY, STATUS )
+         IF ( VERSIONONLY ) GO TO 999
+      END IF
 
 *  Initialise common areas.
       IF ( .NOT. STARTED ) THEN
