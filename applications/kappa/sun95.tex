@@ -2270,7 +2270,7 @@ sending to a PostScript printer in portrait mode, and
 \verb+xwindows2/GWM+ sends graphical output to the X-window with name
 \verb+xwindows2+.  If the \verb+<file>+ string is omitted, a default
 device-dependent value is used (for instance, \verb+pgplot.ps+ for
-postscipt files and \verb+xwindows+ for X-windows).
+PostScript files and \verb+xwindows+ for X-windows).
 PDF files are called \verb+pgplot.pdf+ by default, and SVG files
 \verb+pgplot.svg+.
 
@@ -2981,8 +2981,10 @@ be used in place of \texttt{"\#"}.
 
 On the command line, or in response to a prompt, a \texttt{"\#"} that is
 followed by exactly six hexadecimal digits is part of the value wherever it
-appears in a style.  For instance, \texttt{"Title=Field \#123456"} retains
-its number.  Any other \texttt{"\#"} introduces a comment there too, so
+appears in a style, and does not introduce a comment.  So a colour code can
+be given as it is, and a title may contain such a number: the title that
+\texttt{"Title=Field \#123456"} gives is ``Field \#123456'', and not
+``Field''.  Any other \texttt{"\#"} introduces a comment there too, so
 avoid starting a comment with six such digits.
 
 If no pen is currently available in the palette with the requested
@@ -4935,15 +4937,16 @@ be displayed immediately within the \OKULAR\ window, allowing you to review
 progress.  Other modern document viewers such as \EVINCEref\ work in the same
 way.
 
-In order to choose the font of the axis annotations, we now tell \PGPLOT\ to use
-embedded PostScript fonts rather than it's own default font, which is similar
-to Helvetica. Specifically, we use a Times New Roman font:
+We draw the axis annotations in \PGPLOT's own default font, which is similar
+to Helvetica. The environment variable \texttt{PGPLOT\_PS\_FONT} selects other
+embedded PostScript fonts. For instance, this is how to get a Times New Roman
+font:
 
 \begin{terminalv}
    % setenv PGPLOT_PS_FONT Times
 \end{terminalv}
 
-We could instead have set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
+We could instead set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
 ``Courier'', ``NewCentury'' or ``Zapf'', to use other fonts.
 This variable also selects the font of PDF and SVG files.
 
