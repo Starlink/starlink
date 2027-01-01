@@ -4948,7 +4948,19 @@ font:
 
 We could instead set \texttt{PGPLOT\_PS\_FONT} to ``Helvetica'',
 ``Courier'', ``NewCentury'' or ``Zapf'', to use other fonts.
-This variable also selects the font of PDF and SVG files.
+This variable also selects the font of PDF and SVG files, but it has no
+effect on PNG files and X-windows.  To select the font of these, use the
+environment variable \texttt{GIZA\_FONT}.  It takes the name of any font that
+is installed on your system, for example:
+
+\begin{terminalv}
+   % setenv GIZA_FONT Verdana
+\end{terminalv}
+
+\texttt{GIZA\_FONT} applies to all graphics devices, and so it is used instead
+of \texttt{PGPLOT\_PS\_FONT} if both are set.  A
+\htmlattref{Font}{Font(element)} attribute in a plotting style takes
+precedence over \texttt{GIZA\_FONT}.
 
 We will sometimes need to specify positions within the BASE picture.
 To do this we can either use the GRAPHICS, the BASEPIC or the NDC Frame,
