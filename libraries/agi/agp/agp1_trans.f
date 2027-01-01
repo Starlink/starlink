@@ -91,6 +91,8 @@
 *     27-DEC-2026 (TIMJ):
 *        Allow a file name to include directories, and report an error
 *        if a name is too long.
+*     31-DEC-2026 (TIMJ):
+*        Give each window an AGI name of its own.
 *-
 
 *  Type Definitions:
@@ -302,6 +304,9 @@
          END IF
 
       END IF
+
+*  The AGI name of a window goes with that of the window.
+      IF( STATUS .EQ. SAI__OK ) CALL AGP1_WNAME( PTYPE, PFILE, AGINAM )
 
 *  Return the total PGPLOT spec, if there is room for it.
       IF( STATUS .EQ. SAI__OK ) THEN

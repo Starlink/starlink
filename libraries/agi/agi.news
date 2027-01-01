@@ -47,6 +47,12 @@
   not need xrdb. In a session of "giza-window ssh" it is the file on the
   machine in front of you. SUN/130 describes it.
 
+  o There are five more windows, x5windows to x9windows. Any other name can
+  be given to a window too, such as map7/GWM for one called map7, and each
+  window now has its own pictures in the database. Windows with names of
+  their own used to share those of xwindows, and deleted them if they had
+  another size.
+
   o Programs on another machine can draw in windows on the machine in front
   of you. Log in to the other one with "giza-window ssh HOST" in place of
   "ssh HOST", or give a command after HOST. Both need this version of

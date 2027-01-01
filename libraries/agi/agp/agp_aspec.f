@@ -16,6 +16,9 @@
 *     instead be returned by supplying .FALSE. for the GNS argument.
 *
 *     An error is reported if the supplied AGI workstation name is not known.
+*     That is also so for a window that has a name of its own, if the AGI
+*     name is a code (see AGP1_WNAME) and the window is not the device that
+*     is open.
 
 *  Arguments:
 *     AGINAM = CHARACTER*(*) (Given)
@@ -57,6 +60,8 @@
 *  History:
 *     31-OCT-2001 (DSB):
 *        Original version.
+*     31-DEC-2026 (TIMJ):
+*        Find windows that have names of their own.
 *-
 
 *  Type Definitions:
@@ -68,6 +73,7 @@
 
 *  Global Variables:
       INCLUDE 'AGP_COM'
+      INCLUDE 'agi_eps'
 
 *  Arguments Given:
       CHARACTER AGINAM*(*)
@@ -82,11 +88,14 @@
 *  External References:
       EXTERNAL AGP1_INIT          ! Initializes AGP common blocks
       INTEGER CHR_LEN             ! Used length of a string
+      LOGICAL AGP1_WNOWN          ! Is it a window with its own name?
 
 *  Local Variables:
       CHARACTER LTYPE*(AGP__SZANM)! Local copy of device type
+      CHARACTER WINDOW*(AGP__SZUSP)! Name of a window
       INTEGER F                   ! Index of first non-blank character
       INTEGER IAT                 ! Used length of a string
+      INTEGER ISEP                ! Index of the "/" before a type
       INTEGER I                   ! Loop count
       INTEGER L                   ! Index of last non-blank character
       INTEGER NMATCH              ! Number of matching devices
@@ -131,6 +140,26 @@
 
          END IF
       END DO
+
+*  Find the name of a window that is not in the list. It is that of the
+*  device that is open, or the AGI name contains it in upper case.
+      IF( AGP1_WNOWN( LTYPE ) ) THEN
+         WINDOW = ' '
+         IF( AGPOPN .AND. LTYPE .EQ. AGP_CRAWN ) THEN
+            CALL CHR_LASTO( AGPDEV, '/', ISEP )
+            IF( ISEP .GT. 1 ) WINDOW = AGPDEV( : ISEP - 1 )
+         ELSE IF( LTYPE( : 6 ) .EQ. 'AGI_W_' ) THEN
+            WINDOW = LTYPE( 7 : )
+            CALL CHR_LCASE( WINDOW )
+         END IF
+         IF( WINDOW .NE. ' ' ) THEN
+            NMATCH = 1
+            IAT = 0
+            IF( GNS ) CALL CHR_APPND( 'xwindows;', SPEC, IAT )
+            CALL CHR_APPND( WINDOW, SPEC, IAT )
+            IF( .NOT. GNS ) CALL CHR_APPND( '/GWM', SPEC, IAT )
+         END IF
+      END IF
 
 *  If no matches, report an error.
       IF( NMATCH .EQ. 0 ) THEN

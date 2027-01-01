@@ -59,6 +59,8 @@
 *        replace their file. Remember which device was opened.
 *     29-DEC-2026 (TIMJ):
 *        Say what to use if a window cannot be opened.
+*     31-DEC-2026 (TIMJ):
+*        Know the AGI names of all windows.
 *-
 
 *  Type Definitions :
@@ -88,6 +90,7 @@
 *  External References :
       EXTERNAL AGP1_INIT
       LOGICAL AGP1_WINDW
+      LOGICAL AGP1_WNOWN
 
 *  Local variables :
       INTEGER PGBEG
@@ -167,7 +170,7 @@
      :                    'Problems opening workstation', STATUS )
 
 *  A window needs a screen. No other device has the AGI name of one.
-            WINDOW = .FALSE.
+            WINDOW = AGP1_WNOWN( AGINAM )
             DO I = 1, AGP__NDEV
                IF( AGP_ANM( I ) .EQ. AGINAM ) WINDOW = AGP1_WINDW( I )
             END DO

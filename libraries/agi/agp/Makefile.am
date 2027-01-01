@@ -29,7 +29,7 @@ AGP_F_NONDYN = agp_nview.f agp_sview.f agp_activ.f \
               agp1_fndty.f agp1_pgbeg.f agp_curag.f \
               agp_gdlst.f agp1_trans.f agp_aspec.f \
               agp1_chkdv.f agi1_endgns.f agp1_windw.f \
-              agp_trans.f
+              agp_trans.f agp1_wname.f agp1_wnown.f
 
 AGP_F_ROUTINES = $(AGP_F_NONDYN) $(AGP_F_DYN)
 
@@ -58,6 +58,7 @@ agp1_init.lo: $(AGP_DYNBLT)
 agp1_pgbeg.lo: $(AGP_DYNBLT)
 agp1_trans.lo: $(AGP_DYNBLT)
 agp1_windw.lo: $(AGP_DYNBLT)
+agp1_wname.lo: $(AGP_DYNBLT)
 agp_aspec.lo: $(AGP_DYNBLT)
 agp_curag.lo: $(AGP_DYNBLT)
 agp_gdlst.lo: $(AGP_DYNBLT)

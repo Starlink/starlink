@@ -88,6 +88,11 @@ BLOCK_DATA_ROUTINES = agi_block.f
 
 BUILT_SOURCES = AGI_ERR
 
+# These include files that are made in the directory agp, which autoconf
+# does not see.
+agp1_accum.lo agp1_actyp.lo agp1_epsch.lo agpdevices_test.$(OBJEXT): \
+   agp/AGP_CONST agp/AGP_COM
+
 
 # Testing
 

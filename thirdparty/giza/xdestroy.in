@@ -21,8 +21,8 @@
 #  Arguments:
 #     name
 #        The name of the window. That of the graphics device "xwindows" is
-#        "xwindows", and those of "x2windows", "x3windows" and "x4windows"
-#        are "xwindows2", "xwindows3" and "xwindows4".
+#        "xwindows", and those of "x2windows" to "x9windows" are
+#        "xwindows2" to "xwindows9".
 #     -display display
 #        The X display that has the window, if it is not that of the
 #        environment variable DISPLAY. This has no effect on macOS, where

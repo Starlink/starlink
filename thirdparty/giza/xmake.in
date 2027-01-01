@@ -16,10 +16,11 @@
 #     is removed then, with what is drawn in it, and the new one is empty.
 #
 #     A window with the name "xwindows" is that of the graphics device
-#     "xwindows". Those of "x2windows", "x3windows" and "x4windows" are
-#     "xwindows2", "xwindows3" and "xwindows4". A program that draws on
-#     one of these devices makes the window itself if there is none, so
-#     this command is only needed for another size, place or color.
+#     "xwindows". Those of "x2windows" to "x9windows" are "xwindows2" to
+#     "xwindows9", and that of a device such as "map7/GWM" is "map7". A
+#     program that draws on one of these devices makes the window itself if
+#     there is none, so this command is only needed for another size, place
+#     or color.
 #
 #     What is not given is taken from the user's X defaults file, on the
 #     machine that has the windows. This is ~/.Xdefaults, or ~/.Xresources

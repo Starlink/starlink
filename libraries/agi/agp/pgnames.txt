@@ -41,3 +41,8 @@ xwindows/     GWM/  xwindows/ AGI_3800_1/ Window that stays open/
 x2windows/    GWM/ xwindows2/ AGI_3801_2/ Second window that stays open/
 x3windows/    GWM/ xwindows3/ AGI_3802_3/ Third window that stays open/
 x4windows/    GWM/ xwindows4/ AGI_3803_4/ Fourth window that stays open/
+x5windows/    GWM/ xwindows5/  AGI_GWM_5/ Fifth window that stays open/
+x6windows/    GWM/ xwindows6/  AGI_GWM_6/ Sixth window that stays open/
+x7windows/    GWM/ xwindows7/  AGI_GWM_7/ Seventh window that stays open/
+x8windows/    GWM/ xwindows8/  AGI_GWM_8/ Eighth window that stays open/
+x9windows/    GWM/ xwindows9/  AGI_GWM_9/ Ninth window that stays open/

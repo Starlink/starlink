@@ -77,6 +77,12 @@
      If you close a window while a command waits for the graphics
      cursor, the command ends with an error.
 
+     There are five more windows, x5windows to x9windows.  You can also
+     name a window yourself, as in "display device=map7/GWM", which
+     draws in a window called map7.  Each window has its own pictures in
+     the graphics database.  Previously windows that you had named
+     yourself shared those of xwindows.
+
      XMAKE and XDESTROY make and remove these windows.  XMAKE has the
      same options as before, but -borderwidth, -colours, -interactive,
      -nointeractive, -nooverlay, -overlay, and -ovcolour have no

@@ -122,6 +122,9 @@
       CALL OKNAME( 'x2windows', 'xwindows2/GWM', 'AGI_3801_2', NFAIL )
       CALL OKNAME( 'x3windows', 'xwindows3/GWM', 'AGI_3802_3', NFAIL )
       CALL OKNAME( 'x4windows', 'xwindows4/GWM', 'AGI_3803_4', NFAIL )
+      CALL OKNAME( 'x5windows', 'xwindows5/GWM', 'AGI_GWM_5', NFAIL )
+      CALL OKNAME( 'x9windows', 'xwindows9/GWM', 'AGI_GWM_9', NFAIL )
+      CALL OKNAME( 'x9w', 'xwindows9/GWM', 'AGI_GWM_9', NFAIL )
       CALL OKNAME( 'xserve', '/XSERVE', 'AGI_XSERVE', NFAIL )
       CALL OKNAME( 'XWINDOWS', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
       CALL OKNAME( 'xwindow', 'xwindows/GWM', 'AGI_3800_1', NFAIL )
@@ -136,6 +139,35 @@
       CALL OKNAME( 'xwindows2/GWM', 'xwindows2/GWM', 'AGI_3801_2',
      :             NFAIL )
       CALL OKNAME( '/xserve', '/XSERVE', 'AGI_XSERVE', NFAIL )
+
+*  A window with a name of its own has an AGI name of its own. It depends
+*  on the window and not on the way in which that is given.
+      CALL OKNAME( 'map7/GWM', 'map7/GWM', 'AGI_W_MAP7', NFAIL )
+      CALL OKNAME( 'map_7/gwm', 'map_7/GWM', 'AGI_W_MAP_7', NFAIL )
+      CALL OKNAME( 'xw;map7', 'map7/GWM', 'AGI_W_MAP7', NFAIL )
+      CALL OKNAME( 'x3windows;map7', 'map7/GWM', 'AGI_W_MAP7', NFAIL )
+      CALL OKNAME( 'map7/xserve', 'map7/XSERVE', 'AGI_W_MAP7', NFAIL )
+      CALL OKNAME( 'ninechars/GWM', 'ninechars/GWM', 'AGI_W_NINECHARS',
+     :             NFAIL )
+      CALL OKNAME( 'x2windows;xwindows3', 'xwindows3/GWM', 'AGI_3802_3',
+     :             NFAIL )
+      CALL OKNAME( 'xwindows2/xserve', 'xwindows2/XSERVE', 'AGI_3801_2',
+     :             NFAIL )
+      CALL OKNAME( 'xserve/gwm', 'xserve/GWM', 'AGI_XSERVE', NFAIL )
+
+*  The AGI name is a code if it has no room for the name of the window, or
+*  HDS could not tell it from another one.
+      CALL OKNAME( 'Map7/GWM', 'Map7/GWM', 'AGI_W4EWDI0SRQ2', NFAIL )
+      CALL OKNAME( 'map-7/GWM', 'map-7/GWM', 'AGI_W4C0IX0IVSE', NFAIL )
+      CALL OKNAME( 'averylongname/GWM', 'averylongname/GWM',
+     :             'AGI_W44OUL22ELY', NFAIL )
+
+      CALL OKSPEC( 'AGI_3801_2', 'x2windows', 'xwindows2/GWM', NFAIL )
+      CALL OKSPEC( 'AGI_GWM_5', 'x5windows', 'xwindows5/GWM', NFAIL )
+      CALL OKSPEC( 'AGI_W_MAP7', 'xwindows;map7', 'map7/GWM', NFAIL )
+      CALL OKSPEC( 'AGI_W4EWDI0SRQ2', ' ', ' ', NFAIL )
+      CALL OKSPEC( 'AGI_WD', ' ', ' ', NFAIL )
+
       CALL BADNAM( 'x', 'Ambiguous graphics device', '''x''', NFAIL )
       CALL BADNAM( 'X', 'Ambiguous graphics device', '''X''', NFAIL )
 
@@ -680,6 +712,43 @@
          NFAIL = NFAIL + 1
       END IF
       CALL ERR_RLSE
+
+      END
+
+
+      SUBROUTINE OKSPEC( AGIDEV, GNSDEV, PGPDEV, NFAIL )
+
+*  Check the GNS and PGPLOT names that an AGI workstation name stands for.
+*  They are blank if it should be rejected.
+
+      IMPLICIT NONE
+      INCLUDE 'SAE_PAR'
+      INCLUDE 'agp/AGP_CONST'
+
+      CHARACTER AGIDEV*(*)
+      CHARACTER GNSDEV*(*)
+      CHARACTER PGPDEV*(*)
+      INTEGER NFAIL
+
+      CHARACTER SPEC( 2 )*(AGP__SZUSP)
+      INTEGER I
+      INTEGER STATUS
+
+      CALL ERR_MARK
+      DO I = 1, 2
+         STATUS = SAI__OK
+         CALL AGP_ASPEC( AGIDEV, I .EQ. 1, SPEC( I ), STATUS )
+         IF( STATUS .NE. SAI__OK ) THEN
+            SPEC( I ) = ' '
+            CALL ERR_ANNUL( STATUS )
+         END IF
+      END DO
+      CALL ERR_RLSE
+      IF( SPEC( 1 ) .NE. GNSDEV .OR. SPEC( 2 ) .NE. PGPDEV ) THEN
+         PRINT *, 'FAIL: ''', AGIDEV, ''' gives ''', SPEC( 1 )( : 30 ),
+     :            ''' and ''', SPEC( 2 )( : 30 ), ''''
+         NFAIL = NFAIL + 1
+      END IF
 
       END
 
@@ -2237,10 +2306,16 @@
       CALL OKWIND( 'x2windows', 'AGI_3801_2', 780.0, 512.0, NFAIL )
       CALL OKWIND( 'x3windows', 'AGI_3802_3', 780.0, 512.0, NFAIL )
       CALL OKWIND( 'x4windows', 'AGI_3803_4', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'x5windows', 'AGI_GWM_5', 780.0, 512.0, NFAIL )
       CALL OKWIND( 'xserve', 'AGI_XSERVE', 867.0, 669.0, NFAIL )
+      CALL OKWIND( 'map7/GWM', 'AGI_W_MAP7', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'Map7/GWM', 'AGI_W4EWDI0SRQ2', 780.0, 512.0, NFAIL )
+      CALL OKWIND( 'xwindows2/xserve', 'AGI_3801_2', 780.0, 512.0,
+     :             NFAIL )
       CALL SHELL( 'giza-window list > list.txt && '//
-     :            'test "`echo \`cat list.txt\``" = "xserve '//
-     :            'xwindows xwindows2 xwindows3 xwindows4"',
+     :            'test "`echo \`LC_ALL=C sort list.txt\``" = "Map7 '//
+     :            'map7 xserve xwindows xwindows2 xwindows3 '//
+     :            'xwindows4 xwindows5"',
      :            'the windows are others', NFAIL )
 
 *  The size in pixels of a file, and of a window that has the size with
