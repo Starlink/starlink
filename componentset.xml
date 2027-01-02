@@ -5443,7 +5443,7 @@ and some distortion.
 </component>
 
 <component id="itcl" support="U">
-  <version>4.2.3</version>
+  <version>4.3.9</version>
   <path>thirdparty/tclsys/itcl</path>
   <description>[incr Tcl]</description>
   <dependencies >

@@ -51,6 +51,39 @@ This file records, for each package, the release in use and a ruling on every fi
 - Tests: `make test` in `unix`, under Xvfb, passes 9225 of 10090 Tk tests and skips 865, and passes 551 of 572 ttk tests and skips 21, with no failures.
 - RTD's PostScript for an image larger than its canvas, printed zoomed and scrolled from a canvas with a border, and printed where the image fits across but not down, renders the same, pixel for pixel, as with the old Tk and the old replacement of the `image` item.
 
+## itcl
+
+- Release: itcl 4.3.9, the copy in Tcl 8.6.19's `pkgs/itcl4.3.9` (<https://sourceforge.net/projects/tcl/files/Tcl/8.6.19/tcl8.6.19-src.tar.gz>, SHA-256 `667c2d3302c90d9d8c7285a3de744ee8ad97e725b959b4049a0f45a1d7a65238`), which is newer than the last release on its own (4.2.3 at <https://sourceforge.net/projects/incrtcl/>).
+- Vendor tag: `v4.3.9`.
+- The Starlink wrapper `thirdparty/tclsys/itcl` (its `configure.ac`, `Makefile.am` and `component.xml.in`) builds itcl, itk and iwidgets; it is in the main repository, not the itcl one.
+  Its `tclconfig` is a link to itcl's, which itk's `configure` uses through `../tclconfig` as in upstream's bundle; its install command links the libraries that itcl and itk install in their package directories (such as `lib/itcl4.3.9/libitcl4.3.9.so`) into `lib`, where GAIA and CCDPACK link them with `-litcl4.3.9` and `-litk4.2.3`.
+  Its `make.config`, which nothing reads, is gone.
+- Changes to upstream's files:
+  - `.gitignore`: *kept*, the build products; 4.3.9 has none of its own.
+  - `generic/itclCmd.c`: *kept*, two changes ruled separately:
+    - the array name in `itcl::scope` ends at the first `(`, as in Tcl, so that an index holding parentheses, such as `values_(label(1))`, works (see "To report"); GAIA's 341 calls of `scope` on array elements build their indices at run time. Tested by `scope-6.1`, which fails without the change;
+    - the name `scope` gives a common variable, set from the class object's namespace, is *dropped*: 4.3.9 names common variables correctly (checked for public, protected and private commons), while with the change 4.2.3 left out the variable's name.
+  - `tests/scope.test`: *kept*, the test `scope-6.1`.
+  - `tclconfig/tcl.m4`, `configure`: *kept*, the macOS install name `@rpath/` for the shared library, so that an installation can be moved; `configure` is upstream's with the same one-line change, not regenerated.
+  - `Makefile.in`: *replaced*. It installed the libraries in `lib` instead of `lib/itcl4.3.9`, which the wrapper's links now do, and built `itclsh`, which is *dropped*: only obsolete makefiles use it.
+  - `tclAppInit.c`: *dropped*, the main program of `itclsh`.
+  - `pkgIndex.tcl.in`: *replaced*. It loaded the library from `lib`; the library is in the package directory again.
+  - `configure.ac`: *dropped*. It used Tcl's public headers in place of the private ones; Tcl's install command now installs the private headers, as Tcl's ruling says.
+
+## itk
+
+- Release: itk 4.2.3, <https://github.com/tcltk/itk/archive/refs/tags/itk-4-2-3.tar.gz>, the GitHub mirror of the tag `itk-4-2-3` at <https://core.tcl-lang.org/itk>, SHA-256 `bc5ed347212fce403e04d3161cd429319af98da47effd3e32e20d2f04293b036`. It is the last tagged release, and the one Fedora packages; later version numbers, up to 4.2.7, are on the trunk without a tag or release file.
+- Vendor tag: `v4.2.3`.
+- Changes to upstream's files:
+  - `.gitignore`: *kept*, upstream's with the build products it leaves out and the `tclconfig` link that `configure` makes.
+  - `configure`: *kept*, the macOS install name `@rpath/` for the shared library, as for itcl; 4.2.3 has no `tclconfig` of its own, so the change is in upstream's generated `configure`.
+  - `tclconfig/tcl.m4`: *dropped*; 4.2.3 uses the bundle's `tclconfig`, which is itcl's.
+  - `library/Toplevel.itk`: *replaced*. It created the hull of the next `itk::Toplevel` with `-use $::gaiauseid`, for GAIA's tabs; `TabbedGaia.tcl` now sets `*Gaia.use` in the option database, from which Tk's `toplevel` takes `-use`, while it creates a tab's GAIA. GAIA's own copy of the file, which its `tclIndex` loaded in place of itk's, is removed. The change also removed the destructor's deletion of the hull component and of the remaining components, with no reason recorded; 4.2.3's destructor is used.
+  - `Makefile.in`: *replaced*. It installed the libraries in `lib`, which the wrapper's links now do, and `itkConfig.sh` in `lib`; nothing reads `itkConfig.sh`, and 4.2.3 installs it in its package directory.
+  - `pkgIndex.tcl.in`: *replaced*, as for itcl.
+  - `configure.in`: *dropped*. It installed `itkDecls.h`, which only `itk.h` includes and no Starlink code includes (BLT's `#include "itk.h"` is under `HAVE_ITK_H`, which its configure never defines), used Tcl's public headers, and generated `itkConfig.sh`, which 4.2.3 generates itself.
+  - `itkConfig.sh.in`: *dropped*, with `configure.in`.
+
 ## To report
 
 Drafts for the upstream maintainers; none has been sent.
@@ -77,3 +110,19 @@ For an image type without its own PostScript procedure, `Tk_PostscriptImage` dra
 With a nonzero offset the output is shifted, or partly outside the pixmap.
 A fix is to pass 0,0 to `TkPostscriptImage` in `generic/tkImage.c`.
 Tk's own callers pass 0,0, so only extensions calling `Tk_PostscriptImage` with an offset see it.
+
+### itcl: `itcl::scope` mishandles an array index holding parentheses
+
+In itcl 4.3.9, `itcl::scope arr(label(1))` in a class method fails with `variable "arr(label" not found in class`.
+`Itcl_ScopeCmd` takes the array name to end at the last `(` before the first `)`, while Tcl ends it at the first `(`.
+A fix is to record only the first `(` in the loop that finds the array name (`if (*p == '(' && !openParen)`); a test:
+
+```tcl
+itcl::class ScopeParens {
+    public common arr
+    method s {name} {itcl::scope $name}
+}
+ScopeParens sp
+sp s arr(label(1))
+# expected ::ScopeParens::arr(label(1))
+```

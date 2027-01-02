@@ -194,10 +194,11 @@ itcl::class gaia::TabbedGaia {
       }
       pack $itk_component(container$containercount_) -fill both -expand 1
 
-      #  Get the frame id, this is needed to host the GAIA
-      #  instance. The gaiauseid variable is picked by Toplevel.itk.
-      global ::gaiauseid
-      set gaiauseid [winfo id $itk_component(container$containercount_)]
+      #  Host the new GAIA instance in the frame. A toplevel can only be
+      #  embedded when it is created, and Tk takes a toplevel's -use from
+      #  the option database when it is not given, so name the frame there
+      #  for windows of GAIA's class until the instance exists.
+      option add *Gaia.use [winfo id $itk_component(container$containercount_)]
       set index $tabcount_
       incr containercount_
       incr tabcount_
@@ -228,7 +229,9 @@ itcl::class gaia::TabbedGaia {
       }
 
       #  Need to update so that GAIA instances are available?
+      #  A clone is created from an "after 0" callback.
       update
+      option add *Gaia.use {}
 
       #  Doesn't work without these before update either (block
       #  happens anyway?).

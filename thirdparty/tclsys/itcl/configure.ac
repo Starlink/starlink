@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT(itcl, 4.2.3, starlink@jiscmail.ac.uk)
+AC_INIT(itcl, 4.3.9, starlink@jiscmail.ac.uk)
 
 dnl    Require autoconf-2.50 at least
 AC_PREREQ(2.50)
@@ -20,6 +20,7 @@ STAR_DECLARE_DEPENDENCIES([build], [tcl tk])
 
 dnl    We may want to invoke make recursively
 AC_PROG_MAKE_SET
+AC_PROG_LN_S
 
 dnl    Locate a suitable Starlink Tcl/Tk for this build.
 STAR_PATH_TCLTK(8.6, tk)
@@ -69,12 +70,21 @@ export star_extra_items
     done
 )
 
+dnl    Itcl and Itk install their libraries in their package directories,
+dnl    such as lib/itcl4.3.9; link them into lib as well, where programs
+dnl    linked with -litcl4.3.9 or -litk4.2.3 find them.
 STAR_SPECIAL_INSTALL_COMMAND([
         for d in @itcl_subdirs@;
         do
            ( cd $$d; $(MAKE) INSTALL_ROOT=$$DESTDIR DESTDIR=$$DESTDIR install );
+        done;
+        cd $$DESTDIR$(libdir);
+        for f in itcl*/lib* itk*/lib*;
+        do
+           rm -f `basename $$f`;
+           $(LN_S) $$f `basename $$f`;
         done])
 
-AC_CONFIG_FILES([Makefile component.xml make.config])
+AC_CONFIG_FILES([Makefile component.xml])
 
 AC_OUTPUT

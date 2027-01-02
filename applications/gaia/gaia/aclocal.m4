@@ -90,7 +90,7 @@ changequote([, ])
 
 gaia_headers=`cd ${srcdir}; echo generic/*.h generic/*.icc`
 gaia_includes="-I. -I${srcdir}/generic -I${srcdir}/bitmaps -I${prefix}/include/skycat -I${prefix}/include/rtd -I${prefix}/include/cat -I${prefix}/include/astrotcl -I${prefix}/include/tclutil"
-tclsources=`cd ${srcdir}; echo library/*.tcl library/*.itk library/*.xpm library/*.gif library/skycat2.0.cfg`
+tclsources=`cd ${srcdir}; echo library/*.tcl library/*.xpm library/*.gif library/skycat2.0.cfg`
 
 #  Size of long so we can distinguish 32 and 64 bit integer types. We assume
 #  "int" is 32 bit in GAIA.
