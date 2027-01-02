@@ -81,6 +81,7 @@ Nothing here shows GAIA slower than DS9, so stage 3's speed work has no known st
 ### Maintainer's Linux machine (`x11-local`, `xwayland`)
 
 To be filled in from `summarize.py --markdown`, with, for each operation, how GAIA compares with DS9, and any operation where GAIA is slower.
+Leave out `pan_half` on `cube-f32` from the comparison: GAIA cannot scroll an image narrower than its image area, so it times no work there (see the benchmark's `README.md`).
 
 ### Maintainer's Mac (`xquartz`, `aqua`)
 

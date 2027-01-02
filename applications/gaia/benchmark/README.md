@@ -65,6 +65,7 @@ python3 summarize.py --markdown results/*.jsonl
 
 This prints one table per data set, with the median time of one step in milliseconds.
 A cell ends with `*` when the slowest repetition took more than 1.5 times as long as the fastest, and with `!` when the machine was busy (load average above half its CPUs); such numbers should be measured again.
+GAIA scrolls its canvas to pan, and cannot scroll an image narrower than the image area at zoom 1, while DS9 pans freely; so `pan_half` on `cube-f32` (1024 wide) and the quick sets does not compare the two applications.
 
 ## Adapters
 
