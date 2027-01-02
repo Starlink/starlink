@@ -11,8 +11,18 @@ namespace eval ::bench::app {
     variable path ""
     variable planes 1
 
+    # Run one DS9 command as its XPA server does: with the messages of the
+    # command collected in ds9(msg) rather than shown in a dialog, and an
+    # error raised if the command reported one.
     proc ds9 {args} {
+        ::InitError bench
         ::CommSet {} $args
+        set level $::ds9(msg,level)
+        set msg $::ds9(msg)
+        ::InitError tcl
+        if {$level eq "error"} {
+            error "ds9 $args: $msg"
+        }
     }
 
     variable size 1200x1000
