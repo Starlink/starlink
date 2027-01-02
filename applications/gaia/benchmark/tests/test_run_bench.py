@@ -1,9 +1,11 @@
 """Tests of run_bench.py with the fake adapter."""
 
 import json
+import socket
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -104,3 +106,23 @@ def test_private_home(tmp_path: Path, data: Path) -> None:
         (remote.stat().st_mtime_ns, remote.read_bytes()) if remote.exists() else None
     )
     assert before == after
+
+
+def test_remote_reports_closed_connection(tmp_path: Path) -> None:
+    server = socket.create_server(("127.0.0.1", 0))
+    port = server.getsockname()[1]
+    (tmp_path / ".rtd-remote").write_text(f"1 127.0.0.1 {port}\n")
+
+    def accept_and_close() -> None:
+        conn, _ = server.accept()
+        conn.recv(1024)
+        conn.close()
+
+    thread = threading.Thread(target=accept_and_close)
+    thread.start()
+    remote = run_bench.RtdRemote(tmp_path, time.monotonic() + 10)
+    with pytest.raises(ConnectionError, match="GAIA closed"):
+        remote.send("set x 1")
+    remote.close()
+    thread.join()
+    server.close()

@@ -157,3 +157,16 @@ def test_progress_file(tmp_path: Path, data: Path) -> None:
         extra_env={"FAKE_PROGRESS_COPY": str(copy)},
     )
     assert "quick-f32 cut_drag" in copy.read_text().splitlines()
+
+
+def test_two_argument_min_and_max(tmp_path: Path, data: Path) -> None:
+    # TclX 8.4, which GAIA loads, replaces min and max with math functions
+    # of exactly two arguments.
+    script = (
+        "proc ::tcl::mathfunc::min {a b} {expr {$a < $b ? $a : $b}}\n"
+        "proc ::tcl::mathfunc::max {a b} {expr {$a > $b ? $a : $b}}\n"
+        "bench::main"
+    )
+    records, done = run_bench(tmp_path, [data / "quick-f32.fits"], script=script)
+    assert done == "ok"
+    assert ops_for(records, "quick-f32") == IMAGE_OPS

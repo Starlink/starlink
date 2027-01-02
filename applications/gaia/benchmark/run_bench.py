@@ -116,7 +116,10 @@ class RtdRemote:
         line = "remotetcl {" + command + "}\n"
         self.file.write(line.encode())
         self.file.flush()
-        status, length = self.file.readline().split()
+        reply = self.file.readline().split()
+        if len(reply) != 2:
+            raise ConnectionError("GAIA closed the remote-control connection")
+        status, length = reply
         result = self.file.read(int(length)).decode() if int(length) > 0 else ""
         if int(status) != 0:
             raise RuntimeError(result)

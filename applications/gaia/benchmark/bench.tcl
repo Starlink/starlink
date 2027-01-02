@@ -188,7 +188,9 @@ proc ::bench::measure {op reps steps before body} {
     dict set record reps $reps
     dict set record ms [json_numbers $times]
     dict set record median_ms [json_number [median $times]]
-    dict set record min_ms [json_number [tcl::mathfunc::min {*}$times]]
+    # Not tcl::mathfunc::min: TclX, which GAIA loads, replaces it with a
+    # function of exactly two arguments.
+    dict set record min_ms [json_number [lindex [lsort -real $times] 0]]
     dict set record steps $steps
     write_line [json_object $record]
 }
