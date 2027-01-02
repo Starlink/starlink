@@ -1,5 +1,8 @@
 """Tests of run_bench.py with the fake adapter."""
 
+from __future__ import annotations
+
+import argparse
 import json
 import socket
 import os
@@ -141,3 +144,49 @@ def test_remote_reports_closed_connection(tmp_path: Path) -> None:
     remote.close()
     thread.join()
     server.close()
+
+
+def test_incomplete_data_is_refused(tmp_path: Path, data: Path) -> None:
+    copy = tmp_path / "data"
+    copy.mkdir()
+    fits = data / "quick-f32.fits"
+    (copy / fits.name).write_bytes(fits.read_bytes()[:-2880])
+    (copy / "quick-f32.json").write_bytes((data / "quick-f32.json").read_bytes())
+    result = drive(tmp_path, copy)
+    assert result.returncode == 2
+    assert "run make_data.py" in result.stderr
+
+
+def test_remote_ignores_the_users_own_gaia(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A GAIA of the user's, listening where RTD would look in the real HOME.
+    home = tmp_path / "home"
+    home.mkdir()
+    listener = socket.create_server(("127.0.0.1", 0))
+    listener.settimeout(0.1)
+    port = listener.getsockname()[1]
+    (home / ".rtd-remote").write_text(f"1 127.0.0.1 {port}\n")
+    monkeypatch.setenv("HOME", str(home))
+    env = run_bench.make_private_env(tmp_path / "private")
+    with pytest.raises(TimeoutError):
+        run_bench.RtdRemote(Path(env["RTD_REMOTE_DIR"]), time.monotonic() + 1.5)
+    with pytest.raises(TimeoutError):
+        listener.accept()
+    listener.close()
+
+
+def test_remote_stops_waiting_when_the_app_exits(tmp_path: Path) -> None:
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    start = time.monotonic()
+    with pytest.raises(RuntimeError, match="exited"):
+        run_bench.RtdRemote(tmp_path, time.monotonic() + 60, proc)
+    assert time.monotonic() - start < 5
+
+
+def test_ds9_runs_without_xpa_or_samp(tmp_path: Path) -> None:
+    args = argparse.Namespace(app="ds9", ds9=Path("/opt/ds9"), prefix=Path("/p"))
+    command = run_bench.build_command(args, tmp_path / "runner.tcl")
+    joined = " ".join(command)
+    assert "-xpa no" in joined and "-samp no" in joined

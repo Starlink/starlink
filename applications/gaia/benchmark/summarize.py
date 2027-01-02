@@ -49,7 +49,8 @@ def cell_text(record: dict[str, Any]) -> str:
     times = record["ms"]
     if times and min(times) > 0 and max(times) / min(times) > SPREAD_LIMIT:
         text += "*"
-    if record["cpus"] and record["loadavg"] > record["cpus"] / 2:
+    load = max(record["loadavg"], record.get("loadavg_before", 0.0))
+    if record["cpus"] and load > record["cpus"] / 2:
         text += "!"
     return text
 

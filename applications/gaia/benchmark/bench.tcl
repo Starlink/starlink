@@ -183,6 +183,7 @@ proc ::bench::measure {op reps steps before body} {
             lappend runs $i
         }
     }
+    set load_before [loadavg]
     set times {}
     foreach run $runs {
         uplevel 1 [list set run $run]
@@ -195,6 +196,7 @@ proc ::bench::measure {op reps steps before body} {
     set record $common
     dict set record date [json_string [clock format [clock seconds] \
                                            -gmt 1 -format %Y-%m-%dT%H:%M:%SZ]]
+    dict set record loadavg_before [json_number $load_before]
     dict set record loadavg [json_number [loadavg]]
     dict set record dataset [json_string $dataset]
     dict set record op [json_string $op]

@@ -1,5 +1,7 @@
 """Tests of bench.tcl, run with tclsh and the fake adapter."""
 
+from __future__ import annotations
+
 import json
 import os
 import subprocess
@@ -128,6 +130,13 @@ def test_timer_includes_server_round_trip(tmp_path: Path, data: Path) -> None:
     for record in records:
         assert isinstance(record["min_ms"], float)
         assert record["min_ms"] >= 60.0, record["op"]
+
+
+def test_records_load_before_and_after(tmp_path: Path, data: Path) -> None:
+    records, _ = run_bench(tmp_path, [data / "quick-f32.fits"])
+    for record in records:
+        assert isinstance(record["loadavg_before"], float)
+        assert isinstance(record["loadavg"], float)
 
 
 def test_reps(tmp_path: Path, data: Path) -> None:

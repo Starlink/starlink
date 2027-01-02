@@ -31,7 +31,7 @@ ADAPTERS = {
     "fake": HERE / "tests" / "fake_adapter.tcl",
 }
 
-# Options that give GAIA an image area of 1200 by 1000 screen pixels.
+# Extra GAIA command-line options; the adapter sizes the image area itself.
 GAIA_OPTIONS: list[str] = []
 
 DS9_GEOMETRY = "1400x1200"
@@ -99,7 +99,12 @@ def wait_for_file(path: Path, deadline: float, proc: subprocess.Popen[bytes]) ->
 class RtdRemote:
     """A connection to GAIA's remote-control socket."""
 
-    def __init__(self, remote_dir: Path, deadline: float) -> None:
+    def __init__(
+        self,
+        remote_dir: Path,
+        deadline: float,
+        proc: subprocess.Popen[bytes] | None = None,
+    ) -> None:
         remote = remote_dir / ".rtd-remote"
         while True:
             try:
@@ -107,6 +112,10 @@ class RtdRemote:
                 self.sock = socket.create_connection((host, int(port)), timeout=30)
                 break
             except (OSError, ValueError):
+                if proc is not None and proc.poll() is not None:
+                    raise RuntimeError(
+                        f"GAIA exited with status {proc.returncode} before its remote control started"
+                    ) from None
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"no GAIA remote control in {remote}") from None
                 time.sleep(0.5)
@@ -169,7 +178,19 @@ def build_command(args: argparse.Namespace, runner: Path) -> list[str]:
     if args.app == "gaia":
         return [str(args.prefix / "bin" / "gaia" / "gaia.sh"), *GAIA_OPTIONS]
     if args.app == "ds9":
-        return [str(args.ds9), "-geometry", DS9_GEOMETRY, "-source", str(runner)]
+        # No XPA or SAMP: DS9 then neither registers with a name server the
+        # user may be running nor does their work for each command.
+        return [
+            str(args.ds9),
+            "-xpa",
+            "no",
+            "-samp",
+            "no",
+            "-geometry",
+            DS9_GEOMETRY,
+            "-source",
+            str(runner),
+        ]
     return [str(args.prefix / "bin" / "wish"), str(runner)]
 
 
@@ -188,8 +209,8 @@ def run(args: argparse.Namespace) -> int:
             print(f"unknown set: {name}", file=sys.stderr)
             return 2
         path = args.data / f"{name}.fits"
-        if not path.exists() or not path.with_suffix(".json").exists():
-            print(f"missing {path}: run make_data.py first", file=sys.stderr)
+        if not make_data.is_complete(path, make_data.SETS[name]):
+            print(f"missing or incomplete {path}: run make_data.py", file=sys.stderr)
             return 2
         paths.append(path.resolve())
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -219,7 +240,9 @@ def run(args: argparse.Namespace) -> int:
         try:
             if args.app == "gaia":
                 remote = RtdRemote(
-                    Path(env["RTD_REMOTE_DIR"]), time.monotonic() + REMOTE_WAIT
+                    Path(env["RTD_REMOTE_DIR"]),
+                    min(deadline, time.monotonic() + REMOTE_WAIT),
+                    proc,
                 )
                 try:
                     remote.send(runner_script(ADAPTERS["gaia"]).replace("\n", "; "))

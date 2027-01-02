@@ -1,5 +1,7 @@
 """Tests of summarize.py."""
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
 
@@ -57,4 +59,22 @@ def test_summary_flags_spread_and_load(tmp_path: Path) -> None:
     )
     table = summarize.tables(summarize.read([path]))["f32-4k"]
     assert table.cell("load", ("gaia", "x11-local")).endswith("*")
+    assert table.cell("pan_half", ("gaia", "x11-local")).endswith("!")
+
+
+def test_busy_at_start_of_op_is_flagged(tmp_path: Path) -> None:
+    path = write(
+        tmp_path / "r.jsonl",
+        [
+            record(
+                "gaia",
+                "pan_half",
+                [5.0, 5.0],
+                loadavg_before=30.0,
+                loadavg=0.5,
+                cpus=16,
+            )
+        ],
+    )
+    table = summarize.tables(summarize.read([path]))["f32-4k"]
     assert table.cell("pan_half", ("gaia", "x11-local")).endswith("!")
