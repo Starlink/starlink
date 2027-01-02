@@ -38,6 +38,11 @@
 
 #include "retinaprobe.h"
 
+/* Tcl 8.6 has no Tcl_Size; Tcl 9 uses it for counts of objects. */
+#ifndef TCL_SIZE_MAX
+typedef int Tcl_Size;
+#endif
+
 #define SIZE 200
 
 /* Draw the test picture into an ARGB32 surface of (SIZE*scale)^2 pixels. */
@@ -154,7 +159,7 @@ XImageBbox(XImageItem *item)
 
 static int
 XImageCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr,
-             int objc, Tcl_Obj *const objv[])
+             Tcl_Size objc, Tcl_Obj *const objv[])
 {
     XImageItem *item = (XImageItem *)itemPtr;
 
@@ -178,7 +183,7 @@ XImageCoords(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr,
 
 static int
 XImageCreate(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr,
-             int objc, Tcl_Obj *const objv[])
+             Tcl_Size objc, Tcl_Obj *const objv[])
 {
     XImageItem *item = (XImageItem *)itemPtr;
 
@@ -193,7 +198,7 @@ XImageCreate(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr,
 
 static int
 XImageConfigure(Tcl_Interp *interp, Tk_Canvas canvas, Tk_Item *itemPtr,
-                int objc, Tcl_Obj *const objv[], int flags)
+                Tcl_Size objc, Tcl_Obj *const objv[], int flags)
 {
     (void)canvas; (void)itemPtr; (void)objv; (void)flags;
     if (objc != 0) {
@@ -350,8 +355,8 @@ retinaprobe_backing_scale(void)
 int
 Retinaprobe_Init(Tcl_Interp *interp)
 {
-    if (Tcl_InitStubs(interp, "8.6", 0) == NULL ||
-        Tk_InitStubs(interp, "8.6", 0) == NULL) {
+    if (Tcl_InitStubs(interp, "8.6-", 0) == NULL ||
+        Tk_InitStubs(interp, "8.6-", 0) == NULL) {
         return TCL_ERROR;
     }
     Tk_CreateItemType(&ximageType);

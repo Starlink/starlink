@@ -278,7 +278,7 @@ int BackendCmd(ClientData, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[]) 
 }  // namespace
 
 extern "C" int Vtkprobe_Init(Tcl_Interp *interp) {
-    if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) {
+    if (Tcl_InitStubs(interp, "8.6-", 0) == nullptr) {
         return TCL_ERROR;
     }
     Tcl_CreateObjCommand(interp, "vtkprobe::create", CreateCmd, nullptr, nullptr);
