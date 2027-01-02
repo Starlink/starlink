@@ -373,7 +373,7 @@ static Tk_ImageType starRtdImageType = {
     TkImage::DisplayImage,               /* displayProc */
     TkImage::FreeImage,                  /* freeProc */
     TkImage::DeleteImage,                /* deleteProc */
-    (Tk_ImagePostscriptProc *) NULL,     /* postscriptProc */
+    RtdImage::PostscriptImage,           /* postscriptProc */
     (Tk_ImageType *) NULL,               /* nextPtr */
     (char *) NULL                        /* reserved */
 };
