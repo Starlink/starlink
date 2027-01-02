@@ -44,7 +44,7 @@ This file records, for each package, the release in use and a ruling on every fi
   - `make.config.in`: *dropped*; nothing in Starlink reads `make.config`.
   - `unix/tkUnixFont.c`: *dropped*. It avoided writing through a `const char *` in `FindSubFontForChar`; 8.6.19 casts the pointer itself, and the file compiles without warnings.
   - `generic/tkFrame.c`: *dropped*. It set `length` before `Tcl_GetStringFromObj`, which always sets it; the file compiles without warnings.
-  - `generic/tkCanvImg.c`: *dropped*. It exported `getTkImageType`, through which RTD replaced the PostScript procedure of the canvas `image` item to print only the visible part of a large image. RTD's `rtdimage` type now has its own image PostScript procedure (`RtdImage::postscript` in skycat), so nothing uses the item type.
+  - `generic/tkCanvImg.c`: *dropped*. It exported `getTkImageType`, through which RTD replaced the PostScript procedure of the canvas `image` item to print only the visible part of a large image. RTD's `rtdimage` type now has its own image PostScript procedure (`RtdImage::PostscriptImage` in skycat), which the `rtdimage` types that Skycat and GAIA register in its place use too, so nothing uses the item type.
   - `generic/tkImage.c`: *dropped*. It corrected `Tk_PostscriptImage`, which reads the region at the requested offset from a pixmap holding it at 0,0 (see "To report"). Tk's callers always ask for the region at 0,0; only RTD's replacement of the `image` item asked for another, and that replacement is gone.
   - `generic/tkCanvLine.c`: *kept*. A stippled line's arrowheads are drawn after a `grestore gsave`, which discards the color set for the line, so in PostScript they come out black. `ArrowheadPostscript` sets the color again, taking the active or disabled color when the line uses one. Tested by `canvPs-7.1` to `canvPs-7.3`, which fail without the change.
   - `tests/canvPs.test`: *kept*, the tests `canvPs-7.1` to `canvPs-7.3` for the arrowhead color.
@@ -164,7 +164,7 @@ Each `master` is ahead of `origin/master` by only this update's commits.
   `git -C thirdparty/tclsys/tdom/tdom push origin v0.9.6`
 - tkimg (`Import v2.2.0`, `Merge v2.2.0`):
   `git -C thirdparty/tclsys/tkimg/tkimg push origin vendor v2.2.0 master`
-- skycat (`rtd: give rtdimage its own PostScript procedure`):
+- skycat (`rtd: give rtdimage its own PostScript procedure`, `skycat: give Skycat's rtdimage type RTD's PostScript procedure`):
   `git -C thirdparty/eso/skycat/skycat push origin master`
 - The superproject branch, which is on `graphics-giza` (already pushed):
   `git push origin native-tk`
