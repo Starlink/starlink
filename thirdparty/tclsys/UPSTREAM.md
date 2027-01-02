@@ -84,6 +84,65 @@ This file records, for each package, the release in use and a ruling on every fi
   - `configure.in`: *dropped*. It installed `itkDecls.h`, which only `itk.h` includes and no Starlink code includes (BLT's `#include "itk.h"` is under `HAVE_ITK_H`, which its configure never defines), used Tcl's public headers, and generated `itkConfig.sh`, which 4.2.3 generates itself.
   - `itkConfig.sh.in`: *dropped*, with `configure.in`.
 
+## TclX
+
+- Release: TclX 8.6.3, the tree of the tag `v8.6.3` at <https://github.com/flightaware/tclx>; it is the newest 8.6 release, and 9.0.0 needs Tcl 9.
+- Vendor tag: `v8.6.3`.
+- Changes to upstream's files:
+  - `.gitignore`: *dropped*; 8.6.3's own `.gitignore` covers the build products.
+  - `Makefile.in`: *replaced*. It installed the shared library in `lib`, where GAIA links it with `-ltclx8.6`, and made `pkgIndex.tcl` load it from there, so the test suite could not load it from the build directory; the library stays in its package directory and the wrapper links it into `lib`, as for itcl.
+  - `configure.in`: *kept*, the macOS install name `@rpath/` for the shared library, as for itcl, which GAIA's programs and libraries search; TEA 3.9 records none on Darwin.
+  - `tclconfig/tcl.m4`: *dropped*.
+    Of its changes, the Cygwin case is TEA 3.9's own, and Darwin's install name is in `configure.in`.
+    `CC="$CC $CFLAGS"` put CFLAGS on the link line; the build passes no link-only flags in CFLAGS, and by autoconf's convention such flags belong in LDFLAGS.
+    Removing `-fomit-frame-pointer` allowed `-pg`, which no Starlink build uses.
+  - `generic/tclExtdInt.h`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXdup.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXfcntl.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXhandles.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXprofile.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXselect.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXsignal.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXstring.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `generic/tclXutil.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `win/tclXwinOS.c`: *dropped*; 8.6.3 calls `Tcl_Panic`, and reads `errorLine` with `Tcl_GetErrorLine`, itself.
+  - `unix/tclXunixOS.c`: *dropped*; 8.6.3 no longer declares `floor` and `ceil` itself.
+  - `library/tclx.tcl`: *dropped*; 8.6.3's `tclx.tcl` sources its library files, which the index replaced for a standalone binary Starlink no longer builds.
+  - `library/tclIndex`: *dropped*; 8.6.3's `tclx.tcl` sources its library files, which the index replaced for a standalone binary Starlink no longer builds.
+  - `unix/config/config.guess`: *dropped*; 8.6.3 uses `tclconfig`.
+  - `unix/config/config.sub`: *dropped*; 8.6.3 uses `tclconfig`.
+  - `unix/config/install-sh`: *dropped*; 8.6.3 uses `tclconfig`.
+  - `unix/config/install.sh`: *dropped*; 8.6.3 uses `tclconfig`.
+  - `unix/tools/bldmanhelp`: *dropped*; 8.6.3 has its own tools in `unix/tools`.
+  - `unix/tools/cphelpdir`: *dropped*; 8.6.3 has its own tools in `unix/tools`.
+  - `unix/tools/cpmanpages`: *dropped*; 8.6.3 has its own tools in `unix/tools`.
+  - `unix/tools/instcopy`: *dropped*; 8.6.3 has its own tools in `unix/tools`.
+  - `unix/tclxConfig.sh.in`: *dropped*; nothing reads `tclxConfig.sh`.
+
+## tdom
+
+- Release: tdom 0.9.6, <https://tdom.org/downloads/tdom-0.9.6-src.tar.gz>, SHA-256 `6d24734aef46d1dc16f3476685414794d6a4e65f48079e1029374477104e8319`; it is the newest release.
+- Vendor tag: `v0.9.6`, on the commit "Drop of tdom 0.9.6", whose tree is the release's.
+- Changes to upstream's files:
+  - `.gitignore`: *kept*, the build products.
+  - `Makefile.in`: *dropped*. It added a space to the hand-written `pkgIndex.tcl` rule; 0.9.6 generates `pkgIndex.tcl` from `pkgIndex.tcl.in` with `configure`.
+  - `generic/dom.c`: *dropped*. It removed the limit of 254 namespaces in a document, which 0.9.6 no longer has.
+  - `generic/tcldom.c`: *dropped*; 0.9.6 reads `errorLine` with `Tcl_GetErrorLine`.
+  - `generic/tclexpat.c`: *dropped*; 0.9.6 includes `unistd.h` without the `_POSIX_SOURCE` test.
+
+## tkimg
+
+- Release: tkimg 2.2.0, <https://sourceforge.net/projects/tkimg/files/tkimg/2.2/tkimg%202.2.0/Img-2.2.0.tar.gz>, SHA-256 `83db7ab9310ff373293bf868161a968e1ed2c6416c42f6cf89b3948cd1fd485c`; it is the newest release, and supports Tcl/Tk 8.6 and later.
+- Vendor tag: `v2.2.0`.
+- Changes to upstream's files:
+  - `.gitignore`: *kept*, the build products.
+  - `window/window.c`: *dropped*. It turned the K&R definition of `xerrorhandler` into a prototype, which C23 compilers need; 2.2.0 has the prototype.
+  - `Makefile.in`: *replaced*.
+    It passed `DESTDIR` to the staging install of each format and read the staged files from under `DESTDIR`; upstream stages them in the build directory and installs them under `INSTALL_ROOT`, which the wrapper now sets to `DESTDIR` without also passing `DESTDIR`.
+    It also left out the manual pages, which need `dtplite`; the wrapper runs upstream's `install-libraries` target instead of `install`.
+  - `tclconfig/tcl.m4`: *dropped*. `CC="${CC} ${CFLAGS}"` put CFLAGS on the link line; 2.2.0's link line carries LDFLAGS, where by autoconf's convention link flags belong.
+  - `configure` and the formats' `configure`: generated; 2.2.0's are used.
+
 ## To report
 
 Drafts for the upstream maintainers; none has been sent.

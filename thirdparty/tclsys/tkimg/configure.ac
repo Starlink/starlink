@@ -2,7 +2,7 @@ dnl    Process this file with autoconf to produce a configure script
 AC_REVISION($Revision$)
 
 dnl    Initialisation: package name and version number
-AC_INIT(tkimg, 2.1.1, starlink@jiscmail.ac.uk)
+AC_INIT(tkimg, 2.2.0, starlink@jiscmail.ac.uk)
 
 dnl    Require autoconf-2.50 at least
 AC_PREREQ(2.50)
@@ -60,8 +60,10 @@ dnl    CFLAGS and use a local config.cache file.
    eval $cmd; \
 )
            
+dnl    tkimg stages its install under INSTALL_ROOT.  Its install target also
+dnl    builds the manual pages with dtplite, so only the libraries are installed.
 STAR_SPECIAL_INSTALL_COMMAND([
-   ( cd tkimg; $(MAKE) DESTDIR=$$DESTDIR INSTALL_ROOT=$$DESTDIR install );
+   ( cd tkimg; $(MAKE) INSTALL_ROOT=$$DESTDIR install-libraries );
 ])
 
 AC_CONFIG_FILES([Makefile component.xml])
