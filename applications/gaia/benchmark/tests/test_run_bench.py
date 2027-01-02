@@ -88,6 +88,21 @@ def test_timeout_stops_app_and_reports_op(tmp_path: Path, data: Path) -> None:
         os.kill(pid, 0)
 
 
+@needs_display
+def test_leftover_ipc_is_removed_and_reported(tmp_path: Path, data: Path) -> None:
+    before = run_bench.ipc_ids()
+    result = drive(
+        tmp_path,
+        data,
+        "--timeout",
+        "20",
+        env={"FAKE_HANG": "cmap", "FAKE_IPC": sys.executable},
+    )
+    assert result.returncode != 0
+    assert run_bench.ipc_ids() - before == set()
+    assert "removed IPC -m" in result.stdout + result.stderr
+
+
 def test_private_home(tmp_path: Path, data: Path) -> None:
     env = run_bench.make_private_env(tmp_path / "private")
     real_home = Path.home()

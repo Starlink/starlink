@@ -9,6 +9,7 @@ session when the benchmark finishes, fails or times out.
 from __future__ import annotations
 
 import argparse
+import getpass
 import os
 import shlex
 import signal
@@ -144,6 +145,25 @@ def runner_script(adapter: Path) -> str:
     )
 
 
+def ipc_ids() -> set[tuple[str, str]]:
+    """The user's System V shared memory segments and semaphore sets."""
+    user = getpass.getuser()
+    ids = set()
+    for kind in ("-m", "-s"):
+        out = subprocess.run(["ipcs", kind], capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            fields = line.split()
+            if len(fields) >= 3 and fields[0].startswith("0x") and fields[2] == user:
+                ids.add((kind, fields[1]))
+    return ids
+
+
+def remove_ipc(ids: set[tuple[str, str]]) -> None:
+    for kind, ident in sorted(ids):
+        subprocess.run(["ipcrm", kind, ident], check=False)
+        print(f"removed IPC {kind} {ident}")
+
+
 def build_command(args: argparse.Namespace, runner: Path) -> list[str]:
     """The command that starts the application."""
     if args.app == "gaia":
@@ -192,6 +212,7 @@ def run(args: argparse.Namespace) -> int:
         command = build_command(args, runner)
         print("running:", shlex.join(command), flush=True)
         deadline = time.monotonic() + args.timeout
+        ipc_before = ipc_ids()
         proc = start_app(command, env, work)
         if args.pid_file:
             args.pid_file.write_text(f"{proc.pid}\n")
@@ -210,6 +231,8 @@ def run(args: argparse.Namespace) -> int:
             return 1
         finally:
             stop_app(proc)
+            # Shared memory and semaphores that the application left behind.
+            remove_ipc(ipc_ids() - ipc_before)
         if not finished:
             where = read_text(progress) or "start-up"
             if proc.returncode is not None and time.monotonic() < deadline:

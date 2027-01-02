@@ -118,7 +118,7 @@ def test_timer_includes_server_round_trip(tmp_path: Path, data: Path) -> None:
     # A stand-in for Tk's winfo whose pointerxy (the X round trip) takes 60 ms.
     script = (
         "proc winfo {args} {\n"
-        "    if {[lindex $args 0] eq \"pointerxy\"} {after 60}\n"
+        '    if {[lindex $args 0] eq "pointerxy"} {after 60}\n'
         "    return {0 0}\n"
         "}\n"
         "bench::main"

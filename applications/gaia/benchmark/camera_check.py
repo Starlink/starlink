@@ -13,7 +13,6 @@ removed afterward.
 from __future__ import annotations
 
 import argparse
-import getpass
 import socket
 import subprocess
 import sys
@@ -53,27 +52,8 @@ def wait_for_port(port: int, deadline: float) -> bool:
     return False
 
 
-def ipc_ids() -> set[tuple[str, str]]:
-    """The user's System V shared memory segments and semaphore sets."""
-    user = getpass.getuser()
-    ids = set()
-    for kind in ("-m", "-s"):
-        out = subprocess.run(["ipcs", kind], capture_output=True, text=True).stdout
-        for line in out.splitlines():
-            fields = line.split()
-            if len(fields) >= 3 and fields[0].startswith("0x") and fields[2] == user:
-                ids.add((kind, fields[1]))
-    return ids
-
-
-def remove_ipc(ids: set[tuple[str, str]]) -> None:
-    for kind, ident in sorted(ids):
-        subprocess.run(["ipcrm", kind, ident], check=False)
-        print(f"removed IPC {kind} {ident}")
-
-
 def check(prefix: Path, seconds: float) -> int:
-    before = ipc_ids()
+    before = run_bench.ipc_ids()
     procs: list[subprocess.Popen[bytes]] = []
     answers: list[list[str]] = []
     with tempfile.TemporaryDirectory(prefix="camera-") as tmp:
@@ -132,7 +112,7 @@ def check(prefix: Path, seconds: float) -> int:
         finally:
             for proc in reversed(procs):
                 run_bench.stop_app(proc)
-            remove_ipc(ipc_ids() - before)
+            run_bench.remove_ipc(run_bench.ipc_ids() - before)
 
     for answer in answers:
         print(

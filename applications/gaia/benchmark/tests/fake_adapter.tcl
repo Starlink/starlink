@@ -5,7 +5,8 @@
 #
 # FAKE_FAIL names an operation that raises an error, or never returns if
 # FAKE_HANG is set instead.  FAKE_PROGRESS_COPY is a file that cut appends
-# the contents of BENCH_PROGRESS to.
+# the contents of BENCH_PROGRESS to.  FAKE_IPC is a Python interpreter with
+# which open leaves a System V shared memory segment behind.
 
 namespace eval ::bench::app {
     variable painted 1
@@ -29,6 +30,12 @@ namespace eval ::bench::app {
     proc open {p} {
         variable path
         maybe_fail open
+        if {[::info exists ::env(FAKE_IPC)]} {
+            # Leave a System V shared memory segment behind, as a crashed
+            # application would.
+            exec $::env(FAKE_IPC) -c \
+                "import ctypes; ctypes.CDLL(None).shmget(0, 4096, 0o1600)"
+        }
         set path $p
         after 10
     }
