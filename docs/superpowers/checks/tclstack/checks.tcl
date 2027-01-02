@@ -6,9 +6,9 @@
 # object with the fields:
 #   ok          true if the check's own test passed
 #   detail      a short description of the result or the error
-#   loaded_from the Tcl library, the interpreter and the files of every
-#               loaded package, so that the caller can see which
-#               installation was used
+#   loaded_from the Tcl library, the interpreter, the loaded shared
+#               libraries and the files of every loaded package, so that
+#               the caller can see which installation was used
 #   versions    (check "versions" only) every known version of each package
 # When the environment variable CHECK_REPORT is set, the line is written to
 # that file instead of standard output.
@@ -49,6 +49,12 @@ proc ::check::loaded_from {} {
     set paths [list [info library] [info nameofexecutable]]
     if {[info exists ::tk_library]} {
         lappend paths $::tk_library
+    }
+    foreach loaded [info loaded] {
+        set file [lindex $loaded 0]
+        if {$file ne ""} {
+            lappend paths $file
+        }
     }
     foreach pkg [package names] {
         set version [package provide $pkg]
@@ -374,8 +380,27 @@ switch -- $::check::name {
     }
     gaia3d {
         ::check::run {
+            # gaia3d draws in a vtkTkRenderWidget, VTK's Tk widget, which
+            # reaches into Tk's internals; render into one and read it back.
             package require vtk
+            package require vtkinteraction
+            vtkTkRenderWidget .rw -width 64 -height 48
+            pack .rw
+            ::check::mapped .rw
+            set window [.rw GetRenderWindow]
             vtkRenderer ::check_renderer
+            ::check_renderer SetBackground 1 0 0
+            $window AddRenderer ::check_renderer
+            $window Render
+            vtkWindowToImageFilter ::check_grab
+            ::check_grab SetInput $window
+            ::check_grab ReadFrontBufferOff
+            ::check_grab Update
+            set scalars [[[::check_grab GetOutput] GetPointData] GetScalars]
+            set red [lindex [$scalars GetRange 0] 0]
+            set green [lindex [$scalars GetRange 1] 1]
+            ::check::require {$red == 255 && $green == 0} \
+                "rendered red background (red from $red, green up to $green)"
             package provide vtk
         }
     }

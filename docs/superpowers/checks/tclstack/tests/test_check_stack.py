@@ -167,3 +167,29 @@ def test_profile_library_path_outside_prefix_is_dropped(tmp_path: Path) -> None:
     )
     env = check_stack.clean_env(prefix, tmp_path / "work")
     assert env["LD_LIBRARY_PATH"] == str(prefix / "lib")
+
+
+class FakeRemote:
+    """Stands in for GAIA's remote-control connection."""
+
+    def __init__(self, reply: str) -> None:
+        self.reply = reply
+        self.sent: list[str] = []
+
+    def send(self, command: str) -> str:
+        self.sent.append(command)
+        return self.reply
+
+
+def test_gaia_reports_where_its_tcl_and_packages_came_from() -> None:
+    remote = FakeRemote("/p/lib/tcl8.6\n/p/bin/gaia/gaia_wish\n\n/q/lib/libitcl.so\n")
+    paths = check_stack.gaia_loaded_from(remote)
+    assert paths == ["/p/lib/tcl8.6", "/p/bin/gaia/gaia_wish", "/q/lib/libitcl.so"]
+    (command,) = remote.sent
+    for query in (
+        "info library",
+        "info nameofexecutable",
+        "info loaded",
+        "package ifneeded",
+    ):
+        assert query in command

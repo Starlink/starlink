@@ -21,6 +21,7 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO / "applications" / "gaia" / "benchmark"))
@@ -58,6 +59,25 @@ TIMEOUT = 180.0
 GAIA_QUERY_FILE = (
     "[[lindex [skycat::SkyCat::get_skycat_images] 0] get_image] cget -file"
 )
+# Tcl run in GAIA that lists, one per line, its Tcl library, its program,
+# its loaded shared libraries and the files behind every loaded package.
+GAIA_QUERY_LOADED = (
+    "set paths [list [info library] [info nameofexecutable]];"
+    " if {[info exists ::tk_library]} {lappend paths $::tk_library};"
+    " foreach l [info loaded] {lappend paths [lindex $l 0]};"
+    " foreach pkg [package names] {"
+    " set v [package provide $pkg];"
+    " if {$v eq {}} continue;"
+    ' foreach w [regexp -all -inline {/[^\\s"\\{\\}\\]\\[;]+} [package ifneeded $pkg $v]] {'
+    " if {[file exists $w]} {lappend paths $w}}};"
+    " join [lsort -unique $paths] \\n"
+)
+
+
+class Remote(Protocol):
+    """A connection that runs Tcl in a running program."""
+
+    def send(self, command: str) -> str: ...
 
 
 @dataclass
@@ -396,6 +416,11 @@ def gaia_libraries(ctx: Context) -> list[str]:
     )
 
 
+def gaia_loaded_from(remote: Remote) -> list[str]:
+    """Where a running GAIA's Tcl library, program and packages came from."""
+    return [line for line in remote.send(GAIA_QUERY_LOADED).splitlines() if line]
+
+
 def check_gaia(ctx: Context) -> Result:
     command = [
         sys.executable,
@@ -446,7 +471,11 @@ def check_gaiadisp(ctx: Context) -> Result:
             while time.monotonic() < deadline:
                 shown = remote.send(GAIA_QUERY_FILE)
                 if Path(shown).name == image.name:
-                    return Result(True, f"GAIA shows {shown}", gaia_libraries(ctx))
+                    return Result(
+                        True,
+                        f"GAIA shows {shown}",
+                        gaia_libraries(ctx) + gaia_loaded_from(remote),
+                    )
                 time.sleep(1)
             return Result(
                 False, f"GAIA shows {shown!r}, not {image}", gaia_libraries(ctx)
