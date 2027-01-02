@@ -147,6 +147,19 @@ proc ::bench::set_progress {op} {
     }
 }
 
+# Wait until the application has drawn everything and the display has done
+# it: the adapter's sync runs the application's pending redraws, then a round
+# trip to the X server (XQueryPointer, through winfo pointerxy) returns only
+# after the server has handled every request sent before it, including image
+# transfers such as MIT-SHM puts that return to the client at once.  Without
+# Tk (the tests' tclsh) there is no server and no round trip.
+proc ::bench::sync {} {
+    ::bench::app::sync
+    if {[llength [info commands winfo]]} {
+        winfo pointerxy .
+    }
+}
+
 # Run a script and return its wall time in milliseconds.
 proc ::bench::time_ms {script} {
     set start [clock microseconds]
@@ -253,7 +266,7 @@ proc ::bench::run_dataset {path} {
     set common [common_fields]
     measure load [reps_of load] 1 {} {
         ::bench::app::open $path
-        ::bench::app::sync
+        ::bench::sync
     }
     set common [common_fields]
     set width [dict get [::bench::app::info] canvas_width]
@@ -261,49 +274,49 @@ proc ::bench::run_dataset {path} {
     foreach factor {2 0.5 0.125} {
         measure zoom_$factor [reps_of zoom] 1 {
             ::bench::app::zoom 1
-            ::bench::app::sync
+            ::bench::sync
         } {
             ::bench::app::zoom $factor
-            ::bench::app::sync
+            ::bench::sync
         }
     }
     ::bench::app::zoom 1
-    ::bench::app::sync
+    ::bench::sync
 
     set half [expr {$width / 2}]
     measure pan_half [reps_of pan_half] 1 {} {
         ::bench::app::pan [expr {$run % 2 ? $half : -$half}] 0
-        ::bench::app::sync
+        ::bench::sync
     }
 
     measure cut_drag [reps_of cut_drag] $drag_steps {} {
         for {set k 1} {$k <= $drag_steps} {incr k} {
             ::bench::app::cut $p01 [expr {$p99 + $k * ($max - $p99) / double($drag_steps)}]
-            ::bench::app::sync
+            ::bench::sync
         }
     }
     ::bench::app::cut $p01 $p99
-    ::bench::app::sync
+    ::bench::sync
 
     measure cmap_change [reps_of cmap_change] 1 {} {
         ::bench::app::cmap [expr {$run % 2 ? "heat" : "grey"}]
-        ::bench::app::sync
+        ::bench::sync
     }
     ::bench::app::cmap grey
-    ::bench::app::sync
+    ::bench::sync
 
     set nplanes [::bench::app::nplanes]
     if {$nplanes > 1} {
         measure plane_step [reps_of plane_step] $plane_steps {} {
             for {set k 0} {$k < $plane_steps} {incr k} {
                 ::bench::app::plane [expr {$k % $nplanes + 1}]
-                ::bench::app::sync
+                ::bench::sync
             }
         }
         measure animate [reps_of animate] $nplanes {} {
             for {set n 1} {$n <= $nplanes} {incr n} {
                 ::bench::app::plane $n
-                ::bench::app::sync
+                ::bench::sync
             }
         }
     }

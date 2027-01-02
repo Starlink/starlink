@@ -7,6 +7,8 @@ It is not built or installed.
 
 Each operation is timed from the command to the window being painted.
 Both applications are Tk programs, and both adapters wait for the paint in the same way (`update idletasks` and `update`), so the times compare.
+After the adapter's wait, `bench.tcl` makes a round trip to the X server (`winfo pointerxy .`), so the time also covers the server drawing what it was sent.
+This matters because GAIA sends its image with MIT-SHM, which returns to GAIA before the server has copied the pixels, while DS9 sends it through the socket.
 
 | Operation | What is timed | Repetitions |
 |---|---|---|

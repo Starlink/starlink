@@ -114,6 +114,22 @@ def test_sync_waits_for_deferred_paint(tmp_path: Path, data: Path) -> None:
         assert record["min_ms"] >= 30.0
 
 
+def test_timer_includes_server_round_trip(tmp_path: Path, data: Path) -> None:
+    # A stand-in for Tk's winfo whose pointerxy (the X round trip) takes 60 ms.
+    script = (
+        "proc winfo {args} {\n"
+        "    if {[lindex $args 0] eq \"pointerxy\"} {after 60}\n"
+        "    return {0 0}\n"
+        "}\n"
+        "bench::main"
+    )
+    records, done = run_bench(tmp_path, [data / "quick-f32.fits"], script=script)
+    assert done == "ok"
+    for record in records:
+        assert isinstance(record["min_ms"], float)
+        assert record["min_ms"] >= 60.0, record["op"]
+
+
 def test_reps(tmp_path: Path, data: Path) -> None:
     records, done = run_bench(tmp_path, [data / "quick-f32.fits"], quick=False)
     assert done == "ok"
