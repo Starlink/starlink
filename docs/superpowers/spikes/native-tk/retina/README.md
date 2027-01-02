@@ -43,6 +43,7 @@ python3 png_check.py $S/retina/linux.png 260 30 200 200 1  # area b
 ```
 
 Both print `sharp`, as scale 1 has nothing to lose; this shows that the probe and the check work.
+Build with the system `pkg-config` first on `PATH`: a Cairo from another environment (conda, for one) does not match the FreeType that Tk loads, and `load` fails with an undefined symbol.
 
 ## On a Retina Mac (maintainer)
 
