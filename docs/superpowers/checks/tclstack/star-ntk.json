@@ -1,0 +1,279 @@
+{
+  "versions": {
+    "status": "pass",
+    "detail": "tclsh8.6 8.6.19; wish8.6 8.6.19",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/tclsh8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcllib1.8/uri/uri.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tclx8.6/libtclx8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tdom0.9.6/libtdom0.9.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tdom0.9.6/tdom.tcl",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/wish8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libjpegtcl10.0.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libpngtcl1.6.59.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtifftcl4.7.2.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgbmp2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgico2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgjpeg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpcx2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpixmap2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpng2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgppm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgsgi2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgsun2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgtga2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgtiff2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgwindow2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgxbm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgxpm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libzlibtcl1.4.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/blt2.5",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itk4.2.3/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/iwidgets4.1.1/iwidgets.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "tcl": {
+    "status": "pass",
+    "detail": "8.6.19",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/tclsh8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6"
+    ]
+  },
+  "tk": {
+    "status": "pass",
+    "detail": "8.6.19",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/wish8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgwindow2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "itcl": {
+    "status": "pass",
+    "detail": "Itcl 4.3.9 Itk 4.2.3",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/wish8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itk4.2.3/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "iwidgets": {
+    "status": "pass",
+    "detail": "4.1.1",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/wish8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itk4.2.3/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/iwidgets4.1.1/iwidgets.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "tclx": {
+    "status": "pass",
+    "detail": "8.6",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/tclsh8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tclx8.6/libtclx8.6.so"
+    ]
+  },
+  "tdom": {
+    "status": "pass",
+    "detail": "0.9.6",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/tclsh8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcllib1.8/uri/uri.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tdom0.9.6/libtdom0.9.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tdom0.9.6/tdom.tcl"
+    ]
+  },
+  "tkimg": {
+    "status": "pass",
+    "detail": "2.2.0",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/wish8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libjpegtcl10.0.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libpngtcl1.6.59.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtifftcl4.7.2.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgbmp2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgico2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgjpeg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpcx2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpixmap2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgpng2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgppm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgsgi2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgsun2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgtga2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgtiff2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgwindow2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgxbm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgxpm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libzlibtcl1.4.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "blt": {
+    "status": "pass",
+    "detail": "2.5",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/bltwish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "adam": {
+    "status": "pass",
+    "detail": "creframe: DTASK__ACTCOMPLETE {Action complete}",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/awish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tclx8.6/libtclx8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "lutedit": {
+    "status": "pass",
+    "detail": "toplevels: . ",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/awish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "stardemo": {
+    "status": "pass",
+    "detail": "toplevels: . ",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/awish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "polka": {
+    "status": "pass",
+    "detail": "toplevels: . ",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/awish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "ccdalign": {
+    "status": "pass",
+    "detail": "toplevels: .vref .vref \"CCDALIGN: ramp1 (reference)\": Zoom / Control / Use this viewer to mark objects on the image.     Click with mouse button 1 (left) to add a point    Click with mouse button 3 (right) to re...",
+    "loaded_from": [
+      "/lscratch/timj/check-ccdalign-za_e4oo1/prefix/bin/ccdpack/ccdwish",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itk4.2.3/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/iwidgets4.1.1/iwidgets.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6"
+    ]
+  },
+  "gaia": {
+    "status": "pass",
+    "detail": "run_bench status 0: Terminated | results in /lscratch/timj/check-gaia-uu4loiqy/bench.jsonl",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/gaia/gaia.sh",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclutil2.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libBLT25.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclAdam.so.0",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtcl8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtk8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclx8.6.so"
+    ]
+  },
+  "gaiadisp": {
+    "status": "pass",
+    "detail": "GAIA shows /sdf/data/rubin/user/timj/work/scratch/native-tk/data/quick-f32.fits",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/gaia/gaia.sh",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclutil2.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libBLT25.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclAdam.so.0",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtcl8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtk8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclx8.6.so"
+    ]
+  },
+  "gaia3d": {
+    "status": "pass",
+    "detail": "6.1",
+    "loaded_from": [
+      "/sdf/data/rubin/user/timj/star-ntk/lib/libtk8.6.so",
+      "/sdf/data/rubin/user/timj/star-ntk/lib/tcl8/8.5/msgcat-1.6.2.tm",
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/gaia/gaia_wish",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimg2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/Img2.2.0/libtkimgxpm2.2.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/blt2.5",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itcl4.3.9/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/itk4.2.3/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/iwidgets4.1.1/iwidgets.tcl",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libastrotcl2.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libcat4.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libgaia4.4.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/librtd3.2.1.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libskycat3.1.4.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclutil2.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tcl8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tclx8.6/libtclx8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/tk8.6",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/vtk-6.1"
+    ]
+  },
+  "camera": {
+    "status": "pass",
+    "detail": "PASS",
+    "loaded_from": [
+      "/sdf/home/t/timj/rubin-user/star-ntk/bin/gaia/gaia.sh",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclutil2.1.0.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libBLT25.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclAdam.so.0",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtcl8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtk8.6.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitcl4.3.9.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libitk4.2.3.so",
+      "/sdf/home/t/timj/rubin-user/star-ntk/lib/libtclx8.6.so"
+    ]
+  }
+}
