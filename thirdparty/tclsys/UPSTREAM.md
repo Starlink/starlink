@@ -81,7 +81,9 @@ This file records, for each package, the release in use and a ruling on every fi
   - `library/Toplevel.itk`: *replaced*. It created the hull of the next `itk::Toplevel` with `-use $::gaiauseid`, for GAIA's tabs; `TabbedGaia.tcl` now sets `*Gaia.use` in the option database, from which Tk's `toplevel` takes `-use`, while it creates a tab's GAIA. GAIA's own copy of the file, which its `tclIndex` loaded in place of itk's, is removed. The change also removed the destructor's deletion of the hull component and of the remaining components, with no reason recorded; 4.2.3's destructor is used.
   - `Makefile.in`: *replaced*. It installed the libraries in `lib`, which the wrapper's links now do, and `itkConfig.sh` in `lib`; nothing reads `itkConfig.sh`, and 4.2.3 installs it in its package directory.
   - `pkgIndex.tcl.in`: *replaced*, as for itcl.
-  - `configure.in`: *dropped*. It installed `itkDecls.h`, which only `itk.h` includes and no Starlink code includes (BLT's `#include "itk.h"` is under `HAVE_ITK_H`, which its configure never defines), used Tcl's public headers, and generated `itkConfig.sh`, which 4.2.3 generates itself.
+  - `configure.in`: *dropped*. It installed `itkDecls.h`, which `itk.h` includes, used Tcl's public headers, and generated `itkConfig.sh`, which 4.2.3 generates itself.
+    4.2.3 installs `itk.h` without `itkDecls.h`, so `itk.h` cannot be compiled against (reported below).
+    CCDPACK, the one Starlink program that included it, now loads Itcl and Itk with `package require`, and BLT's `#include "itk.h"` is under `HAVE_ITK_H`, which its configure never defines.
   - `itkConfig.sh.in`: *dropped*, with `configure.in`.
 
 ## TclX
@@ -185,3 +187,8 @@ ScopeParens sp
 sp s arr(label(1))
 # expected ::ScopeParens::arr(label(1))
 ```
+
+### itk: the installed `itk.h` includes `itkDecls.h`, which is not installed
+
+itk 4.2.3, and the trunk, install `generic/itk.h` and `generic/itkInt.h` (`TEA_ADD_HEADERS` in `configure.ac`), but `itk.h` includes `itkDecls.h`, so a program that includes the installed `itk.h` fails with `fatal error: itkDecls.h: No such file or directory`.
+A fix is to add `generic/itkDecls.h` to `TEA_ADD_HEADERS`.

@@ -18,10 +18,6 @@
 #include "tclAdam.h"
 #include "tkGwm.h"
 #include <stdlib.h>
-#ifdef HAVE_ITCL
-#  include "itcl.h"
-#  include "itk.h"
-#endif /* HAVE_ITCL */
 
 #include "tclndf.h"
 
@@ -99,20 +95,17 @@ Tcl_AppInit(
      *
      * where "Mod" is the name of the module.
      */
-#ifdef HAVE_ITCL
-    if (Itcl_Init(interp) == TCL_ERROR) {
+    /* [incr Tcl], [incr Tk] and the iwidgets are loaded as packages. */
+    if (Tcl_PkgRequire(interp, "Itcl", NULL, 0) == NULL) {
         return TCL_ERROR;
     }
-    if (Itk_Init(interp) == TCL_ERROR) {
+    if (Tcl_PkgRequire(interp, "Itk", NULL, 0) == NULL) {
+        return TCL_ERROR;
+    }
+    if (Tcl_PkgRequire(interp, "Iwidgets", NULL, 0) == NULL) {
         return TCL_ERROR;
     }
 
-    /* Look for Iwidgets, no Init procedure so try to "require" it */
-    if (Tcl_Eval( interp, "package require Iwidgets 4.1.1" ) == TCL_ERROR) {
-        return TCL_ERROR;
-    }
-
-#endif /* HAVE_ITCL */
     if (Tcladam_Init(interp) == TCL_ERROR) {
         return TCL_ERROR;
     }
@@ -123,10 +116,6 @@ Tcl_AppInit(
     if (Ndf_Init(interp) == TCL_ERROR) {
         return TCL_ERROR;
     }
-#ifdef HAVE_ITCL
-    Tcl_StaticPackage(interp, "Itcl", Itcl_Init, Itcl_SafeInit);
-    Tcl_StaticPackage(interp, "Itk", Itk_Init, (Tcl_PackageInitProc *) NULL);
-#endif /* HAVE_ITCL */
     Tcl_StaticPackage(interp, "Tcladam", Tcladam_Init, (Tcl_PackageInitProc *) NULL);
     Tcl_StaticPackage(interp, "Tkgwm", Tkgwm_Init, (Tcl_PackageInitProc *) NULL);
     Tcl_StaticPackage(interp, "Ndf", Ndf_Init, (Tcl_PackageInitProc *) NULL);
@@ -136,7 +125,6 @@ Tcl_AppInit(
      *  default into the global namespace.  Fix up the autoloader
      *  to do the same.
      */
-#ifdef HAVE_ITCL
     if (Tcl_Import(interp, Tcl_GetGlobalNamespace(interp),
             "::itk::*", /* allowOverwrite */ 1) != TCL_OK) {
         return TCL_ERROR;
@@ -154,7 +142,6 @@ Tcl_AppInit(
     if (Tcl_Eval(interp, "auto_mkindex_parser::slavehook { _%@namespace import -force ::itcl::class }") != TCL_OK) {
         return TCL_ERROR;
     }
-#endif /* HAVE_ITCL */
 
     /*
      * Call Tcl_CreateCommand for application-specific commands, if
