@@ -87,6 +87,95 @@ Leave out `pan_half` on `cube-f32` from the comparison: GAIA cannot scroll an im
 
 To be filled in in the same way.
 
+## Stage 1
+
+### Installed versions
+
+Stage 1 updated the Tcl/Tk stack of the `star-ntk` installation, a copy of `star-dev`, with each package's release imported on its `vendor` branch and Starlink's changes ruled on in `thirdparty/tclsys/UPSTREAM.md`:
+
+| package | `star-dev` | `star-ntk` |
+|---|---|---|
+| Tcl | 8.6.13 | 8.6.19 |
+| Tk | 8.6.13 | 8.6.19 |
+| itcl | 4.2.3 | 4.3.9 |
+| itk | 4.1.0 | 4.2.3 |
+| iwidgets | 4.1.1 | 4.1.1 |
+| TclX | 8.4 | 8.6.3 |
+| tdom | 0.8.3 | 0.9.6 |
+| tkimg | 1.4.16 | 2.2.0 |
+| BLT | 2.5 | 2.5 |
+
+BLT, tcllibs, StarTcl, skycat, KAPPA, CCDPACK, POLPACK and GAIA were rebuilt against the new stack; the obsolete PGPLOT, which `star-dev` still holds from before Giza replaced it, is not installed.
+
+### Checks
+
+`docs/superpowers/checks/tclstack/star-ntk.json` has every check passing on `star-ntk`: the versions of each package, Tcl's and Tk's own commands, itcl, iwidgets, TclX, tdom, tkimg, BLT, an ADAM task, LUTEDIT, STARDEMO, POLKA, CCDALIGN, GAIA's benchmark, GAIA's display of an image, gaia3d and the camera check.
+Every file the checks loaded is in `star-ntk`.
+On `star-dev` (`baseline-star-dev.json`) GAIA's benchmark fails loading the cube, because its `gaia_wish` was linked against an older HDF5; the rebuilt GAIA opens cubes.
+
+### Speed
+
+Files `applications/gaia/benchmark/results/2027-01-01-slac-build-gaia-xvfb-{dev,ntk}.jsonl`, on `slac-build` under Xvfb, with `star-dev` run before and after `star-ntk` in one X session, each with only its own installation's settings.
+The load average was 15 to 17 on 128 threads.
+`star-dev`'s column is the faster of its two runs.
+
+#### f32-4k (ms per step)
+
+| op | gaia xvfb-dev | gaia xvfb-ntk |
+|---|---|---|
+| load | 69.69 | 66.76 |
+| zoom_2 | 14.49 | 14.90 |
+| zoom_0.5 | 11.69 | 10.84 |
+| zoom_0.125 | 6.30 | 6.10 |
+| pan_half | 11.11 | 10.28 |
+| cut_drag | 11.41 | 10.55 |
+| cmap_change | 16.78 | 16.05 |
+
+#### f32-8k (ms per step)
+
+| op | gaia xvfb-dev | gaia xvfb-ntk |
+|---|---|---|
+| load | 95.68 | 95.05 |
+| zoom_2 | 16.81 | 16.90 |
+| zoom_0.5 | 18.92 | 18.22 |
+| zoom_0.125 | 20.77 | 20.73 |
+| pan_half | 18.24 | 17.57 |
+| cut_drag | 11.33 | 10.52 |
+| cmap_change | 23.27 | 22.67 |
+
+#### i16-4k (ms per step)
+
+| op | gaia xvfb-dev | gaia xvfb-ntk |
+|---|---|---|
+| load | 64.50 | 64.95 |
+| zoom_2 | 14.11 | 14.41 |
+| zoom_0.5 | 10.27 | 10.33 |
+| zoom_0.125 | 5.70 | 5.65 |
+| pan_half | 10.11 | 10.11 |
+| cut_drag | 10.52 | 10.50 |
+| cmap_change | 16.01 | 16.13 |
+
+#### cube-f32 (ms per step)
+
+| op | gaia xvfb-ntk |
+|---|---|
+| load | 130.60 |
+| zoom_2 | 14.93 |
+| zoom_0.5 | 5.60 |
+| zoom_0.125 | 2.42 |
+| pan_half | 0.09 |
+| cut_drag | 9.56 |
+| cmap_change | 15.00 |
+| plane_step | 11.71 |
+| animate | 11.56 |
+
+On every image operation `star-ntk`'s median is within 3% of the faster `star-dev` run or faster than it, by up to 7.5% (cut dragging and panning on f32-4k, cut dragging on f32-8k); the two `star-dev` runs differ by at most 2.9%.
+So the new stack costs GAIA no speed here.
+
+These are GAIA's first cube numbers.
+Loading the 1024 × 1024 × 256 cube takes 131 ms, against DS9's 108 ms in stage 0, and each other cube operation but the pan is 2.4 to 9.6 times faster than DS9's: 11.7 ms a plane step and 11.6 ms an animation frame, against 39.5 and 39.6 ms.
+The cube's pan does not measure a redraw: at zoom 1 its 1024 columns fit in the 1200-pixel canvas, so GAIA's canvas has nothing to scroll (0.09 ms), while DS9 moves the image (43 ms).
+
 ## Camera
 
 `applications/gaia/benchmark/camera_check.py` under Xvfb on the build host: `PASS`.
