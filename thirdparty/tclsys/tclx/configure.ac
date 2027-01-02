@@ -15,6 +15,7 @@ AC_CONFIG_SRCDIR([tclx/configure.in])
 
 dnl    We may want to invoke make recursively
 AC_PROG_MAKE_SET
+AC_PROG_LN_S
 
 dnl    Include defaults for Starlink configurations
 STAR_DEFAULTS
@@ -63,8 +64,16 @@ fi
    $cmd; \
 )
            
+dnl    TclX installs its library in its package directory; link it into
+dnl    lib so that applications can link against it.
 STAR_SPECIAL_INSTALL_COMMAND([
    ( cd tclx; $(MAKE) DESTDIR=$$DESTDIR install );
+   cd $$DESTDIR$(libdir);
+   for f in tclx*/lib*;
+   do
+      rm -f `basename $$f`;
+      $(LN_S) $$f `basename $$f`;
+   done
 ])
 
 AC_CONFIG_FILES([Makefile component.xml])

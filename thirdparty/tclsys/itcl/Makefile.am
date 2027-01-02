@@ -10,7 +10,7 @@ $(RECURSIVE_TARGETS):
            ( cd $$d; $(MAKE) $@; ) \
         done
 
-EXTRA_DIST = makefile.bc makefile.vc make.config.in $(subdirs)
+EXTRA_DIST = makefile.bc makefile.vc $(subdirs)
 
 dist_pkgdata_DATA = license.terms INCOMPATIBLE CHANGES
 

@@ -1,0 +1,14 @@
+diff --git a/CMake/vtkWrapSettings.cmake b/CMake/vtkWrapSettings.cmake
+index 4f1ac24c..ea79ac95 100644
+--- a/CMake/vtkWrapSettings.cmake
++++ b/CMake/vtkWrapSettings.cmake
+@@ -43,8 +43,7 @@ if(VTK_WRAP_PYTHON)
+   set(VTK_WRAP_PYTHON_INIT_EXE VTK::WrapPythonInit)
+ endif()
+ 
+-cmake_dependent_option(VTK_USE_TK "Build VTK with Tk support" OFF
+-  "VTK_WRAP_PYTHON" OFF)
++option(VTK_USE_TK "Build VTK with Tk support" OFF)
+ 
+ cmake_dependent_option(VTK_WRAP_JAVA "Should VTK Java wrapping be built?" OFF
+   "VTK_ENABLE_WRAPPING;NOT CMAKE_VERSION VERSION_LESS \"3.12\"" OFF)

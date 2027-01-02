@@ -1,0 +1,9 @@
+Bootstrap: docker
+From: rockylinux/rockylinux:9
+
+%post
+    dnf -y install xorg-x11-server-Xvfb mesa-dri-drivers xorg-x11-xauth
+    dnf clean all
+
+%help
+    Xvfb for running the native-Tk benchmark and spikes on a host without a display.
