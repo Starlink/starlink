@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 from pathlib import Path
 
 import check_stack
@@ -37,6 +38,23 @@ def test_check_fails_outside_prefix(tmp_path: Path) -> None:
     assert status == 1
     assert out["tcl"]["status"] == "fail"
     assert "outside" in str(out["tcl"]["detail"])
+
+
+def test_path_through_the_work_area_into_the_prefix_is_inside(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prefix = tmp_path / "prefix"
+    (prefix / "bin").mkdir(parents=True)
+    (prefix / "bin" / "ccdwish").touch()
+
+    def mirrored(ctx: check_stack.Context) -> check_stack.Result:
+        link = ctx.work / "ccdwish"
+        link.symlink_to(prefix / "bin" / "ccdwish")
+        return check_stack.Result(True, "", loaded_from=[str(link)])
+
+    monkeypatch.setitem(check_stack.CHECKS, "mirrored", mirrored)
+    out = check_stack.run_check("mirrored", prefix, tmp_path)
+    assert out["status"] == "pass", out["detail"]
 
 
 def test_check_passes_inside_prefix(tmp_path: Path) -> None:
@@ -106,6 +124,23 @@ def test_env_is_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert env["PATH"].split(os.pathsep)[0] == str(prefix / "bin")
     assert env["STARLINK_DIR"] == str(prefix)
     assert Path(env["HOME"]).is_relative_to(tmp_path / "work")
+
+
+def test_env_keeps_programs_off_the_session_bus(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1/bus")
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/user/1")
+    work = tmp_path / "work"
+    env = check_stack.clean_env(tmp_path / "prefix", work)
+    runtime = Path(env["XDG_RUNTIME_DIR"])
+    assert runtime.is_relative_to(work)
+    assert stat.S_IMODE(runtime.stat().st_mode) == 0o700
+    address = env["DBUS_SESSION_BUS_ADDRESS"]
+    assert address.startswith("unix:path=")
+    bus = Path(address[len("unix:path=") :])
+    assert bus.is_relative_to(work)
+    assert not bus.exists()
 
 
 def test_env_uses_the_prefix_profile(tmp_path: Path) -> None:

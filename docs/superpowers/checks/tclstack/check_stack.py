@@ -76,6 +76,20 @@ class Context:
     data: Path
 
 
+#: The variables naming a directory of the work area, with its name there.
+#: XDG_RUNTIME_DIR, with a session bus address that leads nowhere, keeps
+#: the programs, and the libraries they use such as SDL, from reaching the
+#: user's desktop session and starting its services.
+PRIVATE_DIRECTORIES = (
+    ("HOME", "home"),
+    ("ADAM_USER", "adam"),
+    ("HDS_SCRATCH", "scratch"),
+    ("AGI_USER", "agi"),
+    ("RTD_REMOTE_DIR", "home"),
+    ("XDG_RUNTIME_DIR", "runtime"),
+)
+
+
 def clean_env(prefix: Path, work: Path) -> dict[str, str]:
     """The environment for running programs of ``prefix``.
 
@@ -87,16 +101,14 @@ def clean_env(prefix: Path, work: Path) -> dict[str, str]:
     work.mkdir(parents=True, exist_ok=True)
     env = {name: os.environ[name] for name in PASSED_ON if name in os.environ}
     env.update(STARLINK_DIR=str(prefix), PATH=SYSTEM_PATH, LC_ALL="C")
-    for name, sub in (
-        ("HOME", "home"),
-        ("ADAM_USER", "adam"),
-        ("HDS_SCRATCH", "scratch"),
-        ("AGI_USER", "agi"),
-        ("RTD_REMOTE_DIR", "home"),
-    ):
+    for name, sub in PRIVATE_DIRECTORIES:
         path = work / sub
         path.mkdir(exist_ok=True)
         env[name] = str(path)
+    os.chmod(env["XDG_RUNTIME_DIR"], 0o700)
+    env["DBUS_SESSION_BUS_ADDRESS"] = "unix:path=" + str(
+        work / "runtime" / "no-session-bus"
+    )
     profile = prefix / "etc" / "profile"
     if profile.exists():
         proc = subprocess.run(
@@ -107,13 +119,8 @@ def clean_env(prefix: Path, work: Path) -> dict[str, str]:
         )
         private = {
             name: env[name]
-            for name in (
-                "HOME",
-                "ADAM_USER",
-                "HDS_SCRATCH",
-                "AGI_USER",
-                "RTD_REMOTE_DIR",
-            )
+            for name in [name for name, _ in PRIVATE_DIRECTORIES]
+            + ["DBUS_SESSION_BUS_ADDRESS"]
         }
         env = dict(
             item.split("=", 1)
@@ -545,9 +552,10 @@ def run_check(name: str, prefix: Path, data: Path) -> dict[str, object]:
             result = CHECKS[name](ctx)
         except Exception as exc:  # A check that breaks is a failed check.
             result = Result(False, f"{type(exc).__name__}: {exc}")
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
-    status, detail = evaluate(name, result, prefix)
+        # Evaluated before the work area goes, since the paths a program
+        # was loaded from may lead into the prefix through links there.
+        status, detail = evaluate(name, result, prefix)
+        shutil.rmtree(work, ignore_errors=True)
     return {"status": status, "detail": detail, "loaded_from": result.loaded_from}
 
 
