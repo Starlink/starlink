@@ -11,7 +11,7 @@ The build host for the Starlink tree, a shared node: its results check that the 
 - GPU: none; Mesa software rendering.
 - Operating system: Rocky Linux 9.6.
 - Display: Xvfb (Rocky Linux 9 container), 1600 × 1400 × 24, scale 1, MIT-SHM available; no window manager.
-- Load average during the run: 33 to 40, from other users.
+- Load average during the run: 27 to 46, from other users.
 - GAIA 4.4.9 (Starlink build), Tk 8.6.13, X11.
 - SAOImage DS9 8.8.1 (centos-stream-9 binary), Tk 9.0.3, X11.
 

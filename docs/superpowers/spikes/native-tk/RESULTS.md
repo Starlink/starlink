@@ -16,63 +16,66 @@
 ### Build host, under Xvfb
 
 Machine `slac-build` in `applications/gaia/benchmark/results/MACHINES.md`; files `results/2027-01-01-slac-build-{gaia,ds9}-xvfb.jsonl`.
-The node is shared and was busy (load average 33 to 40 on 128 threads), and Xvfb draws in software, so these numbers show that the benchmark runs on both applications; they do not decide how GAIA compares with DS9.
+The node is shared and was busy (load average 27 to 46 on 128 threads), and Xvfb draws in software, so these numbers show that the benchmark runs on both applications; they do not decide how GAIA compares with DS9.
+GAIA ran on Tk 8.6.13 and DS9 on Tk 9.0.3, and GAIA sends its images with MIT-SHM while DS9 does not; every time includes a round trip to the X server, so both are timed until the server has drawn what it was sent.
 GAIA's cube set was not run: the installed `gaia_wish` crashes opening any NDF cube, because it was linked against `libhdf5.so.103` while HDS now uses `libhdf5.so.310` (the crash is in `H5E_clear_stack`, from `hdsOpen` in `gaiaCreateNDF`).
 GAIA needs relinking before its cube operations can be measured.
+
+Each cell is the median time of one step in milliseconds; `*` marks a cell whose slowest repetition took more than 1.5 times as long as its fastest, and `!` (absent here) one measured while the load average was above half the CPUs.
 
 #### f32-4k (ms per step)
 
 | op | ds9 xvfb | gaia xvfb |
 |---|---|---|
-| load | 519.35 | 70.21 |
-| zoom_2 | 56.83 | 14.54 |
-| zoom_0.5 | 61.46 | 11.72 |
-| zoom_0.125 | 29.73 | 6.31 |
-| pan_half | 54.96 | 11.23 |
-| cut_drag | 60.39 | 11.53 |
-| cmap_change | 56.96 | 17.03 |
+| load | 518.96 | 71.65 |
+| zoom_2 | 56.55 | 14.95 |
+| zoom_0.5 | 58.13 | 11.76 |
+| zoom_0.125 | 30.28 | 6.39 |
+| pan_half | 54.90 | 11.17 |
+| cut_drag | 61.05 | 11.54 |
+| cmap_change | 57.73 | 17.48 |
 
 #### f32-8k (ms per step)
 
 | op | ds9 xvfb | gaia xvfb |
 |---|---|---|
-| load | 1829.78 | 97.82 |
-| zoom_2 | 57.20 | 16.94 |
-| zoom_0.5 | 57.09 | 18.71 |
-| zoom_0.125 | 52.66 | 21.35 |
-| pan_half | 56.53 | 18.75 |
-| cut_drag | 60.82 | 11.35 |
-| cmap_change | 56.55 | 23.29 |
+| load | 1829.82 | 97.91 |
+| zoom_2 | 57.03 | 17.75 |
+| zoom_0.5 | 57.38 | 19.16 |
+| zoom_0.125 | 52.72 | 20.95 |
+| pan_half | 54.93 | 18.67 |
+| cut_drag | 60.51 | 11.35 |
+| cmap_change | 56.46 | 23.52 |
 
 #### i16-4k (ms per step)
 
 | op | ds9 xvfb | gaia xvfb |
 |---|---|---|
-| load | 283.91 | 70.35 |
-| zoom_2 | 56.05 | 15.71 |
-| zoom_0.5 | 56.05 | 11.89* |
-| zoom_0.125 | 29.25 | 6.24 |
-| pan_half | 53.12 | 10.92 |
-| cut_drag | 59.17 | 10.60 |
-| cmap_change | 54.84 | 15.91 |
+| load | 283.60 | 66.59 |
+| zoom_2 | 55.26 | 14.29 |
+| zoom_0.5 | 56.67 | 11.42 |
+| zoom_0.125 | 30.16 | 6.17 |
+| pan_half | 53.65 | 10.38* |
+| cut_drag | 59.00 | 10.55 |
+| cmap_change | 54.82 | 16.12 |
 
 #### cube-f32 (ms per step)
 
 | op | ds9 xvfb |
 |---|---|
-| load | 111.84 |
-| zoom_2 | 58.12 |
-| zoom_0.5 | 30.98 |
-| zoom_0.125 | 23.06 |
-| pan_half | 44.20* |
-| cut_drag | 40.07 |
-| cmap_change | 35.61 |
-| plane_step | 39.42 |
-| animate | 39.94 |
+| load | 107.73 |
+| zoom_2 | 59.70 |
+| zoom_0.5 | 31.12 |
+| zoom_0.125 | 23.38 |
+| pan_half | 43.43 |
+| cut_drag | 40.17 |
+| cmap_change | 35.67 |
+| plane_step | 39.54 |
+| animate | 39.56 |
 
 
-On every image operation here GAIA is faster than DS9: about 3 to 5 times for zoom, pan, cut and color map changes, and 4 to 19 times for loading.
-DS9's interactive operations sit near a floor of about 55 ms whatever the image size (about 20 ms on the 256² quick set), which suggests a fixed cost per command in DS9 under Xvfb rather than work on the pixels; GAIA uses MIT-SHM and DS9 does not.
+On every image operation here GAIA is faster than DS9: 2.4 to 5.6 times for zoom, pan, cut and color map changes, and 4 to 19 times for loading.
+DS9's time follows the area it draws: about 21 ms per command plus about 30 ms per million screen pixels (30 ms for the 512 × 512 pixels of f32-4k at zoom 1/8, 53 ms for the 1024 × 1000 of f32-8k at zoom 1/8, and 21 ms for the 256 × 256 quick set), which gives the 55 to 60 ms of a full 1200 × 1000 image area.
 Nothing here shows GAIA slower than DS9, so stage 3's speed work has no known starting point yet; the maintainer's runs on real displays decide that.
 
 ### Maintainer's Linux machine (`x11-local`, `xwayland`)
