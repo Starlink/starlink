@@ -5463,7 +5463,7 @@ and some distortion.
 </component>
 
 <component id="tcl" support="U">
-  <version>8.6.13</version>
+  <version>8.6.19</version>
   <path>thirdparty/tclsys/tcl</path>
   <description>The Tcl system</description>
   <dependencies >
