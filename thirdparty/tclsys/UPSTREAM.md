@@ -145,15 +145,39 @@ This file records, for each package, the release in use and a ruling on every fi
   - `tclconfig/tcl.m4`: *dropped*. `CC="${CC} ${CFLAGS}"` put CFLAGS on the link line; 2.2.0's link line carries LDFLAGS, where by autoconf's convention link flags belong.
   - `configure` and the formats' `configure`: generated; 2.2.0's are used.
 
+## To push
+
+For the maintainer to run, in this order, from the top of the superproject; each package's `vendor` branch and release tag go before its `master`, which merges them, and the packages go before the superproject, which points at their `master`s.
+Each `master` is ahead of `origin/master` by only this update's commits.
+
+- Tcl (`Import v8.6.19`, `Merge v8.6.19`):
+  `git -C thirdparty/tclsys/tcl push origin vendor v8.6.19 master`
+- Tk (`Import v8.6.19`, `Merge v8.6.19`, with the arrowhead fix and its tests):
+  `git -C thirdparty/tclsys/tk push origin vendor v8.6.19 master`
+- itcl (`Import v4.3.9`, `Merge v4.3.9`):
+  `git -C thirdparty/tclsys/itcl/itcl push origin vendor v4.3.9 master`
+- itk (`Import v4.2.3`, `Merge v4.2.3`):
+  `git -C thirdparty/tclsys/itcl/itk push origin vendor v4.2.3 master`
+- TclX (`Leave the shared library in the package directory`; its `vendor` and `v8.6.3` are already pushed):
+  `git -C thirdparty/tclsys/tclx/tclx push origin master`
+- tdom (the tag `v0.9.6` on the pushed `Drop of tdom 0.9.6`; `vendor` and `master` are already pushed):
+  `git -C thirdparty/tclsys/tdom/tdom push origin v0.9.6`
+- tkimg (`Import v2.2.0`, `Merge v2.2.0`):
+  `git -C thirdparty/tclsys/tkimg/tkimg push origin vendor v2.2.0 master`
+- skycat (`rtd: give rtdimage its own PostScript procedure`):
+  `git -C thirdparty/eso/skycat/skycat push origin master`
+- The superproject branch, which is on `graphics-giza` (already pushed):
+  `git push origin native-tk`
+
 ## To report
 
 Drafts for the upstream maintainers; none has been sent.
 
 ### Tk: stippled line arrowheads lose their color in PostScript
 
-In Tk 8.6.19 and 9.0.3, `canvas postscript` draws the arrowheads of a line with `-stipple` in black whatever the line's `-fill`.
+Checked against Tk 8.6.19 and 9.0.3.
+`canvas postscript` draws the arrowheads of a line with `-stipple` in black whatever the line's `-fill`.
 `LinePostscript` sets the color and strokes the line, then writes `grestore gsave` before each arrowhead, which discards the color; `ArrowheadPostscript` sets the color only when there is no stipple.
-A fix is to call `Tk_CanvasPsColor` with the line's color (or its active or disabled color) in `ArrowheadPostscript` after the path.
 To reproduce:
 
 ```tcl
@@ -165,20 +189,90 @@ string range $ps [string last "grestore gsave" $ps] end
 # expected to contain "1.000 0.000 0.000 setrgbcolor"
 ```
 
+The patch, with tests `canvPs-7.1` to `canvPs-7.3` in `tests/canvPs.test` (the plain, active and disabled colors):
+
+```diff
+--- a/generic/tkCanvLine.c
++++ b/generic/tkCanvLine.c
+@@ -2608,6 +2608,7 @@ ArrowheadPostscript(
+ 				 * arrowhead polygon. */
+     Tcl_Obj *psObj)		/* Append postscript to this object. */
+ {
++    XColor *color;
+     Pixmap stipple;
+     Tk_State state = linePtr->header.state;
+ 
+@@ -2615,12 +2616,19 @@ ArrowheadPostscript(
+ 	state = Canvas(canvas)->canvas_state;
+     }
+ 
++    color = linePtr->outline.color;
+     stipple = linePtr->outline.stipple;
+     if (Canvas(canvas)->currentItemPtr == (Tk_Item *) linePtr) {
++	if (linePtr->outline.activeColor!=NULL) {
++	    color = linePtr->outline.activeColor;
++	}
+ 	if (linePtr->outline.activeStipple!=None) {
+ 	    stipple = linePtr->outline.activeStipple;
+ 	}
+     } else if (state == TK_STATE_DISABLED) {
++	if (linePtr->outline.disabledColor!=NULL) {
++	    color = linePtr->outline.disabledColor;
++	}
+ 	if (linePtr->outline.activeStipple!=None) {
+ 	    stipple = linePtr->outline.disabledStipple;
+ 	}
+@@ -2628,6 +2636,16 @@ ArrowheadPostscript(
+ 
+     Tcl_ResetResult(interp);
+     Tk_CanvasPsPath(interp, canvas, arrowPtr, PTS_IN_ARROW);
++
++    /*
++     * A stippled line's arrowheads follow a "grestore gsave", which discards
++     * the color set for the line, so set it again.
++     */
++
++    if (Tk_CanvasPsColor(interp, canvas, color) != TCL_OK) {
++	return TCL_ERROR;
++    }
++
+     Tcl_AppendObjToObj(psObj, Tcl_GetObjResult(interp));
+ 
+     if (stipple != None) {
+```
+
 ### Tk: `Tk_PostscriptImage` outputs the wrong part of an image without a PostScript procedure
 
+Checked against Tk 8.6.19.
 For an image type without its own PostScript procedure, `Tk_PostscriptImage` draws the region `x`, `y`, `width`, `height` into a pixmap at 0,0 and then calls `TkPostscriptImage` with `x` and `y`, which reads the pixmap from `x`, `y`.
 With a nonzero offset the output is shifted, or partly outside the pixmap.
-A fix is to pass 0,0 to `TkPostscriptImage` in `generic/tkImage.c`.
-Tk's own callers pass 0,0, so only extensions calling `Tk_PostscriptImage` with an offset see it.
+Tk's own callers pass 0,0, so a script cannot show it; an extension whose image type has no `postscriptProc` shows it by calling `Tk_PostscriptImage(image, interp, tkwin, psInfo, 10, 10, w, h, 0)` on an image whose left and top 10 pixels differ from the rest, and finding those pixels missing from the output.
+Starlink's RTD no longer relies on this path, since its image type now has its own PostScript procedure.
+The patch:
+
+```diff
+--- a/generic/tkImage.c
++++ b/generic/tkImage.c
+@@ -814,7 +814,7 @@ Tk_PostscriptImage(
+ 
+ 	return TCL_OK;
+     }
+-    result = TkPostscriptImage(interp, tkwin, psinfo, ximage, x, y,
++    result = TkPostscriptImage(interp, tkwin, psinfo, ximage, 0, 0,
+ 	    width, height);
+ 
+     XDestroyImage(ximage);
+```
 
 ### itcl: `itcl::scope` mishandles an array index holding parentheses
 
-In itcl 4.3.9, `itcl::scope arr(label(1))` in a class method fails with `variable "arr(label" not found in class`.
+Checked against itcl 4.3.9 with Tcl 8.6.19.
+`itcl::scope arr(label(1))` in a class method fails with `variable "arr(label" not found in class`.
 `Itcl_ScopeCmd` takes the array name to end at the last `(` before the first `)`, while Tcl ends it at the first `(`.
-A fix is to record only the first `(` in the loop that finds the array name (`if (*p == '(' && !openParen)`); a test:
+To reproduce (the test `scope-6.1` in `tests/scope.test` also covers a protected common):
 
 ```tcl
+package require itcl
 itcl::class ScopeParens {
     public common arr
     method s {name} {itcl::scope $name}
@@ -188,7 +282,45 @@ sp s arr(label(1))
 # expected ::ScopeParens::arr(label(1))
 ```
 
+The patch:
+
+```diff
+--- a/generic/itclCmd.c
++++ b/generic/itclCmd.c
+@@ -714,7 +714,7 @@ Itcl_ScopeCmd(
+      *  below.
+      */
+     for (p=token; *p != '\0'; p++) {
+-	if (*p == '(') {
++	if (*p == '(' && !openParen) {
+ 	    openParen = p;
+ 	}
+ 	else if (*p == ')' && openParen) {
+```
+
 ### itk: the installed `itk.h` includes `itkDecls.h`, which is not installed
 
-itk 4.2.3, and the trunk, install `generic/itk.h` and `generic/itkInt.h` (`TEA_ADD_HEADERS` in `configure.ac`), but `itk.h` includes `itkDecls.h`, so a program that includes the installed `itk.h` fails with `fatal error: itkDecls.h: No such file or directory`.
-A fix is to add `generic/itkDecls.h` to `TEA_ADD_HEADERS`.
+Checked against itk 4.2.3 and the trunk.
+`configure.ac` installs `generic/itk.h` and `generic/itkInt.h` with `TEA_ADD_HEADERS`, but `itk.h` includes `itkDecls.h`, so a program that includes the installed `itk.h` does not compile.
+To reproduce, after `make install`:
+
+```sh
+printf '#include <itk.h>\n' | cc -I"$prefix/include" -fsyntax-only -x c -
+# fatal error: itkDecls.h: No such file or directory
+```
+
+The patch (with `configure` regenerated):
+
+```diff
+--- a/configure.ac
++++ b/configure.ac
+@@ -111,7 +111,7 @@ TEA_ADD_SOURCES([
+ 	        itkUtil.c
+                 itkStubInit.c
+                 ])
+-TEA_ADD_HEADERS([generic/itk.h generic/itkInt.h])
++TEA_ADD_HEADERS([generic/itk.h generic/itkDecls.h generic/itkInt.h])
+ TEA_ADD_INCLUDES([${ITCL_INCLUDES} -I\"`${CYGPATH} ${srcdir}/generic`\"])
+ TEA_ADD_LIBS([])
+ TEA_ADD_CFLAGS([])
+```

@@ -10,6 +10,7 @@
 | Retina spike | areas `a`, `b` `sharp` at scale 1 (probe works) | to run on a Retina Mac |
 | VTK spike | `PASS` under Xvfb | to run on the Mac |
 | WebGPU audit | done (below) | – |
+| Stage 1 stack | checks pass and GAIA no slower under Xvfb (below) | to run: the same commits in a copy of the XQuartz installation, `check_stack.py` and the benchmark as `xquartz-ntk` |
 
 ## Benchmark
 
