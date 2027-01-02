@@ -5537,7 +5537,7 @@ and some distortion.
 </component>
 
 <component id="tk" support="U">
-  <version>8.6.13</version>
+  <version>8.6.19</version>
   <path>thirdparty/tclsys/tk</path>
   <description>The Tk system</description>
   <dependencies >
